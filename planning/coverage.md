@@ -44,7 +44,7 @@ Plan, Step 2 (board Task 3). Results of 2026-12-09 from [`notebooks/coverage.ipy
 - **"Face to face"** with no further detail in 305 surveys: all of WVS waves 1–6 (228) and EVS 1981–1999 (77).
 - **WVS wave 7:** CAPI, PAPI, web or mail.
 - **EVS 2008 and 2017:** CAPI (36 surveys) or PAPI (39). Sweden 2009 was entirely by mail and Finland 2009 entirely by web.
-- **EVS 2017 mixed-mode** in Czechia, Denmark, Finland, Germany, Iceland, Latvia, the Netherlands, Norway, Russia and Switzerland: interviews plus web or mail.
+- **EVS 2017 mixed-mode** in Czechia, Denmark, Finland, Germany, Iceland, Latvia, the Netherlands, Norway, Russia and Switzerland: two interview modes (Czechia, Russia) or interviews plus web, mail or telephone.
 
 Mode changes are marked on trajectories (Step 4).
 
