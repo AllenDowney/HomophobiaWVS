@@ -207,7 +207,12 @@ The ordinal model is repeated for MA only if M4 or M5 passes and the binary swee
 
 ## 5. What the posts would report
 
-All intervals are 90%, labeled "model-based, without clustering", with the model named.
+**Decided by Allen, 2026-12-09.** The posts lead with the cohort/period split, presented as the MA sweep:
+- **The split:** how much of the change is cohort replacement, and how much is change within cohorts, across the range of assumed life-course slopes.
+- **Beside it:** the descriptive accounting, about 56–61% within cohorts.
+- **The assumption, stated plainly:** "If people's views don't change with age, X; if the whole age gap is aging, Y."
+
+The surface contrasts are supporting results. All intervals are 90%, labeled "model-based, without clustering", with the model named.
 
 | Quantity | Source | Notes |
 |---|---|---|
@@ -216,7 +221,7 @@ All intervals are 90%, labeled "model-based, without clustering", with the model
 | Share at a fixed age (25–34, 55–64) by year, and the difference | M1, M4 | A description of the fitted surface, the same in every model. Not a period effect except under M1's assumption |
 | Age gradient within surveys | M1 (M1b if needed) | The same in every model |
 | House effect, EVS − WVS | Overlap-only estimate and M1/M4's h | Both shown |
-| Within-cohort share of change | MA sweep | A curve over β_age, with M1 and M2 at its ends; the observed Step 5 accounting (56%, 61%) beside it as the data-only reference. Never one number without its assumption |
+| **Headline:** within-cohort share of change, and replacement | MA sweep | A curve over β_age, with M1 and M2 at its ends; the observed Step 5 accounting (56%, 61%) beside it as the data-only reference. Never one number without its assumption |
 | Cohort curvature (departures of particular cohorts) | MA | Only for cohorts the synthetic check supports; no claim about cohorts born after 1985 unless S3 passes |
 | Latent position and the shared-scale test | M4, M5 | |
 
@@ -259,12 +264,21 @@ All intervals are 90%, labeled "model-based, without clustering", with the model
 
 **Code.** CultureWar's RW2 construction, Kish allocation and ordinal module are copied into `ivs/models/` with the source commit recorded, as CLAUDE.md requires; CultureWar isn't changed.
 
-## 7. Decisions for Allen before fitting
+## 7. Allen's decisions (2026-12-09)
 
-1. **The β_age sweep as the product,** with the range from 0 to the M1 slope, and panel evidence cited as a reading aid. Recommended. The alternative is a single prior on β_age, which would put one number in the posts resting on an external assumption.
-2. **The primary pooling weight:** equal-country over observed countries (recommended), with population-weighted as secondary.
-3. **The posts' main quantities.** Recommended: the fitted surface's contrasts (threshold shares, fixed-age change, the age gradient, the house effect) as the robust core, and the cohort/period split only as the sweep.
-4. **Ordinal or binary as the main model.** Recommended: decide after step 3. Ordinal if M4 or M5 passes its checks, with binary as the baseline.
+Allen approved the plan with these decisions:
+
+1. **The β_age sweep is the product.** There is no single prior on β_age.
+2. **Equal-country pooling is primary,** over the countries observed in the period. Population-weighted is secondary.
+3. **The posts lead with the cohort/period split,** as the sweep, with the descriptive accounting beside it and the assumption stated plainly (§5). The surface contrasts are supporting results: threshold shares, fixed-age change, the age gradient and the house effect.
+4. **Ordinal or binary is decided after M4 and M5's checks.**
+
+Run order, as approved:
+1. The synthetic checks S1–S9, with their pass and fail meanings as stated.
+2. M1, M2 and the sweep.
+3. M4, then M5 and the variants only if needed.
+
+Every fit runs under `systemd-run MemoryMax=6G`. Diagnostics are recorded per fit, and idata stays out of git.
 
 ## 8. Review
 
