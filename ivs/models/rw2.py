@@ -35,3 +35,23 @@ def rw2_nc_slope_many(name, groups, n, sigma, *, slope_scale=0.2, remove_linear_
     rw1 = slope + pt.concatenate([pt.zeros((groups, 1)), pt.cumsum(sigma[:, None] * z, axis=1)], axis=1)
     f = pt.concatenate([pt.zeros((groups, 1)), pt.cumsum(rw1, axis=1)], axis=1)
     return pm.Deterministic(name, _center(f, n, remove_linear_trend, axis=1), dims=dims)
+
+
+def rw2_deviations(name, groups, n, sigma, span_weights, *, slope_scale=0.05, dims=None):
+    """Country deviations from a shared trend, identified (written here, 2026-12-09).
+
+    Raw curves are the RW2 prior of rw2_nc_slope_many. Two constraints remove directions the data
+    can't see, without changing the family of fitted surfaces:
+    - the mean across groups is subtracted at every t, so the shared trend T carries the common
+      curve (synthetic check S2: divergences sat where T's scale was large, the T-vs-mean-of-D ridge);
+    - each group's mean over its own observed span (span_weights, rows summing to 1) is subtracted,
+      so the group's level is in alpha_c, not in unobserved years.
+    """
+    z = pm.Normal(f"{name}_z_delta", 0.0, 1.0, shape=(groups, n - 2))
+    slope = slope_scale * pm.Normal(f"{name}_slope_z", 0.0, 1.0, shape=(groups, 1))
+    rw1 = slope + pt.concatenate([pt.zeros((groups, 1)), pt.cumsum(sigma[:, None] * z, axis=1)], axis=1)
+    f = pt.concatenate([pt.zeros((groups, 1)), pt.cumsum(rw1, axis=1)], axis=1)
+    f = f - pt.mean(f, axis=0, keepdims=True)
+    W = pt.as_tensor(np.asarray(span_weights, dtype="float64"))
+    f = f - pt.sum(W * f, axis=1, keepdims=True)
+    return pm.Deterministic(name, f, dims=dims)

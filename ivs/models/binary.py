@@ -15,7 +15,7 @@ import numpy as np
 import pymc as pm
 import pytensor.tensor as pt
 
-from .rw2 import rw2_nc_slope, rw2_nc_slope_many
+from .rw2 import rw2_nc_slope, rw2_nc_slope_many, rw2_deviations
 from .cells import YEAR0, YEAR1, COH0, COH1
 
 NT = YEAR1 - YEAR0 + 1
@@ -30,7 +30,8 @@ def _curvature_basis(c):
     return np.eye(NBAND) - X @ np.linalg.pinv(X)
 
 
-def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_region=False, mode_code=False):
+def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_region=False, mode_code=False,
+          d_ident=True, g_centered=True):
     n_countries, n_surveys = int(n_countries), int(n_surveys)
     ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
     zage, evs, sa = c.zage.values, c.evs.values, c.selfadm.values
@@ -47,12 +48,23 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         mu_dev = pm.Normal("mu_dev", np.log(0.02), 0.5)
         tau_dev = pm.Exponential("tau_dev", 1 / 0.5)
         s_dev = pm.Deterministic("sigma_dev", pm.math.exp(mu_dev + tau_dev * pm.Normal("sdev_z", 0, 1, shape=n_countries)))
-        D = rw2_nc_slope_many("D", n_countries, NT, s_dev, slope_scale=0.05)
+        sv = c.drop_duplicates("survey").groupby("ci").year.agg(["min", "max"]).reindex(range(n_countries))
+        Wspan = np.zeros((n_countries, NT))
+        for k_, (y0, y1) in sv.iterrows():
+            Wspan[k_, int(y0) - YEAR0:int(y1) - YEAR0 + 1] = 1.0
+        Wspan /= Wspan.sum(1, keepdims=True)
+        if d_ident:
+            D = rw2_deviations("D", n_countries, NT, s_dev, Wspan, slope_scale=0.05)
+        else:
+            D = rw2_nc_slope_many("D", n_countries, NT, s_dev, slope_scale=0.05)
         eta = alpha[ci] + T[ti] + D[ci, ti]
         if variant in ("M1", "APC"):
             g0 = pm.Normal("g0", 0.0, 0.5)
             s_g = pm.Exponential("sigma_g", 1 / 0.2)
-            g = pm.Deterministic("g", g0 + s_g * pm.Normal("g_z", 0, 1, shape=n_countries))
+            if g_centered:
+                g = pm.Normal("g", g0, s_g, shape=n_countries)        # centered: each g_c is well informed
+            else:
+                g = pm.Deterministic("g", g0 + s_g * pm.Normal("g_z", 0, 1, shape=n_countries))
             P = _curvature_basis(c)
             A_curv = pm.Deterministic("A_curv", pt.dot(P, pm.Normal("A_raw", 0, 0.3, shape=NBAND)))
             s_B = pm.Exponential("sigma_B", 1 / 0.1)

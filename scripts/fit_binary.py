@@ -23,7 +23,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", default="M1", choices=["M1", "M2", "APC"])
     ap.add_argument("--data", default="real")
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0, help="synthetic-data seed")
+    ap.add_argument("--sampler-seed", type=int, default=None, help="sampler seed (default seed + 7)")
     ap.add_argument("--draws", type=int, default=1000)
     ap.add_argument("--tune", type=int, default=1500)
     ap.add_argument("--chains", type=int, default=4)
@@ -32,6 +33,8 @@ def main():
     ap.add_argument("--neff-div", type=float, default=1.0)
     ap.add_argument("--drop", default="", help="comma-separated surveys or countries to drop")
     ap.add_argument("--tag", default="")
+    ap.add_argument("--old-d", action="store_true", help="D centered over the whole grid (before the 2026-12-09 fix)")
+    ap.add_argument("--noncentered-g", action="store_true", help="g_c non-centered (before the 2026-12-09 fix)")
     a = ap.parse_args()
     c = pd.read_parquet("data/cells_binary.parquet")
     if a.drop:
@@ -49,15 +52,16 @@ def main():
     span = sv.groupby("ci").year.agg(lambda y: y.max() - y.min())
     cnt = sv.groupby("ci").size()
     long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if a.variant != "M1" else None
-    m = build(c, nC, nS, a.variant, long_series=long_series, house_region=a.house_region, mode_code=a.mode_code)
-    name = f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + (f"_{a.tag}" if a.tag else "")
+    m = build(c, nC, nS, a.variant, long_series=long_series, house_region=a.house_region, mode_code=a.mode_code,
+              d_ident=not a.old_d, g_centered=not a.noncentered_g)
+    name = (f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + f"_t{a.tune}"
+            + (f"_ss{a.sampler_seed}" if a.sampler_seed is not None else "") + (f"_{a.tag}" if a.tag else ""))
     t0 = time.time()
     cm = nutpie.compile_pymc_model(m, backend="numba")
-    idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=a.seed + 7, progress_bar=False,
+    idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=(a.seed + 7 if a.sampler_seed is None else a.sampler_seed), progress_bar=False,
                           target_accept=0.95)
     secs = time.time() - t0
     out = Path("data/models"); out.mkdir(parents=True, exist_ok=True)
-    idata.to_netcdf(out / f"{name}.nc")
     c.to_parquet(out / f"{name}_cells.parquet")
     names = [k for k in KEY if k in idata.posterior]
     summ = az.summary(idata, var_names=names)
@@ -66,9 +70,16 @@ def main():
             "chains": a.chains, "seconds": round(secs), "divergences": int(idata.sample_stats.diverging.sum()),
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
             "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),
-            "long_series": None if long_series is None else len(long_series),
+            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g,
+            "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
     (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))
+    # Storage: only what the checks and reports need, thinned to about 1,000 draws, float32 (about 50 MB)
+    pds = idata.posterior.to_dataset() if hasattr(idata.posterior, "to_dataset") else idata.posterior
+    keep = [v for v in pds.data_vars if not v.endswith(("_z", "_z_delta", "_slope_z", "_raw"))]
+    thin = max(1, (a.draws * a.chains) // 1000)
+    post = pds[keep].isel(draw=slice(None, None, thin)).astype("float32")
+    post.to_netcdf(out / f"{name}.nc", engine="h5netcdf")
     print(json.dumps({k: diag[k] for k in ("name", "seconds", "divergences", "max_rhat_key", "min_ess_bulk_key", "max_rhat_eta", "min_ess_bulk_eta")}))
 
 

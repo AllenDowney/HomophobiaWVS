@@ -16,7 +16,7 @@ from .cells import YEAR0, COH0, COH1
 AGES = np.arange(20, 76)
 
 
-def components(post, cells, thin=4):
+def components(post, cells, thin=1):
     """Posterior arrays (draws first): P = T + D (draws, C, NT), g (draws, C), Ccurv (draws, NB) or None."""
     st = lambda v: post[v].stack(s=("chain", "draw")).transpose("s", ...).values[::thin]
     T, D = st("T"), st("D")

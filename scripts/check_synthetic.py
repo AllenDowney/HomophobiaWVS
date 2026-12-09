@@ -16,13 +16,14 @@ M = Path("data/models")
 
 
 def load(name):
-    idata = az.from_netcdf(M / f"{name}.nc")
+    import xarray as xr
+    post = xr.open_dataset(M / f"{name}.nc", engine="h5netcdf")
     cells = pd.read_parquet(M / f"{name}_cells.parquet")
     diag = json.loads((M / f"{name}_diag.json").read_text())
-    return idata.posterior, cells, diag
+    return post, cells, diag
 
 
-def draws(post, v, thin=4):
+def draws(post, v, thin=1):
     return post[v].stack(s=("chain", "draw")).transpose("s", ...).values[::thin]
 
 

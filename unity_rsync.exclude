@@ -1,0 +1,13 @@
+# rsync exclude patterns for HomophobiaWVS -> Unity (push). Adapted from CultureWar 408bb44 unity_rsync.exclude.
+# No microdata leaves this machine (IVS Conditions of Use): of data/, only the aggregated cells go.
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+notebooks/*.ipynb
+figures/
+blog/
+data/*
+!data/cells_binary.parquet
+!data/cells_ordinal.parquet

@@ -1,0 +1,13 @@
+# Synthetic checks S1-S9 (model_plan.md section 6, step 1); S6 waits for the ordinal model.
+--variant M1 --data S1
+--variant APC --data S1
+--variant M2 --data S1
+--variant M2 --data S2
+--variant APC --data S2
+--variant M1 --data S2
+--variant APC --data S3
+--variant M1 --data S4 --house-region
+--variant M1 --data S5
+--variant APC --data S7
+--variant M1 --data S8
+--variant APC --data S9

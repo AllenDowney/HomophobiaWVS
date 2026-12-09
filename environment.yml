@@ -1,0 +1,14 @@
+# Conda env for Unity (HomophobiaWVS, its own env on /work). Matches the local .venv (requirements-models.txt).
+name: HomophobiaWVS
+channels: [conda-forge]
+dependencies:
+  - python=3.12
+  - pymc=6.4.0
+  - nutpie=0.16.11
+  - arviz=1.3.0
+  - numba
+  - h5netcdf
+  - h5py
+  - pandas
+  - pyarrow
+  - scipy
