@@ -140,7 +140,8 @@ def main():
         if "APC_noHU99" in out:
             s2 = pd.DataFrame(out["APC_noHU99"]["sweep"])
             ax.plot(s2.f, 100 * s2.cohort_share, color="#257de0", lw=1, ls="--", label="without Hungary EVS 1999")
-        ax.axhspan(39, 44, color="#f47230", alpha=0.15, lw=0, label="descriptive replacement share (39-44%)")
+        ax.errorbar([0], [41.5], yerr=[[2.5], [2.5]], fmt="s", color="#f47230", ms=6, capsize=4,
+                    label="descriptive replacement share, 39-44% (comparable at f = 0 only)")
         ax.set(xlabel="assumed share of the age gap that is aging (f)", ylabel="% of the decline", ylim=(-5, 100),
                title="How much of the decline is generational replacement?")
         ax.legend(frameon=False, fontsize=8, loc="upper right")
