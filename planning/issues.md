@@ -60,7 +60,7 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Workaround:** none needed; they count for trends at the country level only.
 - **Closed:** confirmed in pdt-wvs 65396fe (notes on X001, X002 and X003). These surveys asked no age, and Finland 1981 asked no sex either.
 
-## 6. pdt-evs and pdt-wvs: Hungary 1998–99, two surveys a year apart disagree by 31 points (2026-12-09, open)
+## 6. pdt-evs and pdt-wvs: Hungary 1998–99, two surveys a year apart disagree by 31 points (2026-12-09; closed 2026-12-09)
 
 - **Asked:** F118 for Hungary's surveys (pdt-evs cefd588, pdt-wvs 65396fe).
 - **Came back:** the share answering 1–4, among those who answered:
@@ -72,3 +72,8 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Why it matters:** this pair gives Hungary's largest change within cohorts (EVS 1991–1999: +15.4 points), and it sets Hungary's trajectory.
 - **Evidence to look for:** the two surveys' questionnaires and show cards, mode and fieldwork notes in EVS's and WVS's documentation.
 - **Workaround:** none; the surveys are used as published and the pair is named in the findings.
+- **Closed:** pdt-evs 6e57dc1 explains it in its note on F118. EVS 1999 Hungary isn't reversed: its age gradient is negative, and reversing it would make it an outlier the other way. But its whole justifiability battery reads less accepting: all 14 items it shares with EVS 1991 are lower, and all 7 it shares with WVS 1998. The documentation gives no cause. Its questionnaire departed from the master in the neighbours battery, which is a hint, not evidence.
+- **Handling here:**
+  - The survey is kept and flagged in the figures.
+  - Hungary's accounting is reported with and without its pairs.
+  - The findings say that this one survey drives Hungary's within-cohort reversal.
