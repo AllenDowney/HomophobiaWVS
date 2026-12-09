@@ -330,3 +330,37 @@ A cold review by a Sonnet agent, 2026-12-09, given the plan, phase 1's results a
 | 8b | K_c for short series. | **Accepted;** see 2d. |
 | 8c | The cohort grid, ages 15–17 and cohorts seen once. | **Accepted** (§2). |
 | 8d | Take the sweep to Allen as the product. | **Accepted** (§7, decision 1). |
+
+## 9. Sampler diagnosis on S2 (2026-12-09)
+
+The first synthetic fits all diverged, with 8–230 divergences per 4,000 draws. Their recovery results are **provisional** and are rerun. The diagnosis used S2 (synthetic: cohort replacement only), the worst case, changing one thing at a time. It ran locally first, then on Unity (`slurm/s2_arms*.txt`).
+
+| Step | Change | Kind | Divergences | Max R-hat (key) | Min bulk ESS |
+|---|---|---|---|---|---|
+| a | Baseline (tune 1,500, 4,000 draws) | — | 216 of 4,000 | 1.07 | 69 |
+| b | Country deviations D_c: mean across countries removed at each year, and each country's mean over its own observed span | Reparameterization: the fitted surfaces are the same | 42 of 4,000 | 1.03 | 207 |
+| c | b + centered age slopes g_c | Reparameterization | 42 of 4,000 | 1.05 | 107 |
+| d | c + tune 4,000 | Sampler | 40 of 4,000 | 1.03 | 116 |
+| A | Non-centered global trend T, tune 16,000 | Sampler | 513 of 16,000 | 1.01 | 376 |
+| C | Centered T, tune 16,000 | Reparameterization | 1 of 16,000 | 1.14 | 21 |
+| F | σ_T prior Exponential(mean 0.01), non-centered T, tune 4,000 | Prior (from the prior predictive) | 225 of 16,000 | 1.01 | 340 |
+| **K** | **σ_T prior as F, T in CultureWar's RW2 eigenbasis, tune 4,000** | **Reparameterization** | **3 of 16,000** | **1.006** | **800** |
+| L | K with tune 16,000 | Sampler | 4 of 16,000 | 1.005 | 813 |
+| M | K for the APC model | — | 3 of 16,000 | 1.006 | 757 |
+
+**What it was.** Two things:
+- **A redundancy:** adding any curve to the global trend T and subtracting it from every country deviation left the fit unchanged (fixed by b).
+- **A funnel in the global trend's scale σ_T:** its truth is near zero in S2, and the data inform T strongly. The non-centered trend diverged in σ_T's upper tail, and the centered one mixed slowly near zero. The eigenbasis, which splits the linear trend out, samples it cleanly.
+
+Longer tuning didn't help here, unlike CultureWar's period models.
+
+**Where S2 stands on the reported quantities (arms K, L, M).** It passes:
+- the sweep at the true f = 0 gives a cohort share of 1.00 [0.93, 1.09] (truth 1.00);
+- country trends, anchored on each country's mean, have an RMSE of 0.08 logits and 91–92% coverage of the 90% intervals;
+- cells have 89–90% coverage.
+
+**Changes to the model, not only its parameterization**, both for Allen to see:
+- **σ_T's prior,** from Exponential(mean 0.05) to Exponential(mean 0.01). With mean 0.05, 90% of prior draws let the global trend depart from a straight line by up to 3.2 logits over 1981–2023; with mean 0.01, by 0.65. This is the plan's step 0, the prior predictive check, applied.
+- **Student-t (ν = 4) survey shocks** instead of normal ones. The first S5 run showed a survey shifted as a whole (a Hungary 1999 analog) bending the country's trend instead of landing in its shock.
+
+**Production settings:** eigenbasis T, tune 4,000, 4 × 4,000 draws. Fits run on Unity, one per array task (`slurm/fit_array.sh`), with 12 GB memory; APC at tune 16,000 needs more. Only named variables are stored, and η is rebuilt afterwards.
