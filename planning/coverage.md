@@ -34,16 +34,17 @@ Plan, Step 2 (board Task 3). Results of 2026-12-09 from [`notebooks/coverage.ipy
 ## What it shows
 
 **Surveys:**
-- 466 surveys in 118 countries; 449 asked F118, in 116 countries.
+- 466 surveys in 118 countries; 449 asked F118, in 116 countries. Kuwait and Tajikistan never asked it.
 - 17 surveys didn't ask it at all: −4 for every respondent. Among them are Egypt 2008–2018, Iraq 2004–06, Turkey 1996 and 2001, Morocco 2001 and 2007, and EVS Italy 2009, whose item was about "homosexual behaviour".
 - No survey asked F118 of only part of its sample.
 
 **Item nonresponse** (DK and no answer) is a median of 3.8% of respondents, at most 34.6%. Valid answers are a median of 96% of respondents.
 
-**Mode:**
-- Face to face: 305 surveys (all of WVS waves 1–6, and EVS).
-- CAPI: 61. PAPI: 60. Mail: 4. Web: 3.
-- Six wave-7 surveys mix modes.
+**Mode.** The trend files record:
+- **"Face to face"** with no further detail in 305 surveys: all of WVS waves 1–6 (228) and EVS 1981–1999 (77).
+- **WVS wave 7:** CAPI, PAPI, web or mail.
+- **EVS 2008 and 2017:** CAPI (36 surveys) or PAPI (39). Sweden 2009 was entirely by mail and Finland 2009 entirely by web.
+- **EVS 2017 mixed-mode** in Czechia, Denmark, Finland, Germany, Iceland, Latvia, the Netherlands, Norway, Russia and Switzerland: interviews plus web or mail.
 
 Mode changes are marked on trajectories (Step 4).
 
