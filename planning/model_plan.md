@@ -364,3 +364,29 @@ Longer tuning didn't help here, unlike CultureWar's period models.
 - **Student-t (ν = 4) survey shocks** instead of normal ones. The first S5 run showed a survey shifted as a whole (a Hungary 1999 analog) bending the country's trend instead of landing in its shock.
 
 **Production settings:** eigenbasis T, tune 4,000, 4 × 4,000 draws. Fits run on Unity, one per array task (`slurm/fit_array.sh`), with 12 GB memory; APC at tune 16,000 needs more. Only named variables are stored, and η is rebuilt afterwards.
+
+## 10. Synthetic checks S1–S9 (2026-12-09, Unity)
+
+**Settings and sampling.** Production settings: eigenbasis global trend, tune 4,000, 4 × 4,000 draws. Twelve fits (S6 waits for the ordinal model), with these diagnostics:
+- divergences: at most 12 of 16,000 (0.08%);
+- R-hat: at most 1.012 over scalars and 1.006 over the reported curves;
+- bulk ESS: at least 440.
+
+Per-fit diagnostics are in `data/models/*_diag.json`; recovery in `data/models/synthetic_checks.json`.
+
+| Scenario | Criterion (§6) | Result | Verdict |
+|---|---|---|---|
+| S1 (period + aging, f = 1) | Trend RMSE < 0.1 logits and coverage ≥ 85% (mean-anchored); sweep at the true f within ±10 points; M2 fits as well | Trend RMSE 0.096, coverage 88%. Cohort share across the sweep 49.8 / 24.9 / 0.0% at f = 0 / 0.5 / 1 (truth 49.9 / 24.9 / 0.0). M1, M2 and APC fit the cells identically (RMSE 0.079–0.080) | Pass |
+| S2 (cohort only, f = 0) | The same | Cohort share at f = 0: 1.00 [0.93, 1.08] (truth 1.00); trend RMSE 0.076, coverage 92%; M1, M2 and APC agree | Pass |
+| S3 (cohorts born after 1985, 0.4 logits more accepting) | At least half recovered with the right sign, and at least 50% of post-1985 cohorts covered | Contrast −0.34 [−0.40, −0.28] against a truth of −0.27 (what a linear-free curve can show): 126% recovered, 55% covered | **Pass as stated, but it overshoots, and the interval misses the truth.** Post-1985 departures can be detected in direction, but their size is overstated and the intervals are too narrow |
+| S4 (house 0.3, +0.3 post-communist, self-administered −0.2) | Estimates within their intervals; the regional difference recovered | h 0.26 [0.17, 0.36]; post-communist 0.39 [0.27, 0.52]; self-administered −0.22 [−0.36, −0.09] | Pass |
+| S5 (one survey shifted +1 logit) | The shift lands in ε_s; trend error at the neighbouring surveys < 0.1 | ε 0.66 [0.23, 1.07] (truth 1.12); neighbour trend error 0.17 logits. The normal-shock version had 0.30 | **Fail.** About a third of a whole-survey error leaks into the country's trend near that survey |
+| S7 (the unidentified direction, f = 0.5) | Reallocation at the true f reproduces the split | Cohort share 0.200 [0.192, 0.208] (truth 0.200); the whole curve matches (40.4 / 20.0 / −0.2% against 39.9 / 20.0 / 0) | Pass |
+| S8 (an age slope that weakens over time) | M1's residual check detects it | Residual slope on age × time −0.114 (SE 0.005; truth −0.15); cell coverage falls to 62% | Pass: the check flags it. M1b is built only if the real data show it |
+| S9 (a cohort step in 5 countries) | Report | The global cohort curve shows 0.009 [−0.002, 0.029] there. A step confined to a few countries is mostly invisible to it | Reported: a blind spot |
+
+**What this allows:**
+1. **The headline sweep works as designed.** It is exact along the unidentified direction (S7), and correct at both ends (S1, S2).
+2. **Claims about the newest cohorts (born after 1985):** direction only. The size is stated as overstated by up to about a quarter, with intervals too narrow (S3).
+3. **Single surveys that read off as a whole** (Hungary EVS 1999 and the like) bend their country's trend nearby by about a third of the error (S5). So every flagged survey gets its sensitivity run (drop it and refit), and country trends next to a flagged survey are reported with that caveat. A heavier-tailed shock (ν = 2) is a possible fix, to test only if the real data show such surveys moving trends.
+4. **Cohort features confined to a few countries** don't show in the global cohort curve (S9). Cohort claims are about the pooled curve, not individual countries.
