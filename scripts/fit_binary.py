@@ -59,7 +59,7 @@ def main():
     t0 = time.time()
     cm = nutpie.compile_pymc_model(m, backend="numba")
     idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=(a.seed + 7 if a.sampler_seed is None else a.sampler_seed), progress_bar=False,
-                          target_accept=0.95)
+                          target_accept=0.95, save_warmup=False)   # warmup draws kept in memory OOM-killed tune 16000 under 6G
     secs = time.time() - t0
     out = Path("data/models"); out.mkdir(parents=True, exist_ok=True)
     c.to_parquet(out / f"{name}_cells.parquet")
