@@ -1,0 +1,76 @@
+"""Fit a binary model to the real cells or a synthetic scenario; save idata and diagnostics.
+
+    python scripts/fit_binary.py --variant M1 --data real
+    python scripts/fit_binary.py --variant APC --data S3 --seed 1
+
+idata -> data/models/<name>.nc; diagnostics -> data/models/<name>_diag.json (both gitignored).
+Run under systemd-run MemoryMax=6G (CLAUDE.md, model_plan.md section 7).
+"""
+import os
+os.environ.setdefault("PYTENSOR_FLAGS", "cxx=")       # no Python headers here; nutpie compiles with numba
+import argparse, json, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import numpy as np, pandas as pd, arviz as az, nutpie
+from ivs.models.binary import build
+from ivs.models.synthetic import scenario
+
+KEY = ["alpha0", "sigma_alpha", "sigma_T", "mu_dev", "tau_dev", "h", "sigma_h", "m_selfadm", "sigma_surv",
+       "g0", "sigma_g", "sigma_B", "k0", "sigma_k", "sigma_C", "sigma_K", "h_post_communist", "m_code_change"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--variant", default="M1", choices=["M1", "M2", "APC"])
+    ap.add_argument("--data", default="real")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--draws", type=int, default=1000)
+    ap.add_argument("--tune", type=int, default=1500)
+    ap.add_argument("--chains", type=int, default=4)
+    ap.add_argument("--house-region", action="store_true")
+    ap.add_argument("--mode-code", action="store_true")
+    ap.add_argument("--neff-div", type=float, default=1.0)
+    ap.add_argument("--drop", default="", help="comma-separated surveys or countries to drop")
+    ap.add_argument("--tag", default="")
+    a = ap.parse_args()
+    c = pd.read_parquet("data/cells_binary.parquet")
+    if a.drop:
+        drop = a.drop.split(",")
+        c = c[~c.survey.isin(drop) & ~c.country.isin(drop)].copy()
+        for col, key in (("ci", "country"), ("si", "survey")):
+            c[col] = c[key].map({k: i for i, k in enumerate(sorted(c[key].unique()))})
+    truth = None
+    if a.data != "real":
+        c, truth = scenario(c, a.data, seed=a.seed)
+    if a.neff_div != 1:
+        c["y"] /= a.neff_div; c["n"] /= a.neff_div
+    nC, nS = int(c.ci.max()) + 1, int(c.si.max()) + 1
+    sv = c.drop_duplicates("survey")
+    span = sv.groupby("ci").year.agg(lambda y: y.max() - y.min())
+    cnt = sv.groupby("ci").size()
+    long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if a.variant != "M1" else None
+    m = build(c, nC, nS, a.variant, long_series=long_series, house_region=a.house_region, mode_code=a.mode_code)
+    name = f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + (f"_{a.tag}" if a.tag else "")
+    t0 = time.time()
+    cm = nutpie.compile_pymc_model(m, backend="numba")
+    idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=a.seed + 7, progress_bar=False,
+                          target_accept=0.95)
+    secs = time.time() - t0
+    out = Path("data/models"); out.mkdir(parents=True, exist_ok=True)
+    idata.to_netcdf(out / f"{name}.nc")
+    c.to_parquet(out / f"{name}_cells.parquet")
+    names = [k for k in KEY if k in idata.posterior]
+    summ = az.summary(idata, var_names=names)
+    big = az.summary(idata, var_names=["eta", "T", "D"], filter_vars="like")
+    diag = {"name": name, "variant": a.variant, "data": a.data, "seed": a.seed, "draws": a.draws, "tune": a.tune,
+            "chains": a.chains, "seconds": round(secs), "divergences": int(idata.sample_stats.diverging.sum()),
+            "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
+            "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),
+            "long_series": None if long_series is None else len(long_series),
+            "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
+    (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))
+    print(json.dumps({k: diag[k] for k in ("name", "seconds", "divergences", "max_rhat_key", "min_ess_bulk_key", "max_rhat_eta", "min_ess_bulk_eta")}))
+
+
+if __name__ == "__main__":
+    main()

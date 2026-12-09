@@ -1,0 +1,77 @@
+"""Synthetic data on the real grid (model_plan.md section 6, step 1).
+
+The cells (countries, surveys, ages, cohorts, Kish n, programs, gaps) are the real ones; the
+outcome is drawn from a known truth. Each scenario returns (cells with y replaced, truth dict).
+Logit-scale truths; 1-4 share = logistic(eta). Survey shocks sd 0.15 in every scenario.
+"""
+import numpy as np
+import pandas as pd
+
+from .cells import YEAR0
+
+
+def _base(c, rng):
+    C = int(c.ci.max()) + 1
+    alpha = rng.normal(0.6, 1.0, C)
+    slope = rng.normal(-0.05, 0.02, C)                      # logits per year: about -0.5 per decade
+    curv = rng.normal(0, 0.0008, C)                         # mild bend
+    t = c.year.values - 2000
+    period = slope[c.ci] * t + curv[c.ci] * t ** 2
+    eps = rng.normal(0, 0.15, int(c.si.max()) + 1)
+    return alpha, period, eps, slope, curv
+
+
+def scenario(c, name, seed=0):
+    rng = np.random.default_rng(seed)
+    c = c.copy()
+    C = int(c.ci.max()) + 1
+    alpha, period, eps, slope, curv = _base(c, rng)
+    zage = c.zage.values
+    zcoh = (c.cohort.values - 1950) / 10
+    g = rng.normal(0.25, 0.08, C)                           # life-course slope per decade of age
+    eta = alpha[c.ci] + eps[c.si]
+    truth = {"name": name, "aging_frac": None, "period_slope": slope, "period_curv": curv}
+    if name in ("S1", "S3", "S4", "S5", "S8", "S9"):
+        eta = eta + period + g[c.ci] * zage
+        truth.update(aging_frac=1.0, g=g)
+    if name == "S2":
+        k = -g                                              # later cohorts more accepting, no period, no age
+        eta = eta + k[c.ci] * zcoh
+        truth.update(aging_frac=0.0, g=g, cohort_slope=k, period_slope=np.zeros(C), period_curv=np.zeros(C))
+    if name == "S3":
+        dep = np.where(c.cohort.values > 1985, -0.4 * np.clip((c.cohort.values - 1985) / 10, 0, 1), 0.0)
+        eta = eta + dep
+        truth["cohort_departure"] = -0.4
+    if name == "S4":
+        h = 0.3 + 0.3 * c.post_communist.values
+        eta = eta + h * c.evs.values - 0.2 * c.selfadm.values
+        truth.update(h=0.3, h_post_communist=0.3, m_selfadm=-0.2)
+    if name == "S5":
+        target = "EVS:3481999"
+        bump = np.where(c.survey.values == target, 1.0, 0.0)
+        eta = eta + bump
+        truth["shifted_survey"] = target
+    if name == "S7":
+        # the unidentified direction: half the gradient is aging, half cohort, with the period slope adjusted
+        f = 0.5
+        a = f * g
+        kc = -(1 - f) * g                                   # cohort slope per decade of birth
+        # a*zage + kc*zcoh has the same surface as g*zage plus a period slope of kc/10 per year
+        eta = eta + period + a[c.ci] * zage + kc[c.ci] * zcoh
+        truth.update(aging_frac=f, g=g, cohort_slope=kc)
+    if name == "S8":
+        drift = 0.15 * (c.year.values - 2000) / 20         # the age slope weakens over time
+        eta = eta - drift * zage
+        truth["age_period_drift"] = 0.15
+    if name == "S9":
+        few = rng.choice(C, 5, replace=False)
+        step = np.where(np.isin(c.ci.values, few) & (c.cohort.values >= 1960) & (c.cohort.values < 1970), 0.5, 0.0)
+        eta = eta + step
+        truth.update(step_countries=few.tolist(), step=0.5)
+    p = 1 / (1 + np.exp(-eta))
+    nn = np.maximum(np.round(c.n.values).astype(int), 1)
+    yy = rng.binomial(nn, p)
+    c["y"] = yy / nn * c.n.values
+    c["eta_true"] = eta
+    c["eps_true"] = eps[c.si]
+    return c, truth
