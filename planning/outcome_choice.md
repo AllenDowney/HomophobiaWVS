@@ -22,11 +22,11 @@ Written 2026-12-09 by Claude (blue), for review. The plan held this choice until
 
 **B as the primary outcome,** "never or rarely justified (1–4), share of those who answered", for every figure and for the accounting in Step 5.
 
-**Companions** in the fixed-age comparisons and trajectories:
-- **10, "always justifiable",** the accepting end, where the ordinal view found change a little faster;
+**Companions** in the trajectories (revised after review):
+- **the three-way split,** 1–4 / 5–6 / 7–10, as stacked bands;
 - **the DK and no-answer share,** reported separately, so nonresponse isn't hidden.
 
-Each country figure also shows OWID's A as a dashed line where it differs from B by more than 2 points, so the link to the published chart stays visible.
+OWID's A goes in a table per survey, not in the figures.
 
 The full distributions (Step 4) are shown as they are, without a threshold. Phase 2 decides between a binary and an ordinal model.
 
