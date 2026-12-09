@@ -59,3 +59,16 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Why it matters:** these surveys can't enter age or cohort analyses, so the country rule doesn't count them ([country_rule.md](country_rule.md)).
 - **Workaround:** none needed; they count for trends at the country level only.
 - **Closed:** confirmed in pdt-wvs 65396fe (notes on X001, X002 and X003). These surveys asked no age, and Finland 1981 asked no sex either.
+
+## 6. pdt-evs and pdt-wvs: Hungary 1998–99, two surveys a year apart disagree by 31 points (2026-12-09, open)
+
+- **Asked:** F118 for Hungary's surveys (pdt-evs cefd588, pdt-wvs 65396fe).
+- **Came back:** the share answering 1–4, among those who answered:
+  - EVS 1999 (S025 3481999, n 941): 94.6%; 89% answer 1, 2% answer 5 and 1% answer 10.
+  - WVS 1998 (3481998, n 586): 63%; 46% answer 1, 16% answer 5 and 9% answer 10.
+
+  Hungary's other surveys run EVS 1991 at 78%, EVS 2008 at 67%, WVS 2009 at 55% and EVS 2018 at 60%. EVS 1991 is also unusual: 73% at 1 and 13% at 10, few in between, and almost no age gradient (r −0.03, against −0.15 to −0.27 in the later surveys). Neither survey looks reversed: in both, the 1–4 share falls with age, as elsewhere.
+- **Expected:** a gap of about the size of the house effect (median EVS − WVS within countries, 4.1 points), not 31 points.
+- **Why it matters:** this pair gives Hungary's largest change within cohorts (EVS 1991–1999: +15.4 points), and it sets Hungary's trajectory.
+- **Evidence to look for:** the two surveys' questionnaires and show cards, mode and fieldwork notes in EVS's and WVS's documentation.
+- **Workaround:** none; the surveys are used as published and the pair is named in the findings.
