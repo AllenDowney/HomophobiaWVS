@@ -1,0 +1,4 @@
+# S2 sampler diagnosis on Unity (M1 and APC on synthetic S2), D identified + centered g; each line one arm.
+# HW_TUNE/HW_DRAWS from the environment apply to every line; arms that differ set them per line below.
+--variant M1 --data S2 --tag arm_t4000
+--variant APC --data S2 --tag arm_t4000

@@ -7,7 +7,6 @@ are excluded. y and n are weighted: n = Kish n_eff of the cell, y = n * weighted
 import numpy as np
 import pandas as pd
 
-from ..explore import analysis_frame, ODD_SCALE
 
 YEAR0, YEAR1 = 1981, 2023          # period grid
 COH0, COH1 = 1900, 2005            # cohort grid
@@ -17,7 +16,11 @@ POST_COMMUNIST = {"Albania", "Armenia", "Belarus", "Bosnia and Herzegovina", "Bu
                   "Serbia", "Slovakia", "Slovenia", "Ukraine", "China"}
 
 
-def build_cells(d=None, exclude=ODD_SCALE):
+def build_cells(d=None, exclude=None):
+    # imported here: the toolkit (pdt) is needed to build cells, not to fit (Unity has only the cells)
+    from ..explore import analysis_frame, ODD_SCALE
+    if exclude is None:
+        exclude = ODD_SCALE
     if d is None:
         d = analysis_frame()
     v = d[d.valid & d.age.notna() & ~d.survey.isin(exclude)].copy()

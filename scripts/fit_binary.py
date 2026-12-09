@@ -80,6 +80,11 @@ def main():
     thin = max(1, (a.draws * a.chains) // 1000)
     post = pds[keep].isel(draw=slice(None, None, thin)).astype("float32")
     post.to_netcdf(out / f"{name}.nc", engine="h5netcdf")
+    # Diagnosis file: every scalar parameter, unthinned, with the divergence flag per draw (a few hundred KB)
+    sc = pds[[v for v in pds.data_vars if set(pds[v].dims) == {"chain", "draw"}]].astype("float32")
+    ssd = idata.sample_stats.to_dataset() if hasattr(idata.sample_stats, "to_dataset") else idata.sample_stats
+    sc["diverging"] = ssd["diverging"]
+    sc.to_netcdf(out / f"{name}_scalars.nc", engine="h5netcdf")
     print(json.dumps({k: diag[k] for k in ("name", "seconds", "divergences", "max_rhat_key", "min_ess_bulk_key", "max_rhat_eta", "min_ess_bulk_eta")}))
 
 

@@ -1,15 +1,17 @@
-# rsync exclude patterns for HomophobiaWVS -> Unity (push). Adapted from CultureWar 408bb44 unity_rsync.exclude.
-# No microdata leaves this machine (IVS Conditions of Use): of data/, only the aggregated cells go.
-.git/
-.venv/
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-notebooks/*.ipynb
-figures/
-blog/
-data/*
-!data/cells_binary.parquet
-!data/cells_ordinal.parquet
-# job output folders on Unity: never deleted by a push (data/* above covers data/models)
-logs/
+# rsync filter rules for HomophobiaWVS -> Unity (push); first match wins, "+ " includes.
+# Adapted from CultureWar 408bb44 unity_rsync.exclude. No microdata leaves this machine (IVS Conditions
+# of Use): of data/, only the aggregated cells the fits read go, and the sandbox is chmod 700.
++ data/cells_binary.parquet
++ data/cells_ordinal.parquet
+- data/*
+- .git/
+- .venv/
+- __pycache__/
+- *.py[cod]
+- .ipynb_checkpoints/
+- notebooks/*.ipynb
+- figures/
+- blog/
+# job output folders on Unity: a push never deletes them (data/* above covers data/models)
+- logs/
+- UNITY_SYNC_STAMP
