@@ -1,0 +1,4 @@
+# S2 diagnosis, round 3: global trend T in CultureWar's eigenbasis (same prior, other coordinates).
+--variant M1 --data S2 --t-param eigen --tune 4000 --tag armK_Teig_t4000
+--variant M1 --data S2 --t-param eigen --tune 16000 --tag armL_Teig_t16000
+--variant APC --data S2 --t-param eigen --tune 4000 --tag armM_Teig_t4000

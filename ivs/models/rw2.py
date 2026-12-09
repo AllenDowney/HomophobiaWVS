@@ -66,3 +66,30 @@ def rw2_centered(name, n, sigma, *, slope_scale=0.2, remove_linear_trend=False, 
     rw1 = v0 + pt.concatenate([pt.zeros(1), pt.cumsum(delta)])
     f = pt.concatenate([pt.zeros(1), pt.cumsum(rw1)])
     return pm.Deterministic(name, _center(f, n, remove_linear_trend), dims=dims)
+
+
+def rw2_trend_basis(n):
+    """Eigenbasis of the mean-centered RW2 prior with the linear ramp split out.
+    Copied unchanged from CultureWar 408bb44 notebooks/model_blocks/rw2.py (Task 178)."""
+    L = np.zeros((n, n - 2))
+    for k in range(2, n):
+        L[k, : k - 1] = np.arange(k - 1, 0, -1)
+    P = np.eye(n) - 1 / n
+    lam, U = np.linalg.eigh(P @ L @ L.T @ P)
+    keep = lam > 1e-9 * lam.max()
+    M = U[:, keep] * np.sqrt(lam[keep])
+    r = P @ np.arange(n, dtype=float)
+    a = M.T @ r / (r @ r)
+    M_perp = M - np.outer(r, a)
+    return M_perp, r, a
+
+
+def rw2_eigen_trend(name, n, sigma, *, slope_scale=0.2, dims=None):
+    """Same prior as rw2_double_cumsum(use_init_priors=True, non_centered=True), other coordinates.
+    Copied unchanged from CultureWar 408bb44 (rw2_eigen_trend)."""
+    M_perp, r, a = rw2_trend_basis(n)
+    w = pm.Normal(f"{name}_w", 0.0, 1.0, shape=n - 2)
+    beta = pm.Flat(f"{name}_trend")
+    v0 = pm.Deterministic(f"{name}_slope_init", beta - sigma * pt.dot(a, w))
+    pm.Potential(f"{name}_slope_init_prior", pm.logp(pm.Normal.dist(0.0, slope_scale), v0))
+    return pm.Deterministic(name, sigma * pt.dot(M_perp, w) + beta * r, dims=dims)
