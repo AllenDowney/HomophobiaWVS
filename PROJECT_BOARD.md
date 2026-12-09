@@ -8,7 +8,7 @@ Numbered tasks; add new ones at the end.
 
 ### Task 2 — Reproduce Our World in Data's indicator
 
-`TODO`. OWID's "share who think homosexuality is never or rarely justified" exactly as its code computes it, then one choice varied at a time (plan, Step 3).
+`IN PROGRESS`. OWID's "share who think homosexuality is never or rarely justified" exactly as its code computes it, then one choice varied at a time (plan, Step 3). Spec, reviewed: [planning/owid_reproduction.md](planning/owid_reproduction.md) (owid/etl 59cc3b8). Waiting for pdt-wvs and pdt-evs.
 
 ### Task 3 — Coverage
 
