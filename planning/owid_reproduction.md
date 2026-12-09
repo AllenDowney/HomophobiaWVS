@@ -70,11 +70,11 @@ All of this comes from `ivs_create_file.do` unless a step says otherwise. Line n
 
 | | OWID | This project |
 |---|---|---|
-| WVS Trend File | cited as "Version 4.0.0, doi:10.14281/18241.27", `date_published` 2024-06-30, accessed 2025-06-27 (csv.dvc) | `Trends_VS_1981_2022_stata_v4_1` (pdt-wvs) |
+| WVS Trend File | cited as "Version 4.0.0, doi:10.14281/18241.27", `date_published` 2024-06-30, accessed 2025-06-27 (csv.dvc) | `Trends_VS_1981_2022_stata_v4_1.dta`, whose own `version` column says "4-0-0 (2026-02-14)" with the same DOI (pdt-wvs 6c61c14) |
 | EVS Trend File | ZA7503 v3.0.0, doi:10.4232/1.14021 | the same (pdt-evs) |
 | Merge syntax | not recorded | v4.1, 2024/09/23 |
 
-**The known gap may not be one.** The merge syntax describes `Trends_VS_1981_2022_stata_v4_1.dta` as "Version: v4.0.0 (2024-06-24)" (m.do:16). OWID's `date_published` (2024-06-30) is the date the plan gives for v4.1, and OWID accessed the data in June 2025. So OWID most likely used the same file under the name "v4.0.0". That is an inference: pdt-wvs's records will give the file's own version and date.
+**The known gap is smaller than the plan says.** The file named v4_1 is v4.0.0 as re-issued on 2026-02-14: its own `version` column says "4-0-0 (2026-02-14)" and its DOI is v4.0.0's (pdt-wvs USING.md). The merge syntax calls it "Version: v4.0.0 (2024-06-24)" (m.do:16). OWID used v4.0.0 as offered in June 2025. No release notes say what, if anything, changed in the re-issue.
 
 The reproduction treats this as an open question. Uniform agreement would support "same file". Differences confined to a few surveys would point to a real version difference, to be checked against the WVS release notes.
 
@@ -82,9 +82,18 @@ The reproduction treats this as an open question. Uniform agreement would suppor
 
 Step 1 of the plan records the exact variable names and codes in pdt-wvs and pdt-evs. The steps here follow the merge syntax and OWID, and will be adjusted to what `USING.md` says.
 
-1. **Load each file.** Each load uses `pdt.load` with the toolkit pinned to its tag and the version recorded. Missing codes must stay distinct; see the last section.
-   - `load("~/pdt-wvs", ["S001", "S002VS", "S003", "S017", "F118"], ...)`, adding S002EVS if the WVS file has it;
-   - `load("~/pdt-evs", ["S001", "S002EVS", "S003", "S017", "F118"], ...)`.
+1. **Load each file.** Each load uses `pdt.load` with the toolkit pinned to its tag and the version recorded. Every missing type is mapped back to the publisher's code, so the -1 to -5 codes stay distinct and a null left over is a true blank (Stata's `.`). `load` recodes a code only when all of its types are mapped. pdt-wvs types -2 as both no_answer and refused, and -5 as both not_available and other (main, from orange, 2026-12-09), so all of them are listed:
+
+   ```python
+   MISSING = {"dk": -1, "no_answer": -2, "refused": -2, "inap": -3,
+              "not_asked": -4, "not_available": -5, "other": -5}
+   wvs = load("~/pdt-wvs", ["S001", "S003", "S017", "S025", "F118"], missing=MISSING)   # S002VS comes with every frame
+   evs = load("~/pdt-evs", ["S001", "S002EVS", "S003", "S017", "S025", "F118"], missing=MISSING)
+   ```
+
+   pdt-evs's types are checked against this map when it's built; any type missing from the map becomes null and is caught by the next assertion. Assert that every missing type in each record is in `MISSING`.
+
+   The WVS file has no S002EVS, which OWID's mapping doesn't need for WVS respondents.
 2. **Build the IVS.** Stack the two frames as the merge syntax does, EVS first, then WVS. Apply section (3.4)'s recode to every variable used: -1 → DK, -2 → no answer, -3 → not applicable, -4 → not asked, -5 → other missing.
 
    Record the merge syntax's version, and the build's row counts by S001 against each file's. Assert three things:
@@ -122,16 +131,20 @@ The merge itself is simple: an append, then a recode of the missing codes. What 
 
 | Need | Why | Check when the repos exist |
 |---|---|---|
-| Don't know, no answer, not applicable, not asked and other missing **stay distinct** in F118 | OWID keeps DK and no answer in the denominator and drops the other three | Does `load` turn missing codes into NA? If so, is there a way to keep the publisher's codes (-1 to -5), or the kind of each missing value? |
-| System missing stays distinguishable from the coded missing values | OWID counts `.` in the denominator | Does any F118 come back blank with no code? |
-| S002VS, S002EVS and S001 for every respondent | The year mapping and the stacking | Does pdt-evs have its `s002vs`? Does pdt-wvs have S002EVS? |
-| S003 with its labels | Country identity across the two files, and the entity table | Do the two repos use the same codes for the same country, including Germany, Great Britain, Northern Ireland, Kosovo and Serbia? |
-| S017 as published, zeros included | The weight | Are zero weights kept? |
+| Don't know, no answer, not applicable, not asked and other missing **stay distinct** in F118 | OWID keeps DK and no answer in the denominator and drops the other three | **pdt-wvs: yes**, with `missing=` mapping every type (step 1). pdt-evs: to check. |
+| System missing stays distinguishable from the coded missing values | OWID counts `.` in the denominator | With every type mapped, a null is a true blank. Count them in each file. |
+| S002VS, S002EVS and S001 for every respondent | The year mapping and the stacking | **pdt-wvs:** S002VS in every frame; no S002EVS (not needed). pdt-evs: does it have S002EVS, and its `s002vs`? |
+| S003 with its labels | Country identity across the two files, and the entity table | **Same codes in both** (main, 2026-12-09): Germany 276, Northern Ireland 909, Serbia 688, Great Britain 826, though labeled "United Kingdom" in WVS and "Great Britain" in EVS. Kosovo (915) is EVS-only. The entity table keys on the code. |
+| S017 as published, zeros included | The weight | **pdt-wvs:** S017 has no zeros. (S019 has zeros in GB and NI 2022; not used.) pdt-evs: to check. |
 | S025, the survey id | Counting the surveys pooled in a cell | Is S025 in both repos? |
 | The same name for F118 in both repos, or a documented link | The stacking | Do the names match across the two repos? |
 | Each file's version in the load report | Recording the build | Does the report give the version? |
 
 Problems with pdt-wvs or pdt-evs go to `planning/issues.md`.
+
+**Known in pdt-wvs:**
+- F118 is "not asked" (all -4) in 15 of its 306 surveys, which give no cell, as in OWID.
+- Colombia has two wave-3 surveys (1997 and 1998). OWID pools them as the 1998 cell.
 
 ## Review
 
