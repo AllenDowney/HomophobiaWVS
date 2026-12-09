@@ -1,0 +1,6 @@
+# S2 diagnosis, round 2: sigma_T ~ Exponential(mean 0.01) (prior predictive), only named variables stored.
+--variant M1 --data S2 --noncentered-t --tune 4000 --tag armF_Tnc_sT01_t4000
+--variant M1 --data S2 --noncentered-t --tune 16000 --tag armG_Tnc_sT01_t16000
+--variant M1 --data S2 --tune 4000 --tag armH_Tc_sT01_t4000
+--variant APC --data S2 --noncentered-t --tune 4000 --tag armI_Tnc_sT01_t4000
+--variant APC --data S2 --noncentered-t --tune 16000 --tag armJ_Tnc_sT01_t16000

@@ -43,7 +43,9 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         # centered: each country's level is well informed by its data (synthetic check: non-centered mixed slowly)
         alpha = pm.Normal("alpha", a0, s_a, shape=n_countries)
         # period: global trend + country deviations (model_plan.md section 3)
-        s_T = pm.Exponential("sigma_T", 1 / 0.05)
+        # Prior predictive (model_plan.md step 0, 2026-12-09): with mean 0.05, 90% of prior draws let the global
+        # trend depart from a straight line by up to 3.2 logits over 1981-2023; mean 0.01 gives 0.65 (about 15 points).
+        s_T = pm.Exponential("sigma_T", 1 / 0.01)
         T = rw2_centered("T", NT, s_T, slope_scale=0.1) if t_centered else rw2_nc_slope("T", NT, s_T, slope_scale=0.1)
         mu_dev = pm.Normal("mu_dev", np.log(0.02), 0.5)
         tau_dev = pm.Exponential("tau_dev", 1 / 0.5)
@@ -93,7 +95,7 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         s_h = pm.Exponential("sigma_h", 1 / 0.5)
         # u_c only where both programs surveyed the country; elsewhere it can't be told from alpha_c
         both = c.groupby("ci").program.nunique().reindex(range(n_countries)).fillna(1).values > 1
-        u = s_h * pm.Normal("u_z", 0, 1, shape=n_countries) * both.astype(float)
+        u = pm.Deterministic("u", s_h * pm.Normal("u_z", 0, 1, shape=n_countries) * both.astype(float))
         house = h + u[ci]
         if house_region:
             house = house + pm.Normal("h_post_communist", 0.0, 0.5) * c.post_communist.values
@@ -104,6 +106,35 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         # not into the country trend (synthetic check S5 failed with normal shocks)
         s_surv = pm.Exponential("sigma_surv", 1 / 0.2)
         eps = pm.Deterministic("eps", s_surv * pm.StudentT("eps_z", nu=4, mu=0, sigma=1, shape=n_surveys))
-        eta = pm.Deterministic("eta", eta + eps[si])
+        eta = eta + eps[si]                       # not stored (memory); rebuilt by eta_from()
         pm.Potential("lik", pt.sum(y * -pt.softplus(-eta) + (n - y) * -pt.softplus(eta)))
     return m
+
+
+STORE = ["alpha", "alpha0", "sigma_alpha", "T", "sigma_T", "D", "sigma_dev", "mu_dev", "tau_dev", "g", "g0", "sigma_g",
+         "A_curv", "B_curv", "sigma_B", "k", "k0", "sigma_k", "C", "sigma_C", "K", "sigma_K", "h", "sigma_h", "u",
+         "h_post_communist", "m_selfadm", "m_code_change", "eps", "sigma_surv"]
+
+
+def eta_from(post, c, long_series=None):
+    """Rebuild the cell-level linear predictor (draws, cells) from stored draws (dims: draws first)."""
+    st = lambda v: post[v].stack(s=("chain", "draw")).transpose("s", ...).values
+    ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
+    eta = st("alpha")[:, ci] + st("T")[:, ti] + st("D")[:, ci, ti]
+    if "g" in post and "A_curv" in post:
+        eta = eta + st("g")[:, ci] * c.zage.values + st("A_curv")[:, band] + st("B_curv")[:, ci, band]
+    if "k" in post:
+        eta = eta + st("k")[:, ci] * ((c.cohort.values - 1950) / 10)
+    if "C" in post:
+        eta = eta + st("C")[:, bi]
+    if "K" in post and long_series is not None:
+        li = np.full(int(ci.max()) + 1, -1); li[np.asarray(long_series)] = np.arange(len(long_series))
+        lc = li[ci]; has = lc >= 0
+        eta[:, has] = eta[:, has] + st("K")[:, lc[has], bi[has]]
+    house = st("h")[:, None] + st("u")[:, ci]
+    if "h_post_communist" in post:
+        house = house + st("h_post_communist")[:, None] * c.post_communist.values
+    eta = eta + house * c.evs.values + st("m_selfadm")[:, None] * c.selfadm.values
+    if "m_code_change" in post:
+        eta = eta + st("m_code_change")[:, None] * c.mode_change.values
+    return eta + st("eps")[:, si]

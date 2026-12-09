@@ -48,8 +48,9 @@ def true_period(cells, truth, years):
     return ps[:, None] * u[None, :] + pc[:, None] * u[None, :] ** 2 + k[:, None] * (years[None, :] - 1950) / 10
 
 
-def cell_check(post, cells):
-    eta = draws(post, "eta")
+def cell_check(post, cells, long_series=None):
+    from ivs.models.binary import eta_from
+    eta = eta_from(post, cells, long_series)
     lo, hi = np.percentile(eta, [5, 95], axis=0)
     return {"eta_rmse": float(np.sqrt(np.mean((eta.mean(0) - cells.eta_true.values) ** 2))),
             "eta_cover90": float(np.mean((cells.eta_true.values >= lo) & (cells.eta_true.values <= hi)))}
@@ -85,12 +86,12 @@ def sweep_check(P, g, C, cells, truth, f):
 
 def main():
     res = {}
-    names = sorted(p.stem for p in M.glob("*_S*_s0.nc"))
+    names = sorted(p.stem for p in M.glob(sys.argv[1] if len(sys.argv) > 1 else "*_S*_s0_*.nc") if not p.stem.endswith("_scalars"))
     for name in names:
         post, cells, diag = load(name)
         truth = diag["truth"]
         r = {"diag": {k: diag[k] for k in ("seconds", "divergences", "max_rhat_key", "min_ess_bulk_key", "max_rhat_eta", "min_ess_bulk_eta")}}
-        r.update(cell_check(post, cells))
+        r.update(cell_check(post, cells, diag.get("long_series_idx")))
         P, g, C = ident(post, cells)
         r.update(trend_check(P, cells, truth))
         if truth.get("aging_frac") is not None and diag["data"] in ("S1", "S2", "S7"):
@@ -124,7 +125,8 @@ def main():
             fit = P[:, ci, :].mean(0); i = np.array(nb) - YEAR0
             r["S5"]["neighbour_trend_err"] = float(np.max(np.abs((fit[i] - fit[i[0]]) - (tp[ci, i] - tp[ci, i[0]]))))
         if diag["data"] == "S8":
-            eta = draws(post, "eta").mean(0)
+            from ivs.models.binary import eta_from
+            eta = eta_from(post, cells, diag.get("long_series_idx")).mean(0)
             obs = np.log(np.clip(cells.y / cells.n, 1e-3, 1 - 1e-3) / np.clip(1 - cells.y / cells.n, 1e-3, 1))
             x = (cells.zage * (cells.year - 2000) / 20).values; w = cells.n.values
             res_ = obs - eta

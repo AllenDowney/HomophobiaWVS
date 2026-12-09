@@ -58,7 +58,9 @@ def main():
     name = (f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + f"_t{a.tune}"
             + (f"_ss{a.sampler_seed}" if a.sampler_seed is not None else "") + (f"_{a.tag}" if a.tag else ""))
     t0 = time.time()
-    cm = nutpie.compile_pymc_model(m, backend="numba")
+    from ivs.models.binary import STORE
+    store = [v for v in STORE if v in m.named_vars]
+    cm = nutpie.compile_pymc_model(m, backend="numba", var_names=store)   # store only these (memory)
     idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=(a.seed + 7 if a.sampler_seed is None else a.sampler_seed), progress_bar=False,
                           target_accept=0.95, save_warmup=False)   # warmup draws kept in memory OOM-killed tune 16000 under 6G
     secs = time.time() - t0
@@ -66,11 +68,12 @@ def main():
     c.to_parquet(out / f"{name}_cells.parquet")
     names = [k for k in KEY if k in idata.posterior]
     summ = az.summary(idata, var_names=names)
-    big = az.summary(idata, var_names=["eta", "T", "D"], filter_vars="like")
+    big = az.summary(idata, var_names=[v for v in ("T", "D", "g", "k", "C") if v in store])
     diag = {"name": name, "variant": a.variant, "data": a.data, "seed": a.seed, "draws": a.draws, "tune": a.tune,
             "chains": a.chains, "seconds": round(secs), "divergences": int(idata.sample_stats.diverging.sum()),
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
-            "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),
+            "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),   # over T, D, g, k, C
+            "long_series_idx": None if long_series is None else [int(x) for x in long_series],
             "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_centered": not a.noncentered_t,
             "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
