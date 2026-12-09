@@ -13,3 +13,7 @@ Numbered tasks; add new ones at the end.
 ### Task 3 — Coverage
 
 `DONE (2026-12-09)`. [planning/coverage.md](planning/coverage.md): 449 surveys ask F118 in 116 countries; 55 countries pass the reviewed rule ([planning/country_rule.md](planning/country_rule.md)), 33 of them European; duplicate rule in [planning/duplicate_rule.md](planning/duplicate_rule.md). The country × survey table and figures, the duplicate rule, and the country selection (plan, Step 2).
+
+### Task 4 — Exploratory analysis and descriptive accounting
+
+`IN PROGRESS`. Plan Steps 4 and 5 for the 55 countries. Outcome decided and reviewed: [planning/outcome_choice.md](planning/outcome_choice.md). Findings for review: [planning/exploratory_findings.md](planning/exploratory_findings.md). Within cohorts 62% of change, replacement 38%: steady toward acceptance. Chosen stories: United States, Spain, Japan, Poland, Russia, Peru.
