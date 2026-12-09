@@ -25,3 +25,20 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Came back:** a WVS survey and an EVS survey of the same country and year share S025 (its code is country and year, e.g. 7521999), so counting S025 undercounted them (32 cells against 36 that combine both files).
 - **Expected:** each USING.md (or a caution) to say that S025 identifies a survey only within its file; across the two, a survey is (S001, S025).
 - **Workaround:** `ivs/owid.py` counts surveys as (S001, S025).
+
+## 4. pdt-wvs: four surveys use only some of F118's ten codes (2026-12-09, open)
+
+- **Asked:** F118's distribution per survey (`notebooks/ordinal_view.ipynb`, pdt-wvs 9b1d150).
+- **Came back:** four WVS surveys use only some of the codes 1–10, with whole categories empty between used ones:
+
+  | Survey | Codes used (share of valid answers) |
+  |---|---|
+  | Korea 1990 (S025 4101990) | 1 (89.9%), 6 (8.8%), 10 (1.3%) only |
+  | India 2006 (3562006) | 1, 4, 6, 8, 10 |
+  | Venezuela 2021 (8622021) | 1, 3, 5, 8, 10 |
+  | India 2001 (3562001) | mostly 1, 3, 5, 7, 10; 2, 6 and 9 under 1% |
+
+- **Expected:** answers spread over the 1–10 card, or a note that these surveys asked a shorter scale and how it was mapped to 1–10.
+- **Why it matters:** every threshold depends on the mapping. In Korea 1990, "1–4" is only "1", and "5–6" is only "6".
+- **Evidence to look for:** the national questionnaires of these surveys in the WVS documentation.
+- **Workaround:** none yet. The surveys are flagged in the ordinal view and coverage, and left in the OWID baseline because OWID uses them.
