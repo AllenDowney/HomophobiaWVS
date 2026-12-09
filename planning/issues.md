@@ -42,3 +42,11 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Why it matters:** every threshold depends on the mapping. In Korea 1990, "1–4" is only "1", and "5–6" is only "6".
 - **Evidence to look for:** the national questionnaires of these surveys in the WVS documentation.
 - **Workaround:** none yet. The surveys are flagged in the ordinal view and coverage, and left in the OWID baseline because OWID uses them.
+
+## 5. pdt-wvs: three early surveys have no age or year of birth (2026-12-09, open)
+
+- **Asked:** X003 (age) and X002 (year of birth), every WVS survey (pdt-wvs 9b1d150).
+- **Came back:** WVS Finland 1981 (S025 2461981), Hungary 1982 (3481982) and South Korea 1982 (4101982) have no valid age or year of birth for any respondent.
+- **Expected:** ages, or a note in pdt-wvs that the trend file has none for these surveys and why.
+- **Why it matters:** these surveys can't enter age or cohort analyses, so the country rule doesn't count them ([country_rule.md](country_rule.md)).
+- **Workaround:** none needed; they count for trends at the country level only.
