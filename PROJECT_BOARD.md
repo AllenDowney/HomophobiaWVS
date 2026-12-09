@@ -17,3 +17,7 @@ Numbered tasks; add new ones at the end.
 ### Task 4 — Exploratory analysis and descriptive accounting
 
 `IN PROGRESS`. Plan Steps 4 and 5 for the 55 countries. Outcome decided and reviewed: [planning/outcome_choice.md](planning/outcome_choice.md). Findings for review: [planning/exploratory_findings.md](planning/exploratory_findings.md). Reviewed and revised: within cohorts 56% of change (61% in pairs without a mode or design change), replacement 44%. Phase 2 waits for Allen. Chosen stories: United States, Spain, Japan, Poland, Russia, Peru.
+
+### Task 5 — Phase 2 modeling plan
+
+`IN PROGRESS`. [planning/model_plan.md](planning/model_plan.md), reviewed: age × period (M1) and cohort × period (M2) as the two ends; the cohort/period split as a sweep over the assumed life-course slope; binary baseline, then ordinal with a shared-scale test; synthetic checks S1–S9 on the real grid first. Waiting for Allen's approval (four decisions, §7); nothing fitted.

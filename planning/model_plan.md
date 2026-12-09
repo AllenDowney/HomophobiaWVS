@@ -1,251 +1,300 @@
 # Phase 2: the modeling plan
 
-Written 2026-12-09 by Claude (blue), for Allen's approval before any model is fitted. It builds on:
+Written 2026-12-09 by Claude (blue), for Allen's approval before any model is fitted. Revised after a cold review (triage in §8). It builds on:
 - the plan's Phase 2 section (PublicDataToolkit `planning/wvs_homosexuality.md`);
 - phase 1's findings ([exploratory_findings.md](exploratory_findings.md), [ordinal_view.md](ordinal_view.md), [duplicate_rule.md](duplicate_rule.md), [outcome_choice.md](outcome_choice.md), [country_rule.md](country_rule.md));
 - CultureWar's model plans (read only, CultureWar 408bb44): `time_model_plan.md`, `cohort_model_plan.md`, `model10_plan.md`, `model11_plan.md` and `ordinal_model_plan.md`.
 
-## 1. What the models are for
+## 1. What the models are for, and what they can't do
 
 Phase 1 established, descriptively:
 - **Decline.** The share saying homosexuality is never or rarely justified fell in 48 of 55 countries.
-- **Age.** Within countries the age gradient is roughly stable over time, and at a fixed age the old change about as fast as the young.
+- **Age.** Within countries the age gradient is roughly stable over time. At a fixed age, the old change about as fast as the young.
 - **Within cohorts.** Somewhat over half of the change between consecutive surveys happens within cohorts: 56% overall, and 61% in pairs without a design change.
 - **House effect.** EVS reads a median 4 points less accepting than WVS in the same country.
 - **Reversals.** Cohorts becoming less accepting cluster in post-communist countries and often coincide with design changes.
 
-**What the accounting can't say** is how much of the within-cohort change is aging and how much is period. Nor can it say how much of the age gradient is life course and how much is cohort.
+**The identification problem.** Age, period and cohort are linearly dependent: cohort = year − age. Smoothness priors (RW2) penalize curvature, not straight lines. So the *linear* parts of age, period and cohort are fixed only by assumption. Any APC model with an unconstrained linear term gives assumption-driven answers for them (Bell & Jones). The *curvatures* (bends, accelerations, departures of particular cohorts or periods) are identified, if the data are rich enough.
 
-**The models' job:**
-1. **Smooth the noise,** with honest intervals, and give every published quantity one posterior.
-2. **Put the alternative readings side by side.** Each makes its identifying assumption explicit, and the posts report what all of them agree on.
-
-**The central constraint.** Age, period and cohort are linearly dependent: cohort = year − age. Smoothness priors (RW2) penalize curvature, not straight lines. So the linear parts of age, period and cohort trends are identified only by assumption, never by the data. CultureWar's experience shows both sides of this:
+CultureWar's experience shows both sides:
 - **Retired:** its period-cohort ordinal model had no age term, so a life-cycle effect was split arbitrarily between period and cohort. It also recovered only about a quarter of a change confined to the newest cohorts (`ordinal_model_plan.md` §3.3).
 - **Kept:** the age-band model, because it fit better and its synthetic check passed.
 
-So this plan puts identification first. Phase 1's stable within-country age gradient is exactly the pattern a cross-section can't attribute. It fits equally well as a fixed life-course profile, or as steady cohort spacing plus period change.
+**So the models have three jobs:**
+1. **Smooth the noise,** and give every descriptive quantity one posterior with an honest interval.
+2. **Map the unidentified direction.** Report the cohort/period split as a function of one stated assumption, the linear life-course slope, over a bounded range, instead of as one number. That is a Bayesian version of the bounding approach (Fosse & Winship).
+3. **Test what can be tested:** curvatures, the newest cohorts (only if the synthetic check passes), the house effect, and whether countries use the scale alike.
+
+**The model-invariant core.** Every model in §4 fits the same cell means: survey × age band. So the fitted surface, and descriptive contrasts of it, are the same across models up to fit. These contrasts are the share at a fixed age across years, the age gradient within a survey, and country trends. What changes between models is only what that surface is *called*. "Change at a fixed age" is a description, not a period effect, except under M1's assumption.
 
 ## 2. Data for every model
 
 **Cells.**
 - **Binary models:** country c × survey s × ten-year age band a (18–29, 30–39, …, 70–79; 80+ merged into 70–79).
 - **Ordinal models:** the same cells × category k (1–10).
-- **Cohort-indexed models:** the same cells, also indexed by birth year.
+- **Cohort-indexed terms:** the cohort of a respondent is S020 − age. In each cell, the cohort term is evaluated at its weighted mean birth year. Respondents aged 15–17 (a few surveys) join 18–29.
+- **Cohorts seen in one survey only:** they inform C only through smoothness, and step 1 shows how much.
 
 Counts are allocated from S017 with Kish's effective n per cell (CultureWar's `weighted_mean` / `_allocate_proportional_counts`). About 320 surveys × 7 bands gives about 2,200 binary cells.
 
 **Surveys:**
 - **Fieldwork year:** S020, on a complete yearly grid from 1981 to 2023. Years with no survey get no likelihood term, so the RW2 interpolates (`time_model_plan.md`, "Grid").
-- **Program and mode:** each survey's program (WVS or EVS), and a self-administered indicator (20% or more by web or mail).
+- **Program and mode:** each survey's program (WVS or EVS); a self-administered indicator (20% or more by web or mail); and a mode-code-change flag (the recorded mode differs from the country's previous survey in that program).
 
 **Exclusions and flags.**
 
 | Survey | Treatment |
 |---|---|
-| Korea 1990, India 2001 and 2006, Venezuela 2021 (scale not 1–10; [issue 4](issues.md)) | Excluded from every fit. A sensitivity fit includes them in the binary model only |
+| Korea 1990, India 2001 and 2006, Venezuela 2021 (scale not 1–10; [issue 4](issues.md)) | Excluded from every fit; a binary sensitivity fit includes them |
 | Sweden 1996 (reverse-coded) | Corrected (`ivs/build.py`) and used |
-| Hungary EVS 1999 (battery less accepting, cause unknown; [issue 6](issues.md)) | Kept; its survey shock (below) should absorb it. A sensitivity fit drops it. Its posterior shock is reported |
-| India, all surveys (wording: "physical relations between people of the same sex") | Kept in a country-specific level; a sensitivity fit drops India |
+| Hungary EVS 1999 (battery less accepting, cause unknown; [issue 6](issues.md)) | Kept; its survey shock is reported; a sensitivity fit drops it |
+| India, all surveys (different wording) | Kept; a sensitivity fit drops India |
 | EVS cases flagged as duplicates (S036) | Dropped (duplicate rule) |
 
 **Outcome.**
-- **Binary:** 1–4 among those who answered ([outcome_choice.md](outcome_choice.md)). A sensitivity fit counts DK as 5–10.
+- **Binary:** 1–4 among those who answered. A sensitivity fit counts DK as 5–10.
 - **Ordinal:** the ten categories, with DK excluded.
 
 **Weights and design.**
 - **S017** enters only through the Kish counts, within a cell. The files have no strata or PSU, so clustering can't be modeled.
-- **Survey shock.** Every model carries a survey-level overdispersion shock ε_s (below), which absorbs survey-wide departures.
-- **Deflated n.** A sensitivity fit divides every n_eff by 2, an assumed design effect, to show how much the intervals depend on it.
+- **Survey shock.** ε_s absorbs survey-wide departures (§3). It is also a diagnostic: a large posterior σ_surv says the binomial n is too large for the data's real noise.
+- **Sensitivity.** n_eff is divided by 2 and by 3, and coverage in the leave-one-survey-out check (step 5) is reported.
+- **Labeling.** Every interval is labeled "model-based, without clustering".
 
 **Pooling weights for cross-country summaries.**
-- **Primary:** the equal-country average over the 55 countries, "the typical country".
-- **Secondary:** population-weighted, using each country's adult population by year (UN WPP, recorded with its version). It is dominated by China, India and the United States, so it is reported by region as well as overall.
-- **Not used:** S017 is a within-survey weight and isn't used across countries.
+- **Primary:** the equal-country average over the countries *observed in the period*. A summary for a year or decade averages only countries with a survey within ±5 years, so countries whose curve is mostly prior there don't pull it toward the global mean. The same summary over all 55 countries is reported alongside.
+- **Secondary:** population-weighted, using each country's adult population by year (UN WPP, recorded with its version), and by region.
 
 ## 3. Shared building blocks
 
 **RW2.**
-- **Construction:** a double cumulative sum on the yearly grid, centered, with free initial values: f0 ~ N(0, 0.5), with the first step ~ N(0, 0.2). These are model10's defaults (`model10_plan.md`, "Free init").
-- **Innovation scales:** σ ~ Exponential with mean 0.05 logits per year². That is CultureWar's 0.125 per two-year node, rescaled for a yearly grid, and it is checked by prior predictive simulation (step 0).
-- **Gaps.** A 5–10-year gap is interpolated by the RW2 as nearly linear, with variance that grows with the gap. Step 0 checks the implied prior spread of a ten-year change. Step 5's leave-one-survey-out check tests the interpolation against held-out surveys.
+- **Construction:** a double cumulative sum on the yearly grid, centered, with free initial values: f0 ~ N(0, 0.5), with the first step ~ N(0, 0.2) (model10's defaults).
+- **Innovation scales:** σ ~ Exponential with mean 0.05 logits per year². That is CultureWar's 0.125 per two-year node, rescaled, and step 0 checks it.
+- **Gaps.** A 5–10-year gap is interpolated as nearly linear, with variance growing with the gap. For gap years, the prior and posterior are reported side by side, since with weak data the prior dominates.
 
-**Shared trend plus deviations.** The ordinal plan's lesson (§3.1) is to parameterize as shared + deviations, not as independent curves. So a country's curve is a global RW2 plus a country deviation RW2, with the deviation scales partially pooled across countries on the log scale (model11's "log-scale pooling"):
+**Country trends: a shared trend plus deviations.**
 
 ```
-log σ_dev,c ~ N(μ_dev, τ_dev)
+trend_c(t) = T(t) + D_c(t)
+T:      global RW2
+D_c:    country RW2 with scale σ_dev,c,   log σ_dev,c ~ N(μ_dev, τ_dev)   (model11's log-scale pooling)
 ```
 
-**Survey shock.** ε_s ~ N(0, σ_surv), one per survey, shared by all of a survey's age bands and categories. σ_surv ~ Exponential(mean 0.2). This is the term that absorbs a whole survey reading high or low: the Hungary EVS 1999 pattern, a questionnaire or fieldwork difference. Phase 1's DK and mode irregularities are survey-level too.
+With 4–10 surveys per country, D_c is weakly identified and σ_dev,c will mostly reflect the hyperprior. So the sensitivity runs vary μ_dev and τ_dev themselves. For the 15 longest series, the pooled D_c is compared with a per-country linear-plus-RW2 fit.
+
+**Country age profiles.** B_{c,a} ~ N(0, σ_B) around the global profile A_a, sum-to-zero over bands, with σ_B ~ Exponential(mean 0.2).
+
+The **linear life-course slope** β_age is defined as the slope of the weighted regression of the age profile on band midpoints, per decade of age, with weights from each band's share of respondents. The remainder of the age profile is its curvature.
+
+**Cohort terms.**
+- **Global:** C(b), an RW2 over birth year (1900–2005), with its linear component removed (a convention, see §1).
+- **Country deviations K_c(b):** only for countries with at least 6 surveys spanning at least 25 years, about the 20 longest series. Other countries use C alone.
+
+**Survey shock.** ε_s ~ N(0, σ_surv), one per survey, shared by its age bands and categories. σ_surv ~ Exponential(mean 0.2). It handles a survey-wide level shift, not within-survey dependence across age bands, which remains unmodeled.
 
 **Program (house) effect.**
 
 ```
-h_c = h + u_c,    u_c ~ N(0, σ_h),    h ~ N(0, 0.5),    σ_h ~ Exponential(mean 0.3)
+EVS surveys: + h + u_c,    u_c ~ N(0, σ_h),    h ~ N(0, 0.5),    σ_h ~ Exponential(mean 0.5)
 ```
 
-It enters η for EVS surveys only. It is identified within countries both programs survey (32 countries), above all by the 5 same-year overlaps. Countries surveyed by only one program get h_c from the hierarchy, which doesn't touch their own data.
+The scale is widened, because phase 1's per-country estimates ranged from −12 to +27 points. Step 0 checks it.
 
-A variant lets the mean vary by region: post-communist Europe against the rest, where phase 1 saw the largest gaps.
+With flexible country trends, h_c is separated from period mainly by the trends' smoothness. A genuine change between a WVS survey and an EVS survey three years apart can land in h_c, and the reverse. So:
+- **A second estimate from the overlaps alone.** The house effect is also estimated from the close overlaps only: the 5 same-year pairs, plus those a year apart, as a simple meta-analysis of differences. It is reported beside the model's h.
+- **What to expect:** h itself is broadly identified; individual h_c are not, and aren't interpreted.
+- **A regional variant:** post-communist Europe against the rest.
 
-**Mode.** A coefficient for self-administered surveys (15, all since 2009, in low-level countries). The change in the mode code from "face to face" to CAPI or PAPI goes with the wave and its questionnaire. It can't be separated from period, so it is not modeled as mode. Instead, step 5 compares fits with and without the pairs where it happens, as the accounting did.
+**Mode.**
+- **Self-administered coefficient m.** 15 surveys, all since 2009, in low-level countries, so m is confounded with country and with the trend's end. It is expected to be wide and is not read as a mode effect.
+- **The mode-code change** from "face to face" to CAPI or PAPI goes with the wave. It is not in the main models, since it can't be separated from period. A sensitivity fit includes it as a survey-level covariate. The ε_s posteriors of the mode-change surveys are reported.
 
-## 4. The model sequence
+## 4. The models, in order of priority
 
-Every model is fitted twice:
-1. on synthetic data with known truth, on the real grid (step 1);
-2. on the real data.
+Each model is fitted first on synthetic data on the real grid (step 1), then on the real data. All use PyMC with NUTS: 4 chains, 2,000 + 2,000 draws, target_accept 0.95. A model is used only if R-hat ≤ 1.01, the bulk ESS is at least 400 per reported quantity, and divergences are under 0.5% of draws.
 
-All use PyMC with NUTS: 4 chains, 2,000 + 2,000 draws, target_accept 0.95. A model is used only if R-hat ≤ 1.01, the bulk ESS is at least 400 per reported quantity, and divergences are under 0.5% of draws.
+**Priority:**
+1. M1, M2 and the β_age sweep (MA) first.
+2. M4 next.
+3. M5, M1b and the regional and mode variants only if M4 passes its checks.
 
-### M1. Binary, age × period, pooled across countries (the baseline)
+### M1. Binary, age × period (the baseline)
 
 ```
-η_{c,a,s} = α_c + T(t_s) + D_c(t_s) + A_{c,a} + h_c·EVS_s + m·SelfAdmin_s + ε_s
+η_{c,a,s} = α_c + T(t_s) + D_c(t_s) + A_a + B_{c,a} + (h + u_c)·EVS_s + m·SelfAdmin_s + ε_s
 y_{c,a,s} ~ Binomial(n_eff, logit⁻¹(η))
 ```
 
-**Terms:**
-- **α_c:** the country level, ~ N(α, σ_α).
-- **T, D_c:** the global trend and the country deviations (RW2, as above).
-- **A_{c,a}:** a constant age profile per country, sum-to-zero over bands: A_{c,a} = A_a + B_{c,a}, partially pooled.
+**Estimand.** The surface P(1–4 | country, year, age band), and its contrasts:
+- each country-year's share, standardized to a fixed age mix or to the survey's own;
+- the share at a fixed age across years;
+- the age gradient;
+- the house effect.
 
-**Estimand.** P(1–4 | country, year, age band). From it come:
-- each country-year's share, standardized to an age mix (the survey's own, or a fixed standard);
-- fixed-age trajectories;
-- the age gradient.
+**Identifying assumption.** No cohort term. The age profile is a life course every cohort follows, so β_age equals the cross-sectional gradient, and all change at a fixed age is period. This is one end of the unidentified direction.
 
-**Identifying assumption.** No cohort term. The cross-sectional age gradient is read as a life-course profile that every cohort follows. So a person is predicted to become less accepting with age, and all change at a fixed age is period. This is one extreme of the identification problem; M2 is the other.
+**Posterior predictive checks** (they also apply to every later model, aggregated to survey × age band):
+- **Coverage:** observed shares inside the 90% interval per survey and band, aiming for at least 85%.
+- **Residuals by age × year within countries:** a fan means the age profile drifts, which leads to M1b.
+- **Residuals at the overlaps,** against the overlap-only house estimate.
+- **The ε_s posteriors** of flagged, self-administered and mode-change surveys.
+- **σ_surv,** as the overdispersion diagnostic.
+- **Leave-one-survey-out prediction** of interior surveys.
 
-**Interpretation.** It gives country trends, fixed-age change, the age gradient and the house effect. It does not decide whether change is cohort or period. Fixed-age change and within-survey gradients are the same under M1 and M2 (§5), so they are what M1 reports with confidence.
+**M1b** adds a slow drift in each country's age slope (RW2, small scale). It runs only if M1's residuals fan, or S8 (step 1) says M1 would be misled.
 
-**What would expose its failures (posterior predictive checks):**
-- **Coverage:** per survey and age band, the share of observed 1–4 shares inside the 90% interval, aiming for at least 85%.
-- **Residuals by age × year within countries:** a fanning pattern means the age profile drifts, which leads to M1b.
-- **Residuals at the overlaps:** observed EVS − WVS against fitted h_c, at the 5 same-year cells and the 31 other overlaps. A misfit concentrated in post-communist countries leads to the regional variant.
-- **Residuals at self-administered surveys,** and at flagged surveys (the posterior ε_s for Hungary EVS 1999).
-- **Leave-one-survey-out prediction** of interior surveys (step 5), which tests interpolation over gaps.
-
-**M1b** adds a slow drift in each country's age gradient: an RW2 on the slope of age, with a small scale. Phase 1 says the gradient is roughly stable within countries, so M1b should shrink to M1. If it doesn't, an age × period interaction exists, and that matters for M2.
-
-### M2. Binary, cohort × period, pooled (the other extreme)
+### M2. Binary, cohort × period (the other end)
 
 ```
-η_{c,b,s} = α_c + T(t_s) + D_c(t_s) + C(b) + K_c(b) + h_c·EVS_s + m·SelfAdmin_s + ε_s
+η_{c,b,s} = α_c + T(t_s) + D_c(t_s) + C_lin·b + C(b) + K_c(b) + (h + u_c)·EVS_s + m·SelfAdmin_s + ε_s
 ```
 
-**Terms.** C is a global RW2 over birth year (1900–2005) and K_c a country deviation, pooled like D_c. Cells are survey × five-year birth cohort. This is model10's additive structure, pooled across countries as model11 pools across sex.
+There is no age term, so β_age = 0. The cohort term keeps its linear slope C_lin, and the cross-sectional gradient is read entirely as cohort differences. This is model10's additive structure, pooled across countries as model11 pools across sex. The checks are M1's, on the same cells.
 
-**Identifying assumption.** No age effect. The cross-sectional gradient is read entirely as cohort differences, so a cohort's attitude changes only with period.
-
-**Interpretation.** The other extreme. Under M2, replacement is as large as the data allow, and within-cohort change is pure period.
-
-**Posterior predictive checks:** the same as M1, aggregated to survey × age band so the two fits compare cell for cell. A worse fit than M1 is informative only for curvature; linear parts can't decide between them.
-
-### M3. Binary, age × period × cohort with a stated prior on aging (the middle)
+### MA. The age-period-cohort family, swept over β_age
 
 ```
-η = M1's terms + C(b) + K_c(b)
+η = M1's terms + C(b) + K_c(b),   with A_a's linear slope fixed at β_age and C's linear component zero
 ```
 
-The cohort curves are constrained to have zero mean slope: C has no linear component, so the linear trend goes to age and period. The age profile's linear part gets an informative prior: the life-course change in the 1–4 share across adulthood, β_age per decade of age, ~ N(β₀, s).
+Under this convention, fixing β_age fixes the split of the linear trend:
+- **The cohort slope is zero.** Any linear cohort trend is carried by age and period.
+- **The period slope is what remains.** It is identified.
+- **The curvatures of A, T and C** are identified, given the data.
 
-Choosing β₀ and s is a decision for Allen, made before fitting:
-- **Option A (recommended).** β₀ = 0 with s matching a modest life-course effect. This comes from the panel literature on attitude stability in adulthood: attitudes toward homosexuality change little with age itself, net of period. Sources are to be cited in the decision. The tight end of s is the "cohort" reading; the loose end approaches M1.
-- **Option B.** Report only M1 and M2 as bounds and skip M3. This is honest, but it gives no single number.
+**The sweep.** β_age is set at a grid of values from 0 (M2's reading) to the M1 slope (M1's reading), for example five points, and the model is fitted at each.
 
-**Identifying assumption:** exactly the β_age prior. M3's decomposition moves with it, and the plan reports that dependence (step 6).
+**Estimand.** For each value, the within-cohort share of change and the cohort and period curvatures. The product is the curve "within-cohort share as a function of the assumed life-course slope", with intervals. It is bounded by its two ends, and the range's width is reported, since a very wide range says the data can't decide.
 
-**Interpretation.** A best guess conditional on a stated, external assumption, never a finding from these data.
+**External evidence.** Panel studies of attitudes toward homosexuality as people age are cited before fitting, with their estimates, and marked on the sweep as a reading aid, not as a prior that collapses it. Panel work often finds modest liberalization with age and period combined, and old-age effects may differ, so the evidence will likely be a range, not a point.
+
+**Not inferred:** the linear split, which comes only from β_age. Curvatures are reported only where the synthetic check (S3, S9) supports them.
 
 ### M4. Ordinal, age × period, shared cutpoints
 
-M1's linear predictor with a cumulative logit over the ten categories:
+M1's linear predictor, with a cumulative logit over the ten categories:
 
 ```
-P(Y ≤ k) = logit⁻¹(c_k − η),    c_1 < … < c_9 shared by every country and survey
-counts_{c,a,s,·} ~ Multinomial(n_eff, p)
+P(Y ≤ k) = logit⁻¹(c_k − η),    c_1 < … < c_9 shared,    counts ~ Multinomial(n_eff, p)
 ```
 
-There is no intercept, since the cutpoints absorb the level. The cutpoints get an induced-Dirichlet prior on category shares (Betancourt). It samples well when categories are rare, as 2–4 and 6–9 are in many surveys (`ordinal_model_plan.md` §3.1).
+There is no intercept: α_c are country offsets, centered. Cutpoints get the induced-Dirichlet prior (`ordinal_model_plan.md` §3.1).
 
-**Estimand.** The latent position of each country-year-age band on one logit scale. Every threshold's share follows from it: 1–4, exactly 1, 7–10, 10, and 5–6. So the posts can report any of OWID's indicators from one model, with intervals.
+**Estimand.** The latent position on one scale, and every threshold's share (1–4, 1, 7–10, 10, 5–6) from one posterior.
 
-**Identifying assumption.** The age-period assumption of M1, plus one response scale everywhere: a respondent in Japan and one in Nigeria with the same latent position answer 1–10 with the same probabilities. Phase 1 supports this within countries: changes move all nine cumulative logits together in 84% of larger shifts. Across countries it hasn't been tested.
+**Identifying assumption.** M1's, plus one response scale everywhere. Phase 1 supports a shared scale within countries; across countries it is untested.
 
 **Posterior predictive checks:**
-- **Category shares** per survey, especially 1, 5 and 10, the heaps.
-- **The middle.** A location-only model can't produce a shrinking middle with both tails growing.
+- **Category shares** per survey, especially 1, 5 and 10.
 - **The 26 surveys that heap at 6.**
-- **The upper cutpoints moving faster** (phase 1: shift ratio 0.72 between k = 1 and k = 9).
+- **Faster movement at the upper cutpoints** (phase 1's ratio 0.72).
+- **The middle.** If it misfits, the next variant is a spread term (divide c_k − η by σ), as CultureWar needed.
 
-If the middle or the ends misfit, the next variant adds a spread term (heteroskedastic: divide c_k − η by σ), as CultureWar needed for `partyid`.
+The ordinal model is repeated for MA only if M4 or M5 passes and the binary sweep leaves a question an ordinal version could answer.
 
-### M5. Ordinal with country-specific cutpoints: the test of a shared scale
+### M5. Ordinal with country scales: the test of a shared scale
 
-```
-c_{c,k} = c_k + d_{c,k},    d_{c,k} ~ N(0, σ_d), ordered within country
-```
+- **First variant, spread only.** Each country gets a scale σ_c on (c_k − η), log-pooled. Location stays in α_c, so the two don't compete.
+- **Second variant, only if the first misfits.** Country cutpoint deviations d_{c,k}, constrained to sum to zero across k (no location shift), ~ N(0, σ_d), ordered within country.
+- **The program-cutpoint variant:** EVS gets its own spread or cutpoints instead of the location h.
 
-A cheaper variant gives each country a cutpoint location and spread (two parameters) instead of nine.
+**The test, with K-fold cross-validation grouped by survey (10 folds).** Cell-level PSIS-LOO isn't used: the survey shock makes cells within a survey dependent, and country-specific parameters give high Pareto k. Three things are judged:
+- the held-out log score;
+- the posterior of the spread or cutpoint scales;
+- whether the §5 quantities move beyond their intervals.
 
-**The test** decides whether countries use the scale alike:
-- **PSIS-LOO** comparison of M5 against M4, on survey × age-band cells.
-- **The posterior of σ_d.**
-- **Whether the quantities in §5 change.** Do country rankings and trends move beyond their intervals?
+**Outcome.** If M5 is decisively better and the quantities move, cross-country comparisons go through shares, not latent positions. Otherwise M4 is the main ordinal model.
 
-If M5 is decisively better and the quantities move, cross-country comparisons of latent position are reported only within M5's countries, and posts compare countries by shares, not latent positions. If M5 isn't better, M4 is the main ordinal model.
+## 5. What the posts would report
 
-**Program cutpoints.** A variant gives EVS its own cutpoints instead of a location shift h_c, since its show card or the item's place in the battery could change how the scale is used. LOO compares the two.
+All intervals are 90%, labeled "model-based, without clustering", with the model named.
 
-**The age-period-cohort question in ordinal form.** M2 and M3 are repeated with the ordinal likelihood only if M4 or M5 fits, and only if the binary bounds (M1 against M2) leave a question the ordinal version could answer. The binary model is the simpler baseline, and identification doesn't improve with more categories.
-
-## 5. What the posts would report, and from which model
-
-Every interval is 90%, from the posterior, and labeled with the model and its assumption.
-
-| Quantity | Models | Notes |
+| Quantity | Source | Notes |
 |---|---|---|
-| Share 1–4 by country and year (age-standardized to a fixed European/world age mix, and to each survey's own) | M1, M4 | Also exactly 1, 7–10 and 10 from M4 |
-| Typical-country trend, change per decade, overall and by region | M1, M4 | Equal-country weights; population-weighted as a secondary |
-| Fixed-age change: share at 25–34 and at 55–64 by year, and their difference | M1, M2, M4 | The same under M1 and M2 up to fit, so robust to the identification problem; the posts' main descriptive result |
-| Age gradient within surveys, and its drift | M1, M1b | |
-| House effect, EVS − WVS, overall and by region | M1, M4 | |
-| Within-cohort change and replacement between surveys (the Step 5 accounting, computed from fitted cells) | M1, M2, M3 | Reported as a range, M1 to M2, with M3 as a conditional middle. Never as a single number without its assumption |
-| Cohort curves | M2, M3 | Only for cohorts that pass the synthetic check (step 1). The newest cohorts get no claim unless recovery passes |
-| Latent position and shared-scale test | M4, M5 | |
+| Share 1–4 by country and year (and 1, 7–10 and 10 from M4) | M1, M4 | Age-standardized to a fixed mix, and as observed |
+| Typical-country trend, change per decade, overall and by region | M1, M4 | Equal-country over countries observed in the period; all-55 and population-weighted alongside |
+| Share at a fixed age (25–34, 55–64) by year, and the difference | M1, M4 | A description of the fitted surface, the same in every model. Not a period effect except under M1's assumption |
+| Age gradient within surveys | M1 (M1b if needed) | The same in every model |
+| House effect, EVS − WVS | Overlap-only estimate and M1/M4's h | Both shown |
+| Within-cohort share of change | MA sweep | A curve over β_age, with M1 and M2 at its ends; the observed Step 5 accounting (56%, 61%) beside it as the data-only reference. Never one number without its assumption |
+| Cohort curvature (departures of particular cohorts) | MA | Only for cohorts the synthetic check supports; no claim about cohorts born after 1985 unless S3 passes |
+| Latent position and the shared-scale test | M4, M5 | |
 
 ## 6. Steps
 
-0. **Prior predictive checks** for M1, M2 and M4 on the real grid. Do the priors put the ten-year change in a country's share mostly within ±30 points, the age gradient within ±15 points per decade, and the house effect within ±15 points? Adjust the scales, and record what changed.
-1. **Synthetic checks on the real WVS/EVS grid,** before any claim about cohorts. The countries, surveys, ages, Kish n, programs and gaps are real; the truth is known. Scenarios:
+0. **Prior predictive checks** (M1, M2, M4) on the real grid:
+   - Do the priors put a country's ten-year change mostly within ±30 points, the age gradient within ±15 points per decade, and the house effect within ±15 points (allowing per-country values like phase 1's −12 to +27)?
+   - The prior spread of gap-year values.
 
-   | Scenario | Truth | M1, M2, M3 must… |
+   Adjust the scales, and record each change.
+1. **Synthetic checks on the real grid,** before any cohort claim. The countries, surveys, ages, Kish n, programs and gaps are real; the truth is known. Every criterion is stated in advance, along with what failing means.
+
+   | | Truth | Must show |
    |---|---|---|
-   | S1 | Period change and a fixed life-course age profile, no cohort | M1 recovers the trend and fixed-age change (RMSE < 0.1 logits, 90% coverage at least 85%). M2 fits as well and misattributes: this documents the non-identification |
-   | S2 | Cohort replacement (a smooth cohort curve), no period, no age | M2 recovers it. M1 misattributes. The M1–M2 range contains the true within-cohort share |
-   | S3 | S1 plus a departure confined to the newest cohorts (born after 1985: 0.4 logits more accepting) | Recover at least half the departure with the right sign, and cover the truth in at least 50% of post-1985 cohorts. Otherwise no claim about the newest cohorts is made (CultureWar recovered a quarter) |
-   | S4 | S1 plus a house effect (0.3 logits, larger in post-communist countries) plus a mode step | h within its 90% interval; regional difference recovered; the trend not distorted by the overlaps |
-   | S5 | S1 plus one survey shifted 1 logit (a Hungary 1999 analog) | The shift goes into ε_s, not the trend: country trend error < 0.1 logits at the neighbouring surveys |
-   | S6 | M4's scenario with country-specific cutpoints | M5 recovers the cutpoints. LOO prefers M5. M4's quantities show the expected bias |
+   | S1 | Period change and a fixed life-course profile | M1 recovers the trend and the fixed-age contrasts (RMSE < 0.1 logits, 90% coverage at least 85%). The within-cohort share from the MA sweep at the true β_age is within ±10 points of the truth. M2 fits as well |
+   | S2 | Cohort replacement only | The same, with M2 at the true end. The M1–M2 range contains the truth; its width is reported |
+   | S3 | S1 plus a departure in cohorts born after 1985 (0.4 logits more accepting) | At least half recovered with the right sign, and the truth covered in at least 50% of post-1985 cohorts. **If it fails:** cohort curves are shown only to 1985, and no claim is made about later cohorts |
+   | S4 | S1 plus a house effect of 0.3 logits, larger in post-communist countries, plus a mode step | The overlap estimate and the model's h both within their intervals; the regional difference recovered; trends not distorted |
+   | S5 | S1 plus one survey shifted 1 logit (a Hungary 1999 analog) | The shift goes into ε_s; trend error < 0.1 logits at the neighbouring surveys |
+   | S6 | Country-specific scales | M5 recovers them; the grouped CV prefers M5; M4's bias is shown |
+   | S7 | Period change plus a linear cohort trend, offset by a matching age slope: the unidentified direction | The fit doesn't recover the split: the MA sweep's fit is flat across β_age. This confirms the sweep works as designed |
+   | S8 | An age profile that changes over time (an age × period interaction) | M1's residual check detects it, and M1b recovers it. Otherwise M1's fixed-age contrasts are reported as possibly distorted |
+   | S9 | Truth outside the model class: a step change in one cohort range in a few countries only | Reported honestly, as how much of the step each model recovers and where it goes. There is no pass mark; it shows the models' blind spots |
 
-2. **M1 and M1b** on the real data; posterior predictive checks; decide M1 against M1b.
-3. **M2, then M3** under the decided β_age prior. Report the M1–M2 range for the accounting quantities.
-4. **M4, then M5.** Run the shared-scale test, and the program-cutpoint variant.
-5. **Sensitivities, each against the main fit, reporting how much the §5 quantities move.** Variations:
+2. **M1** on the real data; checks; **M2**; **the MA sweep.** These answer the main question.
+3. **M4,** then **M5** if M4 passes. The shared-scale test and the program-cutpoint variant.
+4. **M1b and the regional house variant,** if the checks call for them.
+5. **Sensitivities.** Each reports how much the §5 quantities move:
    - **Data:** DK counted as 5–10; odd-scale surveys included (binary); Hungary EVS 1999 dropped; India dropped.
-   - **Design:** n_eff halved; pairs with a mode-code change compared; regional house effect.
-   - **Priors:** RW2 scales ×0.5 and ×2.
-   - **Interpolation:** leave-one-survey-out for 30 interior surveys, against held-out shares.
-6. **Write-up for Allen:** what holds across M1–M5 and the sensitivities, what depends on the identifying assumption (with the range), and what the posts can say.
+   - **Design:** n_eff halved and divided by 3; the mode-code covariate.
+   - **Priors:** RW2 scales ×0.5 and ×2; μ_dev and τ_dev varied; per-country fits for the 15 longest series.
+   - **Interpolation:** leave-one-survey-out for 30 interior surveys, with coverage.
+6. **Write-up for Allen:**
+   - **Holds everywhere:** the model-invariant surface and its contrasts.
+   - **Depends on β_age:** shown as the sweep.
+   - **What the synthetic checks allow** about cohorts.
+   - **What the posts can say.**
 
-**Compute.** 2,200 binary cells, or 22,000 ordinal cell-categories. That's small enough to run locally under `systemd-run MemoryMax=6G`, as phase 1 did. The synthetic batteries (six scenarios × three models) may go to a cluster if it takes longer than an afternoon.
+**Compute.** 2,200 binary cells, or 22,000 ordinal cell-categories, small enough to run locally under `systemd-run MemoryMax=6G`. The sweep (5 fits) and the synthetic battery (9 scenarios) are the bulk of the runs, and may go to a cluster.
 
-**Code.** CultureWar's RW2 construction, Kish allocation and ordinal module are copied into `ivs/models/` with the source commit recorded, as CLAUDE.md requires. CultureWar isn't changed.
+**Code.** CultureWar's RW2 construction, Kish allocation and ordinal module are copied into `ivs/models/` with the source commit recorded, as CLAUDE.md requires; CultureWar isn't changed.
 
 ## 7. Decisions for Allen before fitting
 
-1. **The β_age prior for M3,** or no M3 (§4, M3). Recommended: Option A, with sources cited.
-2. **The primary pooling weight:** equal-country (recommended), with population-weighted as secondary.
-3. **The posts' main quantities** (§5). Recommended: fixed-age change and threshold shares as the robust core; the cohort/period split always as a range.
-4. **Ordinal or binary as the main model.** Recommended: decide after step 4. Ordinal if M4 or M5 passes its checks, with binary as the simpler baseline.
+1. **The β_age sweep as the product,** with the range from 0 to the M1 slope, and panel evidence cited as a reading aid. Recommended. The alternative is a single prior on β_age, which would put one number in the posts resting on an external assumption.
+2. **The primary pooling weight:** equal-country over observed countries (recommended), with population-weighted as secondary.
+3. **The posts' main quantities.** Recommended: the fitted surface's contrasts (threshold shares, fixed-age change, the age gradient, the house effect) as the robust core, and the cohort/period split only as the sweep.
+4. **Ordinal or binary as the main model.** Recommended: decide after step 3. Ordinal if M4 or M5 passes its checks, with binary as the baseline.
+
+## 8. Review
+
+A cold review by a Sonnet agent, 2026-12-09, given the plan, phase 1's results and CultureWar's plans. It agreed with the framing: smoothness can't identify linear APC terms; report a range with its assumption; the synthetic check comes before any cohort claim; the survey shock, the sensitivities, equal-country weights and a binary baseline.
+
+| # | Finding | Decision |
+|---|---|---|
+| 1a | "Fixed-age change is the same under M1 and M2" is only half right: the fitted surface agrees, but calling it period is M1's reading. | **Accepted.** §1 now names the model-invariant core: the surface and its descriptive contrasts. §5 labels fixed-age change a description. |
+| 1b | M3's zero-cohort-slope plus β_age prior isn't a middle; the posterior along the unidentified direction equals the prior. | **Accepted.** M3 is replaced by the MA sweep over β_age, from 0 to the M1 slope, reported as a curve. |
+| 1c | Add bounding (Fosse & Winship) and Bell & Jones's caution. | **Accepted.** The sweep is the bounding; both are cited in §1, and the posts carry the caution. |
+| 1d | The panel-literature claim is unsourced; aging effects may be real. | **Accepted.** Sources are cited before fitting and marked on the sweep as a reading aid, not used as a prior. |
+| 1e | Define the linear age component. | **Accepted.** §3: the slope of the weighted regression of the profile on band midpoints. |
+| 2a | D_c is weakly identified; σ_dev,c mostly reflects its prior. | **Accepted.** μ_dev and τ_dev are varied, and per-country fits run for the 15 longest series. |
+| 2b | Gap-year intervals are prior-dominated. | **Accepted.** Prior and posterior are reported side by side for gap years. |
+| 2c | The typical-country trend at the ends is extrapolation for unsurveyed countries. | **Accepted.** Summaries average countries observed within ±5 years; the all-55 version runs alongside. |
+| 2d | The pooling scales of B and K, and K for short series. | **Accepted.** σ_B is stated; K_c only for countries with at least 6 surveys spanning 25 years or more. |
+| 3a | h_c is confounded with period through the trends' smoothness; σ_h may be too tight. | **Accepted.** An overlap-only estimate runs beside the model's h. σ_h is widened to mean 0.5 and checked in step 0. h_c isn't interpreted. |
+| 3b | The mode-code change isn't neutral if left in period. | **Accepted.** A sensitivity covariate; the ε_s of mode-change surveys is reported. |
+| 3c | m is confounded with country and the trend's end. | **Accepted.** It is stated and not read as a mode effect. |
+| 4a | n_eff/2 is arbitrary; σ_surv mixes sampling and design. | **Accepted.** σ_surv is a diagnostic; n_eff/3 is added; leave-one-survey-out coverage is reported. |
+| 4b | Within-survey dependence across bands is unmodeled. | **Noted** in §3. |
+| 4c | Prior-dominated countries pull the pooled trend. | **Accepted;** see 2c. |
+| 5a | Country cutpoints in M5 compete with α_c and h. | **Accepted.** Spread-only first; cutpoint deviations sum to zero across k. |
+| 5b | Cell-level PSIS-LOO is unreliable here. | **Accepted.** Ten-fold cross-validation grouped by survey. |
+| 5c | Phase 1's shared-scale evidence is within-country only. | **Agreed;** already stated. |
+| 6a | The synthetic checks miss the central question. | **Accepted.** S7 (the unidentified direction), S8 (an age × period interaction) and S9 (truth outside the model class) are added. S1 and S2 check the within-cohort share. What failing S3 means is stated in advance. |
+| 6b | The range containing the truth isn't enough. | **Accepted.** Its width is reported. |
+| 7a | Show the observed accounting beside the model-based range. | **Accepted** (§5). |
+| 7b, 7c | Define the pooled weights over a partly observed grid; label intervals as excluding clustering. | **Accepted** (§2, §5). |
+| 8a | Too many components and runs. | **Accepted.** Priority order in §4: M1, M2 and the sweep, then M4, then the rest. |
+| 8b | K_c for short series. | **Accepted;** see 2d. |
+| 8c | The cohort grid, ages 15–17 and cohorts seen once. | **Accepted** (§2). |
+| 8d | Take the sweep to Allen as the product. | **Accepted** (§7, decision 1). |
