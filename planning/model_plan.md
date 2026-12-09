@@ -114,7 +114,7 @@ With flexible country trends, h_c is separated from period mainly by the trends'
 Each model is fitted first on synthetic data on the real grid (step 1), then on the real data. All use PyMC with NUTS: 4 chains, 2,000 + 2,000 draws, target_accept 0.95. A model is used only if R-hat ≤ 1.01, the bulk ESS is at least 400 per reported quantity, and divergences are under 0.5% of draws.
 
 **Priority:**
-1. M1, M2 and the β_age sweep (MA) first.
+1. M1, M2, and the APC fit with its sweep over f (MA), first.
 2. M4 next.
 3. M5, M1b and the regional and mode variants only if M4 passes its checks.
 
@@ -151,24 +151,42 @@ y_{c,a,s} ~ Binomial(n_eff, logit⁻¹(η))
 
 There is no age term, so β_age = 0. The cohort term keeps its linear slope C_lin, and the cross-sectional gradient is read entirely as cohort differences. This is model10's additive structure, pooled across countries as model11 pools across sex. The checks are M1's, on the same cells.
 
-### MA. The age-period-cohort family, swept over β_age
+### MA. One age-period-cohort fit, and the sweep over the aging fraction f
+
+*Revised 2026-12-09, accepted by Allen. This replaces the first wording, which said the sweep gives "the within-cohort share of change as a function of β_age". It doesn't. Within-cohort change is change along the cohort diagonals of the fitted surface. That is the same in every model, which is why the descriptive accounting could measure it (56–61%). What the assumption controls is how the long-run change divides between period and cohort.*
+
+**The fit:**
 
 ```
-η = M1's terms + C(b) + K_c(b),   with A_a's linear slope fixed at β_age and C's linear component zero
+η = α_c + T(t) + D_c(t) + g_c·zage + A_curv(band) + B_curv,c(band) + C(b) + K_c(b) + house + mode + ε_s
 ```
 
-Under this convention, fixing β_age fixes the split of the linear trend:
-- **The cohort slope is zero.** Any linear cohort trend is carried by age and period.
-- **The period slope is what remains.** It is identified.
-- **The curvatures of A, T and C** are identified, given the data.
+- **g_c:** each country's linear age slope, the cross-sectional gradient.
+- **Curvatures:** A_curv and B_curv,c are age curvature (no constant or linear part over band ages). C and K_c are cohort curvature, with the linear part removed.
+- **The convention:** the cohort term has no linear part. It fixes the unidentified direction. It is not an assumption about the world.
 
-**The sweep.** β_age is set at a grid of values from 0 (M2's reading) to the M1 slope (M1's reading), for example five points, and the model is fitted at each.
+**The identified pieces:**
+- the cross-sectional gradient g_c;
+- the period path T + D_c, which includes the linear trend the data assign to period plus cohort;
+- the curvatures of age, period and cohort.
 
-**Estimand.** For each value, the within-cohort share of change and the cohort and period curvatures. The product is the curve "within-cohort share as a function of the assumed life-course slope", with intervals. It is bounded by its two ends, and the range's width is reported, since a very wide range says the data can't decide.
+**The sweep.** Let f be the fraction of the cross-sectional gradient that is aging, the life-course slope a_c = f·g_c. Since cohort = year − age, the same fitted surface reads, for each f, as:
 
-**External evidence.** Panel studies of attitudes toward homosexuality as people age are cited before fitting, with their estimates, and marked on the sweep as a reading aid, not as a prior that collapses it. Panel work often finds modest liberalization with age and period combined, and old-age effects may differ, so the evidence will likely be a range, not a point.
+```
+aging slope a_c = f·g_c      cohort slope k_c = −(1 − f)·g_c      period path P_f(t) = T + D_c + (1 − f)·g_c·(t − t̄)/10
+```
 
-**Not inferred:** the linear split, which comes only from β_age. Curvatures are reported only where the synthetic check (S3, S9) supports them.
+For each country, the change in the age-standardized level over its own span (first to last survey; ages 20–75, equal weights) splits exactly into a period part and a cohort part (linear plus curvature). At a fixed age mix, aging contributes nothing to population change. The split is computed for f from 0 to 1, at every posterior draw of the one fit, so the intervals come from that posterior.
+- **f = 0 (no aging):** the cohort part is the replacement in the accounting.
+- **f = 1 (the whole gradient is aging):** the cohort part is only the cohort curvature, near zero.
+
+**Pooling.** Across countries: the equal-country average of per-decade rates, each over the country's own span. Secondary: population-weighted (§2).
+
+**In plain words, the headline:** "If people's views don't change with age, about X% of the decline is generations replacing each other. If the whole age gap is aging, almost none of it is. The rest is everyone changing." The descriptive split, 56–61% of change within cohorts, sits beside it.
+
+**M1 and M2** are restricted fits: M1 has no cohort curvature, and M2 has no age term (a cohort slope plus curvature). They check where the curvature goes, and that the fitted surface is the same.
+
+**External evidence.** Panel studies of how attitudes toward homosexuality change with age are cited before reporting. Their range of f is marked on the curve as a reading aid, not as a prior.
 
 ### M4. Ordinal, age × period, shared cutpoints
 
@@ -208,7 +226,7 @@ The ordinal model is repeated for MA only if M4 or M5 passes and the binary swee
 ## 5. What the posts would report
 
 **Decided by Allen, 2026-12-09.** The posts lead with the cohort/period split, presented as the MA sweep:
-- **The split:** how much of the change is cohort replacement, and how much is change within cohorts, across the range of assumed life-course slopes.
+- **The split:** how much of the decline is a period shift and how much is generational replacement, as a curve over the assumed aging fraction f (revised 2026-12-09; see MA).
 - **Beside it:** the descriptive accounting, about 56–61% within cohorts.
 - **The assumption, stated plainly:** "If people's views don't change with age, X; if the whole age gap is aging, Y."
 
@@ -221,7 +239,7 @@ The surface contrasts are supporting results. All intervals are 90%, labeled "mo
 | Share at a fixed age (25–34, 55–64) by year, and the difference | M1, M4 | A description of the fitted surface, the same in every model. Not a period effect except under M1's assumption |
 | Age gradient within surveys | M1 (M1b if needed) | The same in every model |
 | House effect, EVS − WVS | Overlap-only estimate and M1/M4's h | Both shown |
-| **Headline:** within-cohort share of change, and replacement | MA sweep | A curve over β_age, with M1 and M2 at its ends; the observed Step 5 accounting (56%, 61%) beside it as the data-only reference. Never one number without its assumption |
+| **Headline:** the period and cohort shares of the long-run decline | MA sweep | A curve over the aging fraction f (0 = no aging, 1 = the whole age gap is aging), from one fit. The descriptive within/replacement split (56–61% within cohorts) sits beside it. Never one number without its assumption |
 | Cohort curvature (departures of particular cohorts) | MA | Only for cohorts the synthetic check supports; no claim about cohorts born after 1985 unless S3 passes |
 | Latent position and the shared-scale test | M4, M5 | |
 
@@ -236,13 +254,13 @@ The surface contrasts are supporting results. All intervals are 90%, labeled "mo
 
    | | Truth | Must show |
    |---|---|---|
-   | S1 | Period change and a fixed life-course profile | M1 recovers the trend and the fixed-age contrasts (RMSE < 0.1 logits, 90% coverage at least 85%). The within-cohort share from the MA sweep at the true β_age is within ±10 points of the truth. M2 fits as well |
+   | S1 | Period change and a fixed life-course profile | M1 recovers the trend and the fixed-age contrasts (RMSE < 0.1 logits, 90% coverage at least 85%). The MA sweep at the true f (1) gives the true period/cohort split within ±10 points. M2 fits as well |
    | S2 | Cohort replacement only | The same, with M2 at the true end. The M1–M2 range contains the truth; its width is reported |
    | S3 | S1 plus a departure in cohorts born after 1985 (0.4 logits more accepting) | At least half recovered with the right sign, and the truth covered in at least 50% of post-1985 cohorts. **If it fails:** cohort curves are shown only to 1985, and no claim is made about later cohorts |
    | S4 | S1 plus a house effect of 0.3 logits, larger in post-communist countries, plus a mode step | The overlap estimate and the model's h both within their intervals; the regional difference recovered; trends not distorted |
    | S5 | S1 plus one survey shifted 1 logit (a Hungary 1999 analog) | The shift goes into ε_s; trend error < 0.1 logits at the neighbouring surveys |
    | S6 | Country-specific scales | M5 recovers them; the grouped CV prefers M5; M4's bias is shown |
-   | S7 | Period change plus a linear cohort trend, offset by a matching age slope: the unidentified direction | The fit doesn't recover the split: the MA sweep's fit is flat across β_age. This confirms the sweep works as designed |
+   | S7 | Period change plus a linear cohort trend, offset by a matching age slope (half the gradient aging): the unidentified direction | The APC fit recovers the identified pieces (g_c, the period path including the cohort's linear part). The reallocation at the true f = 0.5 reproduces the true period/cohort split |
    | S8 | An age profile that changes over time (an age × period interaction) | M1's residual check detects it, and M1b recovers it. Otherwise M1's fixed-age contrasts are reported as possibly distorted |
    | S9 | Truth outside the model class: a step change in one cohort range in a few countries only | Reported honestly, as how much of the step each model recovers and where it goes. There is no pass mark; it shows the models' blind spots |
 
@@ -256,7 +274,7 @@ The surface contrasts are supporting results. All intervals are 90%, labeled "mo
    - **Interpolation:** leave-one-survey-out for 30 interior surveys, with coverage.
 6. **Write-up for Allen:**
    - **Holds everywhere:** the model-invariant surface and its contrasts.
-   - **Depends on β_age:** shown as the sweep.
+   - **Depends on the aging fraction f:** shown as the sweep.
    - **What the synthetic checks allow** about cohorts.
    - **What the posts can say.**
 
@@ -268,7 +286,7 @@ The surface contrasts are supporting results. All intervals are 90%, labeled "mo
 
 Allen approved the plan with these decisions:
 
-1. **The β_age sweep is the product.** There is no single prior on β_age.
+1. **The sweep is the product.** There is no single prior on the aging slope. As revised 2026-12-09 and accepted by Allen, the sweep is over the aging fraction f, as a reallocation of one APC fit's linear terms (see MA).
 2. **Equal-country pooling is primary,** over the countries observed in the period. Population-weighted is secondary.
 3. **The posts lead with the cohort/period split,** as the sweep, with the descriptive accounting beside it and the assumption stated plainly (§5). The surface contrasts are supporting results: threshold shares, fixed-age change, the age gradient and the house effect.
 4. **Ordinal or binary is decided after M4 and M5's checks.**
