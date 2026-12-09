@@ -1,0 +1,4 @@
+# Refits of real-data fits above the divergence bar (CultureWar loop: high divergences -> more adaptation)
+--variant M1 --data real --tune 16000
+--variant M2 --data real --tune 16000
+--variant APC --data real --drop EVS:3481999 --tag noHU99 --tune 16000
