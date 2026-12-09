@@ -8,7 +8,7 @@ Numbered tasks; add new ones at the end.
 
 ### Task 2 — Reproduce Our World in Data's indicator
 
-`IN PROGRESS`. OWID's "share who think homosexuality is never or rarely justified" exactly as its code computes it, then one choice varied at a time (plan, Step 3). Spec, reviewed: [planning/owid_reproduction.md](planning/owid_reproduction.md) (owid/etl 59cc3b8). Waiting for pdt-wvs and pdt-evs.
+`IN PROGRESS`. OWID's "share who think homosexuality is never or rarely justified" exactly as its code computes it, then one choice varied at a time (plan, Step 3). Spec, reviewed: [planning/owid_reproduction.md](planning/owid_reproduction.md) (owid/etl 59cc3b8). Reproduced 2026-12-09: 411 of 412 cells equal to 0.001; the other, Sweden 1998, is OWID's value with the scale reversed: the 2026 re-issue of the WVS file has Sweden 1996's F118 reverse-coded (issue 1). Next: one choice varied at a time.
 
 ### Task 3 — Coverage
 

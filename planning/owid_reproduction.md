@@ -146,6 +146,35 @@ Problems with pdt-wvs or pdt-evs go to `planning/issues.md`.
 - F118 is "not asked" (all -4) in 15 of its 306 surveys, which give no cell, as in OWID.
 - Colombia has two wave-3 surveys (1997 and 1998). OWID pools them as the 1998 cell.
 
+## Results
+
+Run on 2026-12-09 with pdt 0.6.1, pdt-wvs 7c2f0a7 and pdt-evs cefd588, in [`notebooks/owid_reproduction.ipynb`](../notebooks/owid_reproduction.ipynb). The per-cell table is `data/owid_comparison.csv`, which is gitignored.
+
+**The reproduction meets the stopping rule. Every cell is matched, and the one discrepancy is explained.**
+
+| | Cells |
+|---|---|
+| OWID's cells | 412 |
+| Ours | 412 |
+| On one side only | 0 |
+| Equal to 0.001 points | 411 |
+| Within 1 point | 411 |
+| N over 500 | 404 |
+| Fail the rule | 1 (Sweden 1998, explained below) |
+| Pooled from more than one survey | 37: 36 WVS + EVS, and Colombia's two WVS wave-3 surveys |
+
+**Sweden 1998** (WVS 1996, N 1,009) is 54.61 here and 20.61 in OWID. Reversing the 1–10 scale gives 20.61447, OWID's value to the last digit. So the file OWID used in 2025 had this survey's F118 the other way round from the file re-issued on 2026-02-14.
+
+The re-issue looks wrong. In this survey F118 rises with age (r = +0.22), while in all seven other Swedish surveys it falls (r from −0.08 to −0.28). This is logged as [issue 1](issues.md).
+
+**What the match confirms:**
+- **Missing codes.** DK and no answer are in the denominator; not applicable, not asked and other missing are out. F118 has no true blanks in either file.
+- **Weights.** S017 is the weight, and EVS 2008's 296 zero weights count for nothing.
+- **Duplicates.** Duplicate surveys are pooled by respondent, and EVS's duplicate flag (S036, 578 respondents) is ignored. Our cells keep those respondents and match.
+- **Years.** The wave-year mapping is confirmed, with EVS through S002EVS.
+- **Countries.** The S003 → entity table ([`owid_entities.csv`](owid_entities.csv), 118 codes, built by `scripts/make_owid_entities.py`) is confirmed.
+- **File versions.** Apart from Sweden 1996, the file re-issued on 2026-02-14 gives OWID's values for every survey with F118.
+
 ## Review
 
 A cold review by a Sonnet agent, 2026-12-09, checked this spec against OWID's code, the merge syntax and the published CSV. It confirmed these:
