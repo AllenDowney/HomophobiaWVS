@@ -11,3 +11,5 @@ blog/
 data/*
 !data/cells_binary.parquet
 !data/cells_ordinal.parquet
+# job output folders on Unity: never deleted by a push (data/* above covers data/models)
+logs/

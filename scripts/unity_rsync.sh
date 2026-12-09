@@ -22,7 +22,9 @@ write_stamp() {
 case "$cmd" in
   push)
     write_stamp
-    rsync -avP "${DRY[@]}" --delete --exclude-from="$EXCLUDE" "$ROOT"/ "$REMOTE"/ ;;
+    rsync -avP "${DRY[@]}" --delete --exclude-from="$EXCLUDE" "$ROOT"/ "$REMOTE"/
+    # The cells derive from WVS/EVS (IVS Conditions of Use forbid redistribution): owner-only access.
+    [[ ${#DRY[@]} -eq 0 ]] && ssh unity "chmod -R go-rwx ${REMOTE#unity:} && chmod 700 ${REMOTE#unity:}" ;;
   pull)
     mkdir -p "$ROOT"/data/models
     rsync -avP "${DRY[@]}" "$REMOTE"/data/models/ "$ROOT"/data/models/

@@ -1,13 +1,15 @@
 #!/bin/bash
 #SBATCH -A pi_adowney_olin_edu
-#SBATCH -p cpu
+#SBATCH -p cpu,cpu-preempt
+#SBATCH --requeue
 #SBATCH -q normal
 #SBATCH -c 4
-#SBATCH --mem=6G
-#SBATCH -t 04:00:00
+#SBATCH --mem=6G      # provisional: resize to about 1.5x the peak from sacct
+#SBATCH -t 02:00:00   # provisional: resize from a smoke task, then sacct (about 2x the longest task)
 #SBATCH -J hw_fit
 #SBATCH -o logs/slurm-fit-%A_%a.out
 #
+# Conventions: ~/.claude/skills/unity/SKILL.md (cpu-preempt with --requeue; fits are idempotent).
 # One fit per array task; each line of the list is the argument string for scripts/fit_binary.py,
 # e.g. "--variant APC --data S3". No %N throttle (CultureWar unity_workflow.md: QoS normal).
 #   N=$(grep -cvE '^\s*(#|$)' slurm/synthetic.txt)
