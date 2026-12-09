@@ -1,0 +1,5 @@
+# Real data (model_plan.md section 6, step 2): M1, M2, APC; APC without Hungary EVS 1999 (S5: a flagged survey bends its trend).
+--variant M1 --data real
+--variant M2 --data real
+--variant APC --data real
+--variant APC --data real --drop EVS:3481999 --tag noHU99
