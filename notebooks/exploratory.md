@@ -18,7 +18,7 @@ Plan, Step 4. The countries are the 55 the rule selects ([`planning/country_rule
 - **Outcome:** the share answering 1–4, "never or rarely justified", among those who answered ([`planning/outcome_choice.md`](../planning/outcome_choice.md)). The companions are the 1–4 / 5–6 / 7–10 split and the DK share.
 - **Unit:** the survey at its fieldwork year, labeled WVS (blue) or EVS (orange) ([`planning/duplicate_rule.md`](../planning/duplicate_rule.md)).
 - **Intervals:** 95%, from the Kish effective N. They are too narrow by the design effect, which the files can't describe.
-- **Flags:** Sweden 1996 is corrected and flagged. The four odd-scale surveys are drawn hollow.
+- **Flags:** Sweden 1996 (corrected) and Hungary EVS 1999 (issue 6) are marked ×. The four odd-scale surveys are drawn hollow.
 - **Self-administered surveys,** where 20% or more answered by web or mail, are marked ▲. Their mode differs from an interview.
 
 **Stories for the blog series, chosen by the author (blue) and not by a rule:**
@@ -93,6 +93,8 @@ for ax, (c, r) in zip(axes.flat, trend.iterrows()):
         ax.errorbar(s.year, s.low, yerr=1.96 * s.low_se, fmt="none", ecolor=COLOR[prog], elinewidth=1, alpha=0.6)
         ax.scatter(s.year, s.low, s=18, color=[("white" if o else COLOR[prog]) for o in s.odd], edgecolor=COLOR[prog], zorder=3)
         ax.plot(s.year, s.low, color=COLOR[prog], lw=1, alpha=0.6)
+    fl_ = g[(g.flag != "") & ~g.odd]
+    ax.scatter(fl_.year, fl_.low, marker="x", s=40, color="#222222", zorder=4)
     sa = g[g.self_admin]
     ax.scatter(sa.year, np.full(len(sa), 3), marker="^", s=14, color="#444444")
     ax.set_title(("★ " if c in CHOSEN else "") + f"{c} ({r.per_decade:+.0f}/decade)", fontsize=8)
@@ -100,7 +102,8 @@ for ax, (c, r) in zip(axes.flat, trend.iterrows()):
 for ax in axes.flat[len(trend):]:
     ax.axis("off")
 axes[0, 0].legend(handles=[plt.Line2D([], [], color=BLUE, marker="o", label="WVS"), plt.Line2D([], [], color=ORANGE, marker="o", label="EVS"),
-                           plt.Line2D([], [], color="#444444", marker="^", lw=0, label="self-administered")], frameon=False, fontsize=7, loc="lower left")
+                           plt.Line2D([], [], color="#444444", marker="^", lw=0, label="self-administered"),
+                           plt.Line2D([], [], color="#222222", marker="x", lw=0, label="flagged survey")], frameon=False, fontsize=7, loc="lower left")
 fig.suptitle("% saying homosexuality is never or rarely justified (1–4), among those who answered; ★ chosen stories", y=0.995)
 fig.tight_layout(); fig.savefig("figures/explore_all_countries.png", dpi=130)
 ```
@@ -161,6 +164,12 @@ def gradient(g):
     return 100 * (w * (x - xm) * (y - ym)).sum() / (w * (x - xm) ** 2).sum()
 grad = d.groupby(["country", "survey", "program", "year"]).apply(gradient, include_groups=False).rename("per_10y").reset_index()
 grad = grad.dropna().merge(t[["survey", "low"]], on="survey")
+grad.to_csv("data/age_gradients.csv", index=False)
+mid = grad[grad.low.between(30, 70)]
+print("mid-range surveys (30-70%):", len(mid), mid.assign(decade=mid.year // 10 * 10).groupby("decade").per_10y.agg(["median", "size"]).round(1).to_dict("index"))
+# Within countries, so the changing mix of countries by decade doesn't drive it: each country's gradient over time
+wc = grad.groupby("country").apply(lambda g: 10 * np.polyfit(g.year, g.per_10y, 1)[0] if len(g) >= 3 else np.nan, include_groups=False).dropna()
+print("within countries: change in the gradient per decade, median %.2f; shrinking in %d of %d countries" % (wc.median(), (wc < 0).sum(), len(wc)))
 print("age gradient, points per 10 years of age: median %.1f; positive (older less accepting) in %d of %d surveys" %
       (grad.per_10y.median(), (grad.per_10y > 0).sum(), len(grad)))
 print(grad.assign(decade=grad.year // 10 * 10).groupby("decade").per_10y.median().round(1).to_dict())
@@ -227,6 +236,17 @@ for (c, ages), g in fixed.groupby(["country", "ages"]):
     X = np.column_stack([np.ones(len(g)), g.year - 2000] + ([g.program.eq("EVS").astype(float)] if g.program.nunique() > 1 else []))
     rows.append({"country": c, "ages": ages, "per_decade": 10 * np.linalg.lstsq(X, g.p, rcond=None)[0][1]})
 fa = pd.DataFrame(rows).pivot(index="country", columns="ages", values="per_decade").dropna()
+# The same on the logit scale, where a floor doesn't compress change (cold review, finding 3)
+lrows = []
+for (c, ages), g in fixed.groupby(["country", "ages"]):
+    if len(g) < 3:
+        continue
+    pr = g.p.clip(0.5, 99.5) / 100
+    X = np.column_stack([np.ones(len(g)), g.year - 2000] + ([g.program.eq("EVS").astype(float)] if g.program.nunique() > 1 else []))
+    lrows.append({"country": c, "ages": ages, "per_decade": 10 * np.linalg.lstsq(X, np.log(pr / (1 - pr)), rcond=None)[0][1]})
+fl = pd.DataFrame(lrows).pivot(index="country", columns="ages", values="per_decade").dropna()
+print("logit scale, median change per decade: ages 25-34 %.2f, ages 55-64 %.2f; faster (more negative) among the young in %d of %d" %
+      (fl["25-34"].median(), fl["55-64"].median(), (fl["25-34"] < fl["55-64"]).sum(), len(fl)))
 print("countries:", len(fa), "| median change per decade: ages 25-34 %.1f, ages 55-64 %.1f" % (fa["25-34"].median(), fa["55-64"].median()))
 print("falling at both ages:", ((fa["25-34"] < -1) & (fa["55-64"] < -1)).sum(), "| faster among the young:", (fa["25-34"] < fa["55-64"]).sum(),
       "| correlation:", round(fa["25-34"].corr(fa["55-64"]), 2))

@@ -34,7 +34,15 @@ def shared_range(a, b, floor=BAND_FLOOR):
         cur = cur + [x] if x == cur[-1] + 10 else (runs.append(cur) or [x])
     runs.append(cur)
     run = max(runs, key=len)
-    return (run[0], run[-1] + 9) if len(run) >= 3 else None
+    if len(run) < 3:
+        return None
+    # Clamp to the ages actually observed: the youngest band starts at 10 but respondents are 15+
+    # (cold review, finding 1). Without this the entering group is empty for short gaps and
+    # people who came of age during the gap count as "stay".
+    va, vb = a[a.valid & a.age.notna()].age, b[b.valid & b.age.notna()].age
+    lo = max(run[0], int(va.min()), int(vb.min()))
+    hi = min(run[-1] + 9, int(va.max()), int(vb.max()))
+    return (lo, hi)
 
 
 def _wmean(g, col):
@@ -105,6 +113,9 @@ def pairs(d, exclude=(), reps=200):
             a2, b2 = a[a.answered], b[b.answered]
             hi_ = decompose(a2.assign(x=a2.low.fillna(1.0)), b2.assign(x=b2.low.fillna(1.0)), *rng, col="x")
             lo_ = decompose(a2.assign(x=a2.low.fillna(0.0)), b2.assign(x=b2.low.fillna(0.0)), *rng, col="x")
+            modal = lambda x: x["mode"].where(x["mode"] > 0).mode()
+            m0, m1 = modal(a), modal(b)
+            r.update({"mode0": m0.iloc[0] if len(m0) else np.nan, "mode1": m1.iloc[0] if len(m1) else np.nan})
             r.update({"country": country, "program": prog, "from": s0, "to": s1,
                       "t0": int(a.year.iloc[0]), "t1": int(b.year.iloc[0]), "ages": f"{rng[0]}-{rng[1]}",
                       "within_dk_as_low": hi_["within"] if hi_ else np.nan, "change_dk_as_low": hi_["change"] if hi_ else np.nan,
@@ -114,5 +125,6 @@ def pairs(d, exclude=(), reps=200):
             rows.append(r)
     out = pd.DataFrame(rows)
     out["replacement"] = out.entry + out.exit
+    out["mode_change"] = out.mode0.ne(out.mode1) & out.mode0.notna() & out.mode1.notna()
     out["saturated"] = (out[["P0", "P1"]].min(axis=1) < 10) | (out[["P0", "P1"]].max(axis=1) > 90)
     return out

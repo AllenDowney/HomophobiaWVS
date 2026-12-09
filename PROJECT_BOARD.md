@@ -16,4 +16,4 @@ Numbered tasks; add new ones at the end.
 
 ### Task 4 — Exploratory analysis and descriptive accounting
 
-`IN PROGRESS`. Plan Steps 4 and 5 for the 55 countries. Outcome decided and reviewed: [planning/outcome_choice.md](planning/outcome_choice.md). Findings for review: [planning/exploratory_findings.md](planning/exploratory_findings.md). Within cohorts 62% of change, replacement 38%: steady toward acceptance. Chosen stories: United States, Spain, Japan, Poland, Russia, Peru.
+`IN PROGRESS`. Plan Steps 4 and 5 for the 55 countries. Outcome decided and reviewed: [planning/outcome_choice.md](planning/outcome_choice.md). Findings for review: [planning/exploratory_findings.md](planning/exploratory_findings.md). Reviewed and revised: within cohorts 56% of change (61% in pairs without a mode or design change), replacement 44%. Phase 2 waits for Allen. Chosen stories: United States, Spain, Japan, Poland, Russia, Peru.

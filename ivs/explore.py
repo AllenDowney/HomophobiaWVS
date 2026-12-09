@@ -13,6 +13,8 @@ from .build import load_ivs
 from .variants import prepare, FLAGGED
 
 ODD_SCALE = {"WVS:4101990", "WVS:3562006", "WVS:8622021", "WVS:3562001"}      # issues.md #4
+# Kept but flagged: the whole justifiability battery reads less accepting, cause unknown (issues.md #6, pdt-evs 6e57dc1)
+SUSPECT = {"EVS:3481999": "Hungary EVS 1999: whole battery reads less accepting, cause unknown (issue 6)"}
 
 
 def analysis_frame(countries="planning/coverage_countries.csv", selected_only=True):
@@ -35,7 +37,7 @@ def analysis_frame(countries="planning/coverage_countries.csv", selected_only=Tr
     d["top"] = np.where(d.valid, (d.F118 == 10).fillna(False), np.nan)
     d["dk"] = np.where(d.answered, d.F118.isin([-1, -2]).fillna(False), np.nan)
     d["owid"] = np.where(d.F118.between(1, 10) | d.F118.isin([-1, -2]), d.F118.between(1, 4).fillna(False), np.nan)
-    d["flag"] = d.survey.map(lambda s: FLAGGED.get(s, "odd scale (issue 4)" if s in ODD_SCALE else ""))
+    d["flag"] = d.survey.map(lambda s: FLAGGED.get(s, "odd scale (issue 4)" if s in ODD_SCALE else SUSPECT.get(s, "")))
     return d[d.answered | d.F118.isin([-3, -4, -5])]
 
 

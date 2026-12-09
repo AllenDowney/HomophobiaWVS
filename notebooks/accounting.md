@@ -24,7 +24,9 @@ Entry plus exit is **replacement**. This is accounting, not mechanism.
 **Choices:**
 - Pairs across programs are left out, so the house effect doesn't enter ([`planning/duplicate_rule.md`](../planning/duplicate_rule.md)).
 - The four odd-scale surveys are left out (`issues.md` #4).
-- The 95% intervals bootstrap respondents within each survey (100 draws). They ignore clustering, which the files don't describe.
+- The ages are clamped to those observed in both surveys (cold review, finding 1).
+- The 95% intervals bootstrap respondents within each survey (100 draws). They ignore strata and PSUs, which the files don't have, so they are too narrow by the design effect. Counts of intervals that exclude zero are therefore generous, and with about 190 pairs some would exclude zero by chance.
+- The replacement term is negative almost by construction where the young are more accepting at every date. Its sign is not independent evidence of a cohort effect.
 - **Sensitivity checks:** DK counted as 1–4 or as 5–10, and the logit scale. Pairs with a share under 10% or over 90% are marked saturated.
 
 The pairs are computed by [`scripts/run_accounting.py`](../scripts/run_accounting.py) into `data/accounting_pairs.csv`.
@@ -54,7 +56,8 @@ summary = pd.DataFrame({
                                q.within_dk_as_low.sum() / q.change_dk_as_low.sum(),
                                q.within_dk_as_high.sum() / q.change_dk_as_high.sum(),
                                q.logit_within.sum() / q.logit_change.sum()]},
-    index=["1-4 among those who answered", "DK counted as 1-4", "DK counted as 5-10", "logit scale (within cohorts)"]).round(2)
+    index=["1-4 among those who answered", "DK counted as 1-4", "DK counted as 5-10",
+           "stay-group logit change as a fraction of the total logit change"]).round(2)
 print("summed over", len(q), "unsaturated pairs (points):", tot.round(0).to_dict())
 print("per year of gap, median: within %.2f, replacement %.2f points" % ((q.within / q.gap).median(), (q.replacement / q.gap).median()))
 print("toward acceptance: within in %d of %d pairs, replacement in %d" % ((q.within < 0).sum(), len(q), (q.replacement < 0).sum()))
@@ -83,7 +86,31 @@ fig.tight_layout(); fig.savefig("figures/accounting_pairs.png", dpi=150)
 Pairs where people within cohorts became less accepting, with an interval that excludes no change:
 
 ```python
-p[p.within_lo > 0][["country", "program", "t0", "t1", "ages", "P0", "P1", "within", "within_lo", "within_hi", "replacement", "saturated"]].round(1)
+rev = q[q.within_lo > 0]
+print("unsaturated pairs with cohorts less accepting (interval excludes 0):", len(rev), "in", rev.country.nunique(), "countries;",
+      rev.mode_change.sum(), "with a change in the recorded mode")
+rev[["country", "program", "t0", "t1", "ages", "P0", "P1", "within", "within_lo", "within_hi", "replacement", "mode0", "mode1"]].round(1)
+```
+
+## Mode changes
+
+The recorded mode changes between 59 of the unsaturated pairs. Most are "face to face" (6, WVS waves 1–6 and EVS to 1999) becoming CAPI (1) or PAPI (2), which are interviews either way. The coding changed with the wave, so a mode change is also a change of wave and questionnaire, and the two can't be separated here. A few are moves to mail (4) or web (3).
+
+```python
+mc = q.mode_change
+print("within share of change: pairs with a mode change %.2f (%d pairs), without %.2f (%d pairs)" %
+      (q[mc].within.sum() / q[mc].change.sum(), mc.sum(), q[~mc].within.sum() / q[~mc].change.sum(), (~mc).sum()))
+print(q[mc].apply(lambda r: f"{int(r.mode0)}->{int(r.mode1)}", axis=1).value_counts().to_dict())
+```
+
+## Hungary with and without EVS 1999
+
+EVS 1999's whole justifiability battery reads less accepting, cause unknown (`issues.md` #6, pdt-evs 6e57dc1).
+
+```python
+h = pd.read_csv("data/accounting_hungary_without_evs1999.csv")
+pd.concat([p[p.country == "Hungary"].assign(version="all surveys"), h.assign(version="without EVS 1999")])[
+    ["version", "program", "t0", "t1", "P0", "P1", "change", "within", "replacement"]].round(1)
 ```
 
 ## The chosen stories
