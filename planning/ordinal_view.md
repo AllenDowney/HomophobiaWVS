@@ -36,7 +36,8 @@ So "exactly 1" carries most of what 1–4 measures, and it tracks 1–4 closely 
 - Canada, Malta and the Netherlands 1990 (EVS);
 - Mexico and Turkey 1990;
 - Vietnam 2020;
-- a few with almost no middle answers;
+- Cyprus 2006, Iraq 2018, Malaysia 2018 and Romania 2018;
+- a few with almost no middle answers (Jordan, Nigeria, Pakistan, Qatar, Rwanda, Zimbabwe);
 - Sweden 1996 after the correction.
 
 Sweden is the clue. With its codes reversed, the heap moves from 5 to 6, as it would if respondents heaped at the card's own "5" on a card printed from 10 to 1. A heap at 6 may therefore mark a card printed in reverse that was harmonized correctly. Czechia WVS 1991, one of the large WVS–EVS gaps ([duplicate_rule.md](duplicate_rule.md)), is one of them.
@@ -53,7 +54,7 @@ These look like shorter scales mapped onto 1–10, so thresholds mean something 
 
 ## Shapes across countries
 
-The shapes differ beyond a shift along one scale. The most rejecting surveys are J-shaped, with almost everything at 1. The most accepting are J-shaped the other way, with the mode at 10. In between, many have three modes, at 1, 5 and 10, with little in between.
+The shapes differ beyond a shift along one scale. The most rejecting surveys are J-shaped, with almost everything at 1. The most accepting are J-shaped the other way, with the mode at 10. In between, 115 of the 449 surveys have three modes, at 1, 5 and 10, each a local peak with at least 10% of answers.
 
 A single latent variable cut at fixed thresholds can produce all three, since end categories absorb wide stretches of the latent scale. The DK share differs too: up to 15% in Brazil 2018, and near 0 in many surveys.
 
