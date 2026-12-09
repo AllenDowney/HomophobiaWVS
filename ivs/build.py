@@ -21,10 +21,27 @@ WVS_YEAR = {1: 1984, 2: 1993, 3: 1998, 4: 2004, 5: 2010, 6: 2014, 7: 2022}
 EVS_YEAR = {1: 1984, 2: 1993, 3: 2004, 4: 2010, 5: 2022}
 
 
-def load_ivs(variables=("F118",), wvs_extra=(), evs_extra=()):
+# Workaround for planning/issues.md #1: WVS Sweden 1996 (S025 7521996) has the whole justifiability
+# battery reverse-coded in the file re-issued 2026-02-14 (pdt-wvs 9b1d150, the repo_note on F118).
+# pdt-wvs can't yet apply a correction to some rows only, so it returns the published values; this
+# reverses F118's valid codes (11 - x) for those rows. Remove when pdt-wvs corrects it.
+REVERSED = {"S001": 2, "S025": 7521996, "variables": ("F118",)}
+
+
+def reverse_sweden_1996(d):
+    rows = (d.S001 == REVERSED["S001"]) & (d.S025 == REVERSED["S025"])
+    for v in REVERSED["variables"]:
+        if v in d:
+            valid = rows & d[v].between(1, 10).fillna(False)
+            d.loc[valid, v] = 11 - d.loc[valid, v]
+    return d
+
+
+def load_ivs(variables=("F118",), wvs_extra=(), evs_extra=(), corrected=True):
     """The IVS rows for the variables asked, with S001, S003, S017, S025, the waves and OWID's wave year.
 
-    Returns (frame, reports). S001 is 1 for EVS, 2 for WVS. `wave_year` follows OWID: S002VS where
+    Returns (frame, reports). corrected=True applies the Sweden 1996 workaround (issues.md #1);
+    corrected=False gives the published values, as in the OWID reproduction. S001 is 1 for EVS, 2 for WVS. `wave_year` follows OWID: S002VS where
     present (every WVS respondent), else S002EVS (every EVS respondent; the merge syntax drops EVS's
     s002vs, see planning/owid_reproduction.md).
     """
@@ -35,6 +52,8 @@ def load_ivs(variables=("F118",), wvs_extra=(), evs_extra=()):
     e["S002VS"] = pd.array([pd.NA] * len(e), dtype="Int64")
     w["S002EVS"] = pd.array([pd.NA] * len(w), dtype="Int64")
     d = pd.concat([e, w], ignore_index=True)            # EVS first, then WVS, as the merge syntax appends
+    if corrected:
+        d = reverse_sweden_1996(d)
     d["wave_year"] = d.S002VS.map(WVS_YEAR).astype("Int64")
     evs_rows = d.S002VS.isna()
     d.loc[evs_rows, "wave_year"] = d.loc[evs_rows, "S002EVS"].map(EVS_YEAR).astype("Int64")

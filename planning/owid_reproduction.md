@@ -167,6 +167,8 @@ Run on 2026-12-09 with pdt 0.6.1, pdt-wvs 7c2f0a7 and pdt-evs cefd588, in [`note
 
 The re-issue looks wrong. In this survey F118 rises with age (r = +0.22), while in all seven other Swedish surveys it falls (r from −0.08 to −0.28). This is logged as [issue 1](issues.md).
 
+**With Sweden 1996 corrected,** all 412 cells match. pdt-wvs confirmed that the survey's whole justifiability battery is reversed (pdt-wvs 9b1d150), and the project reverses F118 for it (`ivs/build.py`, `corrected=True`, the default). The comparison against OWID uses `corrected=False`, and the notebook shows both.
+
 **What the match confirms:**
 - **Missing codes.** DK and no answer are in the denominator; not applicable, not asked and other missing are out. F118 has no true blanks in either file.
 - **Weights.** S017 is the weight, and EVS 2008's 296 zero weights count for nothing.

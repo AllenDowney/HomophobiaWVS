@@ -2,14 +2,15 @@
 
 Each entry: date, repo, what was asked, what came back, what was expected, evidence, workaround, status.
 
-## 1. pdt-wvs: Sweden 1996's F118 looks reverse-coded (2026-12-09, open)
+## 1. pdt-wvs: Sweden 1996's F118 looks reverse-coded (2026-12-09, confirmed by pdt-wvs 9b1d150; workaround in place)
 
 - **Asked:** F118 for every WVS survey, `load("~/pdt-wvs", ["S003", "S025", "S017", "F118", "X003"], missing=...)` (pdt-wvs 7c2f0a7, file `Trends_VS_1981_2022_stata_v4_1.dta`, "4-0-0 (2026-02-14)").
 - **Came back:** for Sweden's 1996 survey (S025 7521996, WVS wave 3), 34.6% answer 1 ("never justifiable") and 11.4% answer 10. OWID's share for F118 in 1–4 in this cell (Sweden, 1998) is 20.61447. Ours is 54.60852. With the scale reversed (11 − F118), ours is 20.61447, OWID's value to the last digit.
 - **Expected:** the scale running the same way as in Sweden's other surveys. In every other Swedish survey (WVS 2006 and 2011; EVS 1982, 1990, 1999, 2009, 2017), F118 falls with age (r from −0.08 to −0.28). In this one it rises (r = +0.22; mean 3.5 under 30, 5.5 at 60 and over). Across the 446 WVS and EVS surveys with over 100 answers, this is the largest positive correlation; the next is Indonesia 2018 (+0.07). Sweden's 1-4 share is 50% in 1990 (EVS) and 16% in 1999 (EVS): 20.6% fits between them, 54.6% doesn't.
 - **Reading:** OWID used v4.0.0 as offered in June 2025. The file re-issued on 2026-02-14 seems to have this survey's F118 reversed, and the 2025 copy didn't. No release notes say what changed in the re-issue. This is the only one of OWID's 412 cells that differs.
 - **Evidence to look for:** WVS wave 3's own file for Sweden (WV3), or the 2025 copy of the trend file. Other 10-point items of this survey (F114–F123) would show whether the whole battery is reversed; only F118 is in the slice.
-- **Workaround:** none in the reproduction; the cell is reported as explained. Analyses that use Sweden 1996 should reverse F118 for S025 7521996 until this is settled, with a comment.
+- **Confirmed:** pdt-wvs 9b1d150 found the whole justifiability battery of this survey reversed (the repo_note on F118; `load` prints it). The toolkit can't yet correct some rows only, so pdt-wvs returns the published values.
+- **Workaround:** `ivs/build.py` reverses F118's valid codes (11 − x) for S001 2 and S025 7521996 (`corrected=True`, the default). The OWID reproduction runs with `corrected=False` and, corrected, matches all 412 cells. Remove it when pdt-wvs applies the correction.
 
 ## 2. Toolkit: no documented way to get a variable's code labels (2026-12-09, open; next toolkit batch)
 

@@ -27,7 +27,7 @@ from ivs.owid import owid_share, finish, compare, kept
 def head(repo):
     return subprocess.run(["git", "-C", repo, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
 
-d, reports = load_ivs(evs_extra=["S036"])
+d, reports = load_ivs(evs_extra=["S036"], corrected=False)    # the published values, as OWID read them
 print("pdt", pdt_version, "| pdt-wvs", head(WVS), "| pdt-evs", head(EVS))
 print("IVS rows:", len(d), "| EVS:", (d.S001 == 1).sum(), "| WVS:", (d.S001 == 2).sum())
 print("F118 blanks (Stata's .):", d.F118.isna().sum())
@@ -48,6 +48,17 @@ print("within 1 point:", (b["diff"].abs() <= 1).sum(), "| cells with N > 500:", 
 print("fail the stopping rule:", (~b.passes).sum())
 print("pooled cells (more than one survey):", (b.surveys > 1).sum(), "| of them WVS+EVS:", (b.sources == "EVS+WVS").sum())
 b[~b.equal][["entity", "year", "N", "surveys", "sources", "share", "owid", "diff"]]
+```
+
+## With Sweden 1996 corrected
+
+pdt-wvs found the whole justifiability battery of WVS Sweden 1996 reverse-coded in the 2026 re-issue (pdt-wvs 9b1d150; issues.md #1). With F118 reversed for that survey, the reproduction matches every cell.
+
+```python
+dc, _ = load_ivs(corrected=True)
+mc = compare(finish(owid_share(dc)), owid)
+bc = mc[mc.side == "both"]
+print("corrected: equal to 0.001 points:", bc.equal.sum(), "of", len(bc), "| fail:", (~bc.passes).sum())
 ```
 
 ## The one discrepancy: Sweden 1998 (WVS 1996)
