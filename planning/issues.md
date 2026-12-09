@@ -10,3 +10,17 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Reading:** OWID used v4.0.0 as offered in June 2025. The file re-issued on 2026-02-14 seems to have this survey's F118 reversed, and the 2025 copy didn't. No release notes say what changed in the re-issue. This is the only one of OWID's 412 cells that differs.
 - **Evidence to look for:** WVS wave 3's own file for Sweden (WV3), or the 2025 copy of the trend file. Other 10-point items of this survey (F114–F123) would show whether the whole battery is reversed; only F118 is in the slice.
 - **Workaround:** none in the reproduction; the cell is reported as explained. Analyses that use Sweden 1996 should reverse F118 for S025 7521996 until this is settled, with a comment.
+
+## 2. Toolkit: no documented way to get a variable's code labels (2026-12-09, open; next toolkit batch)
+
+- **Asked:** S003's codes and their labels (country names), to map countries to OWID's names.
+- **Came back:** `load` returns codes; its report gives each variable's label, not its codes' labels. `pdt search --filter '{"name": "S003"}'` returns the variable's label only. USING.md, agent/index.md and agent/SKILL.md name no way to get value labels in code.
+- **Expected:** a documented way to get each code's label in code, for example a `labels=` option on `load` or a records accessor.
+- **Workaround:** `scripts/make_owid_entities.py` parses the first table of `docs/variables/S003.html` in each repo.
+
+## 3. pdt-wvs and pdt-evs: S025 is unique within one file, not across the two (2026-12-09, open; next toolkit batch)
+
+- **Asked:** the number of surveys pooled in each country-year of the IVS, counted as distinct S025.
+- **Came back:** a WVS survey and an EVS survey of the same country and year share S025 (its code is country and year, e.g. 7521999), so counting S025 undercounted them (32 cells against 36 that combine both files).
+- **Expected:** each USING.md (or a caution) to say that S025 identifies a survey only within its file; across the two, a survey is (S001, S025).
+- **Workaround:** `ivs/owid.py` counts surveys as (S001, S025).
