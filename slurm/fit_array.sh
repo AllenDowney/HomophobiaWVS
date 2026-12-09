@@ -4,8 +4,8 @@
 #SBATCH --requeue
 #SBATCH -q normal
 #SBATCH -c 4
-#SBATCH --mem=6G      # provisional: resize to about 1.5x the peak from sacct
-#SBATCH -t 02:00:00   # provisional: resize from a smoke task, then sacct (about 2x the longest task)
+#SBATCH --mem=6G      # smoke task peak 3.8 GB (with warmup kept); warmup no longer kept
+#SBATCH -t 01:30:00   # smoke task (tune 4000, 1000 draws): 9 min; tune 16000 + 4000 draws est. ~35 min
 #SBATCH -J hw_fit
 #SBATCH -o logs/slurm-fit-%A_%a.out
 #
@@ -24,4 +24,5 @@ hw_stamp
 ARGS="$(hw_line_from_list "${1:?list file}" "${SLURM_ARRAY_TASK_ID:?need --array}")"
 echo "FIT=${ARGS}"
 # shellcheck disable=SC2086
-python scripts/fit_binary.py ${ARGS} --tune "${HW_TUNE}" --draws "${HW_DRAWS}" --sampler-seed "${HW_SEED}"
+TUNE_ARG=(--tune "${HW_TUNE}"); [[ "${ARGS}" == *"--tune "* ]] && TUNE_ARG=()
+python scripts/fit_binary.py ${ARGS} "${TUNE_ARG[@]}" --draws "${HW_DRAWS}" --sampler-seed "${HW_SEED}"

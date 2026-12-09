@@ -35,6 +35,7 @@ def main():
     ap.add_argument("--tag", default="")
     ap.add_argument("--old-d", action="store_true", help="D centered over the whole grid (before the 2026-12-09 fix)")
     ap.add_argument("--noncentered-g", action="store_true", help="g_c non-centered (before the 2026-12-09 fix)")
+    ap.add_argument("--noncentered-t", action="store_true", help="global trend T non-centered (before the 2026-12-09 fix)")
     a = ap.parse_args()
     c = pd.read_parquet("data/cells_binary.parquet")
     if a.drop:
@@ -53,7 +54,7 @@ def main():
     cnt = sv.groupby("ci").size()
     long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if a.variant != "M1" else None
     m = build(c, nC, nS, a.variant, long_series=long_series, house_region=a.house_region, mode_code=a.mode_code,
-              d_ident=not a.old_d, g_centered=not a.noncentered_g)
+              d_ident=not a.old_d, g_centered=not a.noncentered_g, t_centered=not a.noncentered_t)
     name = (f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + f"_t{a.tune}"
             + (f"_ss{a.sampler_seed}" if a.sampler_seed is not None else "") + (f"_{a.tag}" if a.tag else ""))
     t0 = time.time()
@@ -70,7 +71,7 @@ def main():
             "chains": a.chains, "seconds": round(secs), "divergences": int(idata.sample_stats.diverging.sum()),
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
             "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),
-            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g,
+            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_centered": not a.noncentered_t,
             "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
     (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))

@@ -55,3 +55,14 @@ def rw2_deviations(name, groups, n, sigma, span_weights, *, slope_scale=0.05, di
     W = pt.as_tensor(np.asarray(span_weights, dtype="float64"))
     f = f - pt.sum(W * f, axis=1, keepdims=True)
     return pm.Deterministic(name, f, dims=dims)
+
+
+def rw2_centered(name, n, sigma, *, slope_scale=0.2, remove_linear_trend=False, dims=None):
+    """Centered RW2 with a free initial slope: CultureWar rw2_double_cumsum(use_init_priors=True,
+    non_centered=False). For a curve the likelihood informs strongly (the global trend T: synthetic
+    check S2's remaining divergences sat at large sigma_T, the non-centered funnel's other side)."""
+    delta = pm.Normal(f"{name}_delta2", mu=0.0, sigma=sigma, shape=n - 2)
+    v0 = pm.Normal(f"{name}_slope_init", mu=0.0, sigma=slope_scale)
+    rw1 = v0 + pt.concatenate([pt.zeros(1), pt.cumsum(delta)])
+    f = pt.concatenate([pt.zeros(1), pt.cumsum(rw1)])
+    return pm.Deterministic(name, _center(f, n, remove_linear_trend), dims=dims)

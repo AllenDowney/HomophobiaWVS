@@ -15,7 +15,7 @@ import numpy as np
 import pymc as pm
 import pytensor.tensor as pt
 
-from .rw2 import rw2_nc_slope, rw2_nc_slope_many, rw2_deviations
+from .rw2 import rw2_nc_slope, rw2_nc_slope_many, rw2_deviations, rw2_centered
 from .cells import YEAR0, YEAR1, COH0, COH1
 
 NT = YEAR1 - YEAR0 + 1
@@ -31,7 +31,7 @@ def _curvature_basis(c):
 
 
 def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_region=False, mode_code=False,
-          d_ident=True, g_centered=True):
+          d_ident=True, g_centered=True, t_centered=True):
     n_countries, n_surveys = int(n_countries), int(n_surveys)
     ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
     zage, evs, sa = c.zage.values, c.evs.values, c.selfadm.values
@@ -44,7 +44,7 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         alpha = pm.Normal("alpha", a0, s_a, shape=n_countries)
         # period: global trend + country deviations (model_plan.md section 3)
         s_T = pm.Exponential("sigma_T", 1 / 0.05)
-        T = rw2_nc_slope("T", NT, s_T, slope_scale=0.1)
+        T = rw2_centered("T", NT, s_T, slope_scale=0.1) if t_centered else rw2_nc_slope("T", NT, s_T, slope_scale=0.1)
         mu_dev = pm.Normal("mu_dev", np.log(0.02), 0.5)
         tau_dev = pm.Exponential("tau_dev", 1 / 0.5)
         s_dev = pm.Deterministic("sigma_dev", pm.math.exp(mu_dev + tau_dev * pm.Normal("sdev_z", 0, 1, shape=n_countries)))
