@@ -1,0 +1,5 @@
+# tau_dev prior sensitivity: divergent draws sit in the tau_dev tail (planning/model_results.md, 2026-12-09)
+--variant M1 --data real --tune 4000 --tau-dev-hn 0.25 --tag tdhn25
+--variant M2 --data real --tune 4000 --tau-dev-hn 0.25 --tag tdhn25
+--variant APC --data real --tune 4000 --tau-dev-hn 0.25 --tag tdhn25
+--variant APC --data real --drop EVS:3481999 --tune 4000 --tau-dev-hn 0.25 --tag noHU99_tdhn25

@@ -31,7 +31,7 @@ def _curvature_basis(c):
 
 
 def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_region=False, mode_code=False,
-          d_ident=True, g_centered=True, t_param="eigen"):
+          d_ident=True, g_centered=True, t_param="eigen", tau_dev_hn=None):
     n_countries, n_surveys = int(n_countries), int(n_surveys)
     ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
     zage, evs, sa = c.zage.values, c.evs.values, c.selfadm.values
@@ -53,7 +53,9 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         else:      # CultureWar's eigenbasis: same prior, the linear trend split out (S2: nc diverged, centered mixed slowly)
             T = rw2_eigen_trend("T", NT, s_T, slope_scale=0.1)
         mu_dev = pm.Normal("mu_dev", np.log(0.02), 0.5)
-        tau_dev = pm.Exponential("tau_dev", 1 / 0.5)
+        # Real fits (2026-12-09): divergent draws sit in the tau_dev tail (median ~1.0 vs ~0.18); tau_dev_hn tests a
+        # HalfNormal prior that trims that tail (a prior change, so a model change: planning/model_results.md).
+        tau_dev = (pm.Exponential("tau_dev", 1 / 0.5) if tau_dev_hn is None else pm.HalfNormal("tau_dev", tau_dev_hn))
         s_dev = pm.Deterministic("sigma_dev", pm.math.exp(mu_dev + tau_dev * pm.Normal("sdev_z", 0, 1, shape=n_countries)))
         sv = c.drop_duplicates("survey").groupby("ci").year.agg(["min", "max"]).reindex(range(n_countries))
         Wspan = np.zeros((n_countries, NT))

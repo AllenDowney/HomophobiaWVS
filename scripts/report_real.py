@@ -97,7 +97,11 @@ def sweep_table(P, g, C, cells, long_series=None, K=None):
 def main():
     rng = np.random.default_rng(0)
     out = {}
-    names = {"M1": "M1_real_t4000_ss0", "M2": "M2_real_t4000_ss0", "APC": "APC_real_t4000_ss0", "APC_noHU99": "APC_real_t4000_ss0_noHU99"}
+    # usage: report_real.py [tag]   e.g. "tdhn25" reads M1_real_t4000_ss0_tdhn25 etc.; no tag reads the first fits
+    tag = sys.argv[1] if len(sys.argv) > 1 else ""
+    sfx = f"_{tag}" if tag else ""
+    names = {"M1": f"M1_real_t4000_ss0{sfx}", "M2": f"M2_real_t4000_ss0{sfx}", "APC": f"APC_real_t4000_ss0{sfx}",
+             "APC_noHU99": f"APC_real_t4000_ss0_noHU99{sfx}"}
     etas = {}
     for key, name in names.items():
         if not (M / f"{name}.nc").exists():
@@ -117,7 +121,7 @@ def main():
         P, g, C = ident(post)
         if key.startswith("APC"):
             ls = diag.get("long_series_idx"); K = st(post, "K") if "K" in post else None
-            sw = sweep_table(P, g, C, cells, ls, K); sw.to_csv(M / f"real_sweep_{key}.csv", index=False)
+            sw = sweep_table(P, g, C, cells, ls, K); sw.to_csv(M / f"real_sweep_{key}{sfx}.csv", index=False)
             r["sweep"] = sw.round(4).to_dict("records")
             grid = np.arange(COH0, COH1 + 1)
             late, ref = grid >= 1990, (grid >= 1950) & (grid <= 1979)
@@ -130,7 +134,7 @@ def main():
     if "M1" in etas and "APC" in etas:
         out["surface_M1_vs_APC_rmse"] = float(np.sqrt(np.mean((etas["M1"][0] - etas["APC"][0]) ** 2)))
     out["house_overlap_only"] = overlap_house()
-    (M / "real_report.json").write_text(json.dumps(out, indent=1, default=float))
+    (M / f"real_report{sfx}.json").write_text(json.dumps(out, indent=1, default=float))
     # the headline figure
     if "APC" in out:
         sw = pd.DataFrame(out["APC"]["sweep"])
@@ -146,7 +150,7 @@ def main():
                title="How much of the decline is generational replacement?")
         ax.legend(frameon=False, fontsize=8, loc="upper right")
         ax.spines[["top", "right"]].set_visible(False); ax.grid(alpha=0.3)
-        fig.tight_layout(); fig.savefig("figures/model_sweep.png", dpi=150)
+        fig.tight_layout(); fig.savefig(f"figures/model_sweep{sfx}.png", dpi=150)
     for k, v in out.items():
         if isinstance(v, dict) and "divergences" in v:
             print(k, {kk: v[kk] for kk in ("divergences", "max_rhat_key", "min_ess_bulk_key", "max_rhat_eta", "ppc_cover90", "residual_slope_age_x_time", "se")})
