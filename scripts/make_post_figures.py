@@ -1,10 +1,10 @@
 """Figures for the posts (the diagnostic versions stay with scripts/report_real.py).
 
 figures/post_sweep.png: how much of the decline is generations replacing each other, by the assumed
-aging share f, from the production APC fit (data/models/real_sweep_APC_tdhn25.csv, written by
-scripts/report_real.py tdhn25). The curve is linear in f by construction (the sweep reallocates the
-linear terms), so it is drawn as a line; the band is the 90% interval at a given f, model-based and
-not clustered. The descriptive accounting (39-44%) goes in a footnote of the post, not here (planning/model_results.md).
+aging share f, from the production APC fit (data/models/real_sweep_APC_tdhn25_clustered.csv, written
+by scripts/sweep_clustered.py). The curve is linear in f by construction (the sweep reallocates the
+linear terms), so it is drawn as a line; the dashed lines are the 90% interval at a given f, clustered
+by country (a Bayesian bootstrap over countries on top of the posterior). The descriptive accounting (39-44%) goes in a footnote of the post, not here (planning/model_results.md).
 """
 import sys
 from pathlib import Path
@@ -15,7 +15,7 @@ BLUE, ORANGE = "#257de0", "#f47230"            # categorical slots 1 and 2 (data
 TEXT, TEXT2, GRID = "#1a1a1a", "#5c5c5c", "#e4e4e4"
 
 
-def sweep_figure(src="data/models/real_sweep_APC_tdhn25.csv", out="figures/post_sweep.png"):
+def sweep_figure(src="data/models/real_sweep_APC_tdhn25_clustered.csv", out="figures/post_sweep.png"):
     s = pd.read_csv(src)
     f, y = s.f.values, 100 * s.cohort_share.values
     lo, hi = 100 * s.cohort_share_lo.values, 100 * s.cohort_share_hi.values
@@ -46,7 +46,7 @@ def sweep_figure(src="data/models/real_sweep_APC_tdhn25.csv", out="figures/post_
         ax.spines[sp].set_color(GRID)
     ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.legend(frameon=False, fontsize=9, loc="upper right", bbox_to_anchor=(1, 0.62), labelcolor=TEXT2)
-    fig.text(0.01, 0.01, "The data can't tell us f. The dashed lines are the 90% interval for a given f (model-based, not clustered);\n"
+    fig.text(0.01, 0.01, "The data can't tell us f. The dashed lines are the 90% interval for a given f, clustered by country;\n"
              "the uncertainty that matters is f. The decline is measured on the log-odds scale, in the share answering 1-4\n"
              "on a 1-10 scale where 1 means homosexuality is never justifiable; 55 countries weighted equally, 1981-2023.\n"
              "Data: World Values Survey and European Values Study.",

@@ -63,7 +63,17 @@ The total decline is 0.56 logits per decade in the typical country.
 **The post version of the figure** is [`figures/post_sweep.png`](../figures/post_sweep.png) (`scripts/make_post_figures.py`), from the production fit. [`figures/model_sweep.png`](../figures/model_sweep.png) stays as the diagnostic. Following Allen's revisions (2026-12-11):
 - a plain line, since the sweep is linear in f by construction, labelled at f = 0, 0.5 and 1;
 - the area below the line labelled "generations replacing each other (cohort)" and the area above it "everyone changing (period)";
-- the interval drawn as dashed lines, with the note that it holds for a given f, that f isn't identified by the data, and that it isn't clustered. It will be replaced with clustered intervals once they exist.
+- the interval drawn as dashed lines, with the note that it holds for a given f and that f isn't identified by the data. Since 2026-12-11 it is clustered by country (below).
+
+**Clustered intervals** (`scripts/sweep_clustered.py`). For each posterior draw, the 55 countries get Dirichlet(1, …, 1) weights in place of equal weights: a Bayesian bootstrap over countries. That adds the uncertainty about which countries were surveyed to the model's own uncertainty. The medians don't change, and the intervals roughly double:
+
+| f | Model-based | Clustered by country |
+|---|---|---|
+| 0 | 50.9% [47.2, 55.2] | 50.9% [44.6, 58.9] |
+| 0.5 | 26.0% [24.0, 28.2] | 26.0% [22.7, 30.1] |
+| 1 | 1.0% [−0.4, 2.5] | 1.1% [−0.5, 2.7] |
+
+The posts use the clustered intervals.
 
 The descriptive point is moved to a footnote in the post, since a point 10 points below the line needs more explanation than a figure can carry. Footnote text:
 
@@ -107,7 +117,7 @@ Each is an APC fit at production settings: τ_dev HalfNormal(0.25), tune 4,000, 
 
 The σ_T 0.05 and normal-shock rows are the sensitivities Allen asked for (model_plan.md §7a). The odd-scale fit misses the R-hat bar by 0.002 with no divergence problem, and its sweep matches production, so it isn't refit.
 
-**What doesn't matter.** Priors, shock distribution, design effect, mode coding, Hungary and India each move the sweep by about a point or less, inside the interval. Halving or thirding n_eff hardly widens the intervals either. So the interval reflects the model's country-level structure more than sampling noise. That is another reason it shouldn't be read as precision, and another reason clustered intervals are needed.
+**What doesn't matter.** Priors, shock distribution, design effect, mode coding, Hungary and India each move the sweep by about a point or less, inside the interval. Halving or thirding n_eff hardly widens the intervals either. So the interval reflects the model's country-level structure more than sampling noise. That is another reason it shouldn't be read as precision, and the reason the posts use the clustered intervals.
 
 **What does.**
 - **DK.** Counting DK and no answer as 5–10 lowers the cohort share at f = 0 from 51% to 44%. It lowers the total decline from 0.56 to 0.46 logits per decade, and it removes the post-1990 cohort curvature (+0.19 → −0.07). The reason is that DK rises with age: the median DK share of a cell is 3.5% at 18–29 and 7.4% at 70+. DK was also higher in the 1980s, and in the 2020s it rose among the young (5.7–7.6% under 40). Counting DK as accepting flattens the age gap, which shrinks the cohort part. It also moves the newest cohorts toward acceptance, which is the curvature finding.
@@ -118,7 +128,6 @@ The σ_T 0.05 and normal-shock rows are the sensitivities Allen asked for (model
 ## Still to do
 
 1. M4 and M5, the ordinal models, with synthetic S6 and the grouped CV: running on Unity.
-2. Clustered intervals for the sweep (by country), to replace the model-based band in the post figure.
-3. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
+2. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
 
-Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).
+Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; clustered intervals; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).
