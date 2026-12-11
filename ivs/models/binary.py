@@ -28,6 +28,11 @@ NB = COH1 - COH0 + 1
 NBAND = 6
 
 
+AGE_GROUP = np.array([0, 0, 1, 1, 2, 2])          # bands -> 18-39, 40-59, 60+
+_u, _, _ = np.linalg.svd(np.eye(3) - 1.0 / 3)
+AGE_GROUP_BASIS = _u[:, :2]                        # orthonormal sum-to-zero basis, 3 x 2
+
+
 def _curvature_basis(c):
     """Projection onto age-band functions with no constant and no linear part (band mean ages)."""
     mids = c.groupby("band").age.mean().reindex(range(NBAND)).values
@@ -37,7 +42,8 @@ def _curvature_basis(c):
 
 def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_region=False, mode_code=False,
           d_ident=True, g_centered=True, t_param="eigen", tau_dev_hn=0.25, normal_shocks=False, sigma_T_mean=0.01,
-          likelihood="binomial", country_scale=False, dirichlet_conc=1.0, rw2_mult=1.0):
+          likelihood="binomial", country_scale=False, dirichlet_conc=1.0, rw2_mult=1.0,
+          period_by_age=False):
     """rw2_mult scales the prior scales of every RW2 curve (sigma_T, sigma_dev via mu_dev, sigma_C, sigma_K): sensitivity."""
     n_countries, n_surveys = int(n_countries), int(n_surveys)
     ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
@@ -108,6 +114,15 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
                 lc = li[ci]
                 has = (lc >= 0).astype(float)
                 eta = eta + has * K[np.maximum(lc, 0), bi]
+        if period_by_age:
+            # the shared-bends test (model_plan.md section 11): period curvature that differs by age group
+            # (18-39, 40-59, 60+), as sum-to-zero deviations from the shared T, linear part and level removed,
+            # scale prior as sigma_T. If the bends are shared across cohorts, sigma_AP shrinks to zero.
+            s_AP = pm.Exponential("sigma_AP", 1 / (rw2_mult * sigma_T_mean))
+            dev = pt.stack([rw2_nc_slope(f"AP{j}", NT, s_AP, slope_scale=1e-3, remove_linear_trend=True) for j in range(2)], axis=0)
+            basis = pt.as_tensor_variable(AGE_GROUP_BASIS)
+            AP = pm.Deterministic("AP", basis @ dev)
+            eta = eta + AP[AGE_GROUP[band], ti]
         # program (house) effect and mode
         h = pm.Normal("h", 0.0, 0.5)
         s_h = pm.Exponential("sigma_h", 1 / 0.5)
@@ -162,7 +177,7 @@ def induced_dirichlet_cutpoints(name, n_cut, conc=1.0):
 
 STORE = ["alpha", "alpha0", "sigma_alpha", "T", "sigma_T", "D", "sigma_dev", "mu_dev", "tau_dev", "g", "g0", "sigma_g",
          "A_curv", "B_curv", "sigma_B", "k", "k0", "sigma_k", "C", "sigma_C", "K", "sigma_K", "h", "sigma_h", "u",
-         "h_post_communist", "m_selfadm", "m_code_change", "eps", "sigma_surv", "cutpoints", "sigma_scale", "log_scale"]
+         "h_post_communist", "m_selfadm", "m_code_change", "eps", "sigma_surv", "cutpoints", "sigma_scale", "log_scale", "AP", "sigma_AP"]
 
 
 def eta_from(post, c, long_series=None):
@@ -180,6 +195,8 @@ def eta_from(post, c, long_series=None):
         li = np.full(int(ci.max()) + 1, -1); li[np.asarray(long_series)] = np.arange(len(long_series))
         lc = li[ci]; has = lc >= 0
         eta[:, has] = eta[:, has] + st("K")[:, lc[has], bi[has]]
+    if "AP" in post:
+        eta = eta + st("AP")[:, AGE_GROUP[band], ti]
     house = st("h")[:, None] + st("u")[:, ci]
     if "h_post_communist" in post:
         house = house + st("h_post_communist")[:, None] * c.post_communist.values

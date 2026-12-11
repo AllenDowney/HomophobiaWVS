@@ -1,0 +1,2 @@
+# The shared-bends test (model_plan.md section 11): APC with period curvature by age group. Run with HW_DRAWS=8000.
+--variant APC --data real --tune 4000 --period-by-age --tag pba

@@ -77,3 +77,19 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
   - The survey is kept and flagged in the figures.
   - Hungary's accounting is reported with and without its pairs.
   - The findings say that this one survey drives Hungary's within-cohort reversal.
+
+## 7. pdt-wvs: Chile 2012's interview dates and fieldwork months disagree by a year (2026-12-11, open)
+
+- **Asked:** S012 (interview date), S020 (year of survey), S022 and S023 (fieldwork start and end), WVS Chile 2012 (S025 1522012), through pdt-wvs.
+- **Came back:**
+  - S012 is 20111201 to 20111231 for all 1,000 respondents: a single month, December 2011.
+  - S020 is 2012, and S022 and S023 are both 201212, December 2012.
+  - S020 − X003 − X002 is 1 for 999 of 1,000 respondents, so age is computed from birth year with 2011 as the reference year (or birth year from age).
+- **Expected:** S012 within the fieldwork months, and both consistent with S020, or a note saying which is right.
+- **Why it matters:** the model places each respondent at their interview year (model_plan.md §11.6). It's a one-year difference in one survey, so it's immaterial to the results, but the file contradicts itself. S012 is also a single month for every respondent, so it looks like a survey-level value, not interview dates.
+- **Workaround:** the model follows the rule for dated surveys and uses S012 (2011). `scripts/check_dates.py` reports the conflict.
+- **Proposed pdt-wvs note** (for its owner to add; this repo doesn't change pdt-wvs): on S012 and S022/S023, that for Chile 2012 they disagree by exactly one year, that S012 is a single month for every respondent, and that the age/birth-year offset points to 2011. Which is right is a question for the WVS documentation of wave 6.
+
+**Related, smaller (no issue opened):**
+- **EVS France 1990 and United Kingdom 1990:** S022 is 199906, after S023 (199007, 199009). This is almost certainly a typo for 199006. It doesn't affect the model, since EVS dates come from S022/S023 only until S012 is in pdt-evs and these two are used through S023 and S020. Passed to main for a pdt-evs note.
+- **WVS Czechia 1991:** S022 = S023 = 199009, so the fieldwork was in 1990, not S020's 1991. The model places it in 1990.

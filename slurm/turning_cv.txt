@@ -1,0 +1,41 @@
+# grouped 10-fold CV by survey: APC vs APC with period curvature by age group, real and S1 (shared bends). HW_DRAWS=2000.
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 0
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 1
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 2
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 3
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 4
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 5
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 6
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 7
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 8
+--variant APC --data real --tune 4000 --tag base --folds 10 --fold 9
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 0
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 1
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 2
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 3
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 4
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 5
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 6
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 7
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 8
+--variant APC --data real --tune 4000 --period-by-age --tag pba --folds 10 --fold 9
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 0
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 1
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 2
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 3
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 4
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 5
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 6
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 7
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 8
+--variant APC --data S1 --tune 4000 --tag base --folds 10 --fold 9
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 0
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 1
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 2
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 3
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 4
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 5
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 6
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 7
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 8
+--variant APC --data S1 --tune 4000 --period-by-age --tag pba --folds 10 --fold 9
