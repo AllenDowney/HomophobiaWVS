@@ -2,7 +2,7 @@
 
 First results, 2026-12-09. The fits ran on Unity at production settings (eigenbasis global trend, tune 4,000, 4 × 4,000 draws) on the 55 countries' 1,896 survey × age-band cells. Report: `scripts/report_real.py` → `data/models/real_report.json` (gitignored); figure [`figures/model_sweep.png`](../figures/model_sweep.png).
 
-All intervals are 90%, model-based, without clustering. Rates are logits per decade, as equal-country averages over each country's own span.
+All intervals are 90%. They are model-based, without clustering, except the sweep's intervals in the posts, which are clustered by country (a Bayesian bootstrap over countries, below). The survey files don't identify sampling clusters, so nothing finer is possible. Rates are logits per decade, as equal-country averages over each country's own span.
 
 ## Sampling
 

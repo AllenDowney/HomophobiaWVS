@@ -46,12 +46,13 @@ def sweep_figure(src="data/models/real_sweep_APC_tdhn25_clustered.csv", out="fig
         ax.spines[sp].set_color(GRID)
     ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.legend(frameon=False, fontsize=9, loc="upper right", bbox_to_anchor=(1, 0.62), labelcolor=TEXT2)
-    fig.text(0.01, 0.01, "The data can't tell us f. The dashed lines are the 90% interval for a given f, clustered by country;\n"
-             "the uncertainty that matters is f. The decline is measured on the log-odds scale, in the share answering 1-4\n"
-             "on a 1-10 scale where 1 means homosexuality is never justifiable; 55 countries weighted equally, 1981-2023.\n"
+    fig.text(0.01, 0.01, "The data can't tell us f. Dashed lines: 90% interval for a given f, allowing for which countries were surveyed\n"
+             "(the survey files don't identify sampling clusters); the uncertainty that matters is f. The decline is measured\n"
+             "on the log-odds scale, in the share answering 1-4 on a 1-10 scale where 1 means homosexuality is never\n"
+             "justifiable; 55 countries weighted equally, 1981-2023.\n"
              "Data: World Values Survey and European Values Study.",
              fontsize=8, color=TEXT2, va="bottom")
-    fig.tight_layout(rect=(0, 0.12, 1, 1))
+    fig.tight_layout(rect=(0, 0.14, 1, 1))
     fig.savefig(out, dpi=200, facecolor="white")
     print("wrote", out)
 
