@@ -83,9 +83,42 @@ The descriptive point is moved to a footnote in the post, since a point 10 point
 - **Self-administered surveys** read less often 1–4: −0.31 logits [−0.52, −0.10]. That is confounded with country and with the end of the trend (§3), so it isn't read as a mode effect.
 - **The three models don't fit the same surface on the real data.** The cell-level η differs between M1 and M2 by 0.13 logits RMSE, and between M1 and APC by 0.12; in the synthetic checks they agreed. So the real data have curvature that M1 (no cohort term) and M2 (no age term) each place differently. APC, which has both, fits best (94% coverage), and the headline uses it.
 
+## Sensitivities (2026-12-11)
+
+Each is an APC fit at production settings: τ_dev HalfNormal(0.25), tune 4,000, 4 × 8,000 draws, one change at a time. Script: `scripts/report_sensitivity.py` → `data/models/sensitivity_report.json`.
+
+| Fit | Passes | Cohort share, f = 0 | f = 0.5 | f = 1 | Total, logits/decade | h | Cohort curvature, post-1990 |
+|---|---|---|---|---|---|---|---|
+| **Production** | yes | **50.9%** [47.2, 55.2] | **26.0%** [24.0, 28.2] | **1.0%** [−0.4, 2.5] | −0.56 | 0.21 | +0.19 |
+| τ_dev Exponential(0.5), the first prior | yes | 50.7% | 26.0% | 1.1% | −0.56 | 0.21 | +0.19 |
+| σ_T prior mean 0.05 | yes | 51.0% | 26.1% | 1.0% | −0.56 | 0.20 | +0.18 |
+| Normal survey shocks | yes | 50.9% | 26.0% | 1.1% | −0.56 | 0.22 | +0.19 |
+| RW2 scales × 0.5 | yes | 51.2% | 26.1% | 1.1% | −0.56 | 0.21 | +0.19 |
+| RW2 scales × 2 | yes | 51.2% | 26.1% | 1.0% | −0.56 | 0.20 | +0.18 |
+| n_eff ÷ 2 | yes | 51.8% | 26.2% | 0.7% | −0.56 | 0.21 | +0.21 |
+| n_eff ÷ 3 | yes | 51.8% | 26.1% | 0.4% | −0.56 | 0.20 | +0.22 |
+| Mode-code covariate | yes | 48.7% | 24.9% | 1.0% | −0.58 | 0.18 | +0.19 |
+| Hungary EVS 1999 dropped | yes | 51.0% | 26.0% | 1.0% | −0.56 | 0.20 | +0.17 |
+| India dropped | yes | 51.8% | 26.6% | 1.4% | −0.55 | 0.21 | +0.22 |
+| Odd-scale surveys included | R-hat 1.012 | 50.9% | 26.1% | 1.4% | −0.55 | 0.22 | +0.21 |
+| **DK counted as 5–10** | yes | **43.8%** [40.1, 47.6] | **24.5%** [22.3, 26.8] | **5.3%** [3.7, 7.0] | **−0.46** | 0.20 | **−0.07** |
+| **Population-weighted** (production fit) | | **37.9%** [32.6, 44.6] | **19.4%** [16.5, 22.9] | 0.8% | −0.65 | | |
+| Population-weighted, India dropped | | 42.7% [36.5, 49.9] | 22.0% [18.9, 26.2] | 1.5% | −0.64 | | |
+
+The σ_T 0.05 and normal-shock rows are the sensitivities Allen asked for (model_plan.md §7a). The odd-scale fit misses the R-hat bar by 0.002 with no divergence problem, and its sweep matches production, so it isn't refit.
+
+**What doesn't matter.** Priors, shock distribution, design effect, mode coding, Hungary and India each move the sweep by about a point or less, inside the interval. Halving or thirding n_eff hardly widens the intervals either. So the interval reflects the model's country-level structure more than sampling noise. That is another reason it shouldn't be read as precision, and another reason clustered intervals are needed.
+
+**What does.**
+- **DK.** Counting DK and no answer as 5–10 lowers the cohort share at f = 0 from 51% to 44%. It lowers the total decline from 0.56 to 0.46 logits per decade, and it removes the post-1990 cohort curvature (+0.19 → −0.07). The reason is that DK rises with age: the median DK share of a cell is 3.5% at 18–29 and 7.4% at 70+. DK was also higher in the 1980s, and in the 2020s it rose among the young (5.7–7.6% under 40). Counting DK as accepting flattens the age gap, which shrinks the cohort part. It also moves the newest cohorts toward acceptance, which is the curvature finding.
+  - **For the posts:** the 51% depends on leaving DK out. Under the opposite bound it's 44%.
+  - **The finding that "the newest cohorts are less far ahead" isn't robust to DK.** Together with S3's caveat, it shouldn't be in the posts as a finding; at most it's a hedged observation.
+- **Population weighting.** With weights proportional to adult population, the cohort share at f = 0 is 38% and the total decline is steeper (−0.65). China (30%) and India (24%) carry over half the weight ([`population_weights.md`](population_weights.md)). Without India, it's 43%. Equal-country pooling stays primary, as decided.
+
 ## Still to do
 
-1. Decide whether τ_dev ~ HalfNormal(0.25) becomes the production prior. It changes the model, so it needs approval.
-2. M4, the ordinal model with shared cutpoints, and its synthetic check S6.
-3. Sensitivities (§6, step 5): DK counted as 5–10, n_eff halved, India dropped, the RW2 scale priors, and leave-one-survey-out.
-4. Population-weighted pooling needs UN WPP population by country and year, not yet fetched.
+1. M4 and M5, the ordinal models, with synthetic S6 and the grouped CV: running on Unity.
+2. Clustered intervals for the sweep (by country), to replace the model-based band in the post figure.
+3. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
+
+Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).
