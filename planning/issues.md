@@ -88,8 +88,21 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Expected:** S012 within the fieldwork months, and both consistent with S020, or a note saying which is right.
 - **Why it matters:** the model places each respondent at their interview year (model_plan.md §11.6). It's a one-year difference in one survey, so it's immaterial to the results, but the file contradicts itself. S012 is also a single month for every respondent, so it looks like a survey-level value, not interview dates.
 - **Workaround:** the model follows the rule for dated surveys and uses S012 (2011). `scripts/check_dates.py` reports the conflict.
+- **Status:** main asked orange on 2026-12-11 to add the note below to pdt-wvs.
 - **Proposed pdt-wvs note** (for its owner to add; this repo doesn't change pdt-wvs): on S012 and S022/S023, that for Chile 2012 they disagree by exactly one year, that S012 is a single month for every respondent, and that the age/birth-year offset points to 2011. Which is right is a question for the WVS documentation of wave 6.
 
-**Related, smaller (no issue opened):**
-- **EVS France 1990 and United Kingdom 1990:** S022 is 199906, after S023 (199007, 199009). This is almost certainly a typo for 199006. It doesn't affect the model: for undated surveys the model uses the fieldwork months only where they are consistent, and S020 otherwise. Passed to main for a pdt-evs note.
+**Related, smaller:**
 - **WVS Czechia 1991:** S022 = S023 = 199009, so the fieldwork was in 1990, not S020's 1991. The model places it in 1990.
+
+## 8. pdt-evs: S012 (interview date) isn't in the view; France and UK 1990 fieldwork start dates read 1999 (2026-12-11, open)
+
+- **Asked:** S012, S022 and S023 for every EVS survey, through pdt-evs.
+- **Came back:**
+  - **S012:** `pdt.load` reports "no variable S012" for pdt-evs. The raw EVS trend file has it, valid for about 65% of EVS respondents in 99 surveys (main's count on the raw file).
+  - **S022 typos:** for France 1990 and the United Kingdom 1990, S022 (fieldwork start) is 199906, after S023 (199007 and 199009). This is almost certainly a typo for 199006.
+- **Expected:**
+  - S012 in the pdt-evs slice, as in pdt-wvs (where it matches the raw file: 106 of 306 WVS surveys, 33.8% of respondents);
+  - a pdt-evs note on the two S022 values.
+- **Why it matters:** the model places respondents at their interview year (model_plan.md §11.6). Without S012, EVS surveys get the middle of their fieldwork months, so respondents in surveys that span two years share one year. The S022 typos don't affect the model, which uses fieldwork months only where they are consistent.
+- **Workaround:** S022/S023 for EVS until S012 is in the view.
+- **Status:** main asked yellow on 2026-12-11 to add S012 to the pdt-evs slice, give the version to pin, and check the S022 values as pdt-evs notes.

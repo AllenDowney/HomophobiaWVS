@@ -290,6 +290,8 @@ Allen approved the plan with these decisions:
 2. **Equal-country pooling is primary,** over the countries observed in the period. Population-weighted is secondary.
 3. **The posts lead with the cohort/period split,** as the sweep, with the descriptive accounting beside it and the assumption stated plainly (§5). The surface contrasts are supporting results: threshold shares, fixed-age change, the age gradient and the house effect.
 4. **Ordinal or binary is decided after M4 and M5's checks.**
+   - **Decided 2026-12-11 (Allen):** the binary 1–4 model is the headline. The ordinal models (M4, M5) only corroborate the 1–4 trend. There are no modeled claims at other thresholds. The grounds: the grouped CV rejects a shared response scale, and neither ordinal model reproduces the distribution's shape ([`model_results.md`](model_results.md), the ordinal section).
+   - **Also decided:** the "newest cohorts less far ahead" observation (the post-1990 cohort curvature) stays out of the posts. It isn't robust to DK, and S3 limits it to direction only.
 
 Run order, as approved:
 1. The synthetic checks S1–S9, with their pass and fail meanings as stated.
