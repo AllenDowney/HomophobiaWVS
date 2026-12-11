@@ -498,22 +498,28 @@ As asked by Allen, 2026-12-11. These change the data, not the framing. They will
 - **Period:**
   - each respondent's interview year comes from S012 where it is valid;
   - respondents without a date in a dated survey get the survey's median date;
-  - an S012 date more than a year from its survey's median is treated as an error and gets the median (Brazil WVS 2014: 41 of 1,485 respondents dated 2011–12, against fieldwork in May 2014);
+  - an S012 date outside the survey's own fieldwork window (S022 to S023, padded by three months) is treated as missing and gets the survey's median date. Where a survey has no consistent window, a date more than a year from the median is treated the same way;
+  - exceptions, from the dataset repos' notes: France and Great Britain EVS 1990 use S022 = 199006, not the file's 199906 (pdt-evs 0a1cc7f), and Serbia EVS 2018 keeps its S012, which agrees with the Method Overview where S022/S023 don't;
   - undated surveys get the middle of their fieldwork months (S022/S023) where those are consistent, else S020.
 - **Cells:** survey × interview year × age band. The survey shock stays per survey.
-- **Cohort:** X002 where valid, else interview year − age.
+- **Cohort:** X002 where it is recorded, else interview year − age. A recorded birth year splits S020 − age − X002 between 0 and 1 by birthday. A single offset for everyone (0, or 1 as in Chile 2012 and ten other surveys) means X002 is derived from age or shifted, and those surveys use interview year − age.
   - By the offset test (`scripts/check_dates.py`), X002 and age are separate measurements in 115 of 323 surveys (90 WVS, 25 EVS). Elsewhere one is computed from the other, so nothing changes there.
-- **Data status (2026-12-11):**
-  - pdt-wvs has S012, valid in 49 analysis surveys (all from 1999 on). 8 span two calendar years, and 6 have over 25% of interviews outside S020's year.
-  - pdt-evs doesn't yet expose S012; main has asked for it to be added.
-  - Until it is, EVS uses S022/S023.
+- **Data:** pdt-wvs 66b0bdd and pdt-evs 0a1cc7f (S012 in both). S012 is valid in 133 of the 317 analysis surveys, from 1999 on.
+- **What the window rule drops** (`scripts/make_cells.py` prints it), checked against the repo notes:
+  - **All 1,000 of Chile WVS 2012:** issue 7.
+  - **Hungary EVS 2008, 37%:** the swapped days and months in pdt-evs's note.
+  - **GB 2009 (17%), Turkey 2009 (12%) and Germany 2008 (12%):** in pdt-evs's note.
+  - **Iceland 2009, 15%:** not in the note.
+  - **Brazil WVS 2014:** 41 dates.
+  - **Iceland 1999 and Finland 2000:** under 1.1%.
+  Finland 2009 and Montenegro 2018 lose none, and Serbia 2018 is exempt.
 - **Findings:**
   - **Chile WVS 2012** (S012 all December 2011; S022/S023 December 2012) is issue 7.
   - **France and the UK EVS 1990:** S022 has a 1999 typo.
   - **Czechia WVS 1991:** fieldwork was in September 1990.
-- **The dated cells** (`data/cells_binary_dated.parquet`, `scripts/make_cells.py`) have 1,936 cells, against 1,896.
-  - 14 surveys' main interview year differs from S020 by one year. Five of them are EVS 2017 surveys whose fieldwork ran into 2018; the others include Chile 2012, Czechia 1991, China 2013 and Hungary 1998 (fieldwork December 1998 to January 1999).
-  - 7 surveys split across two interview years.
-  - Using X002 moves the cells' mean cohort by −0.12 years.
+- **The dated cells** (`data/cells_binary_dated.parquet`, `scripts/make_cells.py`) have 2,014 cells, against 1,896.
+  - 12 surveys' main interview year differs from S020 by one year: four EVS 2017 surveys whose fieldwork ran into 2018, EVS Sweden 1999, and WVS surveys including Czechia 1991, China 2013 and Hungary 1998 (fieldwork December 1998 to January 1999).
+  - 20 surveys split across two interview years.
+  - X002 is recorded in 115 of 323 surveys, and using it there moves the cells' mean cohort by −0.10 years.
   - The production APC fit on these cells (`--cells dated`) is running for the comparison.
 - **Not used as evidence:** within-survey timing. Fieldwork order isn't random (hard-to-reach respondents come late), and the RW2 can't bend within months anyway.

@@ -45,4 +45,10 @@ base = c.groupby("survey").year.first()
 main = v.groupby(["survey", "year"]).n.sum().reset_index().sort_values("n").drop_duplicates("survey", keep="last").set_index("survey").year
 moved = main - base.reindex(main.index)          # each survey's main interview year (most respondents) minus S020
 print("surveys whose main interview year differs from S020:", int((moved != 0).sum()), moved[moved != 0].to_dict())
+dd_ = dd[dd.answered]
+dr = dd_.groupby("survey").agg(valid=("s012_valid", "sum"), used=("s012_used", "sum"), n=("survey", "size"), S020=("year", "first"))
+dr["dropped"] = dr.valid - dr.used
+print("S012 valid in", int((dr.valid > 0).sum()), "surveys; dates dropped by the fieldwork-window rule:")
+print(dr[dr.dropped > 0].assign(share=lambda t: (t.dropped / t.valid).round(3)).sort_values("share", ascending=False).to_string())
+print("X002 recorded in", int(dd_.groupby("survey").x002_recorded.first().sum()), "of", dd_.survey.nunique(), "surveys")
 print("cohort shift (dated - year-age), weighted mean by cell:", round(float(np.average(v.cohort - (v.year - v.age), weights=v.n)), 3))

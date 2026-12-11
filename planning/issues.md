@@ -78,23 +78,20 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
   - Hungary's accounting is reported with and without its pairs.
   - The findings say that this one survey drives Hungary's within-cohort reversal.
 
-## 7. pdt-wvs: Chile 2012's interview dates and fieldwork months disagree by a year (2026-12-11, open)
+## 7. pdt-wvs: Chile 2012's interview dates and fieldwork months disagree by a year (2026-12-11; noted in pdt-wvs c3a13c6)
 
 - **Asked:** S012 (interview date), S020 (year of survey), S022 and S023 (fieldwork start and end), WVS Chile 2012 (S025 1522012), through pdt-wvs.
-- **Came back:**
-  - S012 is 20111201 to 20111231 for all 1,000 respondents: a single month, December 2011.
-  - S020 is 2012, and S022 and S023 are both 201212, December 2012.
-  - S020 − X003 − X002 is 1 for 999 of 1,000 respondents, so age is computed from birth year with 2011 as the reference year (or birth year from age).
+- **Came back:** S012 holds real interview days for each respondent, 1–19 December 2011, mostly 3–8 December. S020 is 2012, and S022 and S023 are both 201212.
 - **Expected:** S012 within the fieldwork months, and both consistent with S020, or a note saying which is right.
-- **Why it matters:** the model places each respondent at their interview year (model_plan.md §11.6). It's a one-year difference in one survey, so it's immaterial to the results, but the file contradicts itself. S012 is also a single month for every respondent, so it looks like a survey-level value, not interview dates.
-- **Workaround:** the model follows the rule for dated surveys and uses S012 (2011). `scripts/check_dates.py` reports the conflict.
-- **Status:** main asked orange on 2026-12-11 to add the note below to pdt-wvs.
-- **Proposed pdt-wvs note** (for its owner to add; this repo doesn't change pdt-wvs): on S012 and S022/S023, that for Chile 2012 they disagree by exactly one year, that S012 is a single month for every respondent, and that the age/birth-year offset points to 2011. Which is right is a question for the WVS documentation of wave 6.
+- **Corrected reading** (orange, pdt-wvs c3a13c6): this file first said S012 was a single survey-level month, and that the age offset (S020 − X003 − X002 = 1 for 999 of 1,000) pointed to 2011. Both were wrong. The days are real. And an offset of exactly 1 for everyone also occurs in ten other surveys, four of them with S012 in S020's own year (South Korea 2018, Nigeria 2018, Thailand 2018, Taiwan 2019). So the offset marks a derived or shifted X002, not the interview year, and the file can't settle the date.
+- **Why it matters:** it's a one-year difference in one survey, immaterial to the results.
+- **Workaround:** the fieldwork-window rule (model_plan.md §11.6) drops all of Chile 2012's S012 dates as outside S022–S023, so the survey falls back to its fieldwork months: 2012.
+- **Also noted by orange in pdt-wvs:** Brazil 2014 (a few S012 dates from 20111231, against fieldwork 201405) and Guatemala 2020 (S012 runs past S023). The window rule handles both. Guatemala isn't among the 55 countries.
 
 **Related, smaller:**
 - **WVS Czechia 1991:** S022 = S023 = 199009, so the fieldwork was in 1990, not S020's 1991. The model places it in 1990.
 
-## 8. pdt-evs: S012 (interview date) isn't in the view; France and UK 1990 fieldwork start dates read 1999 (2026-12-11, open)
+## 8. pdt-evs: S012 (interview date) isn't in the view; France and UK 1990 fieldwork start dates read 1999 (2026-12-11; closed 2026-12-11, pdt-evs 0a1cc7f)
 
 - **Asked:** S012, S022 and S023 for every EVS survey, through pdt-evs.
 - **Came back:**
@@ -105,4 +102,8 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
   - a pdt-evs note on the two S022 values.
 - **Why it matters:** the model places respondents at their interview year (model_plan.md §11.6). Without S012, EVS surveys get the middle of their fieldwork months, so respondents in surveys that span two years share one year. The S022 typos don't affect the model, which uses fieldwork months only where they are consistent.
 - **Workaround:** S022/S023 for EVS until S012 is in the view.
-- **Status:** main asked yellow on 2026-12-11 to add S012 to the pdt-evs slice, give the version to pin, and check the S022 values as pdt-evs notes.
+- **Closed:** pdt-evs 0a1cc7f (release v3.0.0, PDT v0.6.1) has S012, valid for 65.3% of rows in 99 surveys. Its repo_note lists 15 surveys (4,749 rows) whose S012 falls outside S022–S023:
+  - **Serbia 2018:** S012 agrees with the Method Overview, so S022/S023 are the wrong ones.
+  - **Hungary 2008:** dates spread over all of 2008, possibly with days and months swapped.
+  - **Others:** Finland 2009, Montenegro 2018, Turkey 2009, GB 2009 and Germany 2008.
+  S022's repo_note gives June 1990 for France and Great Britain 1990, per the Method Overview. The data aren't corrected, so this repo applies both (model_plan.md §11.6).
