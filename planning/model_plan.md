@@ -410,19 +410,19 @@ Per-fit diagnostics are in `data/models/*_diag.json`; recovery in `data/models/s
 
 ## 11. Revised headline framing (2026-12-11)
 
-*Allen's revision, 2026-12-11. It replaces "the data can't tell us f" (§7, point 1; §5) as the framing of the headline. The models and the sweep are unchanged. What changes is the claim the posts make, and which number leads.*
+*Allen's revision, 2026-12-11, revised after a cold review (§11.7). It replaces "the data can't tell us f" (§7, point 1; §5) as the framing of the headline. The models and the sweep are unchanged. What changes is the claim the posts make, and which number leads. Awaiting Allen's approval.*
 
 ### 11.1 The argument
 
-Allen's argument, in his words: "Repeated surveys absolutely can tell the difference between an age effect and a cohort effect... as a weight of evidence argument. If we group by birth year and follow groups over time, there are two patterns we might see: all groups changing at the same time, or all groups changing at the same age. If the changes over time are a straight line, we might not be able to distinguish, but if there are points of inflection, we can. We also start with a strong prior that the dominant effects are more likely to be period and cohort."
+Allen's argument: if we group people by birth year and follow the groups across surveys, we might see all groups changing at the same time, or all groups changing at the same age. A straight-line trend can't tell these apart, but turning points can. And there is a strong prior that period and cohort effects dominate.
 
-In the model's terms:
+**What the data can and can't settle.** The turning points distinguish aging from period and cohort change only in the nonlinear part of the trends. Allen's own wording ("repeated surveys absolutely can tell the difference between an age effect and a cohort effect") is true for that part. It isn't true for the steady part, which is where the headline's uncertainty lives:
 
 1. **What is identified.** Because cohort = year − age, one linear direction can't be split among age, period and cohort. Every bend can be: a change of slope in any of the three curves is the same however the linear terms are divided.
-2. **What the bends show.** If change came with age, the bends would sit at the same ages, as age curvature. If it came in particular years, they would sit at the same calendar years across every cohort, as period curvature. In these data they are period bends (§11.3). The age curvature is small, and the cohort curvature is modest.
-3. **What the bends can't show.** The bends don't identify the linear split. The step from "the identified, nonlinear part of change is period and cohort, not age" to "the linear part is mostly period and cohort too" is an inference. It isn't a measurement, and the posts say so. That is the weight-of-evidence step, and the prior (§11.4) makes it explicit.
+2. **What the bends show.** Change that came with age would bend at the same ages. Change that came in particular years would bend in the same calendar years for every cohort. In these data the large bends are in calendar years, shared across age groups (§11.3). That is period change, or something survey-wide that looks like it (§11.3, "What a shared bend can't rule out").
+3. **What the bends can't show.** A steady aging effect produces no bend at any f. So small age curvature is what we'd see whether f is 0 or 1, and the bends say nothing directly about f. They bear on f only through an assumption: that an aging effect large enough to matter would not be perfectly linear over ages 18–85. That is weak support, and the posts say so.
 
-So the headline becomes an estimate anchored by a stated prior on f, the aging fraction of the age gradient. The sweep over f stays, as the sensitivity of that one estimate to the one unidentified direction.
+So the headline is an estimate under a stated prior on f, the aging fraction of the age gradient. Most of its uncertainty comes from that prior, not from the data (§11.4). The sweep over f stays, as the sensitivity of the estimate to the one unidentified direction.
 
 ### 11.2 The evidence figure
 
@@ -430,89 +430,133 @@ So the headline becomes an estimate anchored by a stated prior on f, the aging f
 - **By survey year:** do the cohorts change at the same time?
 - **By age:** do they change at the same age?
 
-The pooled panel uses the 35 countries surveyed in each of 1989–93, 1995–2001, 2005–09 and 2017–23. Each cohort's line has a fixed set of countries: a country counts for a cohort only if it has the cohort in every window where the cohort is 18–85. Below it are six long series: Spain, Germany, the Netherlands, Sweden, the United States and Japan.
+The pooled panel uses the 35 countries surveyed in each of 1989–93, 1995–2001, 2005–09 and 2017–23. They are long series, mostly European and high-income, and don't represent the 55 countries. Each cohort's line has a fixed set of countries: a country counts for a cohort only if it has the cohort in every window where the cohort is 18–85. So the 1920s line has no 2017–23 point, and the 1980s line has only two points. Below the pooled panel are six long series: Spain, Germany, the Netherlands, Sweden, the United States and Japan.
 
-What it shows:
-- **Pooled.** Every cohort born in 1920–1969 drops between 1989–93 and 1995–2001, by 11–17 points. The drops then slow for every cohort at once: from 1995–2001 to 2005–09 the 1920s and 1930s cohorts don't move (+0.2 and +0.5 points), the 1940s–1960s cohorts drop 4–5 points, and the 1970s cohort 2. Then every cohort drops again, by 8–11 points, to 2017–23. In the age view the same lines are staggered: the cohorts don't line up at any age. Each cohort also becomes less rejecting as it ages, which is the opposite of what an aging effect toward rejection would produce by itself.
-- **Countries.** Sweden and Japan show it most plainly: every cohort drops in the same few years (Sweden 1990–96, Japan after 1990), which in the age view is a staircase at different ages.
+What it shows, descriptively:
+- **Pooled.** Every cohort born 1920–69 drops between 1989–93 and 1995–2001, by 11–17 points. From 1995–2001 to 2005–09 the 1920s and 1930s cohorts barely move (+0.2 and +0.5 points), the 1940s–60s cohorts drop 4–5 points, and the 1970s cohort 2. Every cohort observed in 2017–23 then drops 8–11 points, over a longer interval: per year that is about 1.9, 0.5 and 0.8 points, so the last step is a modest speed-up. The model finds no second bend there (§11.3). In the age view the same lines are staggered: the cohorts don't line up at any age.
+- **Countries.** Sweden and Japan show it most plainly. Every cohort drops in the same few years (Sweden 1990–96, Japan after 1990), which in the age view is a staircase at different ages.
 
-The figure is descriptive: equal-country averages of logits, WVS and EVS pooled. The modeled measure follows.
+The figure averages equal-country logits, with WVS and EVS pooled within each window. So a country's window value moves if its mix of programs changes. The fits by program (§11.3) address that.
 
 ### 11.3 The turning points, measured
 
-`scripts/turning_points.py` → `data/models/turning_points_<fit>.json`. From the production APC fit, it reports slopes per decade over consecutive segments of each curve, and the bends (slope differences) with 90% intervals. Period segments are 1990–98, 1998–2007 and 2007–18. Cohort segments are 1930–50, 1950–70 and 1970–90. The age curvature is taken at the bands' mean ages.
+`scripts/turning_points.py` → `data/models/turning_points_<fit>.json`. From the production APC fit, it reports slopes per decade over consecutive segments of each curve, and the bends (slope differences) with 90% intervals.
+- **Period segments:** 1990–98, 1998–2007 and 2007–18. These were chosen after seeing the evidence figure, so the knot grid below checks them.
+- **Cohort segments:** 1930–50, 1950–70 and 1970–90.
+- **Age:** curvature at the bands' mean ages.
 
-| Curve | Slopes per decade | Bend | Size of curvature (RMS from a line) |
-|---|---|---|---|
-| Period, 22 countries spanning 1990–2018 | −1.01, −0.44, −0.49 | **+0.57 [0.36, 0.77] at 1998**; −0.05 [−0.23, 0.12] at 2007 | 0.11 (global T) |
-| Cohort (shared C) | −0.10, +0.04, +0.08 (curvature only) | **+0.14 [0.10, 0.17] at 1950**; +0.04 [0.01, 0.07] at 1970 | 0.08 |
-| Age (shared A_curv) | within ±0.04 | largest 0.08 [0.03, 0.14] at 54; others include 0 | 0.02 |
+| Curve | Slopes per decade | Bends |
+|---|---|---|
+| Period, 22 countries spanning 1990–2018 | −1.01, −0.44, −0.49 | **+0.57 [0.36, 0.77] at 1998**; −0.05 [−0.23, 0.12] at 2007 |
+| Cohort (shared C) | curvature only | **+0.14 [0.10, 0.17] at 1950**; +0.04 [0.01, 0.07] at 1970 |
+| Age (shared A_curv) | within ±0.04 | largest 0.08 [0.03, 0.14] at 54; the others include 0 |
 
-- **Period.** Change in the 1990s was more than twice as fast as after 1998, and every one of the 22 countries has a bend of the same sign there. The model doesn't reproduce the descriptive figure's "flat 2000s, faster after 2007" as a second bend (−0.05, interval includes 0). The figure's windows are coarser, and their countries differ.
+- **Period.** Change in the 1990s was about twice as fast as after 1998.
 - **Cohort.** Cohorts born 1930–50 differ from each other more steeply than those born 1950–70: generational replacement slowed for the postwar cohorts.
-- **Age.** The shared age curvature is about a fifth of the period curvature by RMS. There is no turning point of comparable size at any age.
+- **Age.** No turning point of comparable size at any age.
 
-**Calibration on the synthetic fits** (same script). In fits where the truth has no bends, the largest bends found are 0.06 (period), 0.025 (cohort) and 0.044 (age), and the intervals cover the truth (S1, S2, S7, S9). The planted cohort bend in S3 is found: −0.12 [−0.14, −0.09]. So the real period bend is about ten times what the method finds where there is none, and the cohort bend about five times.
+**Comparing the curves.** The sizes aren't strictly comparable. Segments differ in width (period 8–11 years, cohort 20 years, age bands 10–15 years), and RMS departures from a line grow with the range, so they aren't reported here. The comparison leans against the period finding, not for it: σ_T has the tightest prior of the three curves, so period curvature is the most shrunk.
+
+**Knots chosen after looking.** A grid of candidate knots checks the choice: at every year, the global trend's slope over the next 8 years minus its slope over the previous 8.
+- The largest period bend anywhere is at 1999: +0.59 [0.37, 0.79].
+- The only other bend of comparable size is around 1990, and it is negative, −0.54 [−0.83, −0.26]: change sped up then, which the evidence figure starts too late to show.
+- On the cohort grid (10 years either side), the peak is at 1950, +0.14 [0.09, 0.20].
+So the 1998 knot sits on the largest bend the data have, not one picked from several of similar size.
+
+**Countries.** In all 22 countries spanning 1990–2018, the country's own 1998 bend has a 90% interval above zero (none below). This partly reflects pooling: each country's period curve is the global trend plus a deviation shrunk toward zero, so a country inherits the global bend unless its data say otherwise. Per-country fits of the longest series would test this without pooling (not yet done).
+
+**Calibration on the synthetic fits.** Where the truth has no bends (S1, S2, S7, S9), the largest bends found are 0.06 (period), 0.025 (cohort) and 0.044 (age), and the intervals cover the truth. The planted cohort bend in S3 is found: −0.12 [−0.14, −0.09]. So the real period bend is about ten times what the method finds where there is none, when the model is correct. This is four replicates, not a false-positive rate.
 
 **Robustness.** The 1998 period bend is +0.45 to +0.61 in every sensitivity fit (DK, RW2 scales ×0.5 and ×2, normal shocks, India dropped). The 1950 cohort bend is +0.13 to +0.14 in all of them except DK counted as 5–10, where it shrinks to +0.05 [0.02, 0.08]. The age curvature stays at most 0.08 throughout.
 
-**The shared-bends test.** This is a variant of the APC fit with period curvature that differs by age group (18–39, 40–59, 60+): sum-to-zero deviations from the shared period curve, linear part and level removed, with the same prior scale as σ_T (`--period-by-age`, tag `pba`). Age groups at a given year are different cohorts. So if change came at the same time for every cohort, the deviations should vanish.
-
-- **Full fit** (4 × 8,000 draws; R-hat 1.011, ESS ≥ 664, 32 divergences):
-  - the deviations' scale is σ_AP = 0.002 [0.0003, 0.005], about a tenth of σ_T = 0.020 [0.011, 0.037];
+**The shared-bends test.** This is a variant of the APC fit with period curvature that differs by age group (18–39, 40–59, 60+): sum-to-zero deviations from the shared period curve, linear part and level removed, with the same prior scale as σ_T (`--period-by-age`, tag `pba`). Age groups at a given year are different cohorts. If change came at the same time for every cohort, the deviations should vanish.
+- **Real data** (4 × 8,000 draws; R-hat 1.011, ESS ≥ 664, 32 divergences):
+  - the deviations' scale is σ_AP = 0.002 [0.0003, 0.005], against a prior with mean 0.01;
   - the 1998 bend is +0.61 [0.39, 0.84] at ages 18–39, +0.59 [0.37, 0.81] at 40–59 and +0.56 [0.33, 0.79] at 60+;
   - young minus old is +0.05 [−0.01, 0.15].
-- **Grouped 10-fold CV by survey** (`scripts/report_turning_cv.py`): the held-out log score, variant minus production, is −56 (SE 50) on the real data, with half the surveys favoring each. On S1, where the bends are shared by construction, it is +0.2 (SE 2.2).
+- **Grouped 10-fold CV by survey** (`scripts/report_turning_cv.py`): the held-out log score, variant minus production, is −56 (SE 50) on the real data, which is inconclusive. On S1, where the bends are shared by construction, it is +0.2 (SE 2.2).
+- **Power check (S10):** synthetic data like S1, but from 1998 on people under 40 decline an extra 0.5 logits per decade and older people don't. That is a bend at 1998 for the young only, about the size of the real shared bend.
+  - σ_AP = 0.062 [0.044, 0.087], 30 times the real value;
+  - the young group's 1998 bend deviation is −0.30 [−0.40, −0.19]; the older groups' are +0.12 and +0.17 (sum to zero);
+  - CV: +147 (SE 19) for the variant, with 67% of surveys favoring it.
+  - Both fits pass (R-hat 1.001; 124 and 0 divergences).
 
-So the period bends are shared across ages, and therefore across cohorts. Allowing them to differ doesn't improve the fit, and the model shrinks the differences to near zero.
+So the test detects a young-only bend of this size easily, and finds none in the real data. The claim is "no evidence that the period bends differ by age". The limits:
+- It has three coarse age groups and one global deviation per group, not per country.
+- Level and linear parts are removed, so it can't see "the young declined faster all along", which is the cohort signature. It checks only that the bends are additive.
+- A difference much smaller than 0.5 logits per decade could go undetected.
+
+**What a shared bend can't rule out.** A shift that hits every respondent in a survey at once looks like period change by construction: a change of program mix, wording, mode or fieldwork practice at a wave boundary. The 1998 bend sits between the 1990 wave and the 1995–2001 wave, where such shifts are most likely. A simulation can't settle this, since the model can't tell the two apart. Two checks narrow it:
+- **Each program alone** (APC fits on WVS surveys only and on EVS surveys only; 4 × 8,000 draws):
+
+  | Fit | 1998 bend, global | Knot-grid peak | 2007 bend | Countries spanning 1990–2018 (1998 bend > 0) | Cohort bend at 1950 |
+  |---|---|---|---|---|---|
+  | Both programs | +0.58 [0.37, 0.78] | 1999 | −0.04 [−0.21, 0.13] | 22 (22) | +0.14 [0.10, 0.17] |
+  | WVS only | +0.35 [0.08, 0.69] | 1999 | +0.28 [0.05, 0.50] | 9 (4) | +0.14 [0.10, 0.18] |
+  | EVS only | +0.64 [0.40, 0.91] | 1999 | −0.28 [−0.50, −0.05] | 9 (9) | +0.15 [0.11, 0.19] |
+
+  Both programs show a positive bend peaking at 1999, so it isn't a WVS–EVS house effect. They differ after 2007: the WVS slows again, while the EVS speeds up. The WVS-only fit passes (R-hat 1.005, ESS ≥ 1,354, 8 divergences). The EVS-only fit fails the bar on a key parameter (R-hat 1.032, ESS 89), but its 1998 bend, the reported quantity, mixes well (R-hat 1.002, ESS 1,048).
+- **Not ruled out:** a shift common to both programs at the same time, such as a shared change of fieldwork practice. The posts call the bends "period or survey-wide".
 
 ### 11.4 A stated prior on f
 
-**Proposed:** f ~ Beta(1, 4). The mode is 0, the median 0.16, and 90% of the mass is below 0.44.
+**The headline is mostly the prior.** At f = 1 the cohort share is about 1%, so the share is close to 51% × (1 − f). The data supply the 51%. The prior supplies the factor (1 − f) and nearly all of the interval's width. Under any prior on f, the interval is no narrower than the prior's own.
 
-**Why:**
-- **Panel and cohort evidence doesn't show people becoming more rejecting with age.** In the GSS 1972–2004, Danigelis, Hardy and Cutler (2007, *American Sociological Review* 72(5): 812–830) find within-cohort change in attitudes toward historically subordinate groups and civil liberties mostly toward tolerance, and often larger in cohorts over 60 than in younger ones. A GSS panel study (2006–2014; "Change and Continuity in Attitudes Toward Homosexuality Across the Lifespan," *Journal of Homosexuality*, doi:10.1080/00918369.2021.2004795) finds individual attitudes toward homosexuality stable, and more stable with age, which its authors read as support for generational replacement. Neither paper isolates a pure aging effect (that would need the same identifying assumption). But neither finds the movement toward rejection with age that a large f requires.
+**Proposed:** f ~ Beta(1, 4): mode 0, median 0.16, 90% of the mass below 0.44. This is a judgment, made on the grounds below.
+
+**Grounds:**
 - **Allen's prior:** period and cohort effects dominate.
-- **The bends (§11.3):** the identified, nonlinear part of the change is period and cohort, with little age curvature.
-- **Why not f = 0 exactly:** life-course mechanisms (parenthood, rising religiosity in later life) could add some aging toward rejection. A prior with mass up to about 0.5 keeps that possibility and says how much it costs.
+- **Panel and cohort studies.** Neither finds people becoming more rejecting with age:
+  - In the GSS 1972–2004, Danigelis, Hardy and Cutler (2007, *American Sociological Review* 72(5): 812–830) find within-cohort change in attitudes toward historically subordinate groups and civil liberties mostly toward tolerance, and often larger in cohorts over 60. That is an APC analysis, so it rests on an identifying assumption of its own.
+  - A GSS panel study (2006–2014; "Change and Continuity in Attitudes Toward Homosexuality Across the Lifespan," *Journal of Homosexuality*, doi:10.1080/00918369.2021.2004795) finds individual attitudes toward homosexuality stable, and more stable with age. Its authors read this as support for generational replacement, which favors small f.
+  - Both are US-only. Applying them to 55 countries is an extrapolation.
+- **The bends (§11.3):** weak support only, since they assume aging wouldn't be linear (§11.1, item 3).
+- **Why not f = 0 exactly:** life-course mechanisms (parenthood, rising religiosity in later life) could add some aging toward rejection. That is a possibility, not evidence.
+- **Why not below 0:** the studies above allow f < 0 (people becoming more accepting as they age), which would put the cohort share above 51%. Beta(1, 4) rules that out, so it leans toward a lower headline. The table includes priors that allow f < 0.
 
-**The headline under this prior** (`scripts/headline_prior.py`): each posterior draw gets an f from the prior (the share is exactly linear in f within a draw).
+**The headline under each prior** (`scripts/headline_prior.py`; 20 f draws per posterior draw, so seeds agree within 0.3 points):
 
-| Prior on f | Cohort share, equal-country | Clustered by country |
-|---|---|---|
-| f = 0 | 50.9% [47.2, 55.2] | 50.9% [44.6, 58.9] |
-| Beta(1, 9) (tighter) | 46.8% [36.1, 52.8] | 46.5% [35.5, 55.8] |
-| **Beta(1, 4) (proposed)** | **42.9% [24.7, 51.6]** | **42.2% [25.1, 53.7]** |
-| Beta(1, 2) (looser) | 36.4% [12.4, 50.0] | 35.2% [11.8, 51.2] |
-| Uniform on [0, 1] | 25.3% [3.0, 48.0] | 26.8% [4.2, 49.5] |
+| Prior on f | f, 5% / 50% / 95% | Cohort share, equal-country | Clustered by country |
+|---|---|---|---|
+| f = 0 | | 50.9% [47.2, 55.2] | 50.6% [44.5, 58.9] |
+| Beta(1, 9) | 0.01 / 0.07 / 0.28 | 46.8% [36.4, 52.7] | 46.3% [35.7, 55.5] |
+| **Beta(1, 4) (proposed)** | 0.01 / 0.16 / 0.53 | **42.8% [24.8, 51.6]** | **42.4% [23.9, 53.6]** |
+| Beta(1, 2) | 0.03 / 0.29 / 0.77 | 36.2% [12.0, 50.3] | 36.1% [12.2, 51.7] |
+| Uniform on [0, 1] | 0.05 / 0.50 / 0.95 | 26.3% [3.5, 48.8] | 26.0% [3.6, 49.3] |
+| Normal(0.1, 0.2) on [−0.3, 0.7] | −0.19 / 0.11 / 0.43 | 45.8% [29.5, 61.1] | 45.4% [29.2, 62.3] |
+| Uniform on [−0.3, 0.7] | −0.25 / 0.20 / 0.65 | 41.0% [18.5, 63.7] | 40.7% [18.4, 65.1] |
 
-**The proposed headline:** "about 40% of the decline is generations replacing each other, and about 60% is everyone changing." The interval is 25–54%, the result of the prior and the data together; at f = 0 the share is 51%.
+**The proposed headline, stated conditionally:** "If people's attitudes change little with age itself, about half the decline is generations replacing each other. Under a prior that allows some aging (f mostly below 0.5), about 42% [24, 54]." Priors that allow f < 0 give 41–46%, with wider intervals.
 
 ### 11.5 What the posts say
 
-1. **Lead with the evidence, then the estimate.** Show the cohorts-by-year and cohorts-by-age figure. Then explain that the bends come in the same years for every cohort. Then give the estimate under the stated prior, with the sweep figure as "how the answer depends on the one thing the data can't pin down".
-2. **The sweep figure's note changes.** "The data can't tell us f" and "the uncertainty that matters is f" are replaced with something like: "The surveys pin down where change bends (in the same years for every cohort), but not how a steady age gap splits between aging and generations. f is that split; the line shows how the answer depends on it."
-3. **Caveats that stay:**
+1. **Lead with the evidence, then the estimate.** Show the cohorts-by-year and cohorts-by-age figure. Then explain that the large bends come in the same years for every age group: period change, or something survey-wide. Then give the estimate under the stated prior, with the sweep figure as "how the answer depends on the one thing the data can't pin down".
+2. **The sweep figure's note changes,** once Allen approves this framing. "The data can't tell us f" and "the uncertainty that matters is f" become something like: "The surveys pin down where change bends (in the same years for every age group), but not how a steady age gap splits between aging and generations. f is that split; the line shows how the answer depends on it."
+3. **The headline is conditional,** and says that its range comes mostly from the prior on f.
+4. **Caveats:**
    - **S3:** for cohorts born after 1985, only the direction can be claimed; the size may be overstated by about a quarter, with intervals too narrow.
    - **S5:** a whole-survey error leaks about a third into the nearby trend.
    - **DK:** the f = 0 share is 51% leaving DK out and 44% counting it as 5–10, and the 1950 cohort bend shrinks under DK.
+   - **House effect:** WVS and EVS differ by country, and the model separates that from period change only by smoothness.
+   - **Survey-wide shifts** at a wave boundary would look like period change.
+   - **The prior:** Beta(1, 4) excludes f < 0, and the studies behind it are US-only.
+   - **The averages:** the cohort share is a ratio of averages over countries with different spans.
    - **The "newest cohorts less far ahead" observation** stays out of the posts.
-4. **Not claimed:** that the bends identify f. They inform the prior; they aren't a measurement of the linear split.
+5. **Not claimed:** that the bends identify f, or that they show the bends are the same for every cohort beyond the three-age-group test.
 
 ### 11.6 Interview dates and birth years
 
-As asked by Allen, 2026-12-11. These change the data, not the framing. They will be shown as a comparison before being adopted.
+As asked by Allen, 2026-12-11. These change the data, not the framing. They are shown as a comparison before being adopted.
 
 - **Period:**
   - each respondent's interview year comes from S012 where it is valid;
   - respondents without a date in a dated survey get the survey's median date;
-  - an S012 date outside the survey's own fieldwork window (S022 to S023, padded by three months) is treated as missing and gets the survey's median date. Where a survey has no consistent window, a date more than a year from the median is treated the same way;
+  - an S012 date outside the survey's own fieldwork window (S022 to S023, padded by three months) is treated as missing and gets the survey's median date. Only where a survey has no consistent window is a date more than a year from the median treated the same way;
   - exceptions, from the dataset repos' notes: France and Great Britain EVS 1990 use S022 = 199006, not the file's 199906 (pdt-evs 0a1cc7f), and Serbia EVS 2018 keeps its S012, which agrees with the Method Overview where S022/S023 don't;
   - undated surveys get the middle of their fieldwork months (S022/S023) where those are consistent, else S020.
 - **Cells:** survey × interview year × age band. The survey shock stays per survey.
-- **Cohort:** X002 where it is recorded, else interview year − age. A recorded birth year splits S020 − age − X002 between 0 and 1 by birthday. A single offset for everyone (0, or 1 as in Chile 2012 and ten other surveys) means X002 is derived from age or shifted, and those surveys use interview year − age.
-  - By the offset test (`scripts/check_dates.py`), X002 and age are separate measurements in 115 of 323 surveys (90 WVS, 25 EVS). Elsewhere one is computed from the other, so nothing changes there.
-- **Data:** pdt-wvs 66b0bdd and pdt-evs 0a1cc7f (S012 in both). S012 is valid in 133 of the 317 analysis surveys, from 1999 on.
+- **Cohort:** X002 where it is recorded, else interview year − age − 0.5 (the same convention, since half the respondents haven't had their birthday). A recorded birth year splits interview year − age − X002 between 0 and 1 by birthday. A single offset for everyone (0, or 1 as in Chile 2012 and ten other surveys) means X002 is derived from age or shifted, and those surveys use the fallback.
+- **Data:** pdt-wvs 66b0bdd and pdt-evs 0a1cc7f (S012 in both). Of the 317 analysis surveys, S012 is valid in 133 (from 1999 on) and X002 is recorded in 121 (84 WVS, 37 EVS).
 - **What the window rule drops** (`scripts/make_cells.py` prints it), checked against the repo notes:
   - **All 1,000 of Chile WVS 2012:** issue 7.
   - **Hungary EVS 2008, 37%:** the swapped days and months in pdt-evs's note.
@@ -525,21 +569,43 @@ As asked by Allen, 2026-12-11. These change the data, not the framing. They will
   - **Chile WVS 2012** (S012 all December 2011; S022/S023 December 2012) is issue 7.
   - **France and the UK EVS 1990:** S022 has a 1999 typo.
   - **Czechia WVS 1991:** fieldwork was in September 1990.
-- **The dated cells** (`data/cells_binary_dated.parquet`, `scripts/make_cells.py`) have 2,014 cells, against 1,896.
-  - 12 surveys' main interview year differs from S020 by one year: three EVS 2017 surveys whose fieldwork ran into 2018 (Finland, Germany, Sweden), EVS Sweden 1999, and WVS surveys including Czechia 1991, China 2013 and Hungary 1998 (fieldwork December 1998 to January 1999).
-  - 20 surveys split across two interview years.
-  - X002 is recorded in 115 of 323 surveys, and using it there moves the cells' mean cohort by −0.10 years.
-- **The effect on the results** (production APC on the dated cells, `--cells dated`; 4 × 8,000 draws, passes: R-hat ≤ 1.008, ESS ≥ 863, 21 divergences):
+- **The dated cells** (`data/cells_binary_dated.parquet`) have 2,014 cells, against 1,896. Using recorded birth years and the −0.5 convention moves the cells' mean cohort by −0.42 years.
+- **The effect on the results** (production APC on the dated cells, `--cells dated`; 4 × 8,000 draws, passes: R-hat 1.004, ESS ≥ 703, 139 divergences, 0.43%):
 
   | | S020 years (production) | Interview dates and recorded birth years |
   |---|---|---|
-  | Headline, f ~ Beta(1, 4), clustered | 42.2% [25.1, 53.7] | 41.9% [24.8, 53.5] |
-  | Cohort share at f = 0, clustered | 50.9% [44.6, 58.9] | 50.8% [44.6, 59.0] |
-  | f = 0.5 / f = 1 | 26.0% / 1.0% | 26.0% / 1.0% |
-  | Period bend at 1998 (countries spanning 1990–2018) | +0.57 [0.36, 0.77] (22 countries) | +0.56 [0.37, 0.79] (30 countries) |
+  | Headline, f ~ Beta(1, 4), clustered | 42.4% [23.9, 53.6] | 42.4% [24.4, 53.8] |
+  | Cohort share at f = 0, clustered | 50.6% [44.5, 58.9] | 50.8% [44.3, 59.4] |
+  | Period bend at 1998, global | +0.58 [0.37, 0.78] | +0.57 [0.36, 0.79] |
+  | Period bend at 1998, countries spanning 1990–2018 | +0.57 [0.36, 0.77] (22 countries) | +0.56 [0.36, 0.79] (30 countries) |
   | Cohort bend at 1950 | +0.14 [0.10, 0.17] | +0.14 [0.10, 0.17] |
   | Largest age bend | 0.08 | 0.08 |
 
-  The change is negligible, as expected. The period segment covers 30 countries, not 22, because several EVS 2017 surveys now sit in 2018 and their countries reach the segment's end.
+  Nothing moves. The country count rises from 22 to 30 because several EVS 2017 surveys now sit in 2018, so their countries reach the segment's end. The global bend, which doesn't depend on that selection, agrees.
 - **Recommendation:** adopt the dated cells for production. They are more accurate, and nothing reported moves. This needs Allen's approval, as a data change.
 - **Not used as evidence:** within-survey timing. Fieldwork order isn't random (hard-to-reach respondents come late), and the RW2 can't bend within months anyway.
+
+### 11.7 Cold review and triage (2026-12-11)
+
+A cold review (Sonnet, no prior context) of §11 as first written, and of the scripts behind it, made 16 findings. The triage:
+
+| # | Finding | Decision | What changed |
+|---|---|---|---|
+| 1 | The headline is about 51% × (1 − f); the prior supplies the interval | Accepted | §11.4 opens with it; the headline is stated conditionally; "about 40%" became "about 42%" |
+| 2 | The bends say almost nothing about f; Allen's quote leads uncorrected | Accepted | §11.1 puts the caveat with the quote; the bends are "weak support" in §11.4 |
+| 3 | A shared bend is also the signature of a survey-wide artifact | Accepted, partly tested | "Period or survey-wide"; WVS-only and EVS-only fits both bend at 1999 (§11.3). A shift common to both programs isn't testable. The figure isn't redrawn by program: the fits cover it |
+| 4 | The shared-bends test has no power check | Accepted | S10 power check: detected decisively (§11.3); claim softened; limits stated |
+| 5 | "Less rejecting as it ages" is the unidentified direction; 1920s point | Accepted | Sentence deleted; the lines' points stated; "drops again" now a modest speed-up |
+| 6 | The f prior is one-sided; the citations cut both ways | Accepted | Priors allowing f < 0 added (41–46%); Beta(1, 4) called a judgment; the studies' limits stated |
+| 7 | The bend sizes across curves aren't like for like | Accepted in part | RMS column dropped; the comparison is conservative for period since σ_T is the tightest prior. No independent-scale refits: the knot grid and the shared-bends test carry the period claim instead |
+| 8 | The period knots were chosen after looking | Accepted | Knot grid: the 1998 bend is the largest anywhere (peak 1999) |
+| 9 | The calibration holds only for a correct model | Accepted | Worded as "when the model is correct; four replicates". No misspecified-null simulation: a survey-wide shift is indistinguishable from period by construction, so the simulation would only confirm that (stated in §11.3) |
+| 10 | "Every country, same sign" is mostly pooling | Accepted | Count of countries whose own interval is above 0 (22 of 22), with the pooling caveat; per-country fits listed as still to do |
+| 11 | The headline code is correct; "about 40%" rounds down | Accepted | "About 42%" |
+| 12 | Stale docstring; post_sweep note; "drops again"; the 35 aren't the 55 | Accepted | Docstring fixed; §11.2 descriptive wording and representativeness note. The post_sweep note waits for Allen's approval of this framing |
+| 13 | The interview-date median filter applied to every survey | Accepted | Now only where a survey has no consistent window. Dropped dates still get the median, not a share of the window: at year resolution this matters only for surveys spanning New Year, and they are few |
+| 14 | The X002 test used S020; the fallback was half a year late | Accepted | The test uses the interview year; the fallback is interview year − age − 0.5; X002 is recorded in 121 surveys |
+| 15 | Denominators 317 and 323 | Accepted | Both counts are now out of the 317 analysis surveys |
+| 16 | §11.5 overclaims; missing caveats | Accepted | Conditional headline; caveats added (house effect, survey-wide shifts, the prior, the averages) |
+
+Fits for this review: `slurm/review.txt` (WVS-only, EVS-only, dated, S10 base and pba) and `slurm/review_cv.txt` (S10 CV, 20 folds).
