@@ -16,12 +16,13 @@ from ivs.models.binary import build
 from ivs.models.synthetic import scenario
 
 KEY = ["alpha0", "sigma_alpha", "sigma_T", "mu_dev", "tau_dev", "h", "sigma_h", "m_selfadm", "sigma_surv",
-       "g0", "sigma_g", "sigma_B", "k0", "sigma_k", "sigma_C", "sigma_K", "h_post_communist", "m_code_change"]
+       "g0", "sigma_g", "sigma_B", "k0", "sigma_k", "sigma_C", "sigma_K", "h_post_communist", "m_code_change", "sigma_scale"]
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", default="M1", choices=["M1", "M2", "APC"])
+    ap.add_argument("--variant", default="M1", choices=["M1", "M2", "APC", "M4", "M5"],
+                    help="M4: ordinal, M1 predictor, shared cutpoints; M5: M4 plus a spread per country")
     ap.add_argument("--data", default="real")
     ap.add_argument("--seed", type=int, default=0, help="synthetic-data seed")
     ap.add_argument("--sampler-seed", type=int, default=None, help="sampler seed (default seed + 7)")
@@ -36,9 +37,18 @@ def main():
     ap.add_argument("--old-d", action="store_true", help="D centered over the whole grid (before the 2026-12-09 fix)")
     ap.add_argument("--noncentered-g", action="store_true", help="g_c non-centered (before the 2026-12-09 fix)")
     ap.add_argument("--t-param", default="eigen", choices=["eigen", "nc", "centered"], help="coordinates for the global trend T")
-    ap.add_argument("--tau-dev-hn", type=float, default=None, help="HalfNormal scale for tau_dev (default: Exponential, mean 0.5)")
+    ap.add_argument("--tau-dev-hn", type=float, default=0.25, help="HalfNormal scale for tau_dev (production 0.25)")
+    ap.add_argument("--tau-dev-exp", action="store_true", help="sensitivity: tau_dev ~ Exponential(mean 0.5), the first prior")
+    ap.add_argument("--normal-shocks", action="store_true", help="sensitivity: normal survey shocks in place of Student-t(4)")
+    ap.add_argument("--sigma-T-mean", type=float, default=0.01, help="prior mean of sigma_T (production 0.01)")
+    ap.add_argument("--rw2-mult", type=float, default=1.0, help="sensitivity: multiply every RW2 prior scale")
+    ap.add_argument("--cells", default="", help="cells variant: data/cells_binary_<this>.parquet (dk, odd)")
+    ap.add_argument("--folds", type=int, default=0, help="grouped K-fold CV by survey: number of folds")
+    ap.add_argument("--fold", type=int, default=0, help="which fold to hold out (with --folds)")
     a = ap.parse_args()
-    c = pd.read_parquet("data/cells_binary.parquet")
+    ordinal = a.variant in ("M4", "M5")
+    base = "M1" if ordinal else a.variant
+    c = pd.read_parquet("data/cells_ordinal.parquet" if ordinal else f"data/cells_binary{'_' + a.cells if a.cells else ''}.parquet")
     if a.drop:
         drop = a.drop.split(",")
         c = c[~c.survey.isin(drop) & ~c.country.isin(drop)].copy()
@@ -48,16 +58,29 @@ def main():
     if a.data != "real":
         c, truth = scenario(c, a.data, seed=a.seed)
     if a.neff_div != 1:
-        c["y"] /= a.neff_div; c["n"] /= a.neff_div
+        for col in ["y", "n"] + [f"y{k}" for k in range(1, 11) if f"y{k}" in c]:
+            c[col] /= a.neff_div
+    c_full = c.copy()
+    held = np.array([], dtype=int)
+    if a.folds:
+        # folds of surveys, fixed by a seed independent of the data seed; held-out cells keep their predictors
+        # (so their survey shocks come from the prior) and lose their counts
+        folds = np.random.default_rng(20261211).permutation(int(c.si.max()) + 1) % a.folds
+        held = np.flatnonzero(folds == a.fold)
+        ho = c.si.isin(held)
+        for col in ["y", "n"] + [f"y{k}" for k in range(1, 11) if f"y{k}" in c]:
+            c.loc[ho, col] = 0.0
     nC, nS = int(c.ci.max()) + 1, int(c.si.max()) + 1
     sv = c.drop_duplicates("survey")
     span = sv.groupby("ci").year.agg(lambda y: y.max() - y.min())
     cnt = sv.groupby("ci").size()
-    long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if a.variant != "M1" else None
-    m = build(c, nC, nS, a.variant, long_series=long_series, house_region=a.house_region, mode_code=a.mode_code,
-              d_ident=not a.old_d, g_centered=not a.noncentered_g, t_param=a.t_param, tau_dev_hn=a.tau_dev_hn)
+    long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if base != "M1" else None
+    m = build(c, nC, nS, base, likelihood="ordinal" if ordinal else "binomial", country_scale=(a.variant == "M5"), long_series=long_series, house_region=a.house_region, mode_code=a.mode_code,
+              d_ident=not a.old_d, g_centered=not a.noncentered_g, t_param=a.t_param, tau_dev_hn=None if a.tau_dev_exp else a.tau_dev_hn,
+              normal_shocks=a.normal_shocks, sigma_T_mean=a.sigma_T_mean, rw2_mult=a.rw2_mult)
     name = (f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + f"_t{a.tune}"
-            + (f"_ss{a.sampler_seed}" if a.sampler_seed is not None else "") + (f"_{a.tag}" if a.tag else ""))
+            + (f"_ss{a.sampler_seed}" if a.sampler_seed is not None else "") + (f"_{a.tag}" if a.tag else "")
+            + (f"_cv{a.fold}of{a.folds}" if a.folds else ""))
     t0 = time.time()
     from ivs.models.binary import STORE
     store = [v for v in STORE if v in m.named_vars]
@@ -66,7 +89,7 @@ def main():
                           target_accept=0.95, save_warmup=False)   # warmup draws kept in memory OOM-killed tune 16000 under 6G
     secs = time.time() - t0
     out = Path("data/models"); out.mkdir(parents=True, exist_ok=True)
-    c.to_parquet(out / f"{name}_cells.parquet")
+    c_full.to_parquet(out / f"{name}_cells.parquet")      # with the held-out counts, for scoring
     names = [k for k in KEY if k in idata.posterior]
     summ = az.summary(idata, var_names=names)
     big = az.summary(idata, var_names=[v for v in ("T", "D", "g", "k", "C") if v in store])
@@ -75,7 +98,7 @@ def main():
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
             "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),   # over T, D, g, k, C
             "long_series_idx": None if long_series is None else [int(x) for x in long_series],
-            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": a.tau_dev_hn,
+            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "cells": a.cells,
             "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
     (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))
@@ -90,6 +113,18 @@ def main():
     ssd = idata.sample_stats.to_dataset() if hasattr(idata.sample_stats, "to_dataset") else idata.sample_stats
     sc["diverging"] = ssd["diverging"]
     sc.to_netcdf(out / f"{name}_scalars.nc", engine="h5netcdf")
+    if a.folds:
+        # held-out log score per survey: log of the posterior mean of the survey's likelihood (kernel on
+        # Kish-effective counts, the same for every model compared)
+        from ivs.models.binary import cell_loglik
+        ll = cell_loglik(post, c_full, ordinal, long_series)           # (draws, cells)
+        ho = c_full.si.isin(held).values
+        per = pd.DataFrame(ll[:, ho].T).groupby(c_full.si.values[ho]).sum().values   # (surveys, draws)
+        mx = per.max(1, keepdims=True)
+        score = (mx[:, 0] + np.log(np.exp(per - mx).mean(1)))
+        diag["cv"] = {"fold": a.fold, "folds": a.folds, "held_surveys": [int(x) for x in held],
+                      "logscore": float(score.sum()), "per_survey": [float(x) for x in score]}
+        (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))
     print(json.dumps({k: diag[k] for k in ("name", "seconds", "divergences", "max_rhat_key", "min_ess_bulk_key", "max_rhat_eta", "min_ess_bulk_eta")}))
 
 

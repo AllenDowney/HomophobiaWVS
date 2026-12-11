@@ -298,6 +298,21 @@ Run order, as approved:
 
 Every fit runs under `systemd-run MemoryMax=6G`. Diagnostics are recorded per fit, and idata stays out of git.
 
+## 7a. Allen's decisions (2026-12-11)
+
+On the synthetic checks and the first real fits ([`model_results.md`](model_results.md)), all four as recommended:
+
+1. **σ_T ~ Exponential(mean 0.01)** is accepted, from the prior predictive check. A fit at mean 0.05 is a prior sensitivity.
+2. **Student-t (ν = 4) survey shocks** are accepted. A fit with normal shocks is reported as a sensitivity.
+3. **The S1–S9 battery on Unity** is approved (it had already run, §10).
+4. **τ_dev ~ HalfNormal(0.25)** is the production prior (§9 and model_results.md). The fits with Exponential(mean 0.5) stay in the prior-sensitivity section.
+
+Also decided:
+- **Population weighting:** fetch UN World Population Prospects; record its terms and version. Equal-country pooling stays primary and population-weighted secondary.
+- **The posts carry the S3 and S5 caveats:**
+  - for cohorts born after 1985, only the direction can be claimed; the size may be overstated by about a quarter, and the intervals are too narrow (S3);
+  - a whole-survey error leaks about a third into the nearby trend (S5).
+
 ## 8. Review
 
 A cold review by a Sonnet agent, 2026-12-09, given the plan, phase 1's results and CultureWar's plans. It agreed with the framing: smoothness can't identify linear APC terms; report a range with its assumption; the synthetic check comes before any cohort claim; the survey shock, the sensitivities, equal-country weights and a binary baseline.

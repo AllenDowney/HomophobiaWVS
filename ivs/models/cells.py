@@ -1,4 +1,4 @@
-"""Cells for the binary models: survey x ten-year age band, with Kish-effective counts.
+"""Cells for the binary and ordinal models: survey x ten-year age band, with Kish-effective counts.
 
 Bands: 18-29 (ages 15-17 join it), 30-39, ..., 60-69, 70+. Respondents without an age are left
 out (the three WVS surveys of 1981-82 with no ages, issues.md #5). The odd-scale surveys (issue 4)
@@ -16,24 +16,34 @@ POST_COMMUNIST = {"Albania", "Armenia", "Belarus", "Bosnia and Herzegovina", "Bu
                   "Serbia", "Slovakia", "Slovenia", "Ukraine", "China"}
 
 
-def build_cells(d=None, exclude=None):
+def build_cells(d=None, exclude=None, dk_high=False):
+    """dk_high: the DK sensitivity (model_plan.md section 6, step 5): DK and no answer count as 5-10."""
     # imported here: the toolkit (pdt) is needed to build cells, not to fit (Unity has only the cells)
     from ..explore import analysis_frame, ODD_SCALE
     if exclude is None:
         exclude = ODD_SCALE
     if d is None:
         d = analysis_frame()
-    v = d[d.valid & d.age.notna() & ~d.survey.isin(exclude)].copy()
+    keep = (d.answered if dk_high else d.valid) & d.age.notna() & ~d.survey.isin(exclude)
+    v = d[keep].copy()
+    if dk_high:
+        v["low"] = v.low.fillna(0.0)
     v["band"] = np.digitize(v.age, BANDS) - 1
     v["wy"] = v.S017 * v.low
     v["w2"] = v.S017 ** 2
     v["wage"] = v.S017 * v.age
     g = v.groupby(["survey", "band"])
-    c = pd.DataFrame({"w": g.S017.sum(), "wy": g.wy.sum(), "w2": g.w2.sum(), "wage": g.wage.sum(), "raw_n": g.size()}).reset_index()
+    for k in range(1, 11):                     # the ten answers, for the ordinal models
+        v[f"wq{k}"] = v.S017 * (v.F118 == k)
+    c = pd.DataFrame({"w": g.S017.sum(), "wy": g.wy.sum(), "w2": g.w2.sum(), "wage": g.wage.sum(), "raw_n": g.size(),
+                      **{f"wq{k}": g[f"wq{k}"].sum() for k in range(1, 11)}}).reset_index()
     c = c[c.w > 0]
     c["n"] = c.w ** 2 / c.w2
     c["share"] = c.wy / c.w
     c["y"] = c.n * c.share
+    for k in range(1, 11):                     # Kish-effective count of answer k: n * weighted share of k
+        c[f"y{k}"] = c.n * c[f"wq{k}"] / c.w
+    c = c.drop(columns=[f"wq{k}" for k in range(1, 11)])
     c["age"] = c.wage / c.w
     s = d.groupby("survey").agg(country=("country", "first"), year=("year", "first"), program=("program", "first"),
                                 mode=("mode", lambda m: m.where(m > 0).mode().iloc[0] if m.gt(0).any() else np.nan),

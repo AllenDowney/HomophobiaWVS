@@ -1,0 +1,7 @@
+# M4 / M5 and synthetic S6 (model_plan.md M4, M5, S6). O1: shared scale (M4's truth); S6: country scales.
+--variant M4 --data O1 --tune 4000
+--variant M5 --data O1 --tune 4000
+--variant M4 --data S6 --tune 4000
+--variant M5 --data S6 --tune 4000
+--variant M4 --data real --tune 4000
+--variant M5 --data real --tune 4000

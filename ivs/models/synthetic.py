@@ -31,7 +31,7 @@ def scenario(c, name, seed=0):
     g = rng.normal(0.25, 0.08, C)                           # life-course slope per decade of age
     eta = alpha[c.ci] + eps[c.si]
     truth = {"name": name, "aging_frac": None, "period_slope": slope, "period_curv": curv}
-    if name in ("S1", "S3", "S4", "S5", "S8", "S9"):
+    if name in ("S1", "S3", "S4", "S5", "S8", "S9", "O1", "S6"):
         eta = eta + period + g[c.ci] * zage
         truth.update(aging_frac=1.0, g=g)
     if name == "S2":
@@ -68,10 +68,43 @@ def scenario(c, name, seed=0):
         step = np.where(np.isin(c.ci.values, few) & (c.cohort.values >= 1960) & (c.cohort.values < 1970), 0.5, 0.0)
         eta = eta + step
         truth.update(step_countries=few.tolist(), step=0.5)
+    if name in ("O1", "S6"):
+        return _ordinal(c, eta, eps, truth, rng, country_scales=(name == "S6"))
     p = 1 / (1 + np.exp(-eta))
     nn = np.maximum(np.round(c.n.values).astype(int), 1)
     yy = rng.binomial(nn, p)
     c["y"] = yy / nn * c.n.values
     c["eta_true"] = eta
     c["eps_true"] = eps[c.si]
+    return c, truth
+
+
+# Ordinal truths (model_plan.md M4/M5, S6). Cutpoints: the pooled real cumulative logits, shifted so that
+# c_4 = 0, which makes eta the logit of the 1-4 share as in the binary scenarios.
+
+def true_cutpoints(c):
+    q = c[[f"y{k}" for k in range(1, 11)]].sum().values
+    cum = np.cumsum(q / q.sum())[:-1]
+    cut = np.log(cum / (1 - cum))
+    return cut - cut[3]
+
+
+def _ordinal(c, eta, eps, truth, rng, country_scales):
+    """O1: M1's truth (period + aging) on a shared response scale; S6: the same with a spread per country,
+    log sd 0.3 (P(answer <= k) = logistic((c_k + eta) / s_c)), so the 1-4 share moves too."""
+    C = int(c.ci.max()) + 1
+    cut = true_cutpoints(c)
+    log_s = rng.normal(0, 0.3, C); log_s -= log_s.mean()
+    s = np.exp(log_s) if country_scales else np.ones(C)
+    z = (cut[None, :] + eta[:, None]) / s[c.ci.values][:, None]
+    cdf = 1 / (1 + np.exp(-z))
+    p = np.diff(np.column_stack([np.zeros(len(c)), cdf, np.ones(len(c))]), axis=1)
+    nn = np.maximum(np.round(c.n.values).astype(int), 1)
+    Y = np.array([rng.multinomial(m, pk / pk.sum()) for m, pk in zip(nn, p)])
+    for k in range(10):
+        c[f"y{k + 1}"] = Y[:, k] / nn * c.n.values
+    c["y"] = c[["y1", "y2", "y3", "y4"]].sum(axis=1)
+    c["eta_true"] = eta
+    c["eps_true"] = eps[c.si]
+    truth.update(cutpoints=cut.tolist(), log_scale=(log_s if country_scales else np.zeros(C)).tolist())
     return c, truth

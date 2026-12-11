@@ -1,0 +1,12 @@
+# Sensitivities of the APC sweep (model_plan.md section 6, step 5; Allen 2026-12-11, section 7a). Run with HW_DRAWS=8000.
+# The tau_dev Exponential(mean 0.5) fit is APC_real_t4000_ss0 (first fit, passes).
+--variant APC --data real --tune 4000 --cells dk --tag dk
+--variant APC --data real --tune 4000 --cells odd --tag odd
+--variant APC --data real --tune 4000 --drop India --tag noIndia
+--variant APC --data real --tune 4000 --neff-div 2 --tag neff2
+--variant APC --data real --tune 4000 --neff-div 3 --tag neff3
+--variant APC --data real --tune 4000 --mode-code --tag modecode
+--variant APC --data real --tune 4000 --rw2-mult 0.5 --tag rw2x05
+--variant APC --data real --tune 4000 --rw2-mult 2 --tag rw2x2
+--variant APC --data real --tune 4000 --sigma-T-mean 0.05 --tag sT05
+--variant APC --data real --tune 4000 --normal-shocks --tag normal
