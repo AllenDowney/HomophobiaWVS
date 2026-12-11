@@ -125,6 +125,42 @@ The σ_T 0.05 and normal-shock rows are the sensitivities Allen asked for (model
   - **The finding that "the newest cohorts are less far ahead" isn't robust to DK.** Together with S3's caveat, it shouldn't be in the posts as a finding; at most it's a hedged observation.
 - **Population weighting.** With weights proportional to adult population, the cohort share at f = 0 is 38% and the total decline is steeper (−0.65). China (30%) and India (24%) carry over half the weight ([`population_weights.md`](population_weights.md)). Without India, it's 43%. Equal-country pooling stays primary, as decided.
 
+## The ordinal models: M4, M5 and S6 (2026-12-11)
+
+**M4** is M1's predictor with a cumulative logit over all ten answers. It has shared cutpoints with an induced-Dirichlet prior, anchored at η = 0, with concentration 1. It has no intercept: α_c sums to zero, and the cutpoints carry the level. **M5** adds a spread per country on the latent scale, log-pooled (σ ~ HalfNormal(0.25)), which is the plan's first variant. The likelihood is the multinomial kernel on Kish-effective counts, and η is on the 1–4 side, as in the binary models. Code: `ivs/models/binary.py` (`likelihood="ordinal"`, `country_scale`); report: `scripts/report_ordinal.py` → `data/models/ordinal_report.json`.
+
+**Synthetic checks.** O1 is M1's truth on one shared response scale. S6 is the same truth with a spread per country, log SD 0.3 (realized 0.25):
+
+| | M4 on O1 | M5 on O1 | M4 on S6 | M5 on S6 |
+|---|---|---|---|---|
+| Sampler | passes | passes | passes | passes |
+| Cutpoint spacing, max error | 0.003 | 0.003 | 0.011 | 0.006 |
+| Country scales | | σ 0.005 (truth 0) | | σ 0.25 [0.22, 0.30] (truth 0.25); correlation 0.996; 89% coverage |
+| 1–4 change per decade, est / true | −0.49 / −0.51 | −0.49 / −0.51 | −0.51 / −0.53 | −0.52 / −0.53 |
+| Country-level RMSE of that change | 0.082 | 0.083 | 0.106 | 0.083 |
+
+The cutpoints are identified only up to the countries' mean level (they sit 0.6 above the truth, the mean of α in the truth), so their spacings are compared. **S6 passes:** M5 recovers the scales, and M4's bias shows as a 28% larger country-level error.
+
+**Grouped 10-fold CV by survey** gives the held-out log score, M5 minus M4, summed over 317 surveys:
+
+| Data | M5 − M4 | SE | Surveys favoring M5 |
+|---|---|---|---|
+| O1 (shared scale) | +1 | 2.4 | 49% |
+| S6 (country scales) | +5,864 | 512 | 88% |
+| **Real** | **+1,997** | **357** | **65%** |
+
+The CV does what it should on the synthetic data, and on the real data it prefers country scales decisively.
+
+**Real data** (first fits: R-hat 1.023 for M4 and 1.016 for M5, so both are over the bar; refits at 4 × 8,000 draws are running):
+- **Country scales:** σ = 0.19 [0.16, 0.22]. They are widest in Slovenia, Denmark, Sweden and Norway (+0.27 to +0.36) and narrowest in Nigeria, Georgia and South Korea (−0.43 to −0.51).
+- **The trend agrees with the binary fits.** The equal-country change in the 1–4 logit is −0.53 per decade (M4) and −0.54 (M5), against −0.55 for the binary M1. The age gradient is 0.27–0.28 against 0.29. The house effect is a little larger, 0.27 [0.15, 0.37] against 0.20.
+- **The shape doesn't fit.** Survey-level category shares fall inside the 90% predictive interval for only 54% (M4) and 58% (M5). Coverage is worst at 5, 6 and 10 (41–56%) and best at 1 (65–76%). Three of the plan's checks fail:
+  - **The middle:** coverage at 5 and 6 is 41–45%.
+  - **The heap at 6:** 14 of these 317 surveys have more answers at 6 than at 5, and the replications have none.
+  - **The upper cutpoints moving faster:** the median ratio of the shift at k = 1 to the shift at k = 9 is 0.74 in the data, as in phase 1, and 0.94–0.96 in replications.
+
+**Recommendation: binary for the headline; ordinal as corroboration.** The plan's rule is that if M5 is decisively better and the quantities move, cross-country comparisons go through shares. M5 is decisively better, and the §5 quantities don't move: the 1–4 trend, the age gradient and the house effect agree. But neither ordinal model reproduces the distribution's shape (the middle, the heaps, the upper end), and a model that misfits the shape can't support threshold shares other than 1–4. The posts use the binary models. They can say that a model of all ten answers gives the same trend in the 1–4 share. The next ordinal step, a spread that moves over time (the plan's middle variant), is only worth running if a post needs thresholds other than 1–4.
+
 ## Still to do
 
 1. Refits of the real M4 and M5 at 4 × 8,000 draws (running).
