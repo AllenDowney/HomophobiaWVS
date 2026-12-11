@@ -4,6 +4,7 @@
 + data/cells_binary.parquet
 + data/cells_binary_dk.parquet
 + data/cells_binary_odd.parquet
++ data/cells_binary_dated.parquet
 + data/cells_ordinal.parquet
 - data/*
 - .git/

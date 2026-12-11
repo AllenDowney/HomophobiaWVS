@@ -74,7 +74,7 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         # HalfNormal(0.25) is the production prior (Allen, 2026-12-11, model_plan.md 7a); tau_dev_hn=None gives the old one.
         tau_dev = (pm.Exponential("tau_dev", 1 / 0.5) if tau_dev_hn is None else pm.HalfNormal("tau_dev", tau_dev_hn))
         s_dev = pm.Deterministic("sigma_dev", pm.math.exp(mu_dev + tau_dev * pm.Normal("sdev_z", 0, 1, shape=n_countries)))
-        sv = c.drop_duplicates("survey").groupby("ci").year.agg(["min", "max"]).reindex(range(n_countries))
+        sv = c.groupby("ci").year.agg(["min", "max"]).reindex(range(n_countries))   # all cells: dated cells put a survey in more than one year
         Wspan = np.zeros((n_countries, NT))
         for k_, (y0, y1) in sv.iterrows():
             Wspan[k_, int(y0) - YEAR0:int(y1) - YEAR0 + 1] = 1.0

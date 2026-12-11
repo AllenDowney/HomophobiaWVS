@@ -56,7 +56,7 @@ def summarize(s, weights=None):
 def pop_weights(cells):
     """Mean adult population (15+) over each country's survey span."""
     w = pd.read_csv("data/wpp_pop15.csv")
-    sp = cells.drop_duplicates("survey").groupby(["ci", "country"]).year.agg(["min", "max"]).reset_index()
+    sp = cells.groupby(["ci", "country"]).year.agg(["min", "max"]).reset_index()
     out = {}
     for _, r in sp.iterrows():
         x = w[(w.country == r.country) & w.year.between(r["min"], r["max"])].pop15

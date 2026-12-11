@@ -16,8 +16,10 @@ POST_COMMUNIST = {"Albania", "Armenia", "Belarus", "Bosnia and Herzegovina", "Bu
                   "Serbia", "Slovakia", "Slovenia", "Ukraine", "China"}
 
 
-def build_cells(d=None, exclude=None, dk_high=False):
-    """dk_high: the DK sensitivity (model_plan.md section 6, step 5): DK and no answer count as 5-10."""
+def build_cells(d=None, exclude=None, dk_high=False, dated=False):
+    """dk_high: the DK sensitivity (model_plan.md section 6, step 5): DK and no answer count as 5-10.
+    dated: cells are survey x interview year x band, with year = interview year and the cell's cohort the
+    weighted mean of X002 (else interview year - age) (section 11.6); d needs analysis_frame(dates=True)."""
     # imported here: the toolkit (pdt) is needed to build cells, not to fit (Unity has only the cells)
     from ..explore import analysis_frame, ODD_SCALE
     if exclude is None:
@@ -32,11 +34,16 @@ def build_cells(d=None, exclude=None, dk_high=False):
     v["wy"] = v.S017 * v.low
     v["w2"] = v.S017 ** 2
     v["wage"] = v.S017 * v.age
-    g = v.groupby(["survey", "band"])
+    keys = ["survey", "band"]
+    if dated:
+        v["wcoh"] = v.S017 * v.cohort_dated
+        keys = ["survey", "iyear", "band"]
+    g = v.groupby(keys)
     for k in range(1, 11):                     # the ten answers, for the ordinal models
         v[f"wq{k}"] = v.S017 * (v.F118 == k)
     c = pd.DataFrame({"w": g.S017.sum(), "wy": g.wy.sum(), "w2": g.w2.sum(), "wage": g.wage.sum(), "raw_n": g.size(),
-                      **{f"wq{k}": g[f"wq{k}"].sum() for k in range(1, 11)}}).reset_index()
+                      **{f"wq{k}": g[f"wq{k}"].sum() for k in range(1, 11)},
+                      **({"wcoh": g.wcoh.sum()} if dated else {})}).reset_index()
     c = c[c.w > 0]
     c["n"] = c.w ** 2 / c.w2
     c["share"] = c.wy / c.w
@@ -49,7 +56,12 @@ def build_cells(d=None, exclude=None, dk_high=False):
                                 mode=("mode", lambda m: m.where(m > 0).mode().iloc[0] if m.gt(0).any() else np.nan),
                                 selfadm=("mode", lambda m: m.isin([3, 4, 7]).mean() >= 0.2))
     c = c.merge(s, left_on="survey", right_index=True)
-    c["cohort"] = c.year - c.age
+    if dated:
+        c["year"] = c.iyear
+        c["cohort"] = c.wcoh / c.w
+        c = c.drop(columns=["iyear", "wcoh"])
+    else:
+        c["cohort"] = c.year - c.age
     countries = sorted(c.country.unique())
     surveys = sorted(c.survey.unique())
     c["ci"] = c.country.map({k: i for i, k in enumerate(countries)})

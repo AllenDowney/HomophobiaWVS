@@ -56,7 +56,7 @@ def main():
     yrs = np.arange(1990, 2019)
     res["period_global"]["rms_departure_1990_2018"] = q(rms_departure(T[:, yrs - YEAR0], yrs))
     # period, equal-country, over countries whose span covers each segment
-    sp = cells.drop_duplicates("survey").groupby("ci").year.agg(["min", "max"])
+    sp = cells.groupby("ci").year.agg(["min", "max"])
     P = T[:, None, :] + D
     seg_sl = []
     for a, b in zip(P_SEG[:-1], P_SEG[1:]):

@@ -28,7 +28,7 @@ def components(post, cells, thin=1):
 
 
 def country_spans(cells):
-    sv = cells.drop_duplicates("survey").groupby("ci").year.agg(["min", "max"])
+    sv = cells.groupby("ci").year.agg(["min", "max"])     # all cells (dated cells span years)
     return sv
 
 

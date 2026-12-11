@@ -1,0 +1,2 @@
+# Interview dates (S012) and birth years (X002): model_plan.md section 11.6. Run with HW_DRAWS=8000.
+--variant APC --data real --tune 4000 --cells dated --tag dated

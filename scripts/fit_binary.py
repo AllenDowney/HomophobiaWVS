@@ -73,7 +73,7 @@ def main():
             c.loc[ho, col] = 0.0
     nC, nS = int(c.ci.max()) + 1, int(c.si.max()) + 1
     sv = c.drop_duplicates("survey")
-    span = sv.groupby("ci").year.agg(lambda y: y.max() - y.min())
+    span = c.groupby("ci").year.agg(lambda y: y.max() - y.min())      # all cells (dated cells span years)
     cnt = sv.groupby("ci").size()
     long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if base != "M1" else None
     m = build(c, nC, nS, base, likelihood="ordinal" if ordinal else "binomial", country_scale=(a.variant == "M5"), long_series=long_series, house_region=a.house_region, mode_code=a.mode_code,

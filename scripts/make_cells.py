@@ -33,3 +33,16 @@ for tag, kw in (("dk", {"dk_high": True}), ("odd", {"exclude": set()})):
     v.drop(columns=ycols).to_parquet(f"data/cells_binary_{tag}.parquet")
     print(tag, len(v), "cells,", v.survey.nunique(), "surveys; pooled 1-4 share", round(v.y.sum() / v.n.sum(), 4))
 print("base pooled 1-4 share", round(c.y.sum() / c.n.sum(), 4))
+
+# interview dates and birth years (model_plan.md section 11.6)
+dd = analysis_frame(dates=True)
+v, _, _ = build_cells(dd, dated=True)
+v.drop(columns=ycols).to_parquet("data/cells_binary_dated.parquet")
+split = v.groupby("survey").year.nunique()
+print("dated:", len(v), "cells,", v.survey.nunique(), "surveys;", int((split > 1).sum()), "surveys span two or more interview years;",
+      "evs S012:", "S012" in dd and dd[dd.program == "EVS"].S012.notna().any())
+base = c.groupby("survey").year.first()
+main = v.groupby(["survey", "year"]).n.sum().reset_index().sort_values("n").drop_duplicates("survey", keep="last").set_index("survey").year
+moved = main - base.reindex(main.index)          # each survey's main interview year (most respondents) minus S020
+print("surveys whose main interview year differs from S020:", int((moved != 0).sum()), moved[moved != 0].to_dict())
+print("cohort shift (dated - year-age), weighted mean by cell:", round(float(np.average(v.cohort - (v.year - v.age), weights=v.n)), 3))
