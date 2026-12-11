@@ -127,7 +127,8 @@ The σ_T 0.05 and normal-shock rows are the sensitivities Allen asked for (model
 
 ## Still to do
 
-1. M4 and M5, the ordinal models, with synthetic S6 and the grouped CV: running on Unity.
-2. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
+1. Refits of the real M4 and M5 at 4 × 8,000 draws (running).
+2. The framing revision (Allen, 2026-12-11): the evidence from curvature, a stated prior on the aging slope, interview dates from S012, and birth years from X002.
+3. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
 
 Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; clustered intervals; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).

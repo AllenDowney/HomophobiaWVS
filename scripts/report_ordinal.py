@@ -113,8 +113,8 @@ def real_ppc(res, rng):
         nn = np.maximum(np.round(cells.n.values).astype(int), 1)
         rep = np.stack([np.array([rng.multinomial(m, q / q.sum()) for m, q in zip(nn, p[i])]) for i in range(0, p.shape[0], 4)])
         sv = cells.si.values
-        obs = pd.DataFrame(cells[YC].values).groupby(sv).sum(); obs = obs.div(obs.sum(1), axis=0).values
-        reps = np.stack([pd.DataFrame(x).groupby(sv).sum().pipe(lambda t: t.div(t.sum(1), axis=0)).values for x in rep])
+        obs = pd.DataFrame(cells[YC].values).groupby(sv).sum(); obs = obs.div(obs.sum(axis=1), axis=0).values
+        reps = np.stack([pd.DataFrame(x).groupby(sv).sum().pipe(lambda t: t.div(t.sum(axis=1), axis=0)).values for x in rep])
         lo, hi = np.percentile(reps, [5, 95], axis=0)
         cover = (obs >= lo) & (obs <= hi)
         r["cover90_by_category"] = {str(k + 1): float(cover[:, k].mean()) for k in range(10)}
