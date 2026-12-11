@@ -91,5 +91,5 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
 - **Proposed pdt-wvs note** (for its owner to add; this repo doesn't change pdt-wvs): on S012 and S022/S023, that for Chile 2012 they disagree by exactly one year, that S012 is a single month for every respondent, and that the age/birth-year offset points to 2011. Which is right is a question for the WVS documentation of wave 6.
 
 **Related, smaller (no issue opened):**
-- **EVS France 1990 and United Kingdom 1990:** S022 is 199906, after S023 (199007, 199009). This is almost certainly a typo for 199006. It doesn't affect the model, since EVS dates come from S022/S023 only until S012 is in pdt-evs and these two are used through S023 and S020. Passed to main for a pdt-evs note.
+- **EVS France 1990 and United Kingdom 1990:** S022 is 199906, after S023 (199007, 199009). This is almost certainly a typo for 199006. It doesn't affect the model: for undated surveys the model uses the fieldwork months only where they are consistent, and S020 otherwise. Passed to main for a pdt-evs note.
 - **WVS Czechia 1991:** S022 = S023 = 199009, so the fieldwork was in 1990, not S020's 1991. The model places it in 1990.
