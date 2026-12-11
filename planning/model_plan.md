@@ -456,7 +456,15 @@ The figure is descriptive: equal-country averages of logits, WVS and EVS pooled.
 
 **Robustness.** The 1998 period bend is +0.45 to +0.61 in every sensitivity fit (DK, RW2 scales ×0.5 and ×2, normal shocks, India dropped). The 1950 cohort bend is +0.13 to +0.14 in all of them except DK counted as 5–10, where it shrinks to +0.05 [0.02, 0.08]. The age curvature stays at most 0.08 throughout.
 
-**The shared-bends test** (running). This is a variant of the APC fit with period curvature that differs by age group (18–39, 40–59, 60+): sum-to-zero deviations from the shared period curve, linear part and level removed, with the same prior scale as σ_T (`--period-by-age`). Grouped 10-fold CV by survey compares it with the production fit, on the real data and on S1 (where the bends are shared by construction). If the bends are shared across cohorts, the deviations' scale shrinks to zero and the CV doesn't prefer the variant. Results go here.
+**The shared-bends test.** This is a variant of the APC fit with period curvature that differs by age group (18–39, 40–59, 60+): sum-to-zero deviations from the shared period curve, linear part and level removed, with the same prior scale as σ_T (`--period-by-age`, tag `pba`). Age groups at a given year are different cohorts. So if change came at the same time for every cohort, the deviations should vanish.
+
+- **Full fit** (4 × 8,000 draws; R-hat 1.011, ESS ≥ 664, 32 divergences):
+  - the deviations' scale is σ_AP = 0.002 [0.0003, 0.005], about a tenth of σ_T = 0.020 [0.011, 0.037];
+  - the 1998 bend is +0.61 [0.39, 0.84] at ages 18–39, +0.59 [0.37, 0.81] at 40–59 and +0.56 [0.33, 0.79] at 60+;
+  - young minus old is +0.05 [−0.01, 0.15].
+- **Grouped 10-fold CV by survey** (`scripts/report_turning_cv.py`): the held-out log score, variant minus production, is −56 (SE 50) on the real data, with half the surveys favoring each. On S1, where the bends are shared by construction, it is +0.2 (SE 2.2).
+
+So the period bends are shared across ages, and therefore across cohorts. Allowing them to differ doesn't improve the fit, and the model shrinks the differences to near zero.
 
 ### 11.4 A stated prior on f
 
@@ -521,5 +529,17 @@ As asked by Allen, 2026-12-11. These change the data, not the framing. They will
   - 12 surveys' main interview year differs from S020 by one year: three EVS 2017 surveys whose fieldwork ran into 2018 (Finland, Germany, Sweden), EVS Sweden 1999, and WVS surveys including Czechia 1991, China 2013 and Hungary 1998 (fieldwork December 1998 to January 1999).
   - 20 surveys split across two interview years.
   - X002 is recorded in 115 of 323 surveys, and using it there moves the cells' mean cohort by −0.10 years.
-  - The production APC fit on these cells (`--cells dated`) is running for the comparison.
+- **The effect on the results** (production APC on the dated cells, `--cells dated`; 4 × 8,000 draws, passes: R-hat ≤ 1.008, ESS ≥ 863, 21 divergences):
+
+  | | S020 years (production) | Interview dates and recorded birth years |
+  |---|---|---|
+  | Headline, f ~ Beta(1, 4), clustered | 42.2% [25.1, 53.7] | 41.9% [24.8, 53.5] |
+  | Cohort share at f = 0, clustered | 50.9% [44.6, 58.9] | 50.8% [44.6, 59.0] |
+  | f = 0.5 / f = 1 | 26.0% / 1.0% | 26.0% / 1.0% |
+  | Period bend at 1998 (countries spanning 1990–2018) | +0.57 [0.36, 0.77] (22 countries) | +0.56 [0.37, 0.79] (30 countries) |
+  | Cohort bend at 1950 | +0.14 [0.10, 0.17] | +0.14 [0.10, 0.17] |
+  | Largest age bend | 0.08 | 0.08 |
+
+  The change is negligible, as expected. The period segment covers 30 countries, not 22, because several EVS 2017 surveys now sit in 2018 and their countries reach the segment's end.
+- **Recommendation:** adopt the dated cells for production. They are more accurate, and nothing reported moves. This needs Allen's approval, as a data change.
 - **Not used as evidence:** within-survey timing. Fieldwork order isn't random (hard-to-reach respondents come late), and the RW2 can't bend within months anyway.
