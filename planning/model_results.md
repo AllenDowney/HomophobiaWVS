@@ -151,20 +151,19 @@ The cutpoints are identified only up to the countries' mean level (they sit 0.6 
 
 The CV does what it should on the synthetic data, and on the real data it prefers country scales decisively.
 
-**Real data** (first fits: R-hat 1.023 for M4 and 1.016 for M5, so both are over the bar; refits at 4 × 8,000 draws are running):
+**Real data.** At 4 × 4,000 draws both fits were over the bar (R-hat 1.023 and 1.016). At 4 × 8,000, M5 passes (R-hat 1.003, ESS 1,018, 2 divergences). M4 is at R-hat 1.011 (ESS 409), just over the bar. It isn't refit again: the ordinal models only corroborate (Allen, 2026-12-11), CV prefers M5, and the quantities below are the same in both fits. The numbers below are from the 8,000-draw fits:
 - **Country scales:** σ = 0.19 [0.16, 0.22]. They are widest in Slovenia, Denmark, Sweden and Norway (+0.27 to +0.36) and narrowest in Nigeria, Georgia and South Korea (−0.43 to −0.51).
 - **The trend agrees with the binary fits.** The equal-country change in the 1–4 logit is −0.53 per decade (M4) and −0.54 (M5), against −0.55 for the binary M1. The age gradient is 0.27–0.28 against 0.29. The house effect is a little larger, 0.27 [0.15, 0.37] against 0.20.
-- **The shape doesn't fit.** Survey-level category shares fall inside the 90% predictive interval for only 54% (M4) and 58% (M5). Coverage is worst at 5, 6 and 10 (41–56%) and best at 1 (65–76%). Three of the plan's checks fail:
-  - **The middle:** coverage at 5 and 6 is 41–45%.
+- **The shape doesn't fit.** Survey-level category shares fall inside the 90% predictive interval for only 53% (M4) and 59% (M5). Coverage is worst at 2, 5, 6 and 10 (40–58%) and best at 1 (63–78%). Three of the plan's checks fail:
+  - **The middle:** coverage at 5 and 6 is 42–47%.
   - **The heap at 6:** 14 of these 317 surveys have more answers at 6 than at 5, and the replications have none.
-  - **The upper cutpoints moving faster:** the median ratio of the shift at k = 1 to the shift at k = 9 is 0.74 in the data, as in phase 1, and 0.94–0.96 in replications.
+  - **The upper cutpoints moving faster:** the median ratio of the shift at k = 1 to the shift at k = 9 is 0.74 in the data, as in phase 1, and 0.95–0.97 in replications.
 
 **Recommendation: binary for the headline; ordinal as corroboration.** The plan's rule is that if M5 is decisively better and the quantities move, cross-country comparisons go through shares. M5 is decisively better, and the §5 quantities don't move: the 1–4 trend, the age gradient and the house effect agree. But neither ordinal model reproduces the distribution's shape (the middle, the heaps, the upper end), and a model that misfits the shape can't support threshold shares other than 1–4. The posts use the binary models. They can say that a model of all ten answers gives the same trend in the 1–4 share. The next ordinal step, a spread that moves over time (the plan's middle variant), is only worth running if a post needs thresholds other than 1–4.
 
 ## Still to do
 
-1. Refits of the real M4 and M5 at 4 × 8,000 draws (running).
-2. The framing revision (Allen, 2026-12-11): the evidence from curvature, a stated prior on the aging slope, interview dates from S012, and birth years from X002.
-3. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
+1. The framing revision (Allen, 2026-12-11): the evidence from curvature, a stated prior on the aging slope, interview dates from S012, and birth years from X002.
+2. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
 
 Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; clustered intervals; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).
