@@ -2,6 +2,8 @@
 # Adapted from CultureWar 408bb44 unity_rsync.exclude. No microdata leaves this machine (IVS Conditions
 # of Use): of data/, only the aggregated cells the fits read go, and the sandbox is chmod 700.
 + data/cells_binary.parquet
++ data/cells_binary_dk.parquet
++ data/cells_binary_odd.parquet
 + data/cells_ordinal.parquet
 - data/*
 - .git/

@@ -60,6 +60,15 @@ The total decline is 0.56 logits per decade in the typical country.
 - **Span:** each country's whole span against consecutive survey pairs.
 - **Ages:** all ages in the model against the ages a pair shares, in the accounting.
 
+**The post version of the figure** is [`figures/post_sweep.png`](../figures/post_sweep.png) (`scripts/make_post_figures.py`), from the production fit. [`figures/model_sweep.png`](../figures/model_sweep.png) stays as the diagnostic. Following Allen's revisions (2026-12-11):
+- a plain line, since the sweep is linear in f by construction, labelled at f = 0, 0.5 and 1;
+- the area below the line labelled "generations replacing each other (cohort)" and the area above it "everyone changing (period)";
+- the interval drawn as dashed lines, with the note that it holds for a given f, that f isn't identified by the data, and that it isn't clustered. It will be replaced with clustered intervals once they exist.
+
+The descriptive point is moved to a footnote in the post, since a point 10 points below the line needs more explanation than a figure can carry. Footnote text:
+
+> A simpler accounting, which compares consecutive surveys of each country directly, puts 39–44% of the change in generational replacement. That is comparable to the model at f = 0 (51%). It differs for three reasons: it measures change in percentage points, not logits; it uses pairs of surveys, not each country's whole series; and it uses only the ages each pair shares.
+
 ## Supporting results
 
 - **The age gradient:** 0.28 logits per decade of age [0.25, 0.30] (APC; M1 0.29). Older people are less accepting in nearly every country.
