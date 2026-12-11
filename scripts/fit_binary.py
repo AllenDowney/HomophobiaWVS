@@ -44,15 +44,18 @@ def main():
     ap.add_argument("--rw2-mult", type=float, default=1.0, help="sensitivity: multiply every RW2 prior scale")
     ap.add_argument("--cells", default="", help="cells variant: data/cells_binary_<this>.parquet (dk, odd)")
     ap.add_argument("--period-by-age", action="store_true", help="test: period curvature by age group (18-39, 40-59, 60+)")
+    ap.add_argument("--only-program", default="", choices=["", "WVS", "EVS"], help="robustness: one program's surveys only")
     ap.add_argument("--folds", type=int, default=0, help="grouped K-fold CV by survey: number of folds")
     ap.add_argument("--fold", type=int, default=0, help="which fold to hold out (with --folds)")
     a = ap.parse_args()
     ordinal = a.variant in ("M4", "M5")
     base = "M1" if ordinal else a.variant
     c = pd.read_parquet("data/cells_ordinal.parquet" if ordinal else f"data/cells_binary{'_' + a.cells if a.cells else ''}.parquet")
-    if a.drop:
-        drop = a.drop.split(",")
+    if a.drop or a.only_program:
+        drop = a.drop.split(",") if a.drop else []
         c = c[~c.survey.isin(drop) & ~c.country.isin(drop)].copy()
+        if a.only_program:
+            c = c[c.program == a.only_program].copy()
         for col, key in (("ci", "country"), ("si", "survey")):
             c[col] = c[key].map({k: i for i, k in enumerate(sorted(c[key].unique()))})
     truth = None
@@ -99,7 +102,7 @@ def main():
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
             "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),   # over T, D, g, k, C
             "long_series_idx": None if long_series is None else [int(x) for x in long_series],
-            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "period_by_age": a.period_by_age, "cells": a.cells,
+            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "only_program": a.only_program, "period_by_age": a.period_by_age, "cells": a.cells,
             "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
     (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))

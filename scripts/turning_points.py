@@ -21,7 +21,7 @@ from report_real import load, st, M
 from ivs.models.cells import YEAR0, COH0
 
 NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_tdhn25"
-P_SEG = [1990, 1998, 2007, 2018]           # the bends the evidence figure shows: around 1998 and 2007
+P_SEG = [1990, 1998, 2007, 2018]           # chosen after seeing the evidence figure (post hoc): see the knot grid below
 C_SEG = [1930, 1950, 1970, 1990]
 q = lambda x: [float(v) for v in np.percentile(x, [5, 50, 95])]
 
@@ -70,6 +70,27 @@ def main():
     cb = np.diff(np.stack([10 * (P[:, both, b - YEAR0] - P[:, both, a - YEAR0]) / (b - a) for a, b in zip(P_SEG[:-1], P_SEG[1:])], axis=2), axis=2).mean(0)
     gsign = np.sign(np.median(np.diff(slopes(T, P_SEG, YEAR0), axis=1), axis=0))
     res["period_countries"]["share_same_sign_as_global"] = [float((np.sign(cb[:, j]) == gsign[j]).mean()) for j in range(2)]
+    # per country: how many have their own 1998 bend clearly positive (90% interval above 0); D_c is pooled
+    # toward 0, so countries inherit T's bend unless their data say otherwise
+    b98 = (10 * (P[:, both, 2007 - YEAR0] - P[:, both, 1998 - YEAR0]) / 9) - (10 * (P[:, both, 1998 - YEAR0] - P[:, both, 1990 - YEAR0]) / 8)
+    lo98 = np.percentile(b98, 5, axis=0); hi98 = np.percentile(b98, 95, axis=0)
+    res["period_countries"]["bend_1998_interval_above_0"] = int((lo98 > 0).sum())
+    res["period_countries"]["bend_1998_interval_below_0"] = int((hi98 < 0).sum())
+    # knot grid (not chosen after looking): the local bend at every year, slope over the next 8 years minus
+    # slope over the previous 8, for the global trend; and for the cohort curve, 10 years either side
+    W = 8
+    grid = []
+    for k in range(YEAR0 + W + 1, 2023 - W + 1):
+        i = k - YEAR0
+        b = 10 * ((T[:, i + W] - T[:, i]) - (T[:, i] - T[:, i - W])) / W
+        grid.append({"year": k, "bend": q(b)})
+    res["period_knot_grid"] = grid
+    cg = []
+    for k in range(1920, 1986):
+        i = k - COH0
+        b = 10 * ((C[:, i + 10] - C[:, i]) - (C[:, i] - C[:, i - 10])) / 10
+        cg.append({"cohort": k, "bend": q(b)})
+    res["cohort_knot_grid"] = cg
     # cohort
     res["cohort"] = summarize(slopes(C, C_SEG, COH0), C_SEG, "logits per decade of birth")
     coh = np.arange(1920, 1996)

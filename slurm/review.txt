@@ -1,0 +1,6 @@
+# Review of the framing revision (model_plan.md 11.7). Run with HW_DRAWS=8000.
+--variant APC --data real --tune 4000 --only-program WVS --tag wvsonly
+--variant APC --data real --tune 4000 --only-program EVS --tag evsonly
+--variant APC --data real --tune 4000 --cells dated --tag dated
+--variant APC --data S10 --tune 4000 --tag base
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba

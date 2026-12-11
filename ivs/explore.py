@@ -39,13 +39,15 @@ def analysis_frame(countries="planning/coverage_countries.csv", selected_only=Tr
     d["cohort"] = born.fillna(d.year - d.age)                         # year of birth, else year minus age
     if dates:
         d["iyear"], d["s012_valid"], d["s012_used"] = interview_year(d, return_used=True)
-        # X002 only where it is recorded, not derived: a recorded birth year splits S020 - age - X002 between 0
+        # X002 only where it is recorded, not derived: a recorded birth year splits iyear - age - X002 between 0
         # and 1 by birthday; a single offset for everyone (0, or 1 as in Chile 2012 and ten others) is derived or shifted
-        off = (d.year - d.age - born).where(born.notna() & d.age.notna())
+        off = (d.iyear - d.age - born).where(born.notna() & d.age.notna())
         at0 = (off == 0).groupby(d.survey).transform("mean")
         in01 = off.isin([0, 1]).groupby(d.survey).transform("mean")
         d["x002_recorded"] = (at0 > 0.05) & (at0 < 0.95) & (in01 > 0.9)
-        d["cohort_dated"] = born.where(d.x002_recorded).fillna(d.iyear - d.age)
+        # a birth year X002 averages iyear - age - 0.5 (half the respondents haven't had their birthday), so the
+        # fallback uses the same convention
+        d["cohort_dated"] = born.where(d.x002_recorded).fillna(d.iyear - d.age - 0.5)
     d["valid"] = d.F118.between(1, 10).fillna(False)
     d["answered"] = d.valid | d.F118.isin([-1, -2]).fillna(False)
     d["low"] = np.where(d.valid, d.F118.between(1, 4).fillna(False), np.nan)
@@ -112,7 +114,7 @@ def interview_year(d, return_used=False):
     lo, hi = fm(a) - 0.5 / 12 - 0.25, fm(b) + 0.5 / 12 + 0.25
     yr = yr.where(~fw_ok | ((yr >= lo) & (yr <= hi)) | d.survey.isin(TRUST_S012))
     med = yr.groupby(d.survey).transform("median")
-    yr = yr.where((yr - med).abs() <= 1.0)          # no consistent window: a date over a year from the median is an error
+    yr = yr.where(fw_ok | ((yr - med).abs() <= 1.0))  # no consistent window: a date over a year from the median is an error
     med = yr.groupby(d.survey).transform("median")
     mid = ((fm(a) + fm(b)) / 2).where(fw_ok).groupby(d.survey).transform("median")
     out = np.floor(yr.fillna(med).fillna(mid)).fillna(d.S020.astype(float)).astype(int)

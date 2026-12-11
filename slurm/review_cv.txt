@@ -1,0 +1,21 @@
+# power check for the shared-bends CV: S10, a 1998 bend for the young only. HW_DRAWS=2000.
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 0
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 1
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 2
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 3
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 4
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 5
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 6
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 7
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 8
+--variant APC --data S10 --tune 4000 --tag base --folds 10 --fold 9
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 0
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 1
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 2
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 3
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 4
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 5
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 6
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 7
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 8
+--variant APC --data S10 --tune 4000 --period-by-age --tag pba --folds 10 --fold 9

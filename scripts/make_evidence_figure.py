@@ -4,7 +4,7 @@ Two views of the same numbers. By calendar year: if change is period change, eve
 the same years. By age: if change is aging, the cohorts' lines line up at the same ages. Descriptive; the
 modeled test is in scripts/turning_points.py.
 
-Pooled panel: the 37 countries with a survey in each of four windows (1989-93, 1995-2001, 2005-09,
+Pooled panel: the countries with cells in each of four windows (1989-93, 1995-2001, 2005-09,
 2017-23), so the mix of countries is the same in every window. Within a country and window, the logits of
 its surveys are averaged (WVS and EVS alike); across countries, logits are averaged with equal weights,
 then turned back into a share. Cohort = X002 where recorded, else year - age; year = S020 (interview

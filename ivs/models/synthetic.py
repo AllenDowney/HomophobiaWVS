@@ -31,7 +31,7 @@ def scenario(c, name, seed=0):
     g = rng.normal(0.25, 0.08, C)                           # life-course slope per decade of age
     eta = alpha[c.ci] + eps[c.si]
     truth = {"name": name, "aging_frac": None, "period_slope": slope, "period_curv": curv}
-    if name in ("S1", "S3", "S4", "S5", "S8", "S9", "O1", "S6"):
+    if name in ("S1", "S3", "S4", "S5", "S8", "S9", "O1", "S6", "S10"):
         eta = eta + period + g[c.ci] * zage
         truth.update(aging_frac=1.0, g=g)
     if name == "S2":
@@ -68,6 +68,12 @@ def scenario(c, name, seed=0):
         step = np.where(np.isin(c.ci.values, few) & (c.cohort.values >= 1960) & (c.cohort.values < 1970), 0.5, 0.0)
         eta = eta + step
         truth.update(step_countries=few.tolist(), step=0.5)
+    if name == "S10":
+        # power check for the shared-bends test (model_plan.md 11.3): from 1998 on, people under 40 decline an
+        # extra 0.5 logits per decade, older people don't: a bend at 1998 for the young only
+        young = (c.age.values < 40).astype(float)
+        eta = eta - young * 0.5 * np.clip((c.year.values - 1998) / 10, 0, None)
+        truth["young_bend_1998"] = -0.5
     if name in ("O1", "S6"):
         return _ordinal(c, eta, eps, truth, rng, country_scales=(name == "S6"))
     p = 1 / (1 + np.exp(-eta))
