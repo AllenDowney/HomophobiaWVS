@@ -518,7 +518,7 @@ As asked by Allen, 2026-12-11. These change the data, not the framing. They will
   - **France and the UK EVS 1990:** S022 has a 1999 typo.
   - **Czechia WVS 1991:** fieldwork was in September 1990.
 - **The dated cells** (`data/cells_binary_dated.parquet`, `scripts/make_cells.py`) have 2,014 cells, against 1,896.
-  - 12 surveys' main interview year differs from S020 by one year: four EVS 2017 surveys whose fieldwork ran into 2018, EVS Sweden 1999, and WVS surveys including Czechia 1991, China 2013 and Hungary 1998 (fieldwork December 1998 to January 1999).
+  - 12 surveys' main interview year differs from S020 by one year: three EVS 2017 surveys whose fieldwork ran into 2018 (Finland, Germany, Sweden), EVS Sweden 1999, and WVS surveys including Czechia 1991, China 2013 and Hungary 1998 (fieldwork December 1998 to January 1999).
   - 20 surveys split across two interview years.
   - X002 is recorded in 115 of 323 surveys, and using it there moves the cells' mean cohort by −0.10 years.
   - The production APC fit on these cells (`--cells dated`) is running for the comparison.
