@@ -67,7 +67,7 @@ The total decline is 0.56 logits per decade in the typical country.
 
 The descriptive point is moved to a footnote in the post, since a point 10 points below the line needs more explanation than a figure can carry. Footnote text:
 
-> A simpler accounting, which compares consecutive surveys of each country directly, puts 39–44% of the change in generational replacement. That is comparable to the model at f = 0 (51%). It differs for three reasons: it measures change in percentage points, not logits; it uses pairs of surveys, not each country's whole series; and it uses only the ages each pair shares.
+> A simpler accounting, which compares consecutive surveys of each country directly, puts 39–44% of the change in generational replacement. The model at f = 0 gives 51%. They differ for three reasons: the accounting measures the decline in percentage points, while the model measures it on the log-odds scale; it uses pairs of surveys, not each country's whole series; and it uses only the ages each pair shares.
 
 ## Supporting results
 

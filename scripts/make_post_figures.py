@@ -27,8 +27,11 @@ def sweep_figure(src="data/models/real_sweep_APC_tdhn25.csv", out="figures/post_
     ax.plot(f, y, color=BLUE, lw=2)
     for x in (0.0, 0.5, 1.0):
         i = int(np.argmin(np.abs(f - x)))
-        ax.annotate(f"{y[i]:.0f}%", (f[i], y[i]), xytext=({0.0: 6, 0.5: 0, 1.0: -2}[x], 14), textcoords="offset points",
-                    ha={0.0: "left", 0.5: "center", 1.0: "right"}[x], va="bottom", fontsize=10, color=TEXT, fontweight="bold")
+        ax.plot(f[i], y[i], "o", ms=7, color=BLUE, mec="white", mew=1.5, zorder=5, clip_on=False)
+        off = {0.0: (9, 3), 0.5: (8, 3), 1.0: (-9, 3)}[x]
+        ax.annotate(f"{y[i]:.0f}%", (f[i], y[i]), xytext=off, textcoords="offset points",
+                    ha="right" if x == 1.0 else "left", va="bottom", fontsize=10, color=TEXT, fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9))
     ax.text(0.97, 78, "everyone changing\n(period)", ha="right", va="center", fontsize=11, color=TEXT)
     ax.text(0.03, 17, "generations replacing\neach other (cohort)", ha="left", va="center", fontsize=11, color=TEXT)
     ax.set(xlim=(0, 1), ylim=(0, 100))
@@ -44,8 +47,8 @@ def sweep_figure(src="data/models/real_sweep_APC_tdhn25.csv", out="figures/post_
     ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.legend(frameon=False, fontsize=9, loc="upper right", bbox_to_anchor=(1, 0.62), labelcolor=TEXT2)
     fig.text(0.01, 0.01, "The data can't tell us f. The dashed lines are the 90% interval for a given f (model-based, not clustered);\n"
-             "the uncertainty that matters is f. The decline is in the share answering 1-4 on a 1-10 scale where 1 means\n"
-             "homosexuality is never justifiable; 55 countries weighted equally, 1981-2023.\n"
+             "the uncertainty that matters is f. The decline is measured on the log-odds scale, in the share answering 1-4\n"
+             "on a 1-10 scale where 1 means homosexuality is never justifiable; 55 countries weighted equally, 1981-2023.\n"
              "Data: World Values Survey and European Values Study.",
              fontsize=8, color=TEXT2, va="bottom")
     fig.tight_layout(rect=(0, 0.12, 1, 1))

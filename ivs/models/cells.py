@@ -42,7 +42,7 @@ def build_cells(d=None, exclude=None, dk_high=False):
     c["share"] = c.wy / c.w
     c["y"] = c.n * c.share
     for k in range(1, 11):                     # Kish-effective count of answer k: n * weighted share of k
-        c[f"y{k}"] = c.n * c[f"wq{k}"] / c.w
+        c[f"y{k}"] = (c.n * c[f"wq{k}"] / c.w).astype("float64")   # plain floats: pytensor rejects pandas Float64
     c = c.drop(columns=[f"wq{k}" for k in range(1, 11)])
     c["age"] = c.wage / c.w
     s = d.groupby("survey").agg(country=("country", "first"), year=("year", "first"), program=("program", "first"),
