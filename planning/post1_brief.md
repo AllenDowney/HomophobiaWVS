@@ -35,7 +35,7 @@ What they should leave post 1 with:
 
 ### The data section: what to report
 
-From [coverage.md](coverage.md) and [coverage_countries.csv](coverage_countries.csv) (pdt-wvs 9b1d150, pdt-evs cefd588). Recount at draft time with the current pins (pdt-wvs 66b0bdd, pdt-evs 0a1cc7f); the counts may move by a survey or two.
+From [coverage.md](coverage.md) and [coverage_countries.csv](coverage_countries.csv) (pdt-wvs 9b1d150, pdt-evs cefd588). Recounted 2026-12-12 on the current pins (pdt-wvs 66b0bdd, pdt-evs 0a1cc7f): 449 surveys in 116 countries and 605,817 answers, unchanged. The 55 countries' counts in the post (320 surveys, 443,554 answers) come from `data/cells_time.parquet`, on the same pins, without the 3 odd-scale surveys.
 
 | Fact | Value |
 |---|---|

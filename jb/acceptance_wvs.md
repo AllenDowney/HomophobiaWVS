@@ -7,7 +7,6 @@
   - two posts: this one covers trends by country and the age gap; generations versus everyone changing goes to post 2;
   - per-country layout: one panel with six named countries over the other 49 in grey (Figure 1), then a 2×2 by region (Figure 2); not grouped by trend shape.
 - `[TALK LINK]` is a placeholder for the PyData Global talk.
-- The question wording below is the WVS card's standard wording; check it against a questionnaire before publishing.
 - The intro is in your words, lightly edited. Change anything that doesn't sound like you.
 :::
 
@@ -25,7 +24,7 @@ The data come from two long-running programs of international surveys:
 
 * The [European Values Study](https://europeanvaluesstudy.eu/) (EVS), which has surveyed European countries since 1981, most recently in 2017–2018.
 
-Both ask the same question. Respondents are shown a list that includes homosexuality and asked whether each one "can always be justified, never be justified, or something in between", on a scale from 1 (never) to 10 (always).
+Both ask the same question. In the words of the WVS questionnaire, "Please tell me for each of the following actions whether you think it can always be justified, never be justified, or something in between, using this card." Homosexuality is one of the items, and the card's scale runs from 1, "Never justifiable", to 10, "Always justifiable".
 
 Between them, the two programs asked this question in 449 surveys in 116 countries. To follow trends, I selected countries with at least four surveys, spread over at least 20 years. That leaves 55 countries, with 320 surveys (183 WVS and 137 EVS) from 1981 to 2023, and 443,554 people who answered the question. Each country has 4 to 10 surveys, and the median country's series spans 28 years.
 
@@ -96,19 +95,23 @@ Reversing the 1–10 scale for that survey gives 20.6%, matching their value to 
 
 * In every other Swedish survey, older people are less accepting. In this one, as recorded, they are more accepting. In fact, its correlation with age is the most positive among the 446 WVS and EVS surveys with more than 100 answers.
 
-* 54.6% doesn't fit between Sweden's 50% in 1990 and 16% in the EVS survey of 1999. 20.6% does.
+* In Sweden's other surveys, the percentage saying never or rarely justifiable was 50% in 1990 and 16% in the EVS survey of 1999. 54.6% doesn't fit between them, and 20.6% does.
 
 * The other "justifiable" questions in the same survey are reversed too, not only this one.
 
-So for this analysis, I reversed the scale for that survey. The EVS survey of Sweden in 1999 shows about the same level independently, so Sweden's curve doesn't depend on the correction alone. I reported the issue to the WVS on December 9, 2026.
+So for this analysis, I reversed the scale for that survey. The EVS survey of Sweden in 1999 shows about the same level as the corrected survey, independently, so Sweden's curve doesn't depend on the correction alone. I reported the issue to the WVS on December 9, 2026.
 
 ## Notes
 
 **The two programs.** In the same country and year, EVS surveys tend to find somewhat less acceptance than WVS surveys. Within one country, it's hard to tell a program difference from a change over time, so the curves use an estimate of the difference based on all countries: a few percentage points, depending on the level. Where one program surveyed a country, its curve is drawn at that program's level; where both did, the curve runs between them. In Albania, the apparent increase coincides with a switch from WVS to EVS surveys, so it should be read with caution.
 
-**Uncertainty.** With four to six surveys, the shape of a country's curve between surveys is mostly smoothing, so don't read too much into the timing of changes in any one country. When I tested the method on a made-up country with a sharp change, the curve smoothed the change by up to 5 percentage points. The intervals are based on each survey's sample size and weights. The files don't identify how respondents were sampled in clusters, so the intervals are probably too narrow.
+**Uncertainty.** With four to six surveys, the shape of a country's curve between surveys is mostly smoothing, so don't read too much into the timing of changes in any one country. When I tested the method on a made-up country with a sharp change and ten surveys, the curve smoothed the change by up to 5 percentage points, and the 90% bands covered the true curve in only about 71% of years. So near a sharp change, the bands are too narrow. The intervals are based on each survey's sample size and weights. The files don't identify how respondents were sampled in clusters, so the intervals are probably too narrow for that reason too.
+
+**The latest surveys.** A curve's end follows the country's latest survey closely, because no later survey pulls it back. In Slovakia, the curve turns down after 2017: the EVS survey of 2017 found 65% accepting, and the WVS survey of 2022 found 56%. In Chile, the WVS survey of 2018 found 57%, after 70% in 2012, with a small sample. Each of these rests on one survey, so I can't tell a real decline from a survey that reads low.
 
 **Flagged surveys.** Sweden 1996 is corrected, as described above. In the EVS survey of Hungary in 1999, all of the "justifiable" questions show less acceptance than the surveys before and after, for reasons I don't know. I kept it, and the curves allow for surveys that are off as a whole. In India, the question asks about "physical relations between people of the same sex".
+
+**The question.** The wording above is from the WVS-7 master questionnaire (2017–2021), question Q182, page 14. The EVS asks the same question about "statements" instead of "actions" (EVS Trend File 1981–2017 Variable Report, ZA7503, variable F118, p. 537).
 
 **Missing answers.** The percentages are among people who answered the question; "don't know" and refusals are left out. They are a median of about 4% of respondents.
 
