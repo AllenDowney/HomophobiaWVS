@@ -163,7 +163,6 @@ The CV does what it should on the synthetic data, and on the real data it prefer
 
 ## Still to do
 
-1. The framing revision (Allen, 2026-12-11): the evidence from curvature, a stated prior on the aging slope, interview dates from S012, and birth years from X002.
-2. Per-country fits for the 15 longest series (§6, step 5, priors), not yet run.
+Nothing in this list. Done since: the framing revision, its review and Allen's decisions ([model_plan.md §11](model_plan.md), 2026-12-12); interview dates and recorded birth years, adopted as production (§11.6); per-country fits of the 15 longest series (§11.3).
 
 Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; clustered intervals; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).
