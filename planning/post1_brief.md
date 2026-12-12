@@ -1,6 +1,6 @@
 # Brief: posts on acceptance of homosexuality in the WVS and EVS
 
-*Brief for the HomophobiaWVS posts (Task 95). First version 2026-12-12, revised after a cold review (triage at the end). Second version 2026-12-12, after Allen read the first: acceptance framing, a new intro and data section, per-country trends first, and the generations material moved to post 2 (recommended; see "One post or two"). Written before any draft, as Allen's rule for reader-facing pages asks. Drafting waits for Allen's approval.*
+*Brief for the HomophobiaWVS posts (Task 95). The per-country numbers below now come from the time fits (2026-12-12); the draft is [jb/acceptance_wvs.md](../jb/acceptance_wvs.md). First version 2026-12-12, revised after a cold review (triage at the end). Second version 2026-12-12, after Allen read the first: acceptance framing, a new intro and data section, per-country trends first, and the generations material moved to post 2 (recommended; see "One post or two"). Written before any draft, as Allen's rule for reader-facing pages asks. Drafting waits for Allen's approval.*
 
 ## Reader
 
@@ -65,7 +65,7 @@ Allen: start "with results from the time model across different countries (maybe
 **What's needed:** a time-only fit per country, in the style of CultureWar's time model (CultureWar `time_model_plan.md`): one smooth curve per country, with no age or generation terms.
 - **Data:** each survey's accepting share and its Kish effective sample size, from all 323 surveys of the 55 countries. Without age terms, the 3 surveys with no ages recorded (Finland 1981, Hungary 1982, South Korea 1982) can enter. Each survey sits at its fieldwork year, or is split by interview year where the dates allow it, as in the production cells.
 - **Model:** the log-odds of the accepting share = a level + a smooth curve over years (RW2 on a yearly grid, the production prior on its scale) + a survey-level shock (the variation between surveys beyond sampling, as in production) + the program offset.
-- **The program offset** is the hard part. Within one country, program and year are partly confounded. So the offset gets a prior from the pooled estimates, not a free per-country value: the model gives 0.21 logits and the close overlaps 0.50 (model_results.md). A prior of N(0.35, 0.15) covers both. The curve is drawn midway between the programs, with each survey's dot marked by program. This matters most for the 8 countries whose series exist only with both programs combined (country_rule.md).
+- **The program offset** is the hard part. Within one country, program and year are partly confounded. So the offset gets a prior from the pooled estimates, not a free per-country value: the model gives 0.21 logits and the close overlaps 0.50 (model_results.md). A prior of N(0.35, 0.15) covers both. The curve is drawn at the country's own program's level where one program surveyed it, and midway where both did (changed 2026-12-12: drawn midway everywhere, single-program countries sat about h/2 off their own surveys). This matters most for the 8 countries whose series exist only with both programs combined (country_rule.md).
 - **Checks:** the usual bar (R-hat, ESS, divergences) for each fit; one synthetic check, a country simulated from a known curve with 4 and with 10 surveys; and a note that with 4–6 surveys, the shape between surveys is mostly the smoothing prior. The figures show 90% bands so this is visible.
 - **Cost:** new code (a time-only build, about 60 lines beside `ivs/models/binary.py`), a 55-line Slurm list and a figure script. The single-country fits with age and generation terms took 27–113 s each, and a time-only fit is smaller. That makes one Unity array of 55 tasks, about 1 CPU-hour, under 15 minutes of wall clock once scheduled. About half a day of work with the checks.
 - **Numbers:** once the fits pass, the post's per-country numbers (how many countries rise, the median rise per decade) come from them. Phase 1's 48 of 55 and 10.7 points per decade are placeholders until then. If the two differ, the brief records both and why.
@@ -122,10 +122,10 @@ Tone: factual, no blame. It's a small file error caught by reproducing a publish
 |---|---|---|
 | Coverage | see "The data section" | coverage.md; country_rule.md |
 | Outcome | the share answering 5–10 on a 1–10 scale (1 = never justifiable), among those who answered; the complement of the analysis's 1–4 share | outcome_choice.md |
-| Countries where acceptance rises | 48 of 55; flat in 4; falls in 3 (Georgia, Albania, Armenia, all with acceptance under 15%). Placeholder until the time fits | exploratory_findings.md §1 |
-| Typical rise | median 10.7 points per decade. Placeholder until the time fits | the same |
-| Fastest | Taiwan, Switzerland, Chile, Iceland, Japan, Norway and Spain, 16–18 points per decade | the same |
-| Slowest | most post-communist countries outside central Europe, plus India, the Philippines, Turkey, Nigeria and Peru | the same |
+| Countries where acceptance rises | 46 of 55 with a 90% interval above zero; 9 unclear (Armenia, Belarus, Bosnia and Herzegovina, Georgia, Nigeria, Peru, Serbia, Turkey, Ukraine); none clearly falls. Phase 1 had Albania falling: see model_results.md | model_results.md, "Per-country time fits" |
+| Typical rise | median 10.1 points per decade (phase 1: 10.7) | the same |
+| Fastest | Taiwan, Iceland, Chile, Argentina, Japan and Spain, 15–17 points per decade | the same |
+| Slowest | most post-communist countries outside central Europe, plus India, the Philippines, Turkey, Nigeria and Peru | exploratory_findings.md §1 |
 | Young more accepting | 313 of 320 surveys with ages; median 4.5 points per 10 years of age | exploratory_findings.md §3 |
 
 ## Caveats, post 1

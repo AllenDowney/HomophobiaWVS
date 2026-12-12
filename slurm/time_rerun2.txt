@@ -1,0 +1,1 @@
+--country Sweden --tune 8000 --draws 8000 --target-accept 0.99

@@ -161,6 +161,27 @@ The CV does what it should on the synthetic data, and on the real data it prefer
 
 **Recommendation: binary for the headline; ordinal as corroboration.** The plan's rule is that if M5 is decisively better and the quantities move, cross-country comparisons go through shares. M5 is decisively better, and the §5 quantities don't move: the 1–4 trend, the age gradient and the house effect agree. But neither ordinal model reproduces the distribution's shape (the middle, the heaps, the upper end), and a model that misfits the shape can't support threshold shares other than 1–4. The posts use the binary models. They can say that a model of all ten answers gives the same trend in the 1–4 share. The next ordinal step, a spread that moves over time (the plan's middle variant), is only worth running if a post needs thresholds other than 1–4.
 
+## Per-country time fits, for post 1 (2026-12-12)
+
+Each of the 55 countries fitted alone with a time-only model ([`ivs/models/time.py`](../ivs/models/time.py), `scripts/fit_time.py`), as [post1_brief.md](post1_brief.md) specifies: a smooth curve (RW2, prior mean 0.02 for its scale), a survey shock and the program offset with prior N(0.35, 0.15). The data are survey-level (`scripts/make_time_cells.py`): 320 surveys, including the 3 with no ages, at their fieldwork years. Unity jobs 3095097 (57 tasks), 3095198 and 3095229.
+
+**Sampling.** All 55 pass the bar. 49 passed at 2,000 draws; Chile, Georgia, Japan, Mexico, South Korea and Uruguay needed 4,000 draws at target_accept 0.99, and Sweden 8,000. Each fit takes 6–10 seconds.
+
+**Synthetic check** (a known curve with a sharp turn in 1998, the accepting share from 15% to 70%):
+
+| Surveys | 90% bands cover the true curve | Largest error | At prior scale 0.05 |
+|---|---|---|---|
+| 4 | 100% of years | 7.0 points | 100%, 5.9 points |
+| 10 | 71% of years | 5.4 points | 74%, 5.1 points |
+
+The curve smooths a sharp turn, so its bands are too narrow near one. A looser prior barely changes that. The post says so in its notes.
+
+**Results** (`scripts/time_summary.py`, `data/models/time_summary.csv`). The accepting share is the 5–10 share, drawn at the country's own program level, or midway where both programs surveyed it.
+- The change from first to last survey has a 90% interval above zero in 46 of 55 countries. No country's is below zero. In 9 the direction is unclear: Armenia, Belarus, Bosnia and Herzegovina, Georgia, Nigeria, Peru, Serbia, Turkey and Ukraine.
+- The median change is 10.1 points per decade. Phase 1's straight lines gave 10.7.
+- The fastest are Taiwan, Iceland, Chile, Argentina, Japan and Spain, at 15–17 points per decade.
+- **Albania differs from phase 1.** Phase 1 had it falling, with a free per-country program offset of −11.7 points. Here it rises from 6% to 18%. Its two WVS surveys (1998, 2002) read 4–7% and its two EVS surveys (2008, 2018) 14–15%, so the rise coincides with the switch of program. The prior on the offset can't absorb a gap that large. The post flags this.
+
 ## Still to do
 
 Nothing in this list. Done since: the framing revision, its review and Allen's decisions ([model_plan.md §11](model_plan.md), 2026-12-12); interview dates and recorded birth years, adopted as production (§11.6); per-country fits of the 15 longest series (§11.3).

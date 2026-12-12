@@ -1,5 +1,15 @@
 """Figures for the posts (the diagnostic versions stay with scripts/report_real.py).
 
+    python scripts/make_post_figures.py [trends] [regions] [age] [sweep]     (no argument: all four)
+
+Post 1 (planning/post1_brief.md): the accepting share (5-10 on the 1-10 scale), the complement of the 1-4 share.
+figures/post1_trends.png: every country's curve from its own time fit (scripts/fit_time.py, data/models/time_*.nc)
+in grey, six named countries in color (brief, option C).
+figures/post1_regions.png: the same curves in four region groups, each group in color over the rest in grey (option A).
+figures/post1_age.png: the accepting share by age band in the six named countries' latest surveys (data/cells_binary.parquet).
+
+Post 2:
+
 figures/post_sweep.png: how much of the decline is generations replacing each other, by the assumed
 aging share f, from the production APC fit, on interview dates (data/models/real_sweep_APC_dated_clustered.csv, written
 by scripts/sweep_clustered.py). The curve is linear in f by construction (the sweep reallocates the
@@ -13,6 +23,12 @@ import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
 BLUE, ORANGE = "#257de0", "#f47230"            # categorical slots 1 and 2 (dataviz reference palette)
+SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17"]   # slots 1-6, validated (light); labels on every line
+NAMED = ["United States", "Japan", "Spain", "Sweden", "Russia", "Nigeria"]   # the brief's highlighted countries, in slot order
+COLOR = dict(zip(NAMED, SLOTS))
+GREY = "#c9c9c9"
+SOURCE = "Data: World Values Survey and European Values Study, 1981-2023."
+M = Path("data/models")
 JB_FIGS = Path(__file__).resolve().parents[1] / "jb" / "figs"
 TEXT, TEXT2, GRID = "#1a1a1a", "#5c5c5c", "#e4e4e4"
 
@@ -68,5 +84,170 @@ def to_book(out):
     print("copied to", dest)
 
 
+def region(country, post_communist):
+    """The brief's four groups: post-communist (the cells' flag, China excepted) and the Caucasus; Western Europe
+    and Oceania; the Americas; Asia and Africa."""
+    if country in post_communist and country != "China":
+        return "Post-communist Europe and the Caucasus"
+    r = REGION_OWID[country]
+    if r in ("Europe", "Oceania"):
+        return "Western Europe and Oceania"
+    if r in ("North America", "South America"):
+        return "The Americas"
+    return "Asia and Africa"
+
+
+GROUPS = ["Western Europe and Oceania", "Post-communist Europe and the Caucasus", "The Americas", "Asia and Africa"]
+REGION_OWID = pd.read_csv(Path(__file__).resolve().parents[1] / "planning" / "coverage_countries.csv").set_index("country").region.to_dict()
+
+
+def curves():
+    """Each country's accepting share by year from its own time fit: median and 90% band, in percent."""
+    import xarray as xr
+    from ivs.models.time import accept_draws
+    out = {}
+    for f in sorted(M.glob("time_*.nc")):
+        name = f.stem[len("time_"):].replace("_", " ")
+        if name.startswith("Synthetic") or "_sT" in name:
+            continue
+        c = pd.read_parquet(M / f"{f.stem}_cells.parquet")
+        A = accept_draws(xr.open_dataset(f), c)
+        yrs = np.arange(int(c.year.min()), int(c.year.max()) + 1)
+        lo, med, hi = np.percentile(A, [5, 50, 95], axis=0)
+        out[name] = pd.DataFrame({"year": yrs, "med": med, "lo": lo, "hi": hi})
+    return out
+
+
+def _style(ax, ylabel=True):
+    ax.set(ylim=(0, 100), xlim=(1980, 2024))
+    ax.set_yticks(range(0, 101, 20)); ax.set_yticklabels([f"{v}%" for v in range(0, 101, 20)], fontsize=9, color=TEXT2)
+    ax.set_xticks(range(1980, 2021, 10)); ax.tick_params(axis="x", labelsize=9, colors=TEXT2)
+    ax.tick_params(axis="y", colors=TEXT2)
+    ax.spines[["top", "right"]].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(GRID)
+    ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    if ylabel:
+        ax.set_ylabel("accepting (5-10 on a 1-10 scale)", fontsize=10, color=TEXT)
+
+
+def _end_labels(ax, items, fontsize=9, gap=3.2):
+    """items: (y, text, color) at the right end; nudged apart vertically so they don't collide."""
+    items = sorted(items)
+    ys = [y for y, _, _ in items]
+    for i in range(1, len(ys)):
+        ys[i] = max(ys[i], ys[i - 1] + gap)
+    for (y0, txt, col), y in zip(items, ys):
+        ax.annotate(txt, (2023.3, y), xytext=(0, 0), textcoords="offset points", fontsize=fontsize, color=TEXT,
+                    va="center", ha="left", annotation_clip=False)
+        ax.plot([2023.3 - 0.9, 2023.3 - 0.2], [y, y], color=col, lw=2, clip_on=False, solid_capstyle="round")
+
+
+def trends_figure(out="figures/post1_trends.png"):
+    cv = curves()
+    fig, ax = plt.subplots(figsize=(7.5, 5))
+    for k, d in cv.items():
+        if k not in COLOR:
+            ax.plot(d.year, d.med, color=GREY, lw=0.9, zorder=1)
+    labels = []
+    for k in NAMED:
+        d = cv[k]
+        ax.fill_between(d.year, d.lo, d.hi, color=COLOR[k], alpha=0.12, lw=0, zorder=2)
+        ax.plot(d.year, d.med, color=COLOR[k], lw=2, zorder=3, solid_capstyle="round")
+        labels.append((d.med.iloc[-1], k, COLOR[k]))
+    _style(ax)
+    ax.set_xlim(1980, 2023)
+    _end_labels(ax, labels)
+    fig.text(0.01, 0.01, f"Each line is one country's smooth trend, fitted to its own surveys; grey: the other {len(cv) - len(NAMED)} countries.\n"
+             f"Bands: 90% intervals for the named countries. {SOURCE}", fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.07, 0.86, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+    return cv
+
+
+def regions_figure(out="figures/post1_regions.png"):
+    from ivs.models.cells import POST_COMMUNIST
+    cv = curves()
+    grp = {k: region(k, POST_COMMUNIST) for k in cv}
+    fig, axs = plt.subplots(2, 2, figsize=(9.5, 7.6), sharex=True, sharey=True)
+    for ax, g, col in zip(axs.flat, GROUPS, SLOTS[:4]):
+        for k, d in cv.items():
+            if grp[k] != g:
+                ax.plot(d.year, d.med, color="#e3e3e3", lw=0.8, zorder=1)
+        mine = {k: d for k, d in cv.items() if grp[k] == g}
+        for k, d in mine.items():
+            ax.plot(d.year, d.med, color=col, lw=1.3, zorder=2, alpha=0.85)
+        # label the highest three and lowest two at their latest survey, plus any named country, in a margin
+        # to the right of the data, nudged apart and joined to the line's end
+        last = sorted(((d.med.iloc[-1], k) for k, d in mine.items()), reverse=True)
+        pick = {k for _, k in last[:3]} | {k for _, k in last[-2:]} | (set(mine) & set(NAMED))
+        items = sorted((mine[k].med.iloc[-1], k) for k in pick)
+        ys = [y for y, _ in items]
+        for i in range(1, len(ys)):
+            ys[i] = max(ys[i], ys[i - 1] + 4.6)
+        over = max(0.0, ys[-1] - 98)
+        ys = [y - over for y in ys]
+        for (y0, k), y in zip(items, ys):
+            d = mine[k]
+            x0 = d.year.iloc[-1]
+            ax.plot(x0, y0, "o", ms=3.2, color=col, zorder=3)
+            ax.plot([x0 + 0.4, 2024.2], [y0, y], color=TEXT2, lw=0.5, zorder=3)
+            ax.annotate(k, (2024.6, y), fontsize=7.5, color=TEXT, ha="left", va="center", annotation_clip=False)
+        _style(ax, ylabel=False)
+        ax.set_xlim(1980, 2036); ax.spines["bottom"].set_bounds(1980, 2023)
+        ax.set_title(f"{g} ({len(mine)})", fontsize=10.5, color=TEXT, loc="left")
+    for ax in axs[:, 0]:
+        ax.set_ylabel("accepting (5-10)", fontsize=10, color=TEXT)
+    fig.text(0.01, 0.01, "Each line is one country's smooth trend, fitted to its own surveys; grey: the countries in the other panels.\n"
+             "Labels: each group's three highest and two lowest at their latest survey, and the countries named in the text.\n"
+             f"{SOURCE}",
+             fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+    return grp
+
+
+def age_figure(out="figures/post1_age.png"):
+    c = pd.read_parquet("data/cells_binary.parquet")
+    bands = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
+    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    labels, rows = [], []
+    for k in NAMED:
+        s = c[c.country == k]
+        last = s[s.year == s.year.max()]
+        sv = last.groupby("survey").n.sum().idxmax()             # if two programs share the latest year, the larger
+        d = last[last.survey == sv].sort_values("band")
+        p = 1 - d.y.values / d.n.values
+        se = np.sqrt(p * (1 - p) / d.n.values)
+        x = d.band.values
+        ax.fill_between(x, np.clip(100 * (p - 1.645 * se), 0, 100), np.clip(100 * (p + 1.645 * se), 0, 100), color=COLOR[k], alpha=0.12, lw=0)
+        ax.plot(x, 100 * p, color=COLOR[k], lw=2, marker="o", ms=5, mec="white", mew=1, solid_capstyle="round")
+        prog, yr = d.program.iloc[0], int(d.year.iloc[0])
+        labels.append((100 * p[-1], f"{k} ({prog} {yr})", COLOR[k]))
+        rows.append((k, prog, yr, *(np.round(100 * p, 1))))
+    ax.set_xticks(range(6)); ax.set_xticklabels(bands, fontsize=9, color=TEXT2)
+    ax.set_xlabel("age", fontsize=10, color=TEXT)
+    ax.set(ylim=(0, 100), xlim=(-0.2, 5.2))
+    ax.set_yticks(range(0, 101, 20)); ax.set_yticklabels([f"{v}%" for v in range(0, 101, 20)], fontsize=9, color=TEXT2)
+    ax.set_ylabel("accepting (5-10 on a 1-10 scale)", fontsize=10, color=TEXT)
+    ax.spines[["top", "right"]].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(GRID)
+    ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    items = sorted(labels); ys = [y for y, _, _ in items]
+    for i in range(1, len(ys)):
+        ys[i] = max(ys[i], ys[i - 1] + 4.2)
+    for (y0, txt, col), y in zip(items, ys):
+        ax.annotate(txt, (5.3, y), fontsize=9, color=TEXT, va="center", ha="left", annotation_clip=False)
+    fig.text(0.01, 0.01, f"Each country's latest survey; bands: 90% intervals from the sample size, without the design effect.\n{SOURCE}",
+             fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.07, 0.8, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+    print(pd.DataFrame(rows, columns=["country", "program", "year", *bands]).to_string(index=False))
+
+
 if __name__ == "__main__":
-    sweep_figure(*sys.argv[1:])
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    which = sys.argv[1:] or ["trends", "regions", "age", "sweep"]
+    for w in which:
+        {"trends": trends_figure, "regions": regions_figure, "age": age_figure, "sweep": sweep_figure}[w]()

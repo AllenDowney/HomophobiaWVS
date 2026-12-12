@@ -6,6 +6,7 @@
 + data/cells_binary_odd.parquet
 + data/cells_binary_dated.parquet
 + data/cells_ordinal.parquet
++ data/cells_time.parquet
 - data/*
 - .git/
 - .venv/
@@ -15,6 +16,7 @@
 - notebooks/*.ipynb
 - figures/
 - blog/
+- jb/_build/
 # job output folders on Unity: a push never deletes them (data/* above covers data/models)
 - logs/
 - UNITY_SYNC_STAMP

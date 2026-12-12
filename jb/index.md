@@ -6,4 +6,4 @@ Code: [AllenDowney/HomophobiaWVS](https://github.com/AllenDowney/HomophobiaWVS).
 
 ## Posts
 
-None yet.
+- [Acceptance of Homosexuality Has Increased Almost Everywhere](acceptance_wvs.md): trends in 55 countries from 1981 to 2023, by region, and the gap between younger and older people. Draft.

@@ -1,0 +1,10 @@
+# time fits that missed the bar at 2,000 draws (R-hat, ESS), rerun at 4,000 and target_accept 0.99; synthetic checks at sigma_T mean 0.05
+--country Chile --tune 4000 --draws 4000 --target-accept 0.99
+--country Georgia --tune 4000 --draws 4000 --target-accept 0.99
+--country Japan --tune 4000 --draws 4000 --target-accept 0.99
+--country Mexico --tune 4000 --draws 4000 --target-accept 0.99
+--country South_Korea --tune 4000 --draws 4000 --target-accept 0.99
+--country Sweden --tune 4000 --draws 4000 --target-accept 0.99
+--country Uruguay --tune 4000 --draws 4000 --target-accept 0.99
+--synthetic 4 --tune 4000 --draws 2000 --sigma-T-mean 0.05
+--synthetic 10 --tune 4000 --draws 2000 --sigma-T-mean 0.05
