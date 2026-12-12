@@ -16,7 +16,7 @@ import numpy as np
 from report_real import load, st, ident, M
 from ivs.models.sweep import split
 
-NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_tdhn25"
+NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_dated"
 def _beta(a, b):
     return lambda rng, n: rng.beta(a, b, n)
 

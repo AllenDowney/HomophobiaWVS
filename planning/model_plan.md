@@ -410,7 +410,7 @@ Per-fit diagnostics are in `data/models/*_diag.json`; recovery in `data/models/s
 
 ## 11. Revised headline framing (2026-12-11)
 
-*Allen's revision, 2026-12-11, revised after a cold review (§11.7). It replaces "the data can't tell us f" (§7, point 1; §5) as the framing of the headline. The models and the sweep are unchanged. What changes is the claim the posts make, and which number leads. Awaiting Allen's approval.*
+*Allen's revision, 2026-12-11, revised after a cold review (§11.7). It replaces "the data can't tell us f" (§7, point 1; §5) as the framing of the headline. The models and the sweep are unchanged. What changes is the claim the posts make, and which number leads. Allen decided on it 2026-12-12 (§11.8): the headline is f ≈ 0, "about half", and the prior on f is the sensitivity.*
 
 ### 11.1 The argument
 
@@ -498,11 +498,13 @@ So the test detects a young-only bend of this size easily, and finds none in the
   Both programs show a positive bend peaking at 1999, so it isn't a WVS–EVS house effect. They differ after 2007: the WVS slows again, while the EVS speeds up. The WVS-only fit passes (R-hat 1.005, ESS ≥ 1,354, 8 divergences). The EVS-only fit fails the bar on a key parameter (R-hat 1.032, ESS 89), but its 1998 bend, the reported quantity, mixes well (R-hat 1.002, ESS 1,048).
 - **Not ruled out:** a shift common to both programs at the same time, such as a shared change of fieldwork practice. The posts call the bends "period or survey-wide".
 
-### 11.4 A stated prior on f
+### 11.4 The prior on f: the sensitivity
+
+*Allen's decision (§11.8): the headline is f ≈ 0, his strong prior. Beta(1, 4), below, is the weaker prior that allows some aging, reported as the sensitivity with the sweep and the priors that allow f < 0. Numbers are from the production fit on interview dates (§11.6).*
 
 **The headline is mostly the prior.** At f = 1 the cohort share is about 1%, so the share is close to 51% × (1 − f). The data supply the 51%. The prior supplies the factor (1 − f) and nearly all of the interval's width. Under any prior on f, the interval is no narrower than the prior's own.
 
-**Proposed:** f ~ Beta(1, 4): mode 0, median 0.16, 90% of the mass below 0.44. This is a judgment, made on the grounds below.
+**The sensitivity prior:** f ~ Beta(1, 4): mode 0, median 0.16, 90% of the mass below 0.44. This is a judgment, made on the grounds below.
 
 **Grounds:**
 - **Allen's prior:** period and cohort effects dominate.
@@ -518,28 +520,28 @@ So the test detects a young-only bend of this size easily, and finds none in the
 
 | Prior on f | f, 5% / 50% / 95% | Cohort share, equal-country | Clustered by country |
 |---|---|---|---|
-| f = 0 | | 50.9% [47.2, 55.2] | 50.6% [44.5, 58.9] |
-| Beta(1, 9) | 0.01 / 0.07 / 0.28 | 46.8% [36.4, 52.7] | 46.3% [35.7, 55.5] |
-| **Beta(1, 4) (proposed)** | 0.01 / 0.16 / 0.53 | **42.8% [24.8, 51.6]** | **42.4% [23.9, 53.6]** |
-| Beta(1, 2) | 0.03 / 0.29 / 0.77 | 36.2% [12.0, 50.3] | 36.1% [12.2, 51.7] |
-| Uniform on [0, 1] | 0.05 / 0.50 / 0.95 | 26.3% [3.5, 48.8] | 26.0% [3.6, 49.3] |
-| Normal(0.1, 0.2) on [−0.3, 0.7] | −0.19 / 0.11 / 0.43 | 45.8% [29.5, 61.1] | 45.4% [29.2, 62.3] |
-| Uniform on [−0.3, 0.7] | −0.25 / 0.20 / 0.65 | 41.0% [18.5, 63.7] | 40.7% [18.4, 65.1] |
+| **f = 0 (headline)** | | **50.8% [47.0, 55.0]** | **50.8% [44.3, 59.4]** |
+| Beta(1, 9) | 0.01 / 0.07 / 0.28 | 46.7% [36.2, 52.7] | 46.4% [35.7, 55.9] |
+| Beta(1, 4) (sensitivity) | 0.01 / 0.16 / 0.53 | 42.7% [24.4, 51.4] | 42.4% [24.4, 53.8] |
+| Beta(1, 2) | 0.03 / 0.29 / 0.77 | 36.2% [12.3, 50.1] | 35.9% [12.1, 51.8] |
+| Uniform on [0, 1] | 0.05 / 0.50 / 0.95 | 26.1% [3.4, 48.6] | 26.3% [3.5, 49.8] |
+| Normal(0.1, 0.2) on [−0.3, 0.7] | −0.19 / 0.11 / 0.43 | 45.4% [29.2, 61.0] | 45.5% [29.0, 62.5] |
+| Uniform on [−0.3, 0.7] | −0.25 / 0.20 / 0.65 | 40.7% [18.4, 63.7] | 40.6% [18.2, 65.4] |
 
-**The proposed headline, stated conditionally:** "If people's attitudes change little with age itself, about half the decline is generations replacing each other. Under a prior that allows some aging (f mostly below 0.5), about 42% [24, 54]." Priors that allow f < 0 give 41–46%, with wider intervals.
+**The headline (Allen, 2026-12-12):** "If attitudes change little with age itself, as the evidence suggests, about half the decline is generations replacing each other" (50.8%, clustered interval [44, 59]). **The sensitivity:** under a weaker prior that allows some aging, Beta(1, 4), about 42% [24, 54]; priors that allow f < 0 give 41–46%, with wider intervals; the sweep shows every f.
 
 ### 11.5 What the posts say
 
-1. **Lead with the evidence, then the estimate.** Show the cohorts-by-year and cohorts-by-age figure. Then explain that the large bends come in the same years for every age group: period change, or something survey-wide. Then give the estimate under the stated prior, with the sweep figure as "how the answer depends on the one thing the data can't pin down".
-2. **The sweep figure's note changes,** once Allen approves this framing. "The data can't tell us f" and "the uncertainty that matters is f" become something like: "The surveys pin down where change bends (in the same years for every age group), but not how a steady age gap splits between aging and generations. f is that split; the line shows how the answer depends on it."
-3. **The headline is conditional,** and says that its range comes mostly from the prior on f.
+1. **Lead with the evidence, then the estimate.** Show the cohorts-by-year and cohorts-by-age figure. Then explain that the large bends come in the same years for every age group: period change, or something survey-wide. Then give "about half", the estimate assuming little aging (f ≈ 0), with the sweep figure and the Beta(1, 4) result as what happens if there's more aging.
+2. **The sweep figure's note** (done 2026-12-12, `figures/post_sweep.png`, from the fit on interview dates): "The surveys show where change bends (in the same years at every age), but not how a steady age gap splits between aging and generations. The headline assumes little aging (f near 0); the line shows what happens if there's more."
+3. **The headline is conditional:** the split depends on how much aging there is, which the bends can't measure.
 4. **Caveats:**
    - **S3:** for cohorts born after 1985, only the direction can be claimed; the size may be overstated by about a quarter, with intervals too narrow.
    - **S5:** a whole-survey error leaks about a third into the nearby trend.
    - **DK:** the f = 0 share is 51% leaving DK out and 44% counting it as 5–10, and the 1950 cohort bend shrinks under DK.
    - **House effect:** WVS and EVS differ by country, and the model separates that from period change only by smoothness.
    - **Survey-wide shifts** at a wave boundary would look like period change.
-   - **The prior:** Beta(1, 4) excludes f < 0, and the studies behind it are US-only.
+   - **The prior:** the headline assumes little aging; the studies behind that are US-only, and Beta(1, 4) excludes f < 0.
    - **The averages:** the cohort share is a ratio of averages over countries with different spans.
    - **The "newest cohorts less far ahead" observation** stays out of the posts.
 5. **Not claimed:** that the bends identify f, or that they show the bends are the same for every cohort beyond the three-age-group test.
@@ -582,7 +584,7 @@ As asked by Allen, 2026-12-11. These change the data, not the framing. They are 
   | Largest age bend | 0.08 | 0.08 |
 
   Nothing moves. The country count rises from 22 to 30 because several EVS 2017 surveys now sit in 2018, so their countries reach the segment's end. The global bend, which doesn't depend on that selection, agrees.
-- **Recommendation:** adopt the dated cells for production. They are more accurate, and nothing reported moves. This needs Allen's approval, as a data change.
+- **Adopted** for production (Allen, 2026-12-12; §11.8). They are more accurate, and nothing reported moves. The scripts' default fit is now `APC_real_t4000_ss0_dated`. The sensitivity fits (§7a) stay on the S020 cells, compared with the S020 production fit.
 - **Not used as evidence:** within-survey timing. Fieldwork order isn't random (hard-to-reach respondents come late), and the RW2 can't bend within months anyway.
 
 ### 11.7 Cold review and triage (2026-12-11)
@@ -609,3 +611,12 @@ A cold review (Sonnet, no prior context) of §11 as first written, and of the sc
 | 16 | §11.5 overclaims; missing caveats | Accepted | Conditional headline; caveats added (house effect, survey-wide shifts, the prior, the averages) |
 
 Fits for this review: `slurm/review.txt` (WVS-only, EVS-only, dated, S10 base and pba) and `slurm/review_cv.txt` (S10 CV, 20 folds).
+
+### 11.8 Allen's decisions (2026-12-12)
+
+1. **The headline is f ≈ 0,** Allen's strong prior that attitudes change little with age: about half of the decline is generations replacing each other (50.8% [44.3, 59.4], clustered, on interview dates). Beta(1, 4), about 42% [24, 54], is the sensitivity, with the full sweep and the priors that allow f < 0 (41–46%). The review's points stay in the posts:
+   - the split depends on how much aging there is, which the bends can't measure;
+   - the 1999 bend is shared across ages and both programs: "period or survey-wide change";
+   - "no evidence that the period bends differ by age", with its limits.
+2. **The post_sweep note** says the data identify the bends but not the steady aging slope, that the headline assumes little aging, and that the curve shows what happens if there's more. Done (§11.5, item 2).
+3. **The dated cells are production data** (§11.6).

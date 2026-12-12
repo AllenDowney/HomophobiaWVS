@@ -1,7 +1,7 @@
 """Figures for the posts (the diagnostic versions stay with scripts/report_real.py).
 
 figures/post_sweep.png: how much of the decline is generations replacing each other, by the assumed
-aging share f, from the production APC fit (data/models/real_sweep_APC_tdhn25_clustered.csv, written
+aging share f, from the production APC fit, on interview dates (data/models/real_sweep_APC_dated_clustered.csv, written
 by scripts/sweep_clustered.py). The curve is linear in f by construction (the sweep reallocates the
 linear terms), so it is drawn as a line; the dashed lines are the 90% interval at a given f, clustered
 by country (a Bayesian bootstrap over countries on top of the posterior). The descriptive accounting (39-44%) goes in a footnote of the post, not here (planning/model_results.md).
@@ -15,7 +15,7 @@ BLUE, ORANGE = "#257de0", "#f47230"            # categorical slots 1 and 2 (data
 TEXT, TEXT2, GRID = "#1a1a1a", "#5c5c5c", "#e4e4e4"
 
 
-def sweep_figure(src="data/models/real_sweep_APC_tdhn25_clustered.csv", out="figures/post_sweep.png"):
+def sweep_figure(src="data/models/real_sweep_APC_dated_clustered.csv", out="figures/post_sweep.png"):
     s = pd.read_csv(src)
     f, y = s.f.values, 100 * s.cohort_share.values
     lo, hi = 100 * s.cohort_share_lo.values, 100 * s.cohort_share_hi.values
@@ -46,13 +46,14 @@ def sweep_figure(src="data/models/real_sweep_APC_tdhn25_clustered.csv", out="fig
         ax.spines[sp].set_color(GRID)
     ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
     ax.legend(frameon=False, fontsize=9, loc="upper right", bbox_to_anchor=(1, 0.62), labelcolor=TEXT2)
-    fig.text(0.01, 0.01, "The data can't tell us f. Dashed lines: 90% interval for a given f, allowing for which countries were surveyed\n"
-             "(the survey files don't identify sampling clusters); the uncertainty that matters is f. The decline is measured\n"
-             "on the log-odds scale, in the share answering 1-4 on a 1-10 scale where 1 means homosexuality is never\n"
-             "justifiable; 55 countries weighted equally, 1981-2023.\n"
+    fig.text(0.01, 0.01, "The surveys show where change bends (in the same years at every age), but not how a steady age gap splits\n"
+             "between aging and generations. The headline assumes little aging (f near 0); the line shows what happens if there's\n"
+             "more. Dashed lines: 90% interval for a given f, allowing for which countries were surveyed (the survey files don't\n"
+             "identify sampling clusters). The decline is measured on the log-odds scale, in the share answering 1-4 on a 1-10 scale\n"
+             "where 1 means homosexuality is never justifiable; 55 countries weighted equally, 1981-2023.\n"
              "Data: World Values Survey and European Values Study.",
              fontsize=8, color=TEXT2, va="bottom")
-    fig.tight_layout(rect=(0, 0.14, 1, 1))
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
     fig.savefig(out, dpi=200, facecolor="white")
     print("wrote", out)
 

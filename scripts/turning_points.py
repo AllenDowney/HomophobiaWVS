@@ -20,7 +20,7 @@ import numpy as np, pandas as pd
 from report_real import load, st, M
 from ivs.models.cells import YEAR0, COH0
 
-NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_tdhn25"
+NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_dated"
 P_SEG = [1990, 1998, 2007, 2018]           # chosen after seeing the evidence figure (post hoc): see the knot grid below
 C_SEG = [1930, 1950, 1970, 1990]
 q = lambda x: [float(v) for v in np.percentile(x, [5, 50, 95])]

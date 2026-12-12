@@ -2,7 +2,7 @@
 
 For each posterior draw, the countries get Dirichlet(1, ..., 1) weights in place of equal weights, so the
 interval adds the uncertainty about which countries were surveyed to the model's own. Point estimates
-(medians) stay close to the equal-country ones. Writes data/models/real_sweep_APC_tdhn25_clustered.csv.
+(medians) stay close to the equal-country ones. Writes data/models/real_sweep_APC_dated_clustered.csv.
 """
 import os
 os.environ.setdefault("PYTENSOR_FLAGS", "cxx=")
@@ -14,7 +14,7 @@ import numpy as np, pandas as pd
 from report_real import load, st, ident, M, FS
 from ivs.models.sweep import split
 
-NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_tdhn25"
+NAME = sys.argv[1] if len(sys.argv) > 1 else "APC_real_t4000_ss0_dated"
 post, cells, diag = load(NAME)
 P, g, C = ident(post)
 K = st(post, "K") if "K" in post else None
