@@ -73,7 +73,7 @@ Facts ([owid_reproduction.md](owid_reproduction.md), [issues.md §1](issues.md))
   - 54.6% doesn't fit between Sweden's 50% in 1990 and 16% in 1999 (EVS), and 20.6% does;
   - the whole battery of "justifiable" questions in that survey is reversed, not only this one (pdt-wvs 9b1d150).
 - This analysis reverses it back. The EVS's own 1999 survey shows 16% independently, so Sweden's place in Figure 3 doesn't rest on the correction alone.
-- **Whether WVS is looking into it:** Allen reported it, and main reports that the WVSA Secretariat replied on 2026-12-12. The reply isn't in this repo; correspondence stays outside it. The post says only "reported to the WVS, who are looking into it", and only if Allen confirms he's willing to say that publicly (review 6).
+- **Reported to the WVS:** the post says the issue was reported to the WVS on 2026-12-09, gives the evidence above, and stops there. It doesn't characterize the Secretariat's reply, which is private (Allen, 2026-12-12; "looking into it" is out). Correspondence stays outside this repo.
 
 Tone: factual, no blame. It's a small file error caught by reproducing a published chart, and it makes the case for reproducing published charts.
 
@@ -149,7 +149,7 @@ In plain words, from §11.5 and the review:
 
 ## After approval
 
-Draft where Allen says (not decided here). Make the post versions of Figures 1–4 and the toy figure. Then review the draft against this brief.
+Draft in `jb/` (the Jupyter Book folder, set up 2026-12-12 on MarriageNSFG's model), with the post's figures in `jb/figs/`, written there by `scripts/make_post_figures.py`. Make the post versions of Figures 1–4 and the toy figure. Then review the draft against this brief.
 
 ## Review triage (cold review, Sonnet, 2026-12-12)
 
@@ -160,7 +160,7 @@ Draft where Allen says (not decided here). Make the post versions of Figures 1�
 | 3 | Figure 3 can be read as aging; the 1999 turn isn't visible; the oldest generations are flat | Accepted: "What Figure 3 can and can't carry" |
 | 4 | Why little aging is the headline isn't stated; takeaway 2 unconditional | Accepted: grounds added; takeaway conditional |
 | 5 | The per-country claim had no source | Accepted: §11.3 now holds it (commit 8132d12); model_results "Still to do" updated |
-| 6 | The Secretariat reply is in no source; publishing a private reply | Accepted: source named (main's report; correspondence is kept outside the repo); the post's wording waits for Allen's OK |
+| 6 | The Secretariat reply is in no source; publishing a private reply | Accepted. Allen decided (2026-12-12): facts only, the report date and the evidence; the reply isn't characterized |
 | 7 | The citation unresolved | Resolved by main's rule: version 4.0.0 as used, full string |
 | 8 | "Never justifiable" and "1981–1990" are wrong | Accepted |
 | 9 | Wrong source for the 26% row | Accepted |

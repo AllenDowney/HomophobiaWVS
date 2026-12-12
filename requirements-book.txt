@@ -1,0 +1,5 @@
+# Jupyter Book for jb/ (the blog posts), added 2026-12-12, installed with uv into .venv.
+# Versions match ~/MarriageNSFG's env. Node.js is installed by jupyter-book on first build
+# (jb/Makefile sets JB_ALLOW_NODEENV), in the user data directory.
+jupyter-book==2.2.0
+ghp-import==2.1.0

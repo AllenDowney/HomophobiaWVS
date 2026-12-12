@@ -4,3 +4,9 @@ __pycache__/
 .ipynb_checkpoints/
 UNITY_SYNC_STAMP
 logs/
+
+# Jupyter Book build output
+jb/_build/
+
+# Drafts of social-media posts for the blog posts in jb/, kept local
+jb/social/

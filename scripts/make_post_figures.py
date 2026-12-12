@@ -4,14 +4,16 @@ figures/post_sweep.png: how much of the decline is generations replacing each ot
 aging share f, from the production APC fit, on interview dates (data/models/real_sweep_APC_dated_clustered.csv, written
 by scripts/sweep_clustered.py). The curve is linear in f by construction (the sweep reallocates the
 linear terms), so it is drawn as a line; the dashed lines are the 90% interval at a given f, clustered
-by country (a Bayesian bootstrap over countries on top of the posterior). The descriptive accounting (39-44%) goes in a footnote of the post, not here (planning/model_results.md).
+by country (a Bayesian bootstrap over countries on top of the posterior).
+Each figure is also copied to jb/figs/, where the posts in the Jupyter Book read it. The descriptive accounting (39-44%) goes in a footnote of the post, not here (planning/model_results.md).
 """
-import sys
+import shutil, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 
 BLUE, ORANGE = "#257de0", "#f47230"            # categorical slots 1 and 2 (dataviz reference palette)
+JB_FIGS = Path(__file__).resolve().parents[1] / "jb" / "figs"
 TEXT, TEXT2, GRID = "#1a1a1a", "#5c5c5c", "#e4e4e4"
 
 
@@ -56,6 +58,14 @@ def sweep_figure(src="data/models/real_sweep_APC_dated_clustered.csv", out="figu
     fig.tight_layout(rect=(0, 0.17, 1, 1))
     fig.savefig(out, dpi=200, facecolor="white")
     print("wrote", out)
+    to_book(out)
+
+
+def to_book(out):
+    """Copy a post figure to jb/figs/ for the Jupyter Book."""
+    dest = JB_FIGS / Path(out).name
+    shutil.copyfile(out, dest)
+    print("copied to", dest)
 
 
 if __name__ == "__main__":
