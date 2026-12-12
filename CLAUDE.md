@@ -28,4 +28,8 @@ For a choice of method or scope, write the options and a recommendation in `plan
 
 ## Writing markdown
 
+For every `.md` file in this repo — the board, the planning docs, the README, and anything under `jb/`:
+
 Plain, specific sentences. Tables for comparisons, short lists for steps. Relative links.
+
+No bold for emphasis inside a sentence. Use italics where a word genuinely needs marking; otherwise let the sentence carry it. A bold lead-in that labels a bullet or paragraph (`**Status:**`) is fine.
