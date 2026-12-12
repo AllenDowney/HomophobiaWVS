@@ -183,6 +183,38 @@ The curve smooths a sharp turn, so its bands are too narrow near one. A looser p
 - **Albania differs from phase 1.** Phase 1 had it falling, with a free per-country program offset of −11.7 points. Here it rises from 6% to 18%. Its two WVS surveys (1998, 2002) read 4–7% and its two EVS surveys (2008, 2018) 14–15%, so the rise coincides with the switch of program, and the programs never overlap. The prior on the offset can't absorb a gap that large. Elsewhere EVS surveys read less accepting than WVS ones (pooled offset 0.21 logits on the 1–4 share; Albania's own posterior 0.30), so the switch probably understates the rise rather than causing it. The post says so in its note on the two programs, and Albania stays in the figures (Allen, 2026-12-12).
 - **Late dips** (`scripts/late_dips.py`, `data/models/late_dips.json`). Four curves end in a dip: Slovakia, Chile, Peru and Bulgaria. Each rests on the latest survey. The curve's end moves 80–92% of the way to the latest point, but its band widens; the probability of a decline over the last five years is 0.57–0.84, so none is clear. With a made-up second survey matching the latest, Slovakia's decline becomes clear (0.96, 90% interval −16 to −1 points) and the others reach 0.78–0.86. Details in [post1_brief.md](post1_brief.md).
 
+## Hierarchical time fit and review figures (2026-12-12)
+
+For researcher review, not the posts: [`review/countries/`](../review/countries/), one page per country, and [`review/index.csv`](../review/index.csv) (`scripts/make_review_figures.py`).
+
+**Model** ([`ivs/models/time_hier.py`](../ivs/models/time_hier.py)). It's the production model's period, program, mode and shock parts without its age and cohort parts, fitted on the 320 survey-level cells:
+- α_c + T + D_c;
+- the program offset, h + u_c;
+- the self-administered shift, m;
+- Student-t shocks.
+
+**Sampling.** On Unity at tune 6,000, draws 6,000, target_accept 0.97, which took 35 minutes. Max R-hat is 1.003, min bulk ESS 1,129, and there was 1 divergence in 24,000 draws. At 4,000/2,000/0.95, σ_h missed the bar (R-hat 1.011, ESS 342).
+
+**Estimates** (posterior means):
+- h is 0.20, the same as production's 0.21: EVS surveys read less accepting.
+- σ_h is 0.30, so countries' program offsets vary.
+- m_selfadm is −0.36 (90% interval [−0.59, −0.15]): self-administered surveys read more accepting.
+- σ_surv is 0.23.
+- σ_dev is small: μ_dev is −5.4. The countries' curves differ from the global one mostly by level and slope.
+
+**What the review turned up.**
+- Self-administration. 11 of the 15 self-administered surveys are a country's latest, among them the United States 2017 and Japan 2019. The per-country fits have no mode term, so their curves end on these surveys. The two models' curves differ most at these ends: Finland 2017 by 9.1 points and Japan 2019 by 5.8. m is estimated mostly from series that switch mode at the end, so part of it may be real late change rather than mode.
+- Chile and Slovakia. The hierarchical fit doesn't follow the late dips. Its curve is 11.0 points above the per-country curve in Chile 2018 and 8.2 in Slovakia 2022.
+- Large shocks. These have |median ε| > 0.46, that is, 2 × σ_surv:
+  - Hungary EVS 1999: +1.8 (flagged);
+  - Georgia EVS 2018: −1.6;
+  - China WVS 2001: +1.5;
+  - Serbia WVS 2006: −1.1, 49% against a curve near 23%;
+  - Armenia WVS 2011: +0.9;
+  - Italy WVS 2005: +0.7, its only WVS survey;
+  - Ukraine EVS 2008: +0.65;
+  - Chile WVS 2018: +0.65.
+
 ## Still to do
 
 Nothing in this list. Done since: the framing revision, its review and Allen's decisions ([model_plan.md §11](model_plan.md), 2026-12-12); interview dates and recorded birth years, adopted as production (§11.6); per-country fits of the 15 longest series (§11.3).
