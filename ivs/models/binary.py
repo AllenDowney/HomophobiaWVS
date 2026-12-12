@@ -43,8 +43,11 @@ def _curvature_basis(c):
 def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_region=False, mode_code=False,
           d_ident=True, g_centered=True, t_param="eigen", tau_dev_hn=0.25, normal_shocks=False, sigma_T_mean=0.01,
           likelihood="binomial", country_scale=False, dirichlet_conc=1.0, rw2_mult=1.0,
-          period_by_age=False):
-    """rw2_mult scales the prior scales of every RW2 curve (sigma_T, sigma_dev via mu_dev, sigma_C, sigma_K): sensitivity."""
+          period_by_age=False, single_country=False):
+    """single_country: one country fitted on its own (the per-country check, model_plan.md section 3): the
+    period curve is T alone (linear plus RW2, no pooling toward a global trend), and the terms that only
+    split a country from the others (D, B_curv, u, the hierarchy on alpha and g) are left out.
+    rw2_mult scales the prior scales of every RW2 curve (sigma_T, sigma_dev via mu_dev, sigma_C, sigma_K): sensitivity."""
     n_countries, n_surveys = int(n_countries), int(n_surveys)
     ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
     zage, evs, sa = c.zage.values, c.evs.values, c.selfadm.values
@@ -55,6 +58,8 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
         if likelihood == "ordinal":
             # no intercept: the cutpoints carry the level, so the country offsets sum to zero (model_plan.md M4)
             alpha = pm.ZeroSumNormal("alpha", sigma=s_a, shape=n_countries)
+        elif single_country:
+            alpha = pm.Normal("alpha", 0.0, 1.5, shape=1)
         else:
             a0 = pm.Normal("alpha0", 0.0, 1.5)
             # centered: each country's level is well informed by its data (synthetic check: non-centered mixed slowly)
@@ -69,33 +74,40 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
             T = rw2_nc_slope("T", NT, s_T, slope_scale=0.1)
         else:      # CultureWar's eigenbasis: same prior, the linear trend split out (S2: nc diverged, centered mixed slowly)
             T = rw2_eigen_trend("T", NT, s_T, slope_scale=0.1)
-        mu_dev = pm.Normal("mu_dev", np.log(0.02 * rw2_mult), 0.5)
-        # Real fits (2026-12-09): divergent draws sat in the tau_dev tail (median ~1.0 vs ~0.18) under Exponential(mean 0.5).
-        # HalfNormal(0.25) is the production prior (Allen, 2026-12-11, model_plan.md 7a); tau_dev_hn=None gives the old one.
-        tau_dev = (pm.Exponential("tau_dev", 1 / 0.5) if tau_dev_hn is None else pm.HalfNormal("tau_dev", tau_dev_hn))
-        s_dev = pm.Deterministic("sigma_dev", pm.math.exp(mu_dev + tau_dev * pm.Normal("sdev_z", 0, 1, shape=n_countries)))
-        sv = c.groupby("ci").year.agg(["min", "max"]).reindex(range(n_countries))   # all cells: dated cells put a survey in more than one year
-        Wspan = np.zeros((n_countries, NT))
-        for k_, (y0, y1) in sv.iterrows():
-            Wspan[k_, int(y0) - YEAR0:int(y1) - YEAR0 + 1] = 1.0
-        Wspan /= Wspan.sum(1, keepdims=True)
-        if d_ident:
-            D = rw2_deviations("D", n_countries, NT, s_dev, Wspan, slope_scale=0.05)
-        else:
-            D = rw2_nc_slope_many("D", n_countries, NT, s_dev, slope_scale=0.05)
-        eta = alpha[ci] + T[ti] + D[ci, ti]
+        eta = alpha[ci] + T[ti]
+        if not single_country:
+            mu_dev = pm.Normal("mu_dev", np.log(0.02 * rw2_mult), 0.5)
+            # Real fits (2026-12-09): divergent draws sat in the tau_dev tail (median ~1.0 vs ~0.18) under Exponential(mean 0.5).
+            # HalfNormal(0.25) is the production prior (Allen, 2026-12-11, model_plan.md 7a); tau_dev_hn=None gives the old one.
+            tau_dev = (pm.Exponential("tau_dev", 1 / 0.5) if tau_dev_hn is None else pm.HalfNormal("tau_dev", tau_dev_hn))
+            s_dev = pm.Deterministic("sigma_dev", pm.math.exp(mu_dev + tau_dev * pm.Normal("sdev_z", 0, 1, shape=n_countries)))
+            sv = c.groupby("ci").year.agg(["min", "max"]).reindex(range(n_countries))   # all cells: dated cells put a survey in more than one year
+            Wspan = np.zeros((n_countries, NT))
+            for k_, (y0, y1) in sv.iterrows():
+                Wspan[k_, int(y0) - YEAR0:int(y1) - YEAR0 + 1] = 1.0
+            Wspan /= Wspan.sum(1, keepdims=True)
+            if d_ident:
+                D = rw2_deviations("D", n_countries, NT, s_dev, Wspan, slope_scale=0.05)
+            else:
+                D = rw2_nc_slope_many("D", n_countries, NT, s_dev, slope_scale=0.05)
+            eta = eta + D[ci, ti]
         if variant in ("M1", "APC"):
-            g0 = pm.Normal("g0", 0.0, 0.5)
-            s_g = pm.Exponential("sigma_g", 1 / 0.2)
-            if g_centered:
+            if not single_country:
+                g0 = pm.Normal("g0", 0.0, 0.5)
+                s_g = pm.Exponential("sigma_g", 1 / 0.2)
+            if single_country:
+                g = pm.Normal("g", 0.0, 0.5, shape=1)
+            elif g_centered:
                 g = pm.Normal("g", g0, s_g, shape=n_countries)        # centered: each g_c is well informed
             else:
                 g = pm.Deterministic("g", g0 + s_g * pm.Normal("g_z", 0, 1, shape=n_countries))
             P = _curvature_basis(c)
             A_curv = pm.Deterministic("A_curv", pt.dot(P, pm.Normal("A_raw", 0, 0.3, shape=NBAND)))
-            s_B = pm.Exponential("sigma_B", 1 / 0.1)
-            B_curv = pm.Deterministic("B_curv", s_B * pt.dot(pm.Normal("B_raw", 0, 1, shape=(n_countries, NBAND)), P.T))
-            eta = eta + g[ci] * zage + A_curv[band] + B_curv[ci, band]
+            eta = eta + g[ci] * zage + A_curv[band]
+            if not single_country:
+                s_B = pm.Exponential("sigma_B", 1 / 0.1)
+                B_curv = pm.Deterministic("B_curv", s_B * pt.dot(pm.Normal("B_raw", 0, 1, shape=(n_countries, NBAND)), P.T))
+                eta = eta + B_curv[ci, band]
         if variant == "M2":
             k0 = pm.Normal("k0", 0.0, 0.5)
             s_k = pm.Exponential("sigma_k", 1 / 0.2)
@@ -125,11 +137,13 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
             eta = eta + AP[AGE_GROUP[band], ti]
         # program (house) effect and mode
         h = pm.Normal("h", 0.0, 0.5)
-        s_h = pm.Exponential("sigma_h", 1 / 0.5)
-        # u_c only where both programs surveyed the country; elsewhere it can't be told from alpha_c
-        both = c.groupby("ci").program.nunique().reindex(range(n_countries)).fillna(1).values > 1
-        u = pm.Deterministic("u", s_h * pm.Normal("u_z", 0, 1, shape=n_countries) * both.astype(float))
-        house = h + u[ci]
+        house = h
+        if not single_country:
+            s_h = pm.Exponential("sigma_h", 1 / 0.5)
+            # u_c only where both programs surveyed the country; elsewhere it can't be told from alpha_c
+            both = c.groupby("ci").program.nunique().reindex(range(n_countries)).fillna(1).values > 1
+            u = pm.Deterministic("u", s_h * pm.Normal("u_z", 0, 1, shape=n_countries) * both.astype(float))
+            house = h + u[ci]
         if house_region:
             house = house + pm.Normal("h_post_communist", 0.0, 0.5) * c.post_communist.values
         eta = eta + house * evs + pm.Normal("m_selfadm", 0.0, 0.5) * sa
@@ -184,9 +198,13 @@ def eta_from(post, c, long_series=None):
     """Rebuild the cell-level linear predictor (draws, cells) from stored draws (dims: draws first)."""
     st = lambda v: post[v].stack(s=("chain", "draw")).transpose("s", ...).values
     ci, ti, si, band, bi = (c[k].values for k in ("ci", "ti", "si", "band", "bi"))
-    eta = st("alpha")[:, ci] + st("T")[:, ti] + st("D")[:, ci, ti]
+    eta = st("alpha")[:, ci] + st("T")[:, ti]
+    if "D" in post:                                  # not in single-country fits
+        eta = eta + st("D")[:, ci, ti]
     if "g" in post and "A_curv" in post:
-        eta = eta + st("g")[:, ci] * c.zage.values + st("A_curv")[:, band] + st("B_curv")[:, ci, band]
+        eta = eta + st("g")[:, ci] * c.zage.values + st("A_curv")[:, band]
+        if "B_curv" in post:
+            eta = eta + st("B_curv")[:, ci, band]
     if "k" in post:
         eta = eta + st("k")[:, ci] * ((c.cohort.values - 1950) / 10)
     if "C" in post:
@@ -197,7 +215,7 @@ def eta_from(post, c, long_series=None):
         eta[:, has] = eta[:, has] + st("K")[:, lc[has], bi[has]]
     if "AP" in post:
         eta = eta + st("AP")[:, AGE_GROUP[band], ti]
-    house = st("h")[:, None] + st("u")[:, ci]
+    house = st("h")[:, None] + (st("u")[:, ci] if "u" in post else 0.0)
     if "h_post_communist" in post:
         house = house + st("h_post_communist")[:, None] * c.post_communist.values
     eta = eta + house * c.evs.values + st("m_selfadm")[:, None] * c.selfadm.values

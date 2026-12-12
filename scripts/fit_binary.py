@@ -45,17 +45,20 @@ def main():
     ap.add_argument("--cells", default="", help="cells variant: data/cells_binary_<this>.parquet (dk, odd)")
     ap.add_argument("--period-by-age", action="store_true", help="test: period curvature by age group (18-39, 40-59, 60+)")
     ap.add_argument("--only-program", default="", choices=["", "WVS", "EVS"], help="robustness: one program's surveys only")
+    ap.add_argument("--only-country", default="", help="per-country check: fit this country alone (no pooling)")
     ap.add_argument("--folds", type=int, default=0, help="grouped K-fold CV by survey: number of folds")
     ap.add_argument("--fold", type=int, default=0, help="which fold to hold out (with --folds)")
     a = ap.parse_args()
     ordinal = a.variant in ("M4", "M5")
     base = "M1" if ordinal else a.variant
     c = pd.read_parquet("data/cells_ordinal.parquet" if ordinal else f"data/cells_binary{'_' + a.cells if a.cells else ''}.parquet")
-    if a.drop or a.only_program:
+    if a.drop or a.only_program or a.only_country:
         drop = a.drop.split(",") if a.drop else []
         c = c[~c.survey.isin(drop) & ~c.country.isin(drop)].copy()
         if a.only_program:
             c = c[c.program == a.only_program].copy()
+        if a.only_country:
+            c = c[c.country == a.only_country.replace("_", " ")].copy()     # underscores for spaces (slurm lists split on spaces)
         for col, key in (("ci", "country"), ("si", "survey")):
             c[col] = c[key].map({k: i for i, k in enumerate(sorted(c[key].unique()))})
     truth = None
@@ -78,10 +81,10 @@ def main():
     sv = c.drop_duplicates("survey")
     span = c.groupby("ci").year.agg(lambda y: y.max() - y.min())      # all cells (dated cells span years)
     cnt = sv.groupby("ci").size()
-    long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if base != "M1" else None
+    long_series = np.array(sorted(span[(span >= 25) & (cnt >= 6)].index)) if base != "M1" and not a.only_country else None
     m = build(c, nC, nS, base, likelihood="ordinal" if ordinal else "binomial", country_scale=(a.variant == "M5"), long_series=long_series, house_region=a.house_region, mode_code=a.mode_code,
               d_ident=not a.old_d, g_centered=not a.noncentered_g, t_param=a.t_param, tau_dev_hn=None if a.tau_dev_exp else a.tau_dev_hn,
-              normal_shocks=a.normal_shocks, sigma_T_mean=a.sigma_T_mean, rw2_mult=a.rw2_mult, period_by_age=a.period_by_age)
+              normal_shocks=a.normal_shocks, sigma_T_mean=a.sigma_T_mean, rw2_mult=a.rw2_mult, period_by_age=a.period_by_age, single_country=bool(a.only_country))
     name = (f"{a.variant}_{a.data}" + (f"_s{a.seed}" if a.data != "real" else "") + f"_t{a.tune}"
             + (f"_ss{a.sampler_seed}" if a.sampler_seed is not None else "") + (f"_{a.tag}" if a.tag else "")
             + (f"_cv{a.fold}of{a.folds}" if a.folds else ""))
@@ -102,7 +105,7 @@ def main():
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
             "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),   # over T, D, g, k, C
             "long_series_idx": None if long_series is None else [int(x) for x in long_series],
-            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "only_program": a.only_program, "period_by_age": a.period_by_age, "cells": a.cells,
+            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "only_program": a.only_program, "only_country": a.only_country, "period_by_age": a.period_by_age, "cells": a.cells,
             "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
     (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))

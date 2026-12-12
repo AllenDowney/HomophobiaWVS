@@ -1,0 +1,32 @@
+# Per-country fits of the 15 longest series (model_plan.md section 3 and 11.3): each country alone, no pooling.
+# sigma_T prior mean 0.02 (about the pooled country curve's scale) and 0.05 (looser). Dated cells. HW_DRAWS=8000.
+--variant APC --data real --tune 4000 --cells dated --only-country Netherlands --sigma-T-mean 0.02 --tag pc02_Netherlands
+--variant APC --data real --tune 4000 --cells dated --only-country Netherlands --sigma-T-mean 0.05 --tag pc05_Netherlands
+--variant APC --data real --tune 4000 --cells dated --only-country United_Kingdom --sigma-T-mean 0.02 --tag pc02_United_Kingdom
+--variant APC --data real --tune 4000 --cells dated --only-country United_Kingdom --sigma-T-mean 0.05 --tag pc05_United_Kingdom
+--variant APC --data real --tune 4000 --cells dated --only-country Japan --sigma-T-mean 0.02 --tag pc02_Japan
+--variant APC --data real --tune 4000 --cells dated --only-country Japan --sigma-T-mean 0.05 --tag pc05_Japan
+--variant APC --data real --tune 4000 --cells dated --only-country Canada --sigma-T-mean 0.02 --tag pc02_Canada
+--variant APC --data real --tune 4000 --cells dated --only-country Canada --sigma-T-mean 0.05 --tag pc05_Canada
+--variant APC --data real --tune 4000 --cells dated --only-country Italy --sigma-T-mean 0.02 --tag pc02_Italy
+--variant APC --data real --tune 4000 --cells dated --only-country Italy --sigma-T-mean 0.05 --tag pc05_Italy
+--variant APC --data real --tune 4000 --cells dated --only-country Spain --sigma-T-mean 0.02 --tag pc02_Spain
+--variant APC --data real --tune 4000 --cells dated --only-country Spain --sigma-T-mean 0.05 --tag pc05_Spain
+--variant APC --data real --tune 4000 --cells dated --only-country Germany --sigma-T-mean 0.02 --tag pc02_Germany
+--variant APC --data real --tune 4000 --cells dated --only-country Germany --sigma-T-mean 0.05 --tag pc05_Germany
+--variant APC --data real --tune 4000 --cells dated --only-country Mexico --sigma-T-mean 0.02 --tag pc02_Mexico
+--variant APC --data real --tune 4000 --cells dated --only-country Mexico --sigma-T-mean 0.05 --tag pc05_Mexico
+--variant APC --data real --tune 4000 --cells dated --only-country France --sigma-T-mean 0.02 --tag pc02_France
+--variant APC --data real --tune 4000 --cells dated --only-country France --sigma-T-mean 0.05 --tag pc05_France
+--variant APC --data real --tune 4000 --cells dated --only-country Australia --sigma-T-mean 0.02 --tag pc02_Australia
+--variant APC --data real --tune 4000 --cells dated --only-country Australia --sigma-T-mean 0.05 --tag pc05_Australia
+--variant APC --data real --tune 4000 --cells dated --only-country Denmark --sigma-T-mean 0.02 --tag pc02_Denmark
+--variant APC --data real --tune 4000 --cells dated --only-country Denmark --sigma-T-mean 0.05 --tag pc05_Denmark
+--variant APC --data real --tune 4000 --cells dated --only-country Sweden --sigma-T-mean 0.02 --tag pc02_Sweden
+--variant APC --data real --tune 4000 --cells dated --only-country Sweden --sigma-T-mean 0.05 --tag pc05_Sweden
+--variant APC --data real --tune 4000 --cells dated --only-country Norway --sigma-T-mean 0.02 --tag pc02_Norway
+--variant APC --data real --tune 4000 --cells dated --only-country Norway --sigma-T-mean 0.05 --tag pc05_Norway
+--variant APC --data real --tune 4000 --cells dated --only-country United_States --sigma-T-mean 0.02 --tag pc02_United_States
+--variant APC --data real --tune 4000 --cells dated --only-country United_States --sigma-T-mean 0.05 --tag pc05_United_States
+--variant APC --data real --tune 4000 --cells dated --only-country Iceland --sigma-T-mean 0.02 --tag pc02_Iceland
+--variant APC --data real --tune 4000 --cells dated --only-country Iceland --sigma-T-mean 0.05 --tag pc05_Iceland
