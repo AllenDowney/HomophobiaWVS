@@ -6,11 +6,9 @@
 - Brief: [planning/post1_brief.md](../planning/post1_brief.md), second version (041013c). Choices made from its recommendations, so you can redirect:
   - two posts: this one covers trends by country and the age gap; generations versus everyone changing goes to post 2;
   - per-country layout: one panel with six named countries over the other 49 in grey (Figure 1), then a 2×2 by region (Figure 2); not grouped by trend shape.
-- `[TALK LINK]` is a placeholder for the PyData Global talk.
-- The intro is in your words, lightly edited. Change anything that doesn't sound like you.
 :::
 
-In my recent talk at PyData Global (`[TALK LINK]`), one of the examples was the General Social Survey question about homosexuality, which shows that acceptance of homosexuality in the US has increased quickly since about 1990. When I present results like that, people often ask about other countries, and I feel guilty presenting only US data at a global conference.
+In my recent [talk at PyData Global](https://pretalx.com/pydata-global-2026/talk/8EPHAH/), one of the examples was the General Social Survey question about homosexuality, which shows that acceptance of homosexuality in the US has increased quickly since about 1990. When I present results like that, people often ask about other countries, and I feel guilty presenting only US data at a global conference.
 
 At the same time, I've been working on the [Public Data Toolkit](https://github.com/AllenDowney/PublicDataToolkit), a set of tools for turning public datasets into well-documented repositories. So this is a chance to answer a frequent question and test the new tools at the same time.
 
@@ -103,11 +101,19 @@ So for this analysis, I reversed the scale for that survey. The EVS survey of Sw
 
 ## Notes
 
-**The two programs.** In the same country and year, EVS surveys tend to find somewhat less acceptance than WVS surveys. Within one country, it's hard to tell a program difference from a change over time, so the curves use an estimate of the difference based on all countries: a few percentage points, depending on the level. Where one program surveyed a country, its curve is drawn at that program's level; where both did, the curve runs between them. In Albania, the apparent increase coincides with a switch from WVS to EVS surveys, so it should be read with caution.
+**The two programs.** In the same country and year, EVS surveys tend to find somewhat less acceptance than WVS surveys. Within one country, it's hard to tell a program difference from a change over time, so the curves use an estimate of the difference based on all countries: a few percentage points, depending on the level. Where one program surveyed a country, its curve is drawn at that program's level; where both did, the curve runs between them. In Albania, the two WVS surveys (1998, 2002) and the two EVS surveys (2008, 2018) never overlap, so the rise can't be separated from a difference between programs. Elsewhere, though, EVS surveys find less acceptance than WVS surveys, not more, so the switch probably understates the rise.
 
 **Uncertainty.** With four to six surveys, the shape of a country's curve between surveys is mostly smoothing, so don't read too much into the timing of changes in any one country. When I tested the method on a made-up country with a sharp change and ten surveys, the curve smoothed the change by up to 5 percentage points, and the 90% bands covered the true curve in only about 71% of years. So near a sharp change, the bands are too narrow. The intervals are based on each survey's sample size and weights. The files don't identify how respondents were sampled in clusters, so the intervals are probably too narrow for that reason too.
 
-**The latest surveys.** A curve's end follows the country's latest survey closely, because no later survey pulls it back. In Slovakia, the curve turns down after 2017: the EVS survey of 2017 found 65% accepting, and the WVS survey of 2022 found 56%. In Chile, the WVS survey of 2018 found 57%, after 70% in 2012, with a small sample. Each of these rests on one survey, so I can't tell a real decline from a survey that reads low.
+**The latest surveys.** Four curves turn down at the end: Slovakia, Chile, Peru and Bulgaria. In each, the turn rests on the latest survey. This figure shows each survey's result on the same axes as the curve.
+
+![Four countries whose curves turn down at the end, with each survey's result](figs/post1_latest.png)
+
+With no later survey to pull it back, a curve's end follows the latest survey most of the way. Fitted without its 2022 survey, Slovakia's curve reaches 72% in 2017 and is still rising. With it, the curve ends at 59%, close to the survey's 56%. In all four countries, the end of the curve moves between 80% and 92% of the way from where the earlier surveys were heading to the latest survey.
+
+But the band is wider at the end, because the model allows for a survey that is off as a whole, and nothing after the latest survey can show whether it is. In Slovakia, the band at the end runs from 52% to 72%, compared with a width of 16 points in 2017. In Chile, whose 2018 sample is small, it runs from 53% to 82%. So none of these dips is clear. The probability that acceptance went down over the last five years is 84% in Slovakia, 68% in Bulgaria, 64% in Peru and 57% in Chile.
+
+A second survey would change that. When I add a made-up survey to Slovakia's data, a year after the latest and with the same result, the probability of a decline rises to 96%, and the 90% interval for the change over the last five years, from −16 to −1 points, excludes no change. In the other three countries, the same test raises the probability to between 78% and 86%, still short of clear. In Peru, the surveys have gone up and down before: 34%, 25%, 39% and 27%. In Bulgaria, the dip is between two EVS surveys, 28% in 2008 and 24% in 2017. Bulgaria's two WVS surveys, in 1997 and 2006, found much more acceptance than the EVS surveys near them, by more than the usual difference between the programs.
 
 **Flagged surveys.** Sweden 1996 is corrected, as described above. In the EVS survey of Hungary in 1999, all of the "justifiable" questions show less acceptance than the surveys before and after, for reasons I don't know. I kept it, and the curves allow for surveys that are off as a whole. In India, the question asks about "physical relations between people of the same sex".
 

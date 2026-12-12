@@ -25,7 +25,7 @@ What they should leave post 1 with:
 
 | # | Section | Content | Source |
 |---|---|---|---|
-| 1 | Intro | Allen's PyData Global talk (link: `[TALK LINK]`, a placeholder; don't guess it). One of its examples is the GSS homosexuality question, which shows acceptance in the US increasing quickly since about 1990. When he presents results like that, people often ask about other countries, and presenting only US data at a global conference feels incomplete. He's also been building the Public Data Toolkit, so this answers a frequent question and tests the new data-processing tools at the same time. Allen's own words, lightly edited | Allen, 2026-12-12. No GSS numbers in the post unless Allen supplies them with a source |
+| 1 | Intro | Allen's PyData Global talk (https://pretalx.com/pydata-global-2026/talk/8EPHAH/; Allen, 2026-12-12). One of its examples is the GSS homosexuality question, which shows acceptance in the US increasing quickly since about 1990. When he presents results like that, people often ask about other countries, and presenting only US data at a global conference feels incomplete. He's also been building the Public Data Toolkit, so this answers a frequent question and tests the new data-processing tools at the same time. Allen's own words, lightly edited. Resolved 2026-12-12: the intro stays as drafted, and Allen will revise it himself | Allen, 2026-12-12. No GSS numbers in the post unless Allen supplies them with a source |
 | 2 | The data | Where the surveys come from and what they cover (table below) | [coverage.md](coverage.md), [country_rule.md](country_rule.md) |
 | 3 | Acceptance has increased almost everywhere | Figure 1, then Figure 2, from a smooth curve fitted to each country's surveys alone (see "Per-country trends") | New per-country fits |
 | 4 | Younger people are more accepting | Figure 3. In 313 of the 320 surveys that record ages, older people are less accepting, by a median of 4.5 points per 10 years of age (exploratory_findings.md §3). It ends on the question for post 2 | exploratory_findings.md §3 |
@@ -100,6 +100,20 @@ If Allen wants one post, keep post 2's toy picture, the split figure and the ans
 | 2 | By region (option A) | How fast and from where differs by region; three countries, already the least accepting, become less accepting | New, from the same fits |
 | 3 | Younger people are more accepting | The accepting share by age band in a few countries' latest surveys | New. `explore_age_gradient.png` shows the gradient's size, not this, and isn't used |
 | 4 | Sidebar: Sweden 1996 | See below | Text, or a small before/after |
+| 5 | The latest surveys (in the notes) | The four curves that end in a dip (Slovakia, Chile, Peru, Bulgaria), each survey's result with a 90% interval on its Kish effective sample size, on the same axes as the curve and its band; dashed, the curve fitted without the latest survey | New, `post1_latest.png`, from `scripts/late_dips.py` and `fit_time.py --last` (Allen, 2026-12-12) |
+
+Survey points go in one focused figure, not on Figures 1 and 2. Figure 1 has 55 curves and Figure 2 has 13–20 per panel; adding 320 points with intervals would bury the curves, and the points of one program sit off a curve drawn for both. The question the points answer, how far a curve's end follows one survey, matters only where a curve turns at the end. So the points go in a small figure next to the note on the latest surveys, with each curve drawn at its latest survey's program level so the end can be read against the last point.
+
+What the model does with the last point (`data/models/late_dips.json`). The screen takes curves whose probability of a decline over the last five years is above 0.55 with a median decline of at least 1 point; that leaves out Nigeria's 0.3 points at 4–7%.
+
+| Country | Latest survey | Curve's end, 90% band | Gap closed | P(decline, last 5 years) | With a second, matching survey |
+|---|---|---|---|---|---|
+| Slovakia | WVS 2022, 56% (n_eff 880) | 59%, 52–72% | 0.89 | 0.84, change −17 to +4 | 0.96, change −16 to −1 |
+| Chile | WVS 2018, 57% (n_eff 397) | 62%, 53–82% | 0.80 | 0.57 | 0.86 |
+| Peru | WVS 2018, 27% (n_eff 1,132) | 30%, 21–44% | 0.81 | 0.64 | 0.78 |
+| Bulgaria | EVS 2017, 24% (n_eff 1,006) | 25%, 21–38% | 0.92 | 0.68 | 0.83 |
+
+"Gap closed" is how far the curve's end moves, from the no-last-survey fit carried along its last slope, toward the latest point. The curve follows the last point most of the way, while the band widens at the end and skews away from the point, since the survey shock can absorb it. No dip's band excludes flat; with a second survey matching the latest, Slovakia's would. All 12 fits pass the bar (the repeat fits for Slovakia, Chile and Bulgaria at target_accept 0.99 with 4,000 draws).
 
 ## Sidebar: Sweden 1996
 
@@ -122,7 +136,7 @@ Tone: factual, no blame. It's a small file error caught by reproducing a publish
 |---|---|---|
 | Coverage | see "The data section" | coverage.md; country_rule.md |
 | Outcome | the share answering 5–10 on a 1–10 scale (1 = never justifiable), among those who answered; the complement of the analysis's 1–4 share | outcome_choice.md |
-| Countries where acceptance rises | 46 of 55 with a 90% interval above zero; 9 unclear (Armenia, Belarus, Bosnia and Herzegovina, Georgia, Nigeria, Peru, Serbia, Turkey, Ukraine); none clearly falls. Phase 1 had Albania falling: see model_results.md | model_results.md, "Per-country time fits" |
+| Countries where acceptance rises | 46 of 55 with a 90% interval above zero; 9 unclear (Armenia, Belarus, Bosnia and Herzegovina, Georgia, Nigeria, Peru, Serbia, Turkey, Ukraine); none clearly falls. Albania rises from 6% to 18%, but its two WVS surveys (1998, 2002) and two EVS surveys (2008, 2018) never overlap, so the rise can't be separated from a program difference; since EVS surveys elsewhere read less accepting (pooled offset 0.21 logits on the 1–4 share), the switch probably understates the rise. Kept in the figures (Allen, 2026-12-12). Phase 1 had Albania falling: see model_results.md | model_results.md, "Per-country time fits" |
 | Typical rise | median 10.1 points per decade (phase 1: 10.7) | the same |
 | Fastest | Taiwan, Iceland, Chile, Argentina, Japan and Spain, 15–17 points per decade | the same |
 | Slowest | most post-communist countries outside central Europe, plus India, the Philippines, Turkey, Nigeria and Peru | exploratory_findings.md §1 |
@@ -267,7 +281,7 @@ The DK and population-weight figures come from the fits on survey years, not int
 | # | Allen's point | Decision |
 |---|---|---|
 | 1 | Say "acceptance has increased" at the high level; decode the scale where results are shown | Adopted: "Framing"; the figures plot the 5+ share; a words-to-avoid row added. The 1–4 share stays as the analysis outcome, and the numbers convert exactly |
-| 2 | Open on the PyData Global talk and the GSS example; why other countries; testing PDT | Adopted: the intro row, in his words lightly edited; the talk link is a placeholder |
+| 2 | Open on the PyData Global talk and the GSS example; why other countries; testing PDT | Adopted: the intro row, in his words lightly edited. Resolved 2026-12-12: the talk link is in, and the intro stays as drafted until Allen revises it |
 | 3 | Then the data sources, with coverage | Adopted: the data table, with regions and the selection caveat |
 | 4 | Then per-country trends from simple time-model fits, before anything hierarchical; not 55 panels | Adopted: the time fits are specified with their cost; layouts A–C compared; recommendation C then A, not B |
 | 5 | The age, period and cohort material after the per-country trends; one post or two | Recommendation: two posts. The generations material moves to post 2, kept above as its starting point |

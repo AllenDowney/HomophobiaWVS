@@ -108,7 +108,7 @@ def curves():
     out = {}
     for f in sorted(M.glob("time_*.nc")):
         name = f.stem[len("time_"):].replace("_", " ")
-        if name.startswith("Synthetic") or "_sT" in name:
+        if name.startswith("Synthetic") or "_sT" in name or name.endswith("last"):
             continue
         c = pd.read_parquet(M / f"{f.stem}_cells.parquet")
         A = accept_draws(xr.open_dataset(f), c)
@@ -246,8 +246,61 @@ def age_figure(out="figures/post1_age.png"):
     print(pd.DataFrame(rows, columns=["country", "program", "year", *bands]).to_string(index=False))
 
 
+DIPS = ["Slovakia", "Chile", "Peru", "Bulgaria"]   # the curves whose last five years point down (P > 0.55, median decline 1 point or more); scripts/late_dips.py
+
+
+def latest_figure(out="figures/post1_latest.png"):
+    """The four curves that end in a dip, with each survey's estimate on the same axes. The curve and its 90% band
+    are drawn at the level of the latest survey's program, so the end can be read against the last point; surveys
+    from the other program are hollow (EVS surveys read a few points less accepting than WVS ones). The dashed
+    line is the curve from a fit without the latest survey (scripts/fit_time.py --last drop). Points: the
+    accepting share with a 90% Wilson interval on the Kish effective sample size."""
+    from late_dips import curve
+    z = 1.645
+    fig, axs = plt.subplots(2, 2, figsize=(9.5, 7.2), sharey=False)
+    for ax, k in zip(axs.flat, DIPS):
+        c = pd.read_parquet(M / f"time_{k}_cells.parquet").sort_values("year")
+        last = c.iloc[-1]
+        yrs, A = curve(k, last.evs)
+        lo, med, hi = np.percentile(A, [5, 50, 95], axis=0)
+        ax.fill_between(yrs, lo, hi, color=BLUE, alpha=0.14, lw=0)
+        ax.plot(yrs, med, color=BLUE, lw=2, solid_capstyle="round", label="smooth trend and 90% band")
+        y2, A2 = curve(f"{k}_droplast", last.evs)
+        ax.plot(y2, np.median(A2, axis=0), color=TEXT2, lw=1.2, ls=(0, (3, 2)), label="trend without the latest survey")
+        p, n = 1 - c.share.values, c.n.values
+        mid = (p + z * z / (2 * n)) / (1 + z * z / n)
+        half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+        same = (c.evs.values == last.evs)
+        for mask, fc, lab in ((same, TEXT, f"{last.program} survey"), (~same, "white", f"{'WVS' if last.program == 'EVS' else 'EVS'} survey")):
+            if mask.any():
+                ax.errorbar(c.year.values[mask], 100 * p[mask], yerr=100 * np.abs(np.vstack([p - (mid - half), (mid + half) - p]))[:, mask],
+                            fmt="o", ms=6, mfc=fc, mec=TEXT, mew=1.2, ecolor=TEXT, elinewidth=1, capsize=0, zorder=4, label=lab)
+        ax.annotate(f"{100 * p[-1]:.0f}%", (last.year, 100 * p[-1]), xytext=(7, -2), textcoords="offset points",
+                    fontsize=9, color=TEXT, va="top")
+        ax.text(0.99, 0.99, f"trend ends at {med[-1]:.0f}%\n90% band {lo[-1]:.0f}-{hi[-1]:.0f}%", transform=ax.transAxes,
+                fontsize=8.5, color=TEXT2, ha="right", va="top")
+        top = 20 * np.ceil((max(hi.max(), 100 * (mid + half).max()) + 12) / 20)
+        _style(ax, ylabel=False)
+        ax.set(xlim=(1988, 2024), ylim=(0, min(100, top)))
+        ax.set_yticks(range(0, int(min(100, top)) + 1, 20)); ax.set_yticklabels([f"{v}%" for v in range(0, int(min(100, top)) + 1, 20)], fontsize=9, color=TEXT2)
+        ax.set_title(f"{k} (latest: {last.program} {int(last.year)})", fontsize=10.5, color=TEXT, loc="left")
+    for ax in axs[:, 0]:
+        ax.set_ylabel("accepting (5-10)", fontsize=10, color=TEXT)
+    h, l = axs.flat[0].get_legend_handles_labels()
+    order = [l.index(x) for x in ("smooth trend and 90% band", "trend without the latest survey", "WVS survey", "EVS survey")]
+    fig.legend([h[i] for i in order], ["smooth trend and 90% band", "trend without the latest survey", "survey from the latest survey's program",
+               "survey from the other program"], loc="upper center", ncol=2, frameon=False, fontsize=9, labelcolor=TEXT2)
+    fig.text(0.01, 0.01, "Points: each survey's estimate with a 90% interval from its effective sample size. The trend is drawn at the level of the\n"
+             "latest survey's program; surveys from the other program (hollow) are expected to sit a few points off it (WVS above,\n"
+             "EVS below). Dashed: the trend fitted without the latest survey.\n"
+             f"{SOURCE}", fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.08, 1, 0.93))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    which = sys.argv[1:] or ["trends", "regions", "age", "sweep"]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    which = sys.argv[1:] or ["trends", "regions", "age", "latest", "sweep"]
     for w in which:
-        {"trends": trends_figure, "regions": regions_figure, "age": age_figure, "sweep": sweep_figure}[w]()
+        {"trends": trends_figure, "regions": regions_figure, "age": age_figure, "latest": latest_figure, "sweep": sweep_figure}[w]()

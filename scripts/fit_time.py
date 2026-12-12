@@ -2,6 +2,10 @@
 
     python scripts/fit_time.py --country "United States"
     python scripts/fit_time.py --synthetic 4      # a known curve, observed in 4 surveys (or 10)
+    python scripts/fit_time.py --country Slovakia --last drop     # without the latest survey (name suffix _droplast)
+    python scripts/fit_time.py --country Slovakia --last repeat   # with a made-up second survey a year after the
+                                                                  # latest, same program, n and result (_repeatlast)
+The --last fits measure how much the curve's end follows one survey (post 1, "The latest surveys").
 
 Writes data/models/time_<Country>.nc (posterior of accept, T, alpha, h, sigma_T, sigma_surv; thinned) and
 data/models/time_<Country>_diag.json. Reads data/cells_time.parquet (scripts/make_time_cells.py).
@@ -44,6 +48,7 @@ def main():
     ap.add_argument("--target-accept", type=float, default=0.95)
     ap.add_argument("--sigma-T-mean", type=float, default=0.02)
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--last", choices=["drop", "repeat"], default=None)
     a, _ = ap.parse_known_args()       # the array script passes --tune/--draws/--sampler-seed too
     truth = None
     if a.synthetic:
@@ -54,6 +59,14 @@ def main():
         c = allc[allc.country == a.country.replace("_", " ")].reset_index(drop=True)
         assert len(c), f"no surveys for {a.country}"
         name = f"time_{a.country.replace(' ', '_')}"
+        if a.last:
+            i = c.year.idxmax()
+            if a.last == "drop":
+                c = c.drop(index=i).reset_index(drop=True)
+            else:
+                extra = c.loc[[i]].assign(year=c.year[i] + 1, survey=c.survey[i] + "+1")
+                c = pd.concat([c, extra], ignore_index=True)
+            name += f"_{a.last}last"
     if a.sigma_T_mean != 0.02:                    # sensitivity runs keep their own files
         name += f"_sT{a.sigma_T_mean:g}"
     m = build_time(c, sigma_T_mean=a.sigma_T_mean)
