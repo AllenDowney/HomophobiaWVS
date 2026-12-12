@@ -463,7 +463,13 @@ The figure averages equal-country logits, with WVS and EVS pooled within each wi
 - On the cohort grid (10 years either side), the peak is at 1950, +0.14 [0.09, 0.20].
 So the 1998 knot sits on the largest bend the data have, not one picked from several of similar size.
 
-**Countries.** In all 22 countries spanning 1990–2018, the country's own 1998 bend has a 90% interval above zero (none below). This partly reflects pooling: each country's period curve is the global trend plus a deviation shrunk toward zero, so a country inherits the global bend unless its data say otherwise. Per-country fits of the longest series would test this without pooling (not yet done).
+**Countries.** In all 22 countries spanning 1990–2018, the country's own 1998 bend has a 90% interval above zero (none below). This partly reflects pooling: each country's period curve is the global trend plus a deviation shrunk toward zero, so a country inherits the global bend unless its data say otherwise. Per-country fits test this.
+
+**Per-country fits** (`scripts/per_country.py`, `slurm/per_country.txt`, 2026-12-12). The 15 longest series (34–41 years) are each fitted alone on the dated cells. The period curve is the country's own smooth trend, with prior means 0.02 and 0.05 for its curvature scale. All 30 fits pass, at target_accept 0.99; at 0.95, 12 had 0.5–2% divergences in the cohort curve.
+- **No country resolves the bend on its own.** No interval excludes zero, above or below. The medians are positive in 12 of 15, from −0.22 to +0.68. The closest to clear is Spain, +0.34 [−0.02, 0.76], the country with the most surveys.
+- **The reason is thin data:** each country has only 2–6 surveys in 1990–2007. A smooth curve through that few points stays close to a straight line.
+- **The unpooled average** of the 15 countries' own bends is +0.11 [−0.02, 0.26] at scale 0.02 and +0.19 [0.04, 0.38] at 0.05. That is positive with probability 0.91 and 0.97, and smaller than the pooled +0.57.
+- **So the shared turn is a pooled finding.** The countries' own data agree in direction, but none could show it alone. The 22-of-22 count above comes from pooling and isn't reported. The posts don't say that each country turned around 1999.
 
 **Calibration on the synthetic fits.** Where the truth has no bends (S1, S2, S7, S9), the largest bends found are 0.06 (period), 0.025 (cohort) and 0.044 (age), and the intervals cover the truth. The planted cohort bend in S3 is found: −0.12 [−0.14, −0.09]. So the real period bend is about ten times what the method finds where there is none, when the model is correct. This is four replicates, not a false-positive rate.
 
@@ -602,7 +608,7 @@ A cold review (Sonnet, no prior context) of §11 as first written, and of the sc
 | 7 | The bend sizes across curves aren't like for like | Accepted in part | RMS column dropped; the comparison is conservative for period since σ_T is the tightest prior. No independent-scale refits: the knot grid and the shared-bends test carry the period claim instead |
 | 8 | The period knots were chosen after looking | Accepted | Knot grid: the 1998 bend is the largest anywhere (peak 1999) |
 | 9 | The calibration holds only for a correct model | Accepted | Worded as "when the model is correct; four replicates". No misspecified-null simulation: a survey-wide shift is indistinguishable from period by construction, so the simulation would only confirm that (stated in §11.3) |
-| 10 | "Every country, same sign" is mostly pooling | Accepted | Count of countries whose own interval is above 0 (22 of 22), with the pooling caveat; per-country fits listed as still to do |
+| 10 | "Every country, same sign" is mostly pooling | Accepted, and confirmed | Per-country fits of the 15 longest series: no country resolves the bend alone; the unpooled average is positive but smaller (+0.11 to +0.19). The 22-of-22 count is dropped; the turn is a pooled finding |
 | 11 | The headline code is correct; "about 40%" rounds down | Accepted | "About 42%" |
 | 12 | Stale docstring; post_sweep note; "drops again"; the 35 aren't the 55 | Accepted | Docstring fixed; §11.2 descriptive wording and representativeness note. The post_sweep note waits for Allen's approval of this framing |
 | 13 | The interview-date median filter applied to every survey | Accepted | Now only where a survey has no consistent window. Dropped dates still get the median, not a share of the window: at year resolution this matters only for surveys spanning New Year, and they are few |

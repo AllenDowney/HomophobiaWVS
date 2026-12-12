@@ -6,6 +6,7 @@ alone (`fit_binary.py --only-country`, slurm/per_country.txt): its period curve 
 country and prior scale this reports the 1998 bend (slope 1998-2007 minus slope 1990-98, logits per
 decade) with its 90% interval, and the same from the pooled fit. Also the country's surveys inside
 1990-2007, since with four to ten surveys a bend rests on very few points.
+Also the equal-country average of the countries' own bends, without pooling.
 Writes data/models/per_country.json and prints a table.
 """
 import os
@@ -65,6 +66,16 @@ def main():
         summ[s] = {"fits": len(have), "passing": sum(r[f"{k}_passes"] for r in have),
                    "interval_above_0": sum(r[k][0] > 0 for r in have), "interval_below_0": sum(r[k][2] < 0 for r in have),
                    "median_above_0": sum(r[k][1] > 0 for r in have)}
+    # the equal-country average of the independent fits' bends, with no pooling: 1,000 draws from each fit,
+    # shuffled, averaged across countries draw by draw (the fits are independent)
+    rng = np.random.default_rng(1)
+    for s in SCALES:
+        B = []
+        for ctry in COUNTRIES:
+            p1, _, _ = load(f"APC_real_t4000_ss0_pc{s}_{ctry.replace(' ', '_')}")
+            B.append(rng.permutation(bend98(st(p1, "T")))[:1000])
+        avg = np.mean(B, axis=0)
+        summ[s]["average_bend"] = q(avg); summ[s]["average_p_pos"] = float((avg > 0).mean())
     out = {"pooled_fit": POOLED, "countries": rows, "summary": summ}
     (M / "per_country.json").write_text(json.dumps(out, indent=1))
     f = lambda v: f"{v[1]:+.2f} [{v[0]:+.2f}, {v[2]:+.2f}]"

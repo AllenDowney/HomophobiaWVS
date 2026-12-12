@@ -45,6 +45,7 @@ def main():
     ap.add_argument("--cells", default="", help="cells variant: data/cells_binary_<this>.parquet (dk, odd)")
     ap.add_argument("--period-by-age", action="store_true", help="test: period curvature by age group (18-39, 40-59, 60+)")
     ap.add_argument("--only-program", default="", choices=["", "WVS", "EVS"], help="robustness: one program's surveys only")
+    ap.add_argument("--target-accept", type=float, default=0.95, help="NUTS target acceptance (0.99 for the single-country fits)")
     ap.add_argument("--only-country", default="", help="per-country check: fit this country alone (no pooling)")
     ap.add_argument("--folds", type=int, default=0, help="grouped K-fold CV by survey: number of folds")
     ap.add_argument("--fold", type=int, default=0, help="which fold to hold out (with --folds)")
@@ -93,7 +94,7 @@ def main():
     store = [v for v in STORE if v in m.named_vars]
     cm = nutpie.compile_pymc_model(m, backend="numba", var_names=store)   # store only these (memory)
     idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=(a.seed + 7 if a.sampler_seed is None else a.sampler_seed), progress_bar=False,
-                          target_accept=0.95, save_warmup=False)   # warmup draws kept in memory OOM-killed tune 16000 under 6G
+                          target_accept=a.target_accept, save_warmup=False)   # warmup draws kept in memory OOM-killed tune 16000 under 6G
     secs = time.time() - t0
     out = Path("data/models"); out.mkdir(parents=True, exist_ok=True)
     c_full.to_parquet(out / f"{name}_cells.parquet")      # with the held-out counts, for scoring
@@ -105,7 +106,7 @@ def main():
             "max_rhat_key": float(summ.r_hat.max()), "min_ess_bulk_key": float(summ.ess_bulk.min()),
             "max_rhat_eta": float(big.r_hat.max()), "min_ess_bulk_eta": float(big.ess_bulk.min()),   # over T, D, g, k, C
             "long_series_idx": None if long_series is None else [int(x) for x in long_series],
-            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "only_program": a.only_program, "only_country": a.only_country, "period_by_age": a.period_by_age, "cells": a.cells,
+            "long_series": None if long_series is None else len(long_series), "d_ident": not a.old_d, "g_centered": not a.noncentered_g, "t_param": a.t_param, "tau_dev_hn": None if a.tau_dev_exp else a.tau_dev_hn, "normal_shocks": a.normal_shocks, "sigma_T_mean": a.sigma_T_mean, "rw2_mult": a.rw2_mult, "only_program": a.only_program, "only_country": a.only_country, "target_accept": a.target_accept, "period_by_age": a.period_by_age, "cells": a.cells,
             "div_frac": int(idata.sample_stats.diverging.sum()) / (a.draws * a.chains),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index"), "truth": {k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in (truth or {}).items()}}
     (out / f"{name}_diag.json").write_text(json.dumps(diag, indent=1))

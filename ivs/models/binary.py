@@ -54,7 +54,8 @@ def build(c, n_countries, n_surveys, variant="M1", long_series=None, house_regio
     zcoh = (c.cohort.values - 1950) / 10
     y, n = c.y.values, c.n.values
     with pm.Model() as m:
-        s_a = pm.Exponential("sigma_alpha", 1.0)
+        if not single_country:
+            s_a = pm.Exponential("sigma_alpha", 1.0)
         if likelihood == "ordinal":
             # no intercept: the cutpoints carry the level, so the country offsets sum to zero (model_plan.md M4)
             alpha = pm.ZeroSumNormal("alpha", sigma=s_a, shape=n_countries)
