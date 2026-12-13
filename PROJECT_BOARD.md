@@ -1,6 +1,6 @@
 # HomophobiaWVS Project Board
 
-Numbered tasks; add new ones at the end.
+Numbered tasks; add new ones at the end. The PublicDataToolkit logs for [Task 95](../PublicDataToolkit/planning/tasks/task-95.md) and [Task 96](../PublicDataToolkit/planning/tasks/task-96.md) have the details, kept by main. The handoff brief is [planning/handoff.md](planning/handoff.md).
 
 ### Task 1 — Set up
 
@@ -8,16 +8,68 @@ Numbered tasks; add new ones at the end.
 
 ### Task 2 — Reproduce Our World in Data's indicator
 
-`IN PROGRESS`. OWID's "share who think homosexuality is never or rarely justified" exactly as its code computes it, then one choice varied at a time (plan, Step 3). Spec, reviewed: [planning/owid_reproduction.md](planning/owid_reproduction.md) (owid/etl 59cc3b8). Reproduced 2026-12-09: 411 of 412 cells equal to 0.001; the other, Sweden 1998, is OWID's value with the scale reversed: the 2026 re-issue of the WVS file has Sweden 1996's F118 reverse-coded (issue 1). With Sweden 1996 corrected (pdt-wvs 9b1d150; workaround in ivs/build.py) all 412 match. Variations: [planning/outcome_variants.md](planning/outcome_variants.md); duplicate rule decided: [planning/duplicate_rule.md](planning/duplicate_rule.md). Ordinal view: [planning/ordinal_view.md](planning/ordinal_view.md). 
+`DONE (2026-12-09)`. OWID's "share who think homosexuality is never or rarely justified", computed exactly as its code computes it, then one choice varied at a time (plan, Step 3). Spec, reviewed: [planning/owid_reproduction.md](planning/owid_reproduction.md) (owid/etl 59cc3b8).
+
+The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1998, is OWID's value with the scale reversed: the 2026 re-issue of the WVS file has Sweden 1996's F118 reverse-coded (issue 1). With Sweden 1996 corrected (pdt-wvs 9b1d150; workaround in ivs/build.py), all 412 match. Variations: [planning/outcome_variants.md](planning/outcome_variants.md); ordinal view: [planning/ordinal_view.md](planning/ordinal_view.md).
 
 ### Task 3 — Coverage
 
-`DONE (2026-12-09)`. [planning/coverage.md](planning/coverage.md): 449 surveys ask F118 in 116 countries; 55 countries pass the reviewed rule ([planning/country_rule.md](planning/country_rule.md)), 33 of them European; duplicate rule in [planning/duplicate_rule.md](planning/duplicate_rule.md). The country × survey table and figures, the duplicate rule, and the country selection (plan, Step 2).
+`DONE (2026-12-09)`. [planning/coverage.md](planning/coverage.md): 449 surveys ask F118, in 116 countries. 55 countries pass the reviewed rule ([planning/country_rule.md](planning/country_rule.md)), 33 of them European. Duplicate rule: [planning/duplicate_rule.md](planning/duplicate_rule.md).
 
 ### Task 4 — Exploratory analysis and descriptive accounting
 
-`IN PROGRESS`. Plan Steps 4 and 5 for the 55 countries. Outcome decided and reviewed: [planning/outcome_choice.md](planning/outcome_choice.md). Findings for review: [planning/exploratory_findings.md](planning/exploratory_findings.md). Reviewed and revised: within cohorts 56% of change (61% in pairs without a mode or design change), replacement 44%. Phase 2 waits for Allen. Chosen stories: United States, Spain, Japan, Poland, Russia, Peru.
+`DONE (2026-12-09)`. Plan Steps 4 and 5 for the 55 countries. Outcome, reviewed: [planning/outcome_choice.md](planning/outcome_choice.md). Findings, reviewed and revised: [planning/exploratory_findings.md](planning/exploratory_findings.md). Change within cohorts is 56% of the total (61% in pairs without a change of mode or design); replacement is 44%. Chosen stories: the United States, Spain, Japan, Poland, Russia and Peru.
 
 ### Task 5 — Phase 2 modeling plan
 
-`IN PROGRESS`. [planning/model_plan.md](planning/model_plan.md), reviewed: age × period (M1) and cohort × period (M2) as the two ends; the cohort/period split as a sweep over the assumed life-course slope; binary baseline, then ordinal with a shared-scale test; synthetic checks S1–S9 on the real grid first. Waiting for Allen's approval (four decisions, §7); nothing fitted.
+`DONE (2026-12-09)`. [planning/model_plan.md](planning/model_plan.md), reviewed. Allen approved it on 2026-12-09: the sweep over the aging fraction f is the headline, and equal-country pooling is primary.
+
+### Task 6 — Phase 2 fits, synthetic checks and the headline framing
+
+`DONE (2026-12-12)`. The fits ran on Unity. Synthetic checks S1–S10 are in model_plan.md §10; S5 fails and S3 overshoots. All results, with the fits behind them: [planning/model_results.md](planning/model_results.md). Allen's decisions:
+
+| Decision | Date | Where |
+|---|---|---|
+| The binary model is the headline; the ordinal models only corroborate | 2026-12-11 | model_results.md |
+| τ_dev ~ HalfNormal(0.25) | 2026-12-11 | model_results.md |
+| Headline "about half" from generations at f ≈ 0, with Beta(1, 4) as the sensitivity and the sweep always shown | 2026-12-12 | model_plan.md §11.4, §11.8 |
+| The dated cells are production (`APC_real_t4000_ss0_dated`) | 2026-12-12 | model_plan.md §11.6, §11.8 |
+
+### Task 7 — Post 1: trends by country and the age gap
+
+`IN PROGRESS`. Brief: [planning/post1_brief.md](planning/post1_brief.md). Draft: [jb/acceptance_wvs.md](jb/acceptance_wvs.md). It's built on per-country time fits, and all 55 pass. Done except Allen's revision of the intro; the draft-notes box at the top of the post lists what's open. Decisions: two posts; Albania stays in, with a note; the late dips get a note around a four-country figure; self-administered surveys get a note (Task 8).
+
+### Task 8 — Review figures and self-administered surveys
+
+`DONE (2026-12-13)`. One page per country for researcher review, kept out of the book: [review/countries/](review/countries/), built from a hierarchical time fit. Mode: [planning/mode_note.md](planning/mode_note.md). Allen chose option (c) on 2026-12-13: keep the curves, and add a note to post 1.
+
+### Task 9 — Post 2: generations and everyone changing
+
+`IN PROGRESS`. Red is writing the brief, planning/post2_brief.md, from post1_brief.md's generations material and model_plan.md §11. The brief gets a cold review, then waits for Allen's approval before drafting.
+
+### Task 10 — Estimates dataset v0.1 (PDT Task 96, Output 1)
+
+`IN PROGRESS`. Plan: [planning/estimates_v01.md](planning/estimates_v01.md), reviewed cold; all 16 findings were accepted (section 9). Terms (2026-12-13): aggregates may be published; CC BY 4.0, with the IVS notice; no cell below about 30 respondents. Allen decided on 2026-12-13:
+- calendar years of fieldwork in the main table, with an OWID-ready side file on wave-end years;
+- new synthetic fits at production settings for the support checks.
+
+| Worker | Work |
+|---|---|
+| green | Revise the plan's sections 1–7; build `scripts/build_estimates.py`, `scripts/check_estimates.py` and `estimates/` |
+| purple | Fetch the WPP single-year file; run the S2, S7 and S9-variant refits on Unity; run the section 5 support checks; write the drift and who-changed module; results in the plan's section 10 |
+
+### Task 11 — Measurement record pilot (PDT Task 96, Output 2)
+
+`TODO`, after Task 10. About 60 surveys per key field (wording, scale, mode), with the verification rules in PublicDataToolkit's [acceptance_report.md](../PublicDataToolkit/planning/acceptance_report.md). It needs a planning doc and a review first, and the terms of each questionnaire source.
+
+### Task 12 — Laws and opinion timing pilot (PDT Task 96, Output 3)
+
+`TODO`, after Task 11. Survey-level cells, placebo tests, and a European replication first. The terms of ILGA World and the Williams Legal Environment Index must be recorded before use.
+
+### Task 13 — A124_09 through the estimates pipeline
+
+`TODO`, after Task 12. "Would not like to have homosexuals as neighbours", the second item.
+
+## Data issues
+
+[planning/issues.md](planning/issues.md). Open: 2 (no documented way to get code labels) and 3 (S025 is unique only within a file), both for the next toolkit batch, and 7 (Chile 2012's dates, noted in pdt-wvs c3a13c6). The rest are closed.
