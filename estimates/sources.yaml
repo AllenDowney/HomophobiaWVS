@@ -1,0 +1,48 @@
+# Every input the estimates depend on (PublicDataToolkit STANDARD.md §2.2, as far as it applies).
+# Edited by hand. The SHA-256 of each local file used in a build is in provenance.json.
+sources:
+  - id: ivs-wvs-trend
+    title: "WVS Trend File 1981-2022, v4.1 (its version column reads 4.0.0), doi:10.14281/18241.27"
+    kind: data
+    redistribution: build-only
+    acquisition: "through the PublicDataToolkit repo pdt-wvs (commit in provenance.json), which documents the download"
+    url: "https://www.worldvaluessurvey.org/WVSEVStrend.jsp"
+  - id: ivs-evs-trend
+    title: "EVS Trend File 1981-2017, ZA7503 v3.0.0, doi:10.4232/1.14021"
+    kind: data
+    redistribution: build-only
+    acquisition: "through the PublicDataToolkit repo pdt-evs (commit in provenance.json)"
+    url: "https://search.gesis.org/research_data/ZA7503"
+  - id: ivs-merge-syntax
+    title: "EVS/WVS merge syntax, Stata, v4.1 (2024/09/23), shipped with the WVS trend file"
+    kind: code
+    note: "ivs/build.py follows it; see that file's docstring"
+  - id: wpp-2024
+    title: "UN World Population Prospects 2024: population by 5-year age group (country keys) and by single year of age (drift)"
+    kind: data
+    redistribution: ship
+    license: "CC BY 3.0 IGO"
+    url: "https://population.un.org/wpp/"
+    path: "data/wpp/ (gitignored; scripts/fetch_wpp.py and ivs/drift.py)"
+  - id: owid-ivs
+    title: "Our World in Data, never_just_agg_homosexuality, from owid/etl 59cc3b8"
+    kind: data
+    redistribution: ship
+    license: "CC BY 4.0"
+    path: "data/owid_never_just_agg_homosexuality.csv (gitignored; planning/owid_reproduction.md)"
+  - id: gai-2021
+    title: "Flores, A. R. (2021). Social Acceptance of LGBTI People in 175 Countries and Locations, 1981 to 2020. Williams Institute, UCLA. Table A.2"
+    kind: documentation
+    redistribution: build-only
+    url: "https://williamsinstitute.law.ucla.edu/wp-content/uploads/Global-Acceptance-Index-LGBTI-Nov-2021.pdf"
+    fetched_on: "2026-12-13"
+    sha256: 842734ae8300168cb9ed52eeb79959eec4b3fb3576c1debc995dbd71f651f465
+    note: >-
+      No licence; the site says "All content copyright (c) The Williams Institute". No values are
+      copied: only the period of Table A.2 is matched, and the rank correlation is computed locally
+      (scripts/gai_table_a2.py) and stated in the README.
+  - id: fits
+    title: "The project's model fits in data/models (gitignored): per-country time fits, the hierarchical time fit, the production APC fit on interview dates and its DK variant"
+    kind: derived
+    redistribution: build-only
+    note: "Each file used, with its SHA-256 and diagnostics, is listed in provenance.json."

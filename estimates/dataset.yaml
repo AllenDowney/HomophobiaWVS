@@ -1,0 +1,57 @@
+# The dataset, its terms and its release, as far as PublicDataToolkit's STANDARD.md (§2.1, §8) applies to a
+# derived dataset. Edited by hand. The parts that don't apply are listed in README.md.
+standard_version: "0.2"
+id: ivs-acceptance-estimates
+kind: derived
+domain: social
+title: "Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and EVS trend files"
+short_title: "IVS acceptance estimates"
+publisher:
+  name: "Allen Downey"
+url: ""
+description: >-
+  Model-based estimates of the share of adults who say homosexuality can be justified (5-10 on the
+  1-10 scale of item F118) in 55 countries, by calendar year of fieldwork, with the generation gap,
+  program and mode offsets, survey flags, a split of the change into replacement and within-cohort
+  change, a replacement-only counterfactual, and tables on Our World in Data's grid.
+scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md); one item, F118"
+citation: >-
+  Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and
+  EVS trend files. Version 0.1.0. Cite also the EVS and WVS trend files (README.md, NOTICE).
+built_from: [ivs-wvs-trend, ivs-evs-trend, wpp-2024, owid-ivs]
+terms:
+  url: "LICENSE"
+  summary: >-
+    The estimates are under CC BY 4.0. They are aggregates; the survey data behind them are under the
+    IVS Conditions of Use and must be obtained from the publishers. Results built on them cite both
+    trend files, and a citation of each publication goes to the EVS and WVS.
+  basis: >-
+    The IVS Conditions of Use forbid redistributing the data files and require non-profit use and
+    citation; they don't restrict aggregate results, which are what publications based on the data
+    contain. No published cell rests on fewer than 30 respondents. Decided for Task 96, Step 0
+    (PublicDataToolkit planning/acceptance_report.md, 2026-12-13): aggregates may be published, CC BY 4.0
+    for our outputs, with the IVS notice.
+  notice: "See NOTICE: the IVS Conditions of Use and citations, and the WPP 2024 credit (CC BY 3.0 IGO)."
+  data: ship
+  documentation: ship
+  metadata: ship
+  reviewed_by: "Allen Downey (Task 96 terms, 2026-12-13)"
+  reviewed_on: "2026-12-13"
+releases:
+  - id: "0.1.0"
+    kind: compiled
+    status: current
+    released_on: "2026-12-13"
+    note: "Built from the existing fits; who_changed and drift pooled only (planning/estimates_v01.md, sections 5 and 10)."
+    tables:
+      - {id: trend, label: "country x year trend", key: [iso3, year]}
+      - {id: countries, label: "country summaries", key: [iso3]}
+      - {id: age_latest, label: "latest survey by age band", key: [iso3, age_band]}
+      - {id: who_changed, label: "replacement and within-cohort change over f", key: [scope, f, interval]}
+      - {id: drift, label: "replacement-only change", key: [scope, variant, f, horizon]}
+      - {id: offsets, label: "program and mode offsets", key: [offset, scope, method]}
+      - {id: survey_flags, label: "survey flags", key: [survey, flag_kind, flag]}
+      - {id: owid_years, label: "our numbers on OWID's grid, with the differences", key: [iso3, year],
+         references: [{columns: [owid_entity, year], table: owid_ready, target_columns: [entity, year]}]}
+      - {id: owid_ready, label: "OWID-ready file", key: [entity, year]}
+      - {id: gai_comparison, label: "our trend at the GAI 2021 period", key: [iso3]}

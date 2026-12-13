@@ -1,0 +1,56 @@
+iso3,owid_entity,country,gai_country,gai_edition,gai_table,gai_period,years_in_period,accept_period_mean_med,accept_period_mean_lo90,accept_period_mean_hi90
+ALB,Albania,Albania,Albania,2021,A.2,2017-2020,2,17.2,9.4,33.9
+ARG,Argentina,Argentina,Argentina,2021,A.2,2017-2020,1,67.8,57.6,77.1
+ARM,Armenia,Armenia,Armenia,2021,A.2,2017-2020,4,4.3,2.4,7.1
+AUS,Australia,Australia,Australia,2021,A.2,2017-2020,2,79.8,73.2,85
+AUT,Austria,Austria,Austria,2021,A.2,2017-2020,2,80,71.5,87
+BEL,Belgium,Belgium,Belgium,2021,A.2,2017-2020,0,,,
+BGR,Bulgaria,Bulgaria,Bulgaria,2021,A.2,2017-2020,1,31.6,25,44
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,Bosnia and Herzegovina,2021,A.2,2017-2020,3,11.7,9,15.8
+BLR,Belarus,Belarus,Belarus,2021,A.2,2017-2020,2,20.6,15.9,30.3
+BRA,Brazil,Brazil,Brazil,2021,A.2,2017-2020,2,53.9,45.5,62
+CAN,Canada,Canada,Canada,2021,A.2,2017-2020,4,85,79.9,87.6
+CHE,Switzerland,Switzerland,Switzerland,2021,A.2,2017-2020,1,87.8,82.1,91.4
+CHL,Chile,Chile,Chile,2021,A.2,2017-2020,2,58.5,46.8,79.2
+CHN,China,China,China,2021,A.2,2017-2020,2,14.1,8.2,23.1
+COL,Colombia,Colombia,Colombia,2021,A.2,2017-2020,2,39.8,29.6,51.1
+CZE,Czechia,Czechia,Czech Republic,2021,A.2,2017-2020,4,74.5,65.8,81
+DEU,Germany,Germany,Germany,2021,A.2,2017-2020,2,82.5,76.4,86.3
+DNK,Denmark,Denmark,Denmark,2021,A.2,2017-2020,1,93.6,89.8,95.8
+ESP,Spain,Spain,Spain,2021,A.2,2017-2020,1,84.4,82,87
+EST,Estonia,Estonia,Estonia,2021,A.2,2017-2020,2,41.2,30.6,51.7
+FIN,Finland,Finland,Finland,2021,A.2,2017-2020,1,80.2,75.5,84.6
+FRA,France,France,France,2021,A.2,2017-2020,2,80.5,77.1,84.2
+GBR,United Kingdom,United Kingdom,Great Britain,2021,A.2,2017-2020,4,82.8,78.8,85.5
+GEO,Georgia,Georgia,Georgia,2021,A.2,2017-2020,2,3.1,0.7,6.8
+HUN,Hungary,Hungary,Hungary,2021,A.2,2017-2020,2,48.8,32.3,67.4
+IND,India,India,India,2021,A.2,2017-2020,4,13.5,6.9,25.5
+IRL,Ireland,Ireland,Ireland,2021,A.2,2017-2020,0,,,
+ISL,Iceland,Iceland,Iceland,2021,A.2,2017-2020,1,96.5,94.4,97.8
+ITA,Italy,Italy,Italy,2021,A.2,2017-2020,2,70.8,47,83.4
+JPN,Japan,Japan,Japan,2021,A.2,2017-2020,3,74.2,65.4,81
+KOR,South Korea,South Korea,South Korea,2021,A.2,2017-2020,2,27,18.9,40.1
+LTU,Lithuania,Lithuania,Lithuania,2021,A.2,2017-2020,2,26.9,19,38.7
+LVA,Latvia,Latvia,Latvia,2021,A.2,2017-2020,4,35.4,25.7,45
+MEX,Mexico,Mexico,Mexico,2021,A.2,2017-2020,2,47.5,38.4,58.5
+MKD,North Macedonia,North Macedonia,North Macedonia,2021,A.2,2017-2020,3,18.6,13.7,26.7
+NGA,Nigeria,Nigeria,Nigeria,2021,A.2,2017-2020,2,4.2,2.6,7.4
+NLD,Netherlands,Netherlands,Netherlands,2021,A.2,2017-2020,4,92.2,88,94.5
+NOR,Norway,Norway,Norway,2021,A.2,2017-2020,2,91.2,88.5,93.2
+NZL,New Zealand,New Zealand,New Zealand,2021,A.2,2017-2020,4,74.2,67.3,80.1
+PER,Peru,Peru,Peru,2021,A.2,2017-2020,2,26.6,17.2,41.4
+PHL,Philippines,Philippines,Philippines,2021,A.2,2017-2020,3,47.7,39.6,55.7
+POL,Poland,Poland,Poland,2021,A.2,2017-2020,1,43,37.1,49.1
+PRT,Portugal,Portugal,Portugal,2021,A.2,2017-2020,4,62.8,52.8,71.8
+ROU,Romania,Romania,Romania,2021,A.2,2017-2020,2,18.2,15.2,22.1
+RUS,Russia,Russia,Russia,2021,A.2,2017-2020,1,20.1,17.7,24.2
+SRB,Serbia,Serbia,Serbia,2021,A.2,2017-2020,2,26.4,15,43.8
+SVK,Slovakia,Slovakia,Slovakia,2021,A.2,2017-2020,4,63.3,54.3,68.9
+SVN,Slovenia,Slovenia,Slovenia,2021,A.2,2017-2020,1,63.3,50.7,71.8
+SWE,Sweden,Sweden,Sweden,2021,A.2,2017-2020,1,91.9,86.7,94.5
+TUR,Turkey,Turkey,Turkey,2021,A.2,2017-2020,2,11.3,7.5,14
+TWN,Taiwan,Taiwan,Taiwan,2021,A.2,2017-2020,3,53.8,42.7,70.5
+UKR,Ukraine,Ukraine,Ukraine,2021,A.2,2017-2020,4,21.6,15.9,27.8
+URY,Uruguay,Uruguay,Uruguay,2021,A.2,2017-2020,4,69.8,59,81.1
+USA,United States,United States,United States,2021,A.2,2017-2020,1,68.1,62.2,72.8
+ZAF,South Africa,South Africa,South Africa,2021,A.2,2017-2020,0,,,
