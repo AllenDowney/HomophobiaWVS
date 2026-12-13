@@ -2,7 +2,7 @@
 
 Task 96, step 1. Written 2026-12-13 by Claude (blue), from the plan in PublicDataToolkit (`planning/acceptance_report.md`: "Decisions", "Step 0", "Output 1", and the second review's triage).
 
-**Status (2026-12-13): reviewed cold; triaged (section 9); the body below is the reviewed draft, not yet revised. Nothing is built.** The next step is to revise sections 1–7 as section 9 says, then build. Where section 9 and the body disagree, section 9 wins.
+**Status (2026-12-13): reviewed cold; triaged (section 9); both judgment calls decided (end of section 9); the body below is the reviewed draft, not yet revised. Nothing is built.** The next step is to revise sections 1–7 as section 9 says, then build. Where section 9 and the body disagree, section 9 wins.
 
 **What it is.** A versioned table of estimates for the 55 countries, built from the fits that already exist, for other people to take in. The imagined users are the Williams Institute's Global Acceptance Index and Our World in Data. It is measurement, not a report: no ranks, no tiers, no headline country comparisons.
 
@@ -254,3 +254,7 @@ A cold review (agent, Opus) read this plan against the requirements and the code
 2. Whether to run new synthetic fits at production settings (finding 8): S2, S7 and an S9 variant in non-long-series countries, three Unity jobs of about 20 minutes each. Without them, per-country who-changed and drift rest on fits with the old prior.
 
 The rest of the triage can be implemented without asking.
+
+**Decided (Allen, 2026-12-13):**
+1. Calendar years of fieldwork in the main table, with an OWID-ready side file on OWID's wave-end years (entity, wave-end year, value). This changes acceptance_report.md's "years follow OWID's convention".
+2. Run the new synthetic fits at production settings: S2, S7, and an S9 variant with its step in countries that aren't long series. The section 5 checks use these fits.
