@@ -202,8 +202,8 @@ def country_page(country, H, thresh):
     if country in COUNTRY_NOTES:
         notes.append(COUNTRY_NOTES[country])
     foot = [f"Points: 90% Wilson intervals on the Kish effective n. Labels: |median eps| > {thresh:.2f} "
-            f"({SHOCK_K:g} x the hierarchical sigma_surv) in either model; eps > 0 reads less accepting than the curve. "
-            "Thin curves: a program that never surveyed the country."] + notes
+            f"({SHOCK_K:g} x the hierarchical sigma_surv) in either model; eps > 0 reads less accepting than the curve."
+            + ("" if all(present.values()) else " Thin curves: a program that never surveyed the country.")] + notes
     import textwrap
     txt = "\n".join(textwrap.fill(t, 150) for t in foot)
     fig.text(0.01, 0.01, txt, fontsize=7.8, color=TEXT2, va="bottom")
