@@ -540,6 +540,7 @@ def main():
     inputs = sorted((D / "wpp").glob("*.gz")) + [D / "cells_time.parquet", D / "cells_binary.parquet", D / "owid_never_just_agg_homosexuality.csv",
               ROOT / "planning" / "coverage_countries.csv",
               ROOT / "planning" / "owid_entities.csv", M / "late_dips.json", M / "real_report.json", M / "mode_within.json"]
+    inputs += [p for p in (M / "support_checks.json",) if p.exists()]     # purple's section 5 results, read by support()
     fitfiles = sorted(set(fits) | {M / f"{APC}.nc", M / f"{APC}_scalars.nc", M / "time_hier.nc", M / "time_Synthetic10.nc"}
                       | ({Path(f) if Path(f).is_absolute() else ROOT / f for f in dt["fits"]} if dt else set()))
     diags = []
