@@ -6,7 +6,6 @@
 - Brief: [planning/post1_brief.md](../planning/post1_brief.md), second version (041013c). Choices made from its recommendations, so you can redirect:
   - two posts: this one covers trends by country and the age gap; generations versus everyone changing goes to post 2;
   - per-country layout: one panel with six named countries over the other 49 in grey (Figure 1), then a 2×2 by region (Figure 2); not grouped by trend shape.
-- India's wording (under "Flagged surveys"): the earlier line quoted "physical relations between people of the same sex", but the dataset note documents that wording only for India 2001 and 2006, which are excluded. The line is now neutral until orange reports the wording of the four surveys we use.
 :::
 
 In my recent [talk at PyData Global](https://pretalx.com/pydata-global-2026/talk/8EPHAH/), one of the examples was the General Social Survey question about homosexuality, which shows that acceptance of homosexuality in the US has increased quickly since about 1990. When I present results like that, people often ask about other countries, and I feel guilty presenting only US data at a global conference.
@@ -116,7 +115,7 @@ But the band is wider at the end, because the model allows for a survey that is 
 
 A second survey would change that. When I add a made-up survey to Slovakia's data, a year after the latest and with the same result, the probability of a decline rises to 96%, and the 90% interval for the change over the last five years, from −16 to −1 points, excludes no change. In the other three countries, the same test raises the probability to between 78% and 86%, still short of clear. In Peru, the surveys have gone up and down before: 34%, 25%, 39% and 27%. In Bulgaria, the dip is between two EVS surveys, 28% in 2008 and 24% in 2017. Bulgaria's two WVS surveys, in 1997 and 2006, found much more acceptance than the EVS surveys near them, by more than the usual difference between the programs.
 
-**Flagged surveys.** Sweden 1996 is corrected, as described above. In the EVS survey of Hungary in 1999, all of the "justifiable" questions show less acceptance than the surveys before and after, for reasons I don't know. I kept it, and the curves allow for surveys that are off as a whole. In India, the wording of the question may differ from the other countries.
+**Flagged surveys.** Sweden 1996 is corrected, as described above. In the EVS survey of Hungary in 1999, all of the "justifiable" questions show less acceptance than the surveys before and after, for reasons I don't know. I kept it, and the curves allow for surveys that are off as a whole.
 
 **The question.** The wording above is from the WVS-7 master questionnaire (2017–2021), question Q182, page 14. The EVS asks the same question about "statements" instead of "actions" (EVS Trend File 1981–2017 Variable Report, ZA7503, variable F118, p. 537).
 

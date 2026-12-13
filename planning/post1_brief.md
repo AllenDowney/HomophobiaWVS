@@ -150,7 +150,7 @@ Tone: factual, no blame. It's a small file error caught by reproducing a publish
 4. **Few surveys per country.** With 4–6 surveys, a curve's shape between surveys is mostly smoothing, and the bands show it. Don't read a single country's timing off its curve.
 5. **Intervals are too narrow by the design effect,** since the files don't identify sampling clusters. The data note says so once.
 6. **Flagged surveys:** Sweden 1996 (corrected, see the sidebar) and Hungary EVS 1999 (kept; its whole battery of justifiability questions reads less accepting, cause unknown). Both are named in the data note.
-7. **India's question may be worded differently.** pdt-wvs's note quotes "physical relations between people of the same sex" only for India 2001 and 2006, which are excluded; the wording of the four surveys used is unchecked (orange is looking). Until then the post says only that the wording may differ.
+7. **India: resolved (2026-12-13), nothing to flag.** The four India surveys used (1990, 1995, 2012, 2023) ask "Homosexuality" on the 1–10 scale (Hindi समलैंगिकता; pdt-wvs ca40234). The "physical relations between people of the same sex" wording is only in 2001 and 2006, excluded with the odd-scale surveys (issue 4). The post no longer mentions India in "Flagged surveys", and it doesn't describe the odd-scale exclusions anywhere.
 
 ## Post 2 (moved from post 1): generations or everyone changing
 
