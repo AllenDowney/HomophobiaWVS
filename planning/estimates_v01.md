@@ -308,7 +308,7 @@ Coverage is of 90% intervals across the 55 countries, with its binomial SE. The 
 | 1. Split, S1 | Period: coverage 0.89–0.91 (± 0.04), RMSE 0.09, slope 0.83–0.86. Cohort: coverage 0.87–1.00, RMSE ≤ 0.02, slope 1.02–1.04. Shares (43 shown): coverage 0.93–1.00 | Pass |
 | 1. Split, S2 | Period: coverage 0.855 (± 0.048), RMSE 0.09. Slope 0.05–0.44 where the truth varies (f > 0), because the truth's spread across countries (SD 0.02–0.08) is below the estimation error. Cohort: coverage 0.82–0.96, below 0.85 at f = 0.25–0.75. Shares (23 shown): coverage 0.78 (± 0.09) | Fail |
 | 1. Split, S7 | Period slope 0.795–0.799 at f = 0–0.75, just under 0.8. Coverage 0.87–0.89, RMSE 0.09. Cohort and shares pass | Fail, narrowly |
-| 1. S9n step | Period: step countries' MAE 0.04–0.05 against the others' 90th percentile of 0.14–0.16, a pass at every f. Cohort: a pass at f ≤ 0.5, a fail at f = 0.75 (MAE 0.012 against 0.009) and f = 1 (0.012 against 0.008) | Fail at high f |
+| 1. S9n step | Scored on the identified truth (the step's within-country linear part joins the gradient; [cohort_bend.md](cohort_bend.md), review finding 1). Period: step MAE 0.04–0.05 against the others' 90th percentile of 0.14–0.16. Cohort: 0.023 against 0.032 at f = 0, falling to 0.004 against 0.008 at f = 1. A pass at every f. On the raw truth (the whole step as cohort), it fails at f = 0.75 and 1 | Pass |
 | 2. g_c | S1: coverage 0.855, RMSE 0.020, slope 1.05. S2: 0.873, 0.023, 1.04. S7: 0.927, 0.017, 1.05 | Pass |
 | 3. Drift, S2 | f = 0, H = 20: coverage 0.78 (± 0.06), RMSE 0.78 points, slope 1.02. At f = 0.75 and 1, coverage is 0.56–0.73 | Fail |
 | 3. Drift, S3 | Against the identified truth: a pass at f = 0 (coverage 0.855, RMSE 0.77) and f = 0.25; coverage 0.71–0.80 at f ≥ 0.5. Against the raw truth at f = 1: coverage 0.55 | Fail |
@@ -316,7 +316,7 @@ Coverage is of 90% intervals across the 55 countries, with its binomial SE. The 
 | 4. Regions, split | 120 region × f × part rows over S1, S2 and S7: coverage 1.00, RMSE 0.012, slope 0.99 | Pass |
 | 4. Regions, drift | 60 region × scenario × f rows at H = 20: coverage 0.58 (± 0.06), RMSE 0.36. The misses are S2's (16) and S3's (9) | Fail |
 
-**What the S2 drift failure is.** The fit's linear terms recover the truth: the linear-only drift differs from the truth by −0.002 points on average. The error is all in the global cohort curvature C. On the dated cells, C bends by about +0.07 logits (toward rejection) from the 1980 to the 2005 cohorts, where the truth is flat. The old S020 fit's C was flat. The new-adult rule carries that bend into every future cohort, so the drift reads low. Freezing the cohort terms after 1985 covers the truth (S2, f = 0: pooled 6.77 [6.61, 6.94] against a truth of 6.84).
+**What the S2 drift failure is** (diagnosed in [cohort_bend.md](cohort_bend.md): consistent with a chance draw in seed 0's simulated data). The fit's linear terms recover the truth: the linear-only drift differs from the truth by −0.002 points on average. The error is all in the global cohort curvature C. On the dated cells, C bends by about +0.07 logits (toward rejection) from the 1980 to the 2005 cohorts, where the truth is flat. The old S020 fit's C was flat. The new-adult rule carries that bend into every future cohort, so the drift reads low. Freezing the cohort terms after 1985 covers the truth (S2, f = 0: pooled 6.77 [6.61, 6.94] against a truth of 6.84).
 
 **This reaches the pooled row too.** On this fit, the equal-country mean drift misses the truth at every f. For example, at f = 0 and H = 20 it reads 6.5 against 6.84, an error of about 5%. The pooled row isn't one of the section 5 criteria, so this doesn't change the publication level. It does mean the pooled drift's interval is too narrow wherever the young-cohort curvature is spurious, which is how S3's overshoot showed up too. The `cohort_frozen_1985` variant is the check on it. In the real data the two differ little (f = 0, H = 20: 5.3 [4.9, 5.9] main against 5.6 [5.4, 5.8] frozen).
 
@@ -324,7 +324,7 @@ Coverage is of 90% intervals across the 55 countries, with its binomial SE. The 
 
 | Table | Country rows | Region rows | Shipped in 0.1 |
 |---|---|---|---|
-| `who_changed.csv` | Not supported: check 1 fails on S2 and S7, and S9n's step check at f ≥ 0.75 | Supported: check 4 passes | Equal-country mean and the four regions |
+| `who_changed.csv` | Not supported: check 1 fails on S2 and S7 | Supported: check 4 passes | Equal-country mean and the four regions |
 | `drift.csv` | Not supported: check 2 passes, but check 3 fails on S2 and S3 | Not supported: check 4 fails | Equal-country mean only (the 52 countries with base years 2017 and later) |
 
 The region scheme is post 1's four groups (`ivs.drift.REGION_SCHEME`). Whether to fit something new for 0.2 is Allen's call (section 7).
@@ -335,7 +335,7 @@ The region scheme is post 1's four groups (`ivs.drift.REGION_SCHEME`). Whether t
 2. **The calibration slope** is set to NA only where the truth is constant across countries. S2's period-part failure comes from a truth with almost no spread. Its coverage is 0.855. A looser rule, such as skipping the slope when the truth's SD is below the RMSE, would let S2's period part pass, but S2 would still fail on its shares.
 3. **Drift at all five f.** Section 5's body states f = 0, but finding 8 ("all five f") governs. At f = 0 alone, S3 passes and S2 still fails, so the verdict is the same.
 4. **S3's drift truth** is the identified one. The linear part of the post-1985 departure, over the 1900–2005 grid as C's linear trend is removed, joins the gradient, as in §10 of [model_plan.md](model_plan.md) ("what a linear-free curve can show"). The raw truth is also reported, and it fails worse.
-5. **S9's truth** puts the whole step in the cohort part (finding 8).
+5. **S9's truth** includes the step (finding 8), in identified form. Its within-country linear part can't be told from g_c and the period in a country without K_c, so it joins the gradient, as S3's drift truth does (revised 2026-12-13 after the cold review of [cohort_bend.md](cohort_bend.md)). The raw form is reported beside it.
 6. **Regional drift** averages the countries with base years 2017 and later, as the published rows do.
 
 **Decided (Allen, 2026-12-13):** the drift is published with both variants side by side, `main` and `cohort_frozen_1985`, and neither is the headline. The reason: on the production-setting S2 fit the main variant's interval misses the truth at every f, while the frozen variant covers it; on the real data they differ little (+5.3 [4.9, 5.9] against +5.6 [5.4, 5.8] points at f = 0, H = 20). The README already reads this way (green, 3765dfb).

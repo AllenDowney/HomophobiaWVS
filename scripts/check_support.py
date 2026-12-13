@@ -6,7 +6,8 @@ On synthetic fits whose truths are regenerated from their seeds (ivs/models/synt
    binomial SE reported), calibration slope (truth on posterior median, across countries) in [0.8, 1.2], RMSE
    < 0.1 logits per decade; shares where the publication rule shows them, coverage >= 85%;
    S9 (step in 5 countries): the step countries' MAE <= the other countries' 90th percentile of absolute error,
-   for both parts at every f, with the truth computed including the step;
+   for both parts at every f, with the truth computed including the step, in its identified form (the step's
+   within-country linear part joins the gradient; cohort_bend.md, review finding 1), the raw form reported;
 2. per-country age gradient g_c: S1, S2, S7: coverage >= 85%, slope in [0.8, 1.2], RMSE < 0.05;
 3. drift recovery: S2, S3, S7, against the identified truth, at every f (finding 8: all five f; section 5's
    body says f = 0, and section 9 wins): coverage >= 85%, slope in [0.8, 1.2], RMSE < 1 point, at H = 20;
@@ -67,9 +68,23 @@ def cohort_extra(truth, name, ci, b):
     return out
 
 
-def truth_split(cells, truth, name, f):
+def step_slope(cells, truth, name, ci):
+    """The within-country linear part of S9's step: its n-weighted regression on the cells' cohort, per decade of
+    birth. In a country without K_c it can't be told from g_c and the period (cohort_bend.md, review finding 1)."""
+    if name not in ("S9", "S9n") or ci not in truth["step_countries"]:
+        return 0.0
+    c = cells[cells.ci == ci]
+    x, w = c.cohort.values / 10, c.n.values
+    y = cohort_extra(truth, name, ci, c.cohort.values)
+    xm, ym = np.average(x, weights=w), np.average(y, weights=w)
+    return float(np.sum(w * (x - xm) * (y - ym)) / np.sum(w * (x - xm) ** 2))
+
+
+def truth_split(cells, truth, name, f, identified=False):
     """Per country: (period, cohort) per decade, accepting side, at aging fraction f, in the fit's identification
-    (cohort has no linear part), with the truth's cohort curvature (S3, S9) in the cohort part (finding 8)."""
+    (cohort has no linear part), with the truth's cohort curvature (S3, S9) in the cohort part (finding 8).
+    identified=True (S9): the step's within-country linear part s joins the gradient, as truth_drift does for S3,
+    so f splits it: period gains f s per decade and cohort loses it (on the 1-4 side); the total is unchanged."""
     C = int(cells.ci.max()) + 1
     g = np.asarray(truth.get("g", np.zeros(C))); ps = np.asarray(truth["period_slope"]); pc = np.asarray(truth["period_curv"])
     k = np.asarray(truth.get("cohort_slope", np.zeros(C)))
@@ -84,6 +99,9 @@ def truth_split(cells, truth, name, f):
         cb = cohort_extra(truth, name, ci, t1 - SWEEP_AGES).mean() - cohort_extra(truth, name, ci, t0 - SWEEP_AGES).mean()
         per = 10 * (dP + (1 - f) * gi * dt / 10) / dt
         coh = 10 * (-(1 - f) * gi * dt / 10 + cb) / dt
+        if identified:
+            sl = step_slope(cells, truth, name, ci)
+            per, coh = per + f * sl, coh - f * sl
         rows[ci] = (-per, -coh)
     return rows
 
@@ -229,18 +247,22 @@ def step_check(scen, name):
            "step_countries_long_series": int(sum(c in ls for c in truth["step_countries"])), "by_f": {}}
     ok = True
     for f in dr.FS:
-        ts = truth_split(cells, truth, scen, f)
         r = {}
-        for i, part in enumerate(("period", "cohort")):
-            t_ = np.array([ts[c][i] for c in cis])
-            m = metrics(sp[f][i], t_)
-            e = m["abs_err"]
-            mae_step, p90 = float(e[step].mean()), float(np.percentile(e[~step], 90))
-            r[part] = {"step_mae": round(mae_step, 4), "others_p90": round(p90, 4), "others_mae": round(float(e[~step].mean()), 4),
-                       "step_coverage": round(float(metrics(sp[f][i][:, step], t_[step])["coverage"]), 3),
-                       "pass": mae_step <= p90}
-            ok = ok and r[part]["pass"]
+        for kind, ident in (("identified", True), ("raw", False)):
+            ts = truth_split(cells, truth, scen, f, identified=ident)
+            for i, part in enumerate(("period", "cohort")):
+                t_ = np.array([ts[c][i] for c in cis])
+                m = metrics(sp[f][i], t_)
+                e = m["abs_err"]
+                mae_step, p90 = float(e[step].mean()), float(np.percentile(e[~step], 90))
+                key = part if ident else f"{part}_raw"
+                r[key] = {"step_mae": round(mae_step, 4), "others_p90": round(p90, 4), "others_mae": round(float(e[~step].mean()), 4),
+                          "step_coverage": round(float(metrics(sp[f][i][:, step], t_[step])["coverage"]), 3),
+                          "pass": mae_step <= p90}
+                if ident:
+                    ok = ok and r[key]["pass"]
         res["by_f"][str(f)] = r
+    res["step_slopes_per_decade"] = [round(step_slope(cells, truth, scen, c), 4) for c in truth["step_countries"]]
     res["pass"] = bool(ok)
     return res
 
@@ -328,7 +350,7 @@ def main():
     for s, v in out["step"].items():
         print(f"\n{s} step {v['step_countries']} (long series {v['step_countries_long_series']}): fit {v['fit']}")
         for f, r in v["by_f"].items():
-            print(f"  f={f}: " + "; ".join(f"{p} step MAE {r[p]['step_mae']} vs others p90 {r[p]['others_p90']} (mae {r[p]['others_mae']}) {r[p]['pass']}" for p in ("period", "cohort")))
+            print(f"  f={f}: " + "; ".join(f"{p} step MAE {r[p]['step_mae']} vs others p90 {r[p]['others_p90']} (mae {r[p]['others_mae']}) {r[p]['pass']}" for p in ("period", "cohort", "period_raw", "cohort_raw")))
     for s, v in list(out["drift"].items()) + [(s + " (old settings)", v) for s, v in out["drift_old_settings"].items()]:
         print(f"\ndrift {s} (true f={v['f_true']}): fit {v['fit']['name']} -> {v['pass']} (f = 0 only: {v['pass_f0']})")
         for f, rf in v["by_f"].items():
