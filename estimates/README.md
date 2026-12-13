@@ -61,7 +61,7 @@ For the 23 countries one program surveyed, the data pin down the level at that p
 
 The pooled rows average the 52 countries whose latest survey is 2017 or later. At f = 0 their mean change is +5.3 points over 20 years; at f = 1, where only the changing age mix and the cohort curvature act, it is −2.3.
 
-**Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). In version 0.1 both are pooled only: `countries.csv` gives the level in `who_changed_level` and `drift_level`.
+**Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). In version 0.1 the who-changed table has regional rows, with model intervals, and no country rows. The regions are the four groups of the project's first post: Western Europe and Oceania (18 countries), Post-communist Europe and the Caucasus (19), the Americas (9), and Asia and Africa (9). The drift table is pooled only. `countries.csv` gives each table's level in `who_changed_level` and `drift_level`.
 
 ## Comparisons
 
