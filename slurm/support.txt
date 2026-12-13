@@ -1,0 +1,6 @@
+# Support checks for estimates v0.1 (estimates_v01.md section 5 and section 9, finding 8; Allen, 2026-12-13):
+# synthetic fits at production settings, as APC_real_t4000_ss0_dated (tau_dev ~ HalfNormal(0.25), dated cells).
+# Run with HW_DRAWS=8000, as the production fit.
+--variant APC --data S2 --tune 4000 --cells dated --tag dated
+--variant APC --data S7 --tune 4000 --cells dated --tag dated
+--variant APC --data S9n --tune 4000 --cells dated --tag dated

@@ -1,0 +1,319 @@
+"""The support checks for per-country and regional who-changed and drift (planning/estimates_v01.md section 5, as
+section 9 revises it: findings 5, 7 and 8).
+
+On synthetic fits whose truths are regenerated from their seeds (ivs/models/synthetic.py is deterministic):
+1. per-country split recovery: S1, S2, S7 at all five f; criteria: coverage of the 90% intervals >= 85% (the
+   binomial SE reported), calibration slope (truth on posterior median, across countries) in [0.8, 1.2], RMSE
+   < 0.1 logits per decade; shares where the publication rule shows them, coverage >= 85%;
+   S9 (step in 5 countries): the step countries' MAE <= the other countries' 90th percentile of absolute error,
+   for both parts at every f, with the truth computed including the step;
+2. per-country age gradient g_c: S1, S2, S7: coverage >= 85%, slope in [0.8, 1.2], RMSE < 0.05;
+3. drift recovery: S2, S3, S7 at the true f: coverage >= 85%, slope in [0.8, 1.2], RMSE < 1 point at H = 20;
+4. regional averages (finding 7) of the split (S1, S2, S7) and the drift (S2, S3, S7): the same criteria,
+   over all region x f (x part) rows of the scenarios together.
+A calibration slope is NA only where the truth is constant across units (S2's period part at f = 0, for
+instance); elsewhere it is held to the bar, with the truth's SD reported beside it.
+S3's drift truth is the identified one (truth_drift, identified=True); the raw truth is reported beside it.
+
+Writes data/models/support_checks.json (read by ivs.drift.support()) and prints a summary.
+    python scripts/check_support.py
+"""
+import os
+os.environ.setdefault("PYTENSOR_FLAGS", "cxx=")
+import json, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import numpy as np, pandas as pd
+from ivs import drift as dr
+from ivs.models.synthetic import _base
+from ivs.models.sweep import AGES as SWEEP_AGES, country_spans
+
+M = Path("data/models")
+# production settings (tau_dev ~ HalfNormal(0.25), dated cells), run 2026-12-13 for these checks
+NEW = {"S2": "APC_S2_s0_t4000_ss0_dated", "S7": "APC_S7_s0_t4000_ss0_dated", "S9n": "APC_S9n_s0_t4000_ss0_dated"}
+# the 2026-12-09 fits: tau_dev ~ Exponential(mean 0.5), S020 cells, 4,000 draws
+OLD = {"S1": "APC_S1_s0_t4000_ss0", "S3": "APC_S3_s0_t4000_ss0", "S9": "APC_S9_s0_t4000_ss0",
+       "S2": "APC_S2_s0_t4000_ss0", "S7": "APC_S7_s0_t4000_ss0"}
+SPLIT = [("S1", OLD["S1"]), ("S2", NEW["S2"]), ("S7", NEW["S7"])]
+STEP = [("S9n", NEW["S9n"]), ("S9", OLD["S9"])]           # S9n decides; S9 (old, step mostly in long series) reported
+DRIFT = [("S2", NEW["S2"]), ("S3", OLD["S3"]), ("S7", NEW["S7"])]
+COMPARE = [("S2", OLD["S2"]), ("S7", OLD["S7"])]          # the old-settings fits, for the settings comparison only
+COVER, SLOPE, RMSE_SPLIT, RMSE_G, RMSE_DRIFT = 0.85, (0.8, 1.2), 0.1, 0.05, 1.0
+
+
+# ---- truths -------------------------------------------------------------------------------------------
+
+def truth_full(cells, diag):
+    """The truth dict with alpha regenerated from the seed (scenario() doesn't store it)."""
+    t = dict(diag["truth"])
+    rng = np.random.default_rng(diag["seed"])
+    alpha, _, _, _, _ = _base(cells, rng)
+    g = rng.normal(0.25, 0.08, len(alpha))                  # the next draw in scenario()
+    assert np.allclose(g, t["g"]), "the seed does not reproduce the truth"
+    t["alpha"] = alpha
+    return t
+
+
+def cohort_extra(truth, name, ci, b):
+    """The truth's cohort curvature at birth years b (array): S3's departure, S9's step."""
+    b = np.asarray(b, dtype=float)
+    out = np.zeros_like(b)
+    if name == "S3":
+        out = out + np.where(b > 1985, -0.4 * np.clip((b - 1985) / 10, 0, 1), 0.0)
+    if name in ("S9", "S9n") and ci in truth["step_countries"]:
+        out = out + np.where((b >= 1960) & (b < 1970), 0.5, 0.0)
+    return out
+
+
+def truth_split(cells, truth, name, f):
+    """Per country: (period, cohort) per decade, accepting side, at aging fraction f, in the fit's identification
+    (cohort has no linear part), with the truth's cohort curvature (S3, S9) in the cohort part (finding 8)."""
+    C = int(cells.ci.max()) + 1
+    g = np.asarray(truth.get("g", np.zeros(C))); ps = np.asarray(truth["period_slope"]); pc = np.asarray(truth["period_curv"])
+    k = np.asarray(truth.get("cohort_slope", np.zeros(C)))
+    rows = {}
+    for ci, (t0, t1) in country_spans(cells).iterrows():
+        dt = t1 - t0
+        if dt < 5:
+            continue
+        u0, u1 = t0 - 2000, t1 - 2000
+        dP = ps[ci] * (u1 - u0) + pc[ci] * (u1 ** 2 - u0 ** 2) + k[ci] * dt / 10
+        gi = (truth["aging_frac"] or 0) * g[ci] - k[ci]
+        cb = cohort_extra(truth, name, ci, t1 - SWEEP_AGES).mean() - cohort_extra(truth, name, ci, t0 - SWEEP_AGES).mean()
+        per = 10 * (dP + (1 - f) * gi * dt / 10) / dt
+        coh = 10 * (-(1 - f) * gi * dt / 10 + cb) / dt
+        rows[ci] = (-per, -coh)
+    return rows
+
+
+def s3_linear(truth):
+    """S3's departure split as the fit identifies it: a linear part L(b) = m + s (b - mean grid), unweighted over
+    the cohort grid 1900-2005 (as C's linear trend is removed, rw2._center), and the linear-free rest."""
+    grid = np.arange(dr.COH0, dr.COH1 + 1, dtype=float)
+    dep = cohort_extra(truth, "S3", 0, grid)
+    kk = grid - grid.mean()
+    sl = float((dep - dep.mean()) @ kk / (kk @ kk))
+    return lambda b: dep.mean() + sl * (np.asarray(b, dtype=float) - grid.mean())
+
+
+def truth_drift(a, truth, name, wpp, s003, f, horizons=dr.HORIZONS, identified=True):
+    """{(ci, H): change in points} from the truth, by the same counterfactual (period held at t0, new adults at the
+    cohort aged 18 at t0, WPP weights). Truth eta: alpha + period(t0) + f_true g z(a) + k (b - 1950)/10 + extra(b).
+    identified (S3 only): the linear part of S3's departure can't be told from a gradient (model_plan.md section 10,
+    S3: "what a linear-free curve can show"); at the truth's f = 1 the fit counts it as aging, so the identified
+    truth carries it with age, L(t0 - a - 0.5), and only the linear-free rest with the cohort."""
+    C = len(truth["alpha"])
+    g = np.asarray(truth.get("g", np.zeros(C))); k = np.asarray(truth.get("cohort_slope", np.zeros(C)))
+    ps = np.asarray(truth["period_slope"]); pc = np.asarray(truth["period_curv"])
+    fa = truth["aging_frac"] or 0
+    out = {}
+    for ci in range(a["nC"]):
+        t0 = a["t1"][ci]
+        pop = wpp[s003[a["country"][ci]]]
+        u = t0 - 2000
+        lev = {}
+        for H in (0,) + tuple(horizons):
+            a0 = np.maximum(dr.AGES - H, dr.NEW_ADULT_AGE)
+            b = t0 - a0 - 0.5
+            eta = (truth["alpha"][ci] + ps[ci] * u + pc[ci] * u ** 2 + fa * g[ci] * (dr.AGES - 45) / 10
+                   + k[ci] * (b - 1950) / 10 + cohort_extra(truth, name, ci, b))
+            if identified and name == "S3":
+                L = s3_linear(truth)
+                eta = eta - L(b) + L(t0 - dr.AGES - 0.5)
+            lev[H] = dr._level(eta[None, :], pop.loc[t0 + H].values)[0]
+        for H in horizons:
+            out[(ci, H)] = lev[H] - lev[0]
+    return out
+
+
+# ---- metrics ------------------------------------------------------------------------------------------
+
+def metrics(draws, truth):
+    """draws (S, n), truth (n): coverage, its binomial SE, RMSE and MAE of the median, calibration slope."""
+    draws, truth = np.asarray(draws), np.asarray(truth)
+    lo, med, hi = np.percentile(draws, [5, 50, 95], axis=0)
+    cov = float(np.mean((truth >= lo) & (truth <= hi)))
+    n = len(truth)
+    slope = float(np.polyfit(med, truth, 1)[0]) if np.std(truth) > 1e-9 and np.std(med) > 0 else None
+    return {"n": n, "coverage": cov, "coverage_se": float(np.sqrt(cov * (1 - cov) / n)) if n else None,
+            "rmse": float(np.sqrt(np.mean((med - truth) ** 2))), "mae": float(np.mean(np.abs(med - truth))),
+            "slope": slope, "truth_sd": float(np.std(truth)), "abs_err": np.abs(med - truth)}
+
+
+def verdict(m, rmse_max):
+    ok = m["coverage"] >= COVER and m["rmse"] < rmse_max
+    if m["slope"] is not None:
+        ok = ok and SLOPE[0] <= m["slope"] <= SLOPE[1]
+    return bool(ok)
+
+
+def clean(m):
+    return {k: (round(v, 4) if isinstance(v, float) else v) for k, v in m.items() if k != "abs_err"}
+
+
+def diag_summary(name):
+    d = json.loads((M / f"{name}_diag.json").read_text())
+    ok = d["max_rhat_key"] <= 1.01 and d["max_rhat_eta"] <= 1.01 and min(d["min_ess_bulk_key"], d["min_ess_bulk_eta"]) >= 400 and d["div_frac"] < 0.005
+    return {"name": name, "tau_dev_hn": d.get("tau_dev_hn"), "cells": d.get("cells") or "S020", "draws": d["draws"],
+            "max_rhat": round(max(d["max_rhat_key"], d["max_rhat_eta"]), 4),
+            "min_ess_bulk": round(min(d["min_ess_bulk_key"], d["min_ess_bulk_eta"])), "divergences": d["divergences"],
+            "div_frac": round(d["div_frac"], 5), "passes_bar": bool(ok)}
+
+
+# ---- the checks ------------------------------------------------------------------------------------------
+
+def split_check(scen, name, regions_acc):
+    post, cells, diag = dr.load(name)
+    truth = truth_full(cells, diag)
+    sp, cis = dr.split_draws(post, cells, diag)
+    k = dr.keys()
+    reg = np.array([k.loc[cells.loc[cells.ci == c, "country"].iloc[0], "region4"] for c in cis])
+    res = {"fit": diag_summary(name), "by_f": {}}
+    for f in dr.FS:
+        ts = truth_split(cells, truth, scen, f)
+        tp = np.array([ts[c][0] for c in cis]); tc = np.array([ts[c][1] for c in cis])
+        per, coh = sp[f]
+        r = {}
+        for part, d_, t_ in (("period", per, tp), ("cohort", coh, tc)):
+            m = metrics(d_, t_)
+            r[part] = clean(m) | {"pass": verdict(m, RMSE_SPLIT)}
+            for R in dr.REGIONS:
+                msk = reg == R
+                regions_acc.append({"scen": scen, "f": f, "part": part, "region": R,
+                                    "draws": d_[:, msk].mean(1), "truth": t_[msk].mean()})
+        # shares, where the publication rule shows them
+        pub, sd, st_ = [], [], []
+        for j in range(len(cis)):
+            if dr._share_cols(per[:, j], coh[:, j])["share_published"]:
+                pub.append(j); sd.append(coh[:, j] / (per[:, j] + coh[:, j])); st_.append(tc[j] / (tp[j] + tc[j]))
+        if pub:
+            m = metrics(np.column_stack(sd), np.array(st_))
+            r["share"] = clean(m) | {"published": len(pub), "pass": bool(m["coverage"] >= COVER)}
+        else:
+            r["share"] = {"published": 0, "pass": True}
+        r["pass"] = r["period"]["pass"] and r["cohort"]["pass"] and r["share"]["pass"]
+        res["by_f"][str(f)] = r
+    # the age gradient (check 2), fit's g on the 1-4 side against the identified truth
+    g = dr._st(post, "g")
+    C = g.shape[1]
+    gt = (truth["aging_frac"] or 0) * np.asarray(truth["g"]) - np.asarray(truth.get("cohort_slope", np.zeros(C)))
+    m = metrics(g, gt)
+    res["g"] = clean(m) | {"pass": verdict(m, RMSE_G)}
+    res["pass_split"] = all(v["pass"] for v in res["by_f"].values())
+    return res
+
+
+def step_check(scen, name):
+    post, cells, diag = dr.load(name)
+    truth = truth_full(cells, diag)
+    sp, cis = dr.split_draws(post, cells, diag)
+    step = np.isin(cis, truth["step_countries"])
+    ls = set(diag.get("long_series_idx") or [])
+    res = {"fit": diag_summary(name), "step_countries": [cells.loc[cells.ci == c, "country"].iloc[0] for c in truth["step_countries"]],
+           "step_countries_long_series": int(sum(c in ls for c in truth["step_countries"])), "by_f": {}}
+    ok = True
+    for f in dr.FS:
+        ts = truth_split(cells, truth, scen, f)
+        r = {}
+        for i, part in enumerate(("period", "cohort")):
+            t_ = np.array([ts[c][i] for c in cis])
+            m = metrics(sp[f][i], t_)
+            e = m["abs_err"]
+            mae_step, p90 = float(e[step].mean()), float(np.percentile(e[~step], 90))
+            r[part] = {"step_mae": round(mae_step, 4), "others_p90": round(p90, 4), "others_mae": round(float(e[~step].mean()), 4),
+                       "step_coverage": round(float(metrics(sp[f][i][:, step], t_[step])["coverage"]), 3),
+                       "pass": mae_step <= p90}
+            ok = ok and r[part]["pass"]
+        res["by_f"][str(f)] = r
+    res["pass"] = bool(ok)
+    return res
+
+
+def drift_check(scen, name, wpp, s003, regions_acc):
+    post, cells, diag = dr.load(name)
+    truth = truth_full(cells, diag)
+    f = truth["aging_frac"] or 0.0
+    a = dr.arrays(post, cells, diag)
+    fit = dr.country_drift(a, wpp, s003, fs=(f,))
+    tru = truth_drift(a, truth, scen, wpp, s003, f)
+    raw = truth_drift(a, truth, scen, wpp, s003, f, identified=False) if scen == "S3" else None
+    k = dr.keys()
+    reg = np.array([k.loc[a["country"][ci], "region4"] for ci in range(a["nC"])])
+    recent = np.array([a["t1"][ci] >= dr.POOLED_BASE_MIN for ci in range(a["nC"])])
+    res = {"fit": diag_summary(name), "f": f, "by_H": {}}
+    for H in dr.HORIZONS:
+        D = np.column_stack([fit[(ci, f, H)][1] for ci in range(a["nC"])])
+        T = np.array([tru[(ci, H)] for ci in range(a["nC"])])
+        m = metrics(D, T)
+        res["by_H"][str(H)] = clean(m) | {"truth_mean": round(float(T.mean()), 3)}
+        if raw is not None:
+            res["by_H"][str(H)]["raw_truth"] = clean(metrics(D, np.array([raw[(ci, H)] for ci in range(a["nC"])])))
+        if H == 20:
+            res["pass"] = verdict(m, RMSE_DRIFT)
+        for R in dr.REGIONS:
+            msk = (reg == R) & recent
+            regions_acc.append({"scen": scen, "H": H, "region": R, "draws": D[:, msk].mean(1), "truth": T[msk].mean()})
+        msk = recent
+        res["by_H"][str(H)]["equal_country_mean_base2017on"] = {
+            "est": round(float(np.median(D[:, msk].mean(1))), 3), "truth": round(float(T[msk].mean()), 3),
+            "covered": bool(np.percentile(D[:, msk].mean(1), 5) <= T[msk].mean() <= np.percentile(D[:, msk].mean(1), 95))}
+    return res
+
+
+def region_summary(acc, rmse_max, filt=lambda r: True):
+    rows = [r for r in acc if filt(r)]
+    m = metrics(np.column_stack([r["draws"] for r in rows]), np.array([r["truth"] for r in rows]))
+    miss = [{k: (v if not isinstance(v, float) else round(v, 3)) for k, v in r.items() if k not in ("draws",)}
+            | {"est": round(float(np.median(r["draws"])), 3)}
+            for r, e in zip(rows, m["abs_err"]) if not (np.percentile(r["draws"], 5) <= r["truth"] <= np.percentile(r["draws"], 95))]
+    return clean(m) | {"pass": verdict(m, rmse_max), "missed": miss}
+
+
+def main():
+    k = dr.keys()
+    s003 = k.S003.to_dict()
+    wpp = dr._wpp()
+    out = {"settings": {"new": NEW, "old": OLD}, "criteria": {"coverage": COVER, "slope": SLOPE, "rmse_split": RMSE_SPLIT,
+                                                              "rmse_g": RMSE_G, "rmse_drift_H20": RMSE_DRIFT}}
+    reg_split, reg_drift = [], []
+    out["split"] = {s: split_check(s, n, reg_split) for s, n in SPLIT}
+    out["split_old_settings"] = {s: split_check(s, n, []) for s, n in COMPARE}
+    out["step"] = {s: step_check(s, n) for s, n in STEP}
+    out["drift"] = {s: drift_check(s, n, wpp, s003, reg_drift) for s, n in DRIFT}
+    out["drift_old_settings"] = {s: drift_check(s, n, wpp, s003, []) for s, n in COMPARE}
+    out["region_split"] = region_summary(reg_split, RMSE_SPLIT)
+    out["region_drift"] = region_summary(reg_drift, RMSE_DRIFT, lambda r: r["H"] == 20)
+    out["region_drift_all_H"] = region_summary(reg_drift, RMSE_DRIFT)
+    c1 = all(v["pass_split"] for v in out["split"].values())
+    c1_step = out["step"]["S9n"]["pass"]
+    c2 = all(v["g"]["pass"] for v in out["split"].values())
+    c3 = all(v["pass"] for v in out["drift"].values())
+    fits_ok = all(v["fit"]["passes_bar"] for grp in ("split", "drift") for v in out[grp].values()) and out["step"]["S9n"]["fit"]["passes_bar"]
+    out["decision"] = {
+        "who_changed": {"country": bool(c1 and c1_step and fits_ok), "region": bool(out["region_split"]["pass"] and fits_ok)},
+        "drift": {"country": bool(c2 and c3 and fits_ok), "region": bool(out["region_drift"]["pass"] and fits_ok)},
+        "checks": {"1_split": c1, "1_step_S9n": c1_step, "2_g": c2, "3_drift": c3, "fits_pass_bar": fits_ok,
+                   "4_region_split": out["region_split"]["pass"], "4_region_drift": out["region_drift"]["pass"]}}
+    (M / "support_checks.json").write_text(json.dumps(out, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+    # summary
+    for s, v in list(out["split"].items()) + [(s + " (old settings)", v) for s, v in out["split_old_settings"].items()]:
+        print(f"\n{s}: fit {v['fit']}")
+        for f, r in v["by_f"].items():
+            print(f"  f={f}: " + "; ".join(f"{p} cov {r[p]['coverage']:.3f}±{r[p]['coverage_se']:.3f} rmse {r[p]['rmse']:.3f} slope {r[p]['slope']}" for p in ("period", "cohort"))
+                  + f"; share n={r['share']['published']} cov {r['share'].get('coverage')} -> {r['pass']}")
+        g = v["g"]; print(f"  g: cov {g['coverage']:.3f}±{g['coverage_se']:.3f} rmse {g['rmse']:.3f} slope {g['slope']} -> {g['pass']}")
+    for s, v in out["step"].items():
+        print(f"\n{s} step {v['step_countries']} (long series {v['step_countries_long_series']}): fit {v['fit']}")
+        for f, r in v["by_f"].items():
+            print(f"  f={f}: " + "; ".join(f"{p} step MAE {r[p]['step_mae']} vs others p90 {r[p]['others_p90']} (mae {r[p]['others_mae']}) {r[p]['pass']}" for p in ("period", "cohort")))
+    for s, v in list(out["drift"].items()) + [(s + " (old settings)", v) for s, v in out["drift_old_settings"].items()]:
+        print(f"\ndrift {s} (f={v['f']}): fit {v['fit']['name']} -> {v['pass']}")
+        for H, r in v["by_H"].items():
+            print(f"  H={H}: cov {r['coverage']:.3f}±{r['coverage_se']:.3f} rmse {r['rmse']:.3f} slope {r['slope']} truth mean {r['truth_mean']}; pooled {r['equal_country_mean_base2017on']}")
+    for key in ("region_split", "region_drift", "region_drift_all_H"):
+        r = out[key]; print(f"\n{key}: n {r['n']} cov {r['coverage']:.3f}±{r['coverage_se']:.3f} rmse {r['rmse']:.3f} slope {r['slope']} -> {r['pass']}; missed {len(r['missed'])}")
+    print("\ndecision", json.dumps(out["decision"], indent=1))
+
+
+if __name__ == "__main__":
+    main()

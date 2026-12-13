@@ -31,7 +31,7 @@ def scenario(c, name, seed=0):
     g = rng.normal(0.25, 0.08, C)                           # life-course slope per decade of age
     eta = alpha[c.ci] + eps[c.si]
     truth = {"name": name, "aging_frac": None, "period_slope": slope, "period_curv": curv}
-    if name in ("S1", "S3", "S4", "S5", "S8", "S9", "O1", "S6", "S10"):
+    if name in ("S1", "S3", "S4", "S5", "S8", "S9", "S9n", "O1", "S6", "S10"):
         eta = eta + period + g[c.ci] * zage
         truth.update(aging_frac=1.0, g=g)
     if name == "S2":
@@ -68,6 +68,18 @@ def scenario(c, name, seed=0):
         step = np.where(np.isin(c.ci.values, few) & (c.cohort.values >= 1960) & (c.cohort.values < 1970), 0.5, 0.0)
         eta = eta + step
         truth.update(step_countries=few.tolist(), step=0.5)
+    if name == "S9n":
+        # S9 with its step in countries that aren't long series (estimates_v01.md section 9, finding 8): long
+        # series (span >= 25 years, >= 6 surveys, as fit_binary.py) get their own cohort curve K_c, which
+        # could absorb a step; the others have none, so this asks whether the per-country split sees it there
+        span = c.groupby("ci").year.agg(lambda y: y.max() - y.min())
+        cnt = c.drop_duplicates("survey").groupby("ci").size()
+        long_ = set(span[(span >= 25) & (cnt >= 6)].index)
+        pool = np.array([k for k in range(C) if k not in long_])
+        few = rng.choice(pool, 5, replace=False)
+        step = np.where(np.isin(c.ci.values, few) & (c.cohort.values >= 1960) & (c.cohort.values < 1970), 0.5, 0.0)
+        eta = eta + step
+        truth.update(step_countries=few.tolist(), step=0.5, step_cohorts=[1960, 1970])
     if name == "S10":
         # power check for the shared-bends test (model_plan.md 11.3): from 1998 on, people under 40 decline an
         # extra 0.5 logits per decade, older people don't: a bend at 1998 for the young only
