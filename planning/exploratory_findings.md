@@ -34,7 +34,7 @@ Where acceptance is high, 7–10 dominates: 62% in Spain 2017. This matches the 
 
 ## 3. Older people are less accepting, and within a country the age gap is roughly stable
 
-**Direction.** In 313 of 320 surveys with ages, the 1–4 share rises with age, by a median of 4.5 points per 10 years (`data/age_gradients.csv`).
+**Direction.** In 313 of 320 surveys with ages, the 1–4 share rises with age, by a median of 4.5 points per 10 years (`data/age_gradients.csv`). On the current set, without the three odd-scale surveys, it is 311 of 317 (recounted 2026-12-13, [scripts/age_gradient_count.py](../scripts/age_gradient_count.py)).
 
 **Across all surveys,** the median gradient falls by decade of fieldwork: from 6.1 points per 10 years in the 1980s to 2.2 in the 2020s. Among the 131 surveys with a 1–4 share between 30% and 70%, it falls from 7.7 to 4.9 through the 2010s.
 

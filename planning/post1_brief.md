@@ -28,7 +28,7 @@ What they should leave post 1 with:
 | 1 | Intro | Allen's PyData Global talk (https://pretalx.com/pydata-global-2026/talk/8EPHAH/; Allen, 2026-12-12). One of its examples is the GSS homosexuality question, which shows acceptance in the US increasing quickly since about 1990. When he presents results like that, people often ask about other countries, and presenting only US data at a global conference feels incomplete. He's also been building the Public Data Toolkit, so this answers a frequent question and tests the new data-processing tools at the same time. Allen's own words, lightly edited. Resolved 2026-12-12: the intro stays as drafted, and Allen will revise it himself | Allen, 2026-12-12. No GSS numbers in the post unless Allen supplies them with a source |
 | 2 | The data | Where the surveys come from and what they cover (table below) | [coverage.md](coverage.md), [country_rule.md](country_rule.md) |
 | 3 | Acceptance has increased almost everywhere | Figure 1, then Figure 2, from a smooth curve fitted to each country's surveys alone (see "Per-country trends") | New per-country fits |
-| 4 | Younger people are more accepting | Figure 3. In 313 of the 320 surveys that record ages, older people are less accepting, by a median of 4.5 points per 10 years of age (exploratory_findings.md §3). It ends on the question for post 2 | exploratory_findings.md §3 |
+| 4 | Younger people are more accepting | Figure 3. In 311 of the 317 surveys that record ages, older people are less accepting, by a median of 4.5 points per 10 years of age (exploratory_findings.md §3). It ends on the question for post 2 | exploratory_findings.md §3 |
 | 5 | Sidebar: Sweden 1996 | Facts only (below). It belongs in post 1, since it's about reproducing a published chart and testing the data tools | [owid_reproduction.md](owid_reproduction.md), [issues.md §1](issues.md) |
 | 6 | Next time | One paragraph: if younger people are more accepting, is the increase generations replacing each other, or people changing their minds? Post 2 takes that up | — |
 | 7 | Data note and citations | Outcome definition, the two programs, the flagged surveys, the region groups, the citation rule and the full citations | Below |
@@ -140,7 +140,7 @@ Tone: factual, no blame. It's a small file error caught by reproducing a publish
 | Typical rise | median 10.1 points per decade (phase 1: 10.7) | the same |
 | Fastest | Taiwan, Iceland, Chile, Argentina, Japan and Spain, 15–17 points per decade | the same |
 | Slowest | most post-communist countries outside central Europe, plus India, the Philippines, Turkey, Nigeria and Peru | exploratory_findings.md §1 |
-| Young more accepting | 313 of 320 surveys with ages; median 4.5 points per 10 years of age | exploratory_findings.md §3 |
+| Young more accepting | 311 of 317 surveys with ages; median 4.5 points per 10 years of age | [scripts/age_gradient_count.py](../scripts/age_gradient_count.py), recounted 2026-12-13 on the current set without the odd-scale surveys (was 313 of 320 in exploratory_findings.md §3) |
 
 ## Caveats, post 1
 

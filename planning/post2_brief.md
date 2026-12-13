@@ -166,7 +166,7 @@ None needs a fit. All are figure or script work from existing results files.
 2. **Figure 2, the redraw** as the accepting share, pooled plus Japan. The caption's numbers (11–17 points; −0.2 and −0.5; 4–5 and 2) should be recomputed from the redraw rather than carried over. If the redraw moves to interview years (a choice below), the 35-country count may change too.
 3. **Figure 3, the revised sweep:** labels and caption only; the CSV exists.
 4. **DK on the dated cells, and a clustered DK interval:** don't exist. The post gives "about 44%" with no interval. Refitting isn't needed for that.
-5. **The recap's age count.** Post 1 says "313 of the 320 surveys that record ages", from phase 1 (exploratory_findings.md §3), whose set of 323 surveys still had the 3 odd-scale ones. On the current set, 317 surveys record ages. The 313 needs recounting on the 317 (a descriptive count, no fit), and post 1 has the same wording. For main to decide; this brief doesn't edit post 1.
+5. **The recap's age count.** Done 2026-12-13 (coordinator): 311 of 317 on the current set, median 4.5 points per 10 years ([scripts/age_gradient_count.py](../scripts/age_gradient_count.py)). Post 1 and post1_brief.md are corrected. The recap may use the count.
 
 ## Choices Allen may want to redirect
 

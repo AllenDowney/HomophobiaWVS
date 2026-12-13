@@ -77,7 +77,7 @@ The fastest changes, 15–17 points per decade, were in Taiwan, Iceland, Chile, 
 
 ## Younger people are more accepting
 
-In almost every survey, younger people are more accepting than older people. In 313 of the 320 surveys that record ages, acceptance is lower among older respondents, by a median of 4.5 percentage points per 10 years of age.
+In almost every survey, younger people are more accepting than older people. In 311 of the 317 surveys that record ages, acceptance is lower among older respondents, by a median of 4.5 percentage points per 10 years of age.
 
 ![Acceptance of homosexuality by age in six countries](figs/post1_age.png)
 
