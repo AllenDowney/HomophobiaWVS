@@ -117,6 +117,8 @@ A second survey would change that. When I add a made-up survey to Slovakia's dat
 
 **Flagged surveys.** Sweden 1996 is corrected, as described above. In the EVS survey of Hungary in 1999, all of the "justifiable" questions show less acceptance than the surveys before and after, for reasons I don't know. I kept it, and the curves allow for surveys that are off as a whole.
 
+**Self-administered surveys.** In 11 countries, including the United States (2017) and Japan (2019), the latest survey was answered mostly by web or mail rather than in an interview. People sometimes give more accepting answers when no interviewer is present. In 2017, six EVS countries interviewed one random sample and gave another a web or paper questionnaire. On average, the self-administered answers were a little more accepting, though not in every country, and the difference is not clearly above zero. A difference of that size would lower the latest value for the United States from 68% to about 67%, and Japan's from 79% to about 78%.
+
 **The question.** The wording above is from the WVS-7 master questionnaire (2017–2021), question Q182, page 14. The EVS asks the same question about "statements" instead of "actions" (EVS Trend File 1981–2017 Variable Report, ZA7503, variable F118, p. 537).
 
 **Missing answers.** The percentages are among people who answered the question; "don't know" and refusals are left out. They are a median of about 4% of respondents.

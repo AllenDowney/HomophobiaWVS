@@ -1,6 +1,8 @@
 # Self-administered surveys and post 1's curves
 
-Written 2026-12-13 by Claude (blue), for Allen's decision, and revised after a cold review (section 6). Nothing in post 1 changes until he decides.
+Written 2026-12-13 by Claude (blue), for Allen's decision, and revised after a cold review (section 6).
+
+**Decision (Allen, 2026-12-13): option (c).** Post 1's curves stay as they are, and the note from section 4 is added to post 1's methods notes, after "Flagged surveys". The review pages' caption says the hierarchical m mostly reflects the pooled curve lagging recent change, not the mode itself.
 
 Scripts: [scripts/mode_evidence.py](../scripts/mode_evidence.py) and [scripts/mode_options.py](../scripts/mode_options.py). Outputs, gitignored: data/models/mode_within.json, mode_f2f.json, mode_placebo.json and mode_options.json.
 

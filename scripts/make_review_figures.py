@@ -198,7 +198,10 @@ def country_page(country, H, thresh):
     ax.legend(handles=hl, loc="upper left", fontsize=8.5, frameon=False, ncol=3, labelcolor=TEXT2)
     if (c.selfadm == 1).any():
         notes.append(f"Squares: the hierarchical fit expects self-administered surveys to read more accepting than its curve "
-                     f"(m_selfadm {H.m:+.2f} logits, 90% [{H.m_lo:+.2f}, {H.m_hi:+.2f}]); the per-country fit has no mode term, so its curve bends toward them.")
+                     f"(m_selfadm {H.m:+.2f} logits, 90% [{H.m_lo:+.2f}, {H.m_hi:+.2f}]); the per-country fit has no mode term, so its curve bends toward them. "
+                     "Caveat: m mostly reflects the pooled curve lagging recent change in these countries, not the mode itself; in the EVS 2017 "
+                     "parallel samples the face-to-face respondents alone sit about as far from the curve, and the mode effect is -0.07 to -0.13 "
+                     "(planning/mode_note.md).")
     if country in COUNTRY_NOTES:
         notes.append(COUNTRY_NOTES[country])
     foot = [f"Points: 90% Wilson intervals on the Kish effective n. Labels: |median eps| > {thresh:.2f} "
