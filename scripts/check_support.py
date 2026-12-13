@@ -8,9 +8,11 @@ On synthetic fits whose truths are regenerated from their seeds (ivs/models/synt
    S9 (step in 5 countries): the step countries' MAE <= the other countries' 90th percentile of absolute error,
    for both parts at every f, with the truth computed including the step;
 2. per-country age gradient g_c: S1, S2, S7: coverage >= 85%, slope in [0.8, 1.2], RMSE < 0.05;
-3. drift recovery: S2, S3, S7 at the true f: coverage >= 85%, slope in [0.8, 1.2], RMSE < 1 point at H = 20;
+3. drift recovery: S2, S3, S7, against the identified truth, at every f (finding 8: all five f; section 5's
+   body says f = 0, and section 9 wins): coverage >= 85%, slope in [0.8, 1.2], RMSE < 1 point, at H = 20;
 4. regional averages (finding 7) of the split (S1, S2, S7) and the drift (S2, S3, S7): the same criteria,
-   over all region x f (x part) rows of the scenarios together.
+   over all region x f x part rows of the scenarios together (split), and region x scenario x f rows at
+   H = 20 (drift; regions average the countries with base years 2017 and later, as the published rows do).
 A calibration slope is NA only where the truth is constant across units (S2's period part at f = 0, for
 instance); elsewhere it is held to the bar, with the truth's SD reported beside it.
 S3's drift truth is the identified one (truth_drift, identified=True); the raw truth is reported beside it.
@@ -97,15 +99,26 @@ def s3_linear(truth):
 
 
 def truth_drift(a, truth, name, wpp, s003, f, horizons=dr.HORIZONS, identified=True):
-    """{(ci, H): change in points} from the truth, by the same counterfactual (period held at t0, new adults at the
-    cohort aged 18 at t0, WPP weights). Truth eta: alpha + period(t0) + f_true g z(a) + k (b - 1950)/10 + extra(b).
-    identified (S3 only): the linear part of S3's departure can't be told from a gradient (model_plan.md section 10,
-    S3: "what a linear-free curve can show"); at the truth's f = 1 the fit counts it as aging, so the identified
-    truth carries it with age, L(t0 - a - 0.5), and only the linear-free rest with the cohort."""
+    """{(ci, H): change in points} from the truth, by the same counterfactual as ivs.drift (period held at t0, new
+    adults at the cohort aged 18 at t0, WPP weights), at aging fraction f.
+
+    identified=True: the truth in the fit's identification, so that it is defined at every f. The truth's linear
+    cohort terms (k (b - 1950)/10, and the linear part L of S3's departure, which the fit can't tell from a
+    gradient; model_plan.md section 10, S3: "what a linear-free curve can show") join the identified gradient
+    g_i = f_true g - k - 10 s, which f then splits between aging and cohort like the fit's g_c; only S3's
+    linear-free rest stays a cohort curvature. At H = 0 this equals the truth exactly.
+    identified=False: the raw truth at the truth's own f (every cohort term moves with the cohort)."""
     C = len(truth["alpha"])
     g = np.asarray(truth.get("g", np.zeros(C))); k = np.asarray(truth.get("cohort_slope", np.zeros(C)))
     ps = np.asarray(truth["period_slope"]); pc = np.asarray(truth["period_curv"])
     fa = truth["aging_frac"] or 0
+    if name == "S3":
+        L = s3_linear(truth)
+        gm = float(np.arange(dr.COH0, dr.COH1 + 1).mean())
+        m_, s_ = float(L(gm)), float(L(1.0) - L(0.0))          # L(b) = m + s (b - gm)
+    else:
+        L, m_, s_, gm = (lambda b: 0.0 * np.asarray(b, dtype=float)), 0.0, 0.0, 0.0
+    z = lambda x: (x - 45) / 10
     out = {}
     for ci in range(a["nC"]):
         t0 = a["t1"][ci]
@@ -115,11 +128,14 @@ def truth_drift(a, truth, name, wpp, s003, f, horizons=dr.HORIZONS, identified=T
         for H in (0,) + tuple(horizons):
             a0 = np.maximum(dr.AGES - H, dr.NEW_ADULT_AGE)
             b = t0 - a0 - 0.5
-            eta = (truth["alpha"][ci] + ps[ci] * u + pc[ci] * u ** 2 + fa * g[ci] * (dr.AGES - 45) / 10
-                   + k[ci] * (b - 1950) / 10 + cohort_extra(truth, name, ci, b))
-            if identified and name == "S3":
-                L = s3_linear(truth)
-                eta = eta - L(b) + L(t0 - dr.AGES - 0.5)
+            base = truth["alpha"][ci] + ps[ci] * u + pc[ci] * u ** 2
+            extra = cohort_extra(truth, name, ci, b)
+            if identified:
+                gi = fa * g[ci] - k[ci] - 10 * s_
+                const = base + k[ci] * (t0 - 1995.5) / 10 + m_ + s_ * (t0 - 0.5 - gm - 45)
+                eta = const + f * gi * z(dr.AGES) + (1 - f) * gi * z(a0) + (extra - L(b))
+            else:
+                eta = base + fa * g[ci] * z(dr.AGES) + k[ci] * (b - 1950) / 10 + extra
             lev[H] = dr._level(eta[None, :], pop.loc[t0 + H].values)[0]
         for H in horizons:
             out[(ci, H)] = lev[H] - lev[0]
@@ -230,33 +246,40 @@ def step_check(scen, name):
 
 
 def drift_check(scen, name, wpp, s003, regions_acc):
+    """Drift recovery at every f, the bar held at each (section 9, finding 8: all five f)."""
     post, cells, diag = dr.load(name)
     truth = truth_full(cells, diag)
-    f = truth["aging_frac"] or 0.0
+    ftrue = truth["aging_frac"] or 0.0
     a = dr.arrays(post, cells, diag)
-    fit = dr.country_drift(a, wpp, s003, fs=(f,))
-    tru = truth_drift(a, truth, scen, wpp, s003, f)
-    raw = truth_drift(a, truth, scen, wpp, s003, f, identified=False) if scen == "S3" else None
+    fit = dr.country_drift(a, wpp, s003)
     k = dr.keys()
     reg = np.array([k.loc[a["country"][ci], "region4"] for ci in range(a["nC"])])
     recent = np.array([a["t1"][ci] >= dr.POOLED_BASE_MIN for ci in range(a["nC"])])
-    res = {"fit": diag_summary(name), "f": f, "by_H": {}}
-    for H in dr.HORIZONS:
-        D = np.column_stack([fit[(ci, f, H)][1] for ci in range(a["nC"])])
-        T = np.array([tru[(ci, H)] for ci in range(a["nC"])])
-        m = metrics(D, T)
-        res["by_H"][str(H)] = clean(m) | {"truth_mean": round(float(T.mean()), 3)}
-        if raw is not None:
-            res["by_H"][str(H)]["raw_truth"] = clean(metrics(D, np.array([raw[(ci, H)] for ci in range(a["nC"])])))
-        if H == 20:
-            res["pass"] = verdict(m, RMSE_DRIFT)
-        for R in dr.REGIONS:
-            msk = (reg == R) & recent
-            regions_acc.append({"scen": scen, "H": H, "region": R, "draws": D[:, msk].mean(1), "truth": T[msk].mean()})
-        msk = recent
-        res["by_H"][str(H)]["equal_country_mean_base2017on"] = {
-            "est": round(float(np.median(D[:, msk].mean(1))), 3), "truth": round(float(T[msk].mean()), 3),
-            "covered": bool(np.percentile(D[:, msk].mean(1), 5) <= T[msk].mean() <= np.percentile(D[:, msk].mean(1), 95))}
+    res = {"fit": diag_summary(name), "f_true": ftrue, "by_f": {}}
+    for f in dr.FS:
+        tru = truth_drift(a, truth, scen, wpp, s003, f)
+        rf = {}
+        for H in dr.HORIZONS:
+            D = np.column_stack([fit[(ci, f, H)][1] for ci in range(a["nC"])])
+            T = np.array([tru[(ci, H)] for ci in range(a["nC"])])
+            m = metrics(D, T)
+            rf[str(H)] = clean(m) | {"truth_mean": round(float(T.mean()), 3)}
+            if H == 20:
+                rf["pass_H20"] = verdict(m, RMSE_DRIFT)
+            for R in dr.REGIONS:
+                msk = (reg == R) & recent
+                regions_acc.append({"scen": scen, "f": f, "H": H, "region": R, "draws": D[:, msk].mean(1), "truth": T[msk].mean()})
+            pm_ = D[:, recent].mean(1)
+            rf[str(H)]["equal_country_mean_base2017on"] = {
+                "est": round(float(np.median(pm_)), 3), "truth": round(float(T[recent].mean()), 3),
+                "covered": bool(np.percentile(pm_, 5) <= T[recent].mean() <= np.percentile(pm_, 95))}
+        res["by_f"][str(f)] = rf
+    if scen == "S3":
+        raw = truth_drift(a, truth, scen, wpp, s003, ftrue, identified=False)
+        D = np.column_stack([fit[(ci, ftrue, 20)][1] for ci in range(a["nC"])])
+        res["raw_truth_f_true_H20"] = clean(metrics(D, np.array([raw[(ci, 20)] for ci in range(a["nC"])])))
+    res["pass"] = all(bool(v["pass_H20"]) for v in res["by_f"].values())
+    res["pass_f0"] = bool(res["by_f"]["0"]["pass_H20"])
     return res
 
 
@@ -307,9 +330,12 @@ def main():
         for f, r in v["by_f"].items():
             print(f"  f={f}: " + "; ".join(f"{p} step MAE {r[p]['step_mae']} vs others p90 {r[p]['others_p90']} (mae {r[p]['others_mae']}) {r[p]['pass']}" for p in ("period", "cohort")))
     for s, v in list(out["drift"].items()) + [(s + " (old settings)", v) for s, v in out["drift_old_settings"].items()]:
-        print(f"\ndrift {s} (f={v['f']}): fit {v['fit']['name']} -> {v['pass']}")
-        for H, r in v["by_H"].items():
-            print(f"  H={H}: cov {r['coverage']:.3f}±{r['coverage_se']:.3f} rmse {r['rmse']:.3f} slope {r['slope']} truth mean {r['truth_mean']}; pooled {r['equal_country_mean_base2017on']}")
+        print(f"\ndrift {s} (true f={v['f_true']}): fit {v['fit']['name']} -> {v['pass']} (f = 0 only: {v['pass_f0']})")
+        for f, rf in v["by_f"].items():
+            print(f"  f={f}: " + "; ".join(f"H={H} cov {rf[H]['coverage']:.3f}±{rf[H]['coverage_se']:.3f} rmse {rf[H]['rmse']:.3f} slope {None if rf[H]['slope'] is None else round(rf[H]['slope'], 3)}" for H in ("10", "20", "30"))
+                  + f"; pooled H20 {rf['20']['equal_country_mean_base2017on']} pass_H20 {rf['pass_H20']}")
+        if "raw_truth_f_true_H20" in v:
+            r = v["raw_truth_f_true_H20"]; print(f"  raw truth, true f, H=20: cov {r['coverage']:.3f} rmse {r['rmse']:.3f} slope {r['slope']}")
     for key in ("region_split", "region_drift", "region_drift_all_H"):
         r = out[key]; print(f"\n{key}: n {r['n']} cov {r['coverage']:.3f}±{r['coverage_se']:.3f} rmse {r['rmse']:.3f} slope {r['slope']} -> {r['pass']}; missed {len(r['missed'])}")
     print("\ndecision", json.dumps(out["decision"], indent=1))

@@ -224,3 +224,20 @@ Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11
 ## Self-administered mode (2026-12-13)
 
 See [mode_note.md](mode_note.md). The EVS 2017 parallel samples (six countries) give a per-respondent mode effect of −0.07 to −0.13 logits, not clearly different from zero. In the same surveys, the face-to-face respondents alone sit about 0.34 logits more accepting than the hierarchical curve, so the hierarchical m (−0.37) is mostly that curve lagging recent change. Within one country, m isn't identified: the refits with a mode term return the prior. Decision (Allen, 2026-12-13): option (c). Post 1 keeps its curves and adds a note on self-administered surveys.
+
+## Synthetic fits at production settings, for estimates v0.1 (purple, 2026-12-13)
+
+Allen approved these on 2026-12-13 ([estimates_v01.md](estimates_v01.md) §9). They use the settings of `APC_real_t4000_ss0_dated`: τ_dev ~ HalfNormal(0.25), the dated cells, tune 4,000 and 4 × 8,000 draws. List: `slurm/support.txt`.
+
+| Fit | Truth | R-hat (max) | Bulk ESS (min) | Divergences | Minutes |
+|---|---|---|---|---|---|
+| `APC_S2_s0_t4000_ss0_dated` | S2: cohort only | 1.001 | 1,789 | 3 (0.009%) | 24 |
+| `APC_S7_s0_t4000_ss0_dated` | S7: f = 0.5 | 1.004 | 1,222 | 2 (0.006%) | 19 |
+| `APC_S9n_s0_t4000_ss0_dated` | S9n: a 0.5 cohort step (1960s births) in Canada, Colombia, Georgia, Ireland and the Philippines, none of them a long series | 1.005 | 1,144 | 3 (0.009%) | 21 |
+
+All three pass the bar. Next to the old-settings fits of the same truths:
+- **The sweep** at the true f still recovers the truth.
+- **Per-country recovery** is about the same. S2's per-country cohort coverage over the five f is 0.82–0.96 (old fit 0.82–1.00), and its share coverage 0.78 (old 0.81). S7's period slope is 0.80 (old 0.84).
+- **S2's global cohort curve** bends by about +0.07 logits from the 1980 to the 2005 cohorts, where the truth is flat; the old fit's curve was flat. Through the new-adult rule, this makes the replacement-only drift read low: the S2 pooled drift at f = 0, H = 20 is 6.5 points against a truth of 6.84, and its interval misses.
+
+The support checks and what they mean for the estimates are in [estimates_v01.md](estimates_v01.md) §10.
