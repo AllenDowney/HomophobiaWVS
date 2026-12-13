@@ -474,9 +474,10 @@ def write(df, path):
 
 
 def git_state():
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "ivs", "scripts/build_estimates.py"], cwd=ROOT,
-                           capture_output=True, text=True).stdout.strip()
+    """The last commit that changed the code the build runs (not HEAD, so committing the outputs doesn't change them)."""
+    code = ["ivs", "scripts/build_estimates.py", "scripts/codebook.py", "scripts/fit_time.py"]
+    head = subprocess.run(["git", "log", "-1", "--format=%H", "--", *code], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", *code], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     return head, bool(dirty)
 
 
@@ -552,7 +553,7 @@ def main():
     import pdt
     prov = {"dataset": "ivs-acceptance-estimates", "version": (ROOT / "estimates" / "VERSION").read_text().strip()
             if (ROOT / "estimates" / "VERSION").exists() else "0.1.0",
-            "built_from_commit": head, "code_modified_since_commit": dirty,
+            "code_commit": head, "code_modified_since_commit": dirty,
             "toolkit": {"publicdatatoolkit": pdt.__version__,
                         "pdt-wvs": subprocess.run(["git", "-C", WVS_REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
                         "pdt-evs": subprocess.run(["git", "-C", EVS_REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()},
