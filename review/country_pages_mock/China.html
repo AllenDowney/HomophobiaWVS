@@ -1,27 +1,29 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>China: acceptance of homosexuality, 1990–2018</title><style>
-.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f6f6f6;--text-primary:#191919;
---text-secondary:#666666;--grid:#e4e4e4;--series-1:#257de0;--wvs:#257de0;--evs:#f47230;--turn:#999999}
-@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
---surface-1:#191919;--surface-2:#242424;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;
---series-1:#338ced;--wvs:#338ced;--evs:#e76624;--turn:#777777}}
-body{margin:0;font:16px/1.5 system-ui,sans-serif}
+:root,.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f6f6f6;--text-primary:#191919;
+--text-secondary:#666666;--grid:#e4e4e4;--series-1:#257de0;--wvs:#257de0;--evs:#f47230;--turn:#999999;
+--band-opacity:.18}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])),
+:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#262626;
+--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;--series-1:#338ced;--wvs:#338ced;--evs:#e76624;
+--turn:#777777;--band-opacity:.32}}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--surface-1);color:var(--text-primary)}
 .viz-root{background:var(--surface-1);color:var(--text-primary);max-width:780px;margin:0 auto;padding:16px 24px 48px}
 a{color:var(--series-1)} h1{margin-bottom:0} .sub{color:var(--text-secondary);margin-top:4px}
 .callout{background:var(--surface-2);border-left:3px solid var(--text-secondary);padding:4px 14px;margin:16px 0}
 .mockbanner{background:#fff3cd;color:#5c4400;padding:6px 12px;font-size:14px}
 table{border-collapse:collapse;margin:8px 0 12px;font-size:14px;width:100%}
 th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
-.small{font-size:13px;color:var(--text-secondary)} code{font-size:13px}
+.small{font-size:13px;color:var(--text-secondary)} code{font-size:13px} .formula{text-align:center}
 .chart{width:100%;height:auto} .grid{stroke:var(--grid);stroke-width:1}
 .tick{fill:var(--text-secondary);font-size:12px} .note{fill:var(--text-secondary);font-size:12px}
 .label{fill:var(--text-primary);font-size:13px;font-weight:600}
-.band{fill:var(--series-1);opacity:.18} .line{fill:none;stroke:var(--series-1);stroke-width:2.5}
-.surveyed{fill:none;stroke:var(--series-1);stroke-width:1;stroke-dasharray:4 3}
+.band{fill:var(--series-1);opacity:var(--band-opacity)} .line{fill:none;stroke:var(--series-1);stroke-width:2.5}
+.surveyed{fill:none;stroke:var(--series-1);stroke-width:1.2;stroke-dasharray:4 3}
 .turn{fill:var(--turn)} .ring{fill:none;stroke:var(--text-primary);stroke-width:1.5}
 .hover{fill:transparent} .hover:hover{fill:var(--text-secondary);opacity:.12}
-.whisker{stroke:var(--series-1);stroke-width:2} .dot{fill:var(--series-1);stroke:var(--surface-1);stroke-width:2}
+.whisker{stroke:var(--series-1);stroke-width:1.5} .dot{fill:var(--series-1)}
 nav.toc{font-size:14px} nav.toc a{margin-right:10px}
 footer{margin-top:32px;border-top:1px solid var(--grid)} .refs li{font-size:14px;margin-bottom:6px}
 </style></head>
@@ -32,73 +34,84 @@ footer{margin-top:32px;border-top:1px solid var(--grid)} .refs li{font-size:14px
 <p class="sub">Acceptance of homosexuality, 1990–2018, from the World Values Survey and the
 European Values Study · estimates v0.1.0 · ISO3 CHN, OWID entity “China”</p>
 <aside class='callout'><p><strong>What this measures.</strong> One survey question: whether homosexuality “can always be justified, never be justified, or something in between”, on a scale of 1 to 10. Accepting means answering 5–10, among people who answered. It is not a measure of safety, of legal rights or of how LGBTI people are treated, and calling something justifiable isn't the same as supporting rights. Where homosexuality is criminalized or dangerous, fear may lead people to give the expected answer or not to answer at all.</p></aside>
-<nav class="toc"><a href='#trend'>Trend</a><a href='#change'>Change</a><a href='#age'>Age in the latest survey</a><a href='#surveys'>Surveys</a><a href='#who-changed'>Who changed</a><a href='#offsets'>Program offset</a><a href='#compare'>Comparisons</a><a href='#cite'>Cite</a></nav>
-<section id='trend'><h2>Trend</h2><p>China was surveyed 6 times between 1990 and 2018 (all WVS). The estimated share who say homosexuality can be justified went from 2% [1, 4] in 1990 to 14% [8, 24] in 2018. That is a rise of about 4 points per decade [2, 8].</p><svg viewBox="0 0 720 380" role="img" aria-labelledby="trend-title trend-desc" class="chart">
+<nav class="toc"><a href='#trend'>Trend</a><a href='#change'>Change</a><a href='#age'>Age in the latest survey</a><a href='#surveys'>Surveys</a><a href='#who-changed'>Who changed</a><a href='#offsets'>Program offset</a><a href='#compare'>Comparisons</a><a href='#download'>Download</a><a href='#cite'>Cite</a></nav>
+<section id='trend'><h2>Trend</h2><p>The estimates for China use 6 surveys from 1990 to 2018 (all WVS). The estimated share who say homosexuality can be justified went from 2% [1, 4] in 1990 to 14% [8, 24] in 2018; at the level the WVS surveys read, from 2% to 17%. That is a rise of 12 points [6, 22], about 4 per decade.</p><svg viewBox="0 0 720 400" role="img" aria-labelledby="trend-title trend-desc" class="chart">
 <title id="trend-title">China: percent accepting by year, with 90% band</title>
-<desc id="trend-desc">Program-neutral trend from 1990 to 2018. The table below the chart gives the same values.</desc>
-<line x1="48" x2="704" y1="316.0" y2="316.0" class="grid"/>
+<desc id="trend-desc">Program-neutral trend from 1990 to 2018, with survey markers below the axis. The table after the chart gives the values at the survey years.</desc>
+<line x1="48" x2="680" y1="316.0" y2="316.0" class="grid"/>
 <text x="42" y="320.0" class="tick" text-anchor="end">0%</text>
-<line x1="48" x2="704" y1="259.6" y2="259.6" class="grid"/>
+<line x1="48" x2="680" y1="259.6" y2="259.6" class="grid"/>
 <text x="42" y="263.6" class="tick" text-anchor="end">20%</text>
-<line x1="48" x2="704" y1="203.2" y2="203.2" class="grid"/>
+<line x1="48" x2="680" y1="203.2" y2="203.2" class="grid"/>
 <text x="42" y="207.2" class="tick" text-anchor="end">40%</text>
-<line x1="48" x2="704" y1="146.8" y2="146.8" class="grid"/>
+<line x1="48" x2="680" y1="146.8" y2="146.8" class="grid"/>
 <text x="42" y="150.8" class="tick" text-anchor="end">60%</text>
-<line x1="48" x2="704" y1="90.4" y2="90.4" class="grid"/>
+<line x1="48" x2="680" y1="90.4" y2="90.4" class="grid"/>
 <text x="42" y="94.4" class="tick" text-anchor="end">80%</text>
-<line x1="48" x2="704" y1="34.0" y2="34.0" class="grid"/>
+<line x1="48" x2="680" y1="34.0" y2="34.0" class="grid"/>
 <text x="42" y="38.0" class="tick" text-anchor="end">100%</text>
-<text x="110.5" y="332" class="tick" text-anchor="middle">1985</text>
-<text x="188.6" y="332" class="tick" text-anchor="middle">1990</text>
-<text x="266.7" y="332" class="tick" text-anchor="middle">1995</text>
-<text x="344.8" y="332" class="tick" text-anchor="middle">2000</text>
-<text x="422.9" y="332" class="tick" text-anchor="middle">2005</text>
-<text x="501.0" y="332" class="tick" text-anchor="middle">2010</text>
-<text x="579.0" y="332" class="tick" text-anchor="middle">2015</text>
-<text x="657.1" y="332" class="tick" text-anchor="middle">2020</text>
-<polygon points="188.6,304.7 204.2,304.4 219.8,303.9 235.4,303.3 251.0,303.3 266.7,302.7 282.3,301.9 297.9,301.1 313.5,300.2 329.1,299.1 344.8,298.2 360.4,297.4 376.0,296.3 391.6,294.9 407.2,293.4 422.9,292.0 438.5,290.6 454.1,288.9 469.7,286.4 485.3,284.4 501.0,281.9 516.6,278.8 532.2,276.2 547.8,272.3 563.4,268.3 579.0,264.1 594.7,259.9 610.3,254.8 625.9,248.0 625.9,292.6 610.3,293.4 594.7,294.6 579.0,295.7 563.4,296.5 547.8,298.2 532.2,299.6 516.6,300.8 501.0,302.2 485.3,303.3 469.7,304.7 454.1,305.6 438.5,306.7 422.9,307.8 407.2,308.4 391.6,309.2 376.0,309.8 360.4,310.4 344.8,310.9 329.1,311.2 313.5,311.5 297.9,311.5 282.3,311.8 266.7,311.8 251.0,312.1 235.4,312.3 219.8,312.6 204.2,312.9 188.6,313.2" class="band"/>
-<polyline points="188.6,308.9 204.2,308.7 219.8,308.1 235.4,307.5 251.0,307.3 266.7,306.7 282.3,306.1 297.9,305.6 313.5,305.0 329.1,304.4 344.8,303.6 360.4,302.7 376.0,301.6 391.6,300.8 407.2,299.6 422.9,298.2 438.5,296.8 454.1,295.4 469.7,293.7 485.3,291.7 501.0,289.8 516.6,287.8 532.2,285.5 547.8,282.7 563.4,280.2 579.0,277.6 594.7,274.8 610.3,271.7 625.9,268.3" class="surveyed"/>
-<text x="629.9" y="262.3" class="note" text-anchor="end">at WVS level</text>
-<polyline points="188.6,310.1 204.2,309.8 219.8,309.5 235.4,308.9 251.0,308.7 266.7,308.1 282.3,307.8 297.9,307.3 313.5,306.7 329.1,306.1 344.8,305.6 360.4,304.7 376.0,303.9 391.6,303.0 407.2,302.2 422.9,301.1 438.5,299.9 454.1,298.5 469.7,297.1 485.3,295.4 501.0,294.0 516.6,292.0 532.2,290.1 547.8,287.8 563.4,285.5 579.0,283.0 594.7,280.5 610.3,277.9 625.9,275.1" class="line"/>
-<g class="hit"><title>WVS 1990</title><circle cx="188.6" cy="338.0" r="5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
-<g class="hit"><title>WVS 1995</title><circle cx="266.7" cy="338.0" r="5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
-<g class="hit"><title>WVS 2001: reads off its country&#x27;s curve: P(|eps| &gt; 2 sigma_surv) = 1.00 in the hierarchical time fit (2 sigma_surv ~ 0.46 logits)</title><circle cx="360.4" cy="338.0" r="5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
-<circle cx="360.4" cy="338.0" r="9" class="ring"/>
-<g class="hit"><title>WVS 2007</title><circle cx="454.1" cy="338.0" r="5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
-<g class="hit"><title>WVS 2013</title><circle cx="547.8" cy="338.0" r="5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
-<g class="hit"><title>WVS 2018</title><circle cx="625.9" cy="338.0" r="5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
-<text x="48" y="372" class="note">Surveys: ● WVS  ◆ EVS; hollow = self-administered; ringed = flagged for its level (see Surveys)</text>
-<rect x="180.8" y="34" width="15.6" height="282" class="hover"><title>1990: 2% accepting [1, 4]; 0 years to the nearest survey</title></rect>
-<rect x="196.4" y="34" width="15.6" height="282" class="hover"><title>1991: 2% accepting [1, 4]; 1 years to the nearest survey</title></rect>
-<rect x="212.0" y="34" width="15.6" height="282" class="hover"><title>1992: 2% accepting [1, 4]; 2 years to the nearest survey</title></rect>
-<rect x="227.6" y="34" width="15.6" height="282" class="hover"><title>1993: 2% accepting [1, 4]; 2 years to the nearest survey</title></rect>
-<rect x="243.2" y="34" width="15.6" height="282" class="hover"><title>1994: 3% accepting [1, 4]; 1 years to the nearest survey</title></rect>
-<rect x="258.9" y="34" width="15.6" height="282" class="hover"><title>1995: 3% accepting [2, 5]; 0 years to the nearest survey</title></rect>
-<rect x="274.5" y="34" width="15.6" height="282" class="hover"><title>1996: 3% accepting [2, 5]; 1 years to the nearest survey</title></rect>
-<rect x="290.1" y="34" width="15.6" height="282" class="hover"><title>1997: 3% accepting [2, 5]; 2 years to the nearest survey</title></rect>
-<rect x="305.7" y="34" width="15.6" height="282" class="hover"><title>1998: 3% accepting [2, 6]; 3 years to the nearest survey</title></rect>
-<rect x="321.3" y="34" width="15.6" height="282" class="hover"><title>1999: 4% accepting [2, 6]; 2 years to the nearest survey</title></rect>
-<rect x="337.0" y="34" width="15.6" height="282" class="hover"><title>2000: 4% accepting [2, 6]; 1 years to the nearest survey</title></rect>
-<rect x="352.6" y="34" width="15.6" height="282" class="hover"><title>2001: 4% accepting [2, 7]; 0 years to the nearest survey</title></rect>
-<rect x="368.2" y="34" width="15.6" height="282" class="hover"><title>2002: 4% accepting [2, 7]; 1 years to the nearest survey</title></rect>
-<rect x="383.8" y="34" width="15.6" height="282" class="hover"><title>2003: 5% accepting [2, 8]; 2 years to the nearest survey</title></rect>
-<rect x="399.4" y="34" width="15.6" height="282" class="hover"><title>2004: 5% accepting [3, 8]; 3 years to the nearest survey</title></rect>
-<rect x="415.0" y="34" width="15.6" height="282" class="hover"><title>2005: 5% accepting [3, 8]; 2 years to the nearest survey</title></rect>
-<rect x="430.7" y="34" width="15.6" height="282" class="hover"><title>2006: 6% accepting [3, 9]; 1 years to the nearest survey</title></rect>
-<rect x="446.3" y="34" width="15.6" height="282" class="hover"><title>2007: 6% accepting [4, 10]; 0 years to the nearest survey</title></rect>
-<rect x="461.9" y="34" width="15.6" height="282" class="hover"><title>2008: 7% accepting [4, 10]; 1 years to the nearest survey</title></rect>
-<rect x="477.5" y="34" width="15.6" height="282" class="hover"><title>2009: 7% accepting [4, 11]; 2 years to the nearest survey</title></rect>
-<rect x="493.1" y="34" width="15.6" height="282" class="hover"><title>2010: 8% accepting [5, 12]; 3 years to the nearest survey</title></rect>
-<rect x="508.8" y="34" width="15.6" height="282" class="hover"><title>2011: 8% accepting [5, 13]; 2 years to the nearest survey</title></rect>
-<rect x="524.4" y="34" width="15.6" height="282" class="hover"><title>2012: 9% accepting [6, 14]; 1 years to the nearest survey</title></rect>
-<rect x="540.0" y="34" width="15.6" height="282" class="hover"><title>2013: 10% accepting [6, 16]; 0 years to the nearest survey</title></rect>
-<rect x="555.6" y="34" width="15.6" height="282" class="hover"><title>2014: 11% accepting [7, 17]; 1 years to the nearest survey</title></rect>
-<rect x="571.2" y="34" width="15.6" height="282" class="hover"><title>2015: 12% accepting [7, 18]; 2 years to the nearest survey</title></rect>
-<rect x="586.9" y="34" width="15.6" height="282" class="hover"><title>2016: 13% accepting [8, 20]; 2 years to the nearest survey</title></rect>
-<rect x="602.5" y="34" width="15.6" height="282" class="hover"><title>2017: 14% accepting [8, 22]; 1 years to the nearest survey</title></rect>
-<rect x="618.1" y="34" width="15.6" height="282" class="hover"><title>2018: 14% accepting [8, 24]; 0 years to the nearest survey</title></rect>
-<text x="631.9" y="279.1" class="label">14%</text>
-</svg><p class='small'>Solid line: the estimated percent accepting, program-neutral. Shaded: 90% interval. Hover for values. Same axes on every country's page.</p><details><summary>Table: the trend at the survey years</summary><table><thead><tr><th>Year</th><th>Accepting, %</th><th>90% interval</th><th>At own program's level, %</th><th>Sharp turn</th></tr></thead><tbody><tr><td>1990</td><td>2.1</td><td>1.0–4.0</td><td>2.5</td><td></td></tr><tr><td>1995</td><td>2.8</td><td>1.5–4.7</td><td>3.3</td><td></td></tr><tr><td>2001</td><td>4.0</td><td>2.0–6.6</td><td>4.7</td><td></td></tr><tr><td>2007</td><td>6.2</td><td>3.7–9.6</td><td>7.3</td><td></td></tr><tr><td>2013</td><td>10.0</td><td>6.3–15.5</td><td>11.8</td><td></td></tr><tr><td>2018</td><td>14.5</td><td>8.3–24.1</td><td>16.9</td><td></td></tr></tbody></table><p class='small'>Every year is in <code>trend.csv</code>.</p></details><h3>Reading this curve</h3><ul><li>Only the WVS surveyed China. The solid line is the program-neutral level, midway between the programs, so it rests on an assumed program offset; its band includes that uncertainty. The thin line is the level the WVS surveys themselves read, which is what to compare with the raw survey figures.</li><li>The WVS 2001 survey reads less accepting than the curve through the others (a model flag). The curve leans partly toward it, and nearby years carry that error.</li></ul></section><section id='change'><h2>Change</h2><table><thead><tr><th></th><th>Estimate</th><th>90% interval</th></tr></thead><tbody><tr><td>Change, first to last survey year</td><td>+12 points</td><td>[6, 22]</td></tr><tr><td>Change per decade</td><td>+4.4 points</td><td>[2.0, 7.9]</td></tr><tr><td>Change per decade at the WVS level</td><td>+5.1 points</td><td>[2.5, 8.4]</td></tr></tbody></table><p class='small'>Per decade is the total change times 10 over the span (28 years), an average, not the pace in any one decade.</p></section><section id='age'><h2>Age in the latest survey</h2><p>The gap between the youngest and oldest bands isn't given: the 70+ band of the WVS 2018 survey has fewer than 30 respondents, and bands that small aren't published.</p><svg viewBox="0 0 720 230" role="img" aria-label="Percent accepting by age band in the latest survey" class="chart">
+<text x="106.8" y="332.0" class="tick" text-anchor="middle">1985</text>
+<text x="180.3" y="332.0" class="tick" text-anchor="middle">1990</text>
+<text x="253.8" y="332.0" class="tick" text-anchor="middle">1995</text>
+<text x="327.3" y="332.0" class="tick" text-anchor="middle">2000</text>
+<text x="400.7" y="332.0" class="tick" text-anchor="middle">2005</text>
+<text x="474.2" y="332.0" class="tick" text-anchor="middle">2010</text>
+<text x="547.7" y="332.0" class="tick" text-anchor="middle">2015</text>
+<text x="621.2" y="332.0" class="tick" text-anchor="middle">2020</text>
+<polygon points="180.3,304.7 195.0,304.4 209.7,303.9 224.4,303.3 239.1,303.3 253.8,302.7 268.5,301.9 283.2,301.1 297.9,300.2 312.6,299.1 327.3,298.2 342.0,297.4 356.7,296.3 371.3,294.9 386.0,293.4 400.7,292.0 415.4,290.6 430.1,288.9 444.8,286.4 459.5,284.4 474.2,281.9 488.9,278.8 503.6,276.2 518.3,272.3 533.0,268.3 547.7,264.1 562.4,259.9 577.1,254.8 591.8,248.0 591.8,292.6 577.1,293.4 562.4,294.6 547.7,295.7 533.0,296.5 518.3,298.2 503.6,299.6 488.9,300.8 474.2,302.2 459.5,303.3 444.8,304.7 430.1,305.6 415.4,306.7 400.7,307.8 386.0,308.4 371.3,309.2 356.7,309.8 342.0,310.4 327.3,310.9 312.6,311.2 297.9,311.5 283.2,311.5 268.5,311.8 253.8,311.8 239.1,312.1 224.4,312.3 209.7,312.6 195.0,312.9 180.3,313.2" class="band"/>
+<polyline points="180.3,308.9 195.0,308.7 209.7,308.1 224.4,307.5 239.1,307.3 253.8,306.7 268.5,306.1 283.2,305.6 297.9,305.0 312.6,304.4 327.3,303.6 342.0,302.7 356.7,301.6 371.3,300.8 386.0,299.6 400.7,298.2 415.4,296.8 430.1,295.4 444.8,293.7 459.5,291.7 474.2,289.8 488.9,287.8 503.6,285.5 518.3,282.7 533.0,280.2 547.7,277.6 562.4,274.8 577.1,271.7 591.8,268.3" class="surveyed"/>
+<text x="591.8" y="260.3" class="note" text-anchor="end">at WVS level</text>
+<polyline points="180.3,310.1 195.0,309.8 209.7,309.5 224.4,308.9 239.1,308.7 253.8,308.1 268.5,307.8 283.2,307.3 297.9,306.7 312.6,306.1 327.3,305.6 342.0,304.7 356.7,303.9 371.3,303.0 386.0,302.2 400.7,301.1 415.4,299.9 430.1,298.5 444.8,297.1 459.5,295.4 474.2,294.0 488.9,292.0 503.6,290.1 518.3,287.8 533.0,285.5 547.7,283.0 562.4,280.5 577.1,277.9 591.8,275.1" class="line"/>
+<g class="hit"><title>WVS 1990</title><circle cx="180.3" cy="350.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<g class="hit"><title>WVS 1995</title><circle cx="253.8" cy="350.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<g class="hit"><title>WVS 2001: Model flag: reads less accepting than the curve through the country&#x27;s other surveys. That doesn&#x27;t make it wrong.</title><circle cx="342.0" cy="350.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<circle cx="342.0" cy="350.0" r="9" class="ring"/>
+<g class="hit"><title>WVS 2007</title><circle cx="430.1" cy="350.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<g class="hit"><title>WVS 2013</title><circle cx="518.3" cy="350.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<g class="hit"><title>WVS 2018</title><circle cx="591.8" cy="350.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<text x="48" y="390" class="note">Surveys:</text>
+<g class="hit"><title>WVS</title><circle cx="106.0" cy="386.0" r="4.5" fill="var(--wvs)" stroke="var(--wvs)" stroke-width="2"/></g>
+<text x="116" y="390" class="note">WVS</text>
+<g class="hit"><title>EVS</title><rect x="156.0" y="382.0" width="8" height="8" fill="var(--evs)" stroke="var(--evs)" stroke-width="2" transform="rotate(45 160.0 386.0)"/></g>
+<text x="170" y="390" class="note">EVS</text>
+<g class="hit"><title>self-administered</title><circle cx="214.0" cy="386.0" r="4.5" fill="var(--surface-1)" stroke="var(--wvs)" stroke-width="2"/></g>
+<text x="224" y="390" class="note">self-administered</text>
+<g class="hit"><title>left out</title><path d="M332.0,382.0 L340.0,390.0 M332.0,390.0 L340.0,382.0" stroke="var(--wvs)" stroke-width="2"/></g>
+<text x="346" y="390" class="note">left out</text>
+<circle cx="402" cy="386" r="9" class="ring"/><text x="416" y="390" class="note">flagged for its level</text>
+<rect x="172.9" y="34" width="14.7" height="282" class="hover"><title>1990: 2% accepting [1, 4]; 0 years to the nearest survey</title></rect>
+<rect x="187.6" y="34" width="14.7" height="282" class="hover"><title>1991: 2% accepting [1, 4]; 1 years to the nearest survey</title></rect>
+<rect x="202.3" y="34" width="14.7" height="282" class="hover"><title>1992: 2% accepting [1, 4]; 2 years to the nearest survey</title></rect>
+<rect x="217.0" y="34" width="14.7" height="282" class="hover"><title>1993: 2% accepting [1, 4]; 2 years to the nearest survey</title></rect>
+<rect x="231.7" y="34" width="14.7" height="282" class="hover"><title>1994: 3% accepting [1, 4]; 1 years to the nearest survey</title></rect>
+<rect x="246.4" y="34" width="14.7" height="282" class="hover"><title>1995: 3% accepting [2, 5]; 0 years to the nearest survey</title></rect>
+<rect x="261.1" y="34" width="14.7" height="282" class="hover"><title>1996: 3% accepting [2, 5]; 1 years to the nearest survey</title></rect>
+<rect x="275.8" y="34" width="14.7" height="282" class="hover"><title>1997: 3% accepting [2, 5]; 2 years to the nearest survey</title></rect>
+<rect x="290.5" y="34" width="14.7" height="282" class="hover"><title>1998: 3% accepting [2, 6]; 3 years to the nearest survey</title></rect>
+<rect x="305.2" y="34" width="14.7" height="282" class="hover"><title>1999: 4% accepting [2, 6]; 2 years to the nearest survey</title></rect>
+<rect x="319.9" y="34" width="14.7" height="282" class="hover"><title>2000: 4% accepting [2, 6]; 1 years to the nearest survey</title></rect>
+<rect x="334.6" y="34" width="14.7" height="282" class="hover"><title>2001: 4% accepting [2, 7]; 0 years to the nearest survey</title></rect>
+<rect x="349.3" y="34" width="14.7" height="282" class="hover"><title>2002: 4% accepting [2, 7]; 1 years to the nearest survey</title></rect>
+<rect x="364.0" y="34" width="14.7" height="282" class="hover"><title>2003: 5% accepting [2, 8]; 2 years to the nearest survey</title></rect>
+<rect x="378.7" y="34" width="14.7" height="282" class="hover"><title>2004: 5% accepting [3, 8]; 3 years to the nearest survey</title></rect>
+<rect x="393.4" y="34" width="14.7" height="282" class="hover"><title>2005: 5% accepting [3, 8]; 2 years to the nearest survey</title></rect>
+<rect x="408.1" y="34" width="14.7" height="282" class="hover"><title>2006: 6% accepting [3, 9]; 1 years to the nearest survey</title></rect>
+<rect x="422.8" y="34" width="14.7" height="282" class="hover"><title>2007: 6% accepting [4, 10]; 0 years to the nearest survey</title></rect>
+<rect x="437.5" y="34" width="14.7" height="282" class="hover"><title>2008: 7% accepting [4, 10]; 1 years to the nearest survey</title></rect>
+<rect x="452.2" y="34" width="14.7" height="282" class="hover"><title>2009: 7% accepting [4, 11]; 2 years to the nearest survey</title></rect>
+<rect x="466.9" y="34" width="14.7" height="282" class="hover"><title>2010: 8% accepting [5, 12]; 3 years to the nearest survey</title></rect>
+<rect x="481.6" y="34" width="14.7" height="282" class="hover"><title>2011: 8% accepting [5, 13]; 2 years to the nearest survey</title></rect>
+<rect x="496.3" y="34" width="14.7" height="282" class="hover"><title>2012: 9% accepting [6, 14]; 1 years to the nearest survey</title></rect>
+<rect x="511.0" y="34" width="14.7" height="282" class="hover"><title>2013: 10% accepting [6, 16]; 0 years to the nearest survey</title></rect>
+<rect x="525.7" y="34" width="14.7" height="282" class="hover"><title>2014: 11% accepting [7, 17]; 1 years to the nearest survey</title></rect>
+<rect x="540.4" y="34" width="14.7" height="282" class="hover"><title>2015: 12% accepting [7, 18]; 2 years to the nearest survey</title></rect>
+<rect x="555.1" y="34" width="14.7" height="282" class="hover"><title>2016: 13% accepting [8, 20]; 2 years to the nearest survey</title></rect>
+<rect x="569.8" y="34" width="14.7" height="282" class="hover"><title>2017: 14% accepting [8, 22]; 1 years to the nearest survey</title></rect>
+<rect x="584.5" y="34" width="14.7" height="282" class="hover"><title>2018: 14% accepting [8, 24]; 0 years to the nearest survey</title></rect>
+<text x="597.8" y="279.1" class="label">14%</text>
+</svg><p class='small'>Solid line: the estimated percent accepting, program-neutral. Shaded: the 90% interval for that smooth trend. Single surveys scatter around it by more than the band, because each survey has errors of its own. Dashed: the same trend at the WVS level. Hover for values. Every country's page has the same axes.</p><details><summary>Table: the trend at the survey years</summary><table><thead><tr><th>Year</th><th>Accepting, %</th><th>90% interval</th><th>At the WVS level, %</th><th>Sharp turn</th></tr></thead><tbody><tr><td>1990</td><td>2.1</td><td>1.0–4.0</td><td>2.5</td><td></td></tr><tr><td>1995</td><td>2.8</td><td>1.5–4.7</td><td>3.3</td><td></td></tr><tr><td>2001</td><td>4.0</td><td>2.0–6.6</td><td>4.7</td><td></td></tr><tr><td>2007</td><td>6.2</td><td>3.7–9.6</td><td>7.3</td><td></td></tr><tr><td>2013</td><td>10.0</td><td>6.3–15.5</td><td>11.8</td><td></td></tr><tr><td>2018</td><td>14.5</td><td>8.3–24.1</td><td>16.9</td><td></td></tr></tbody></table><p class='small'>Every year is in the <a href='#download'>trend table</a>.</p></details><h3>Reading this curve</h3><ul><li>Only the WVS surveyed China. The solid line is the program-neutral level, midway between the two programs, so it rests on an assumed program offset; its band includes that uncertainty. The dashed line is the level the WVS surveys themselves read, which is the one to compare with the survey figures.</li><li>The WVS 2001 survey reads less accepting than the curve through the others (a model flag). The curve leans partly toward it, so nearby years carry part of that error.</li></ul></section><section id='change'><h2>Change</h2><table><thead><tr><th></th><th>Estimate</th><th>90% interval</th></tr></thead><tbody><tr><td>Change, first to last survey year</td><td>+12 points</td><td>[6, 22]</td></tr><tr><td>Change per decade</td><td>+4.4 points</td><td>[2.0, 7.9]</td></tr><tr><td>Change per decade at the WVS level</td><td>+5.1 points</td><td>[2.5, 8.4]</td></tr></tbody></table><p class='small'>Per decade is the total change times 10 over the span (28 years): an average, not the pace in any one decade.</p></section><section id='age'><h2>Age in the latest survey</h2><p>The gap between the youngest and oldest bands isn't given: in the WVS 2018 survey a band has fewer than 30 respondents (the 70+ band), and bands that small aren't published.</p><svg viewBox="0 0 720 230" role="img" aria-labelledby="age-title age-desc" class="chart">
+<title id="age-title">Percent accepting by age band in the latest survey</title>
+<desc id="age-desc">One dot per age band with its 90% interval; the table after the chart gives the values.</desc>
 <line x1="64" x2="704" y1="196.0" y2="196.0" class="grid"/>
 <text x="58" y="200.0" class="tick" text-anchor="end">0%</text>
 <line x1="64" x2="704" y1="150.0" y2="150.0" class="grid"/>
@@ -110,27 +123,25 @@ European Values Study · estimates v0.1.0 · ISO3 CHN, OWID entity “China”</
 <line x1="64" x2="704" y1="12.0" y2="12.0" class="grid"/>
 <text x="58" y="16.0" class="tick" text-anchor="end">100%</text>
 <text x="117.3" y="218" class="tick" text-anchor="middle">18-29</text>
-<g class="hit"><title>18-29: 32% [28, 36], 559 respondents</title><line x1="117.3" x2="117.3" y1="144.7" y2="130.5" class="whisker"/><circle cx="117.3" cy="137.9" r="5" class="dot"/></g>
+<g class="hit"><title>18-29: 32% [28, 36], 559 respondents</title><circle cx="117.3" cy="137.9" r="3.5" class="dot"/><line x1="117.3" x2="117.3" y1="144.7" y2="130.5" class="whisker"/><line x1="112.3" x2="122.3" y1="144.7" y2="144.7" class="whisker"/><line x1="112.3" x2="122.3" y1="130.5" y2="130.5" class="whisker"/></g>
 <text x="224.0" y="218" class="tick" text-anchor="middle">30-39</text>
-<g class="hit"><title>30-39: 19% [16, 22], 584 respondents</title><line x1="224.0" x2="224.0" y1="166.7" y2="155.5" class="whisker"/><circle cx="224.0" cy="161.4" r="5" class="dot"/></g>
+<g class="hit"><title>30-39: 19% [16, 22], 584 respondents</title><circle cx="224.0" cy="161.4" r="3.5" class="dot"/><line x1="224.0" x2="224.0" y1="166.7" y2="155.5" class="whisker"/><line x1="219.0" x2="229.0" y1="166.7" y2="166.7" class="whisker"/><line x1="219.0" x2="229.0" y1="155.5" y2="155.5" class="whisker"/></g>
 <text x="330.7" y="218" class="tick" text-anchor="middle">40-49</text>
-<g class="hit"><title>40-49: 14% [12, 17], 695 respondents</title><line x1="330.7" x2="330.7" y1="174.7" y2="165.5" class="whisker"/><circle cx="330.7" cy="170.4" r="5" class="dot"/></g>
+<g class="hit"><title>40-49: 14% [12, 17], 695 respondents</title><circle cx="330.7" cy="170.4" r="3.5" class="dot"/><line x1="330.7" x2="330.7" y1="174.7" y2="165.5" class="whisker"/><line x1="325.7" x2="335.7" y1="174.7" y2="174.7" class="whisker"/><line x1="325.7" x2="335.7" y1="165.5" y2="165.5" class="whisker"/></g>
 <text x="437.3" y="218" class="tick" text-anchor="middle">50-59</text>
-<g class="hit"><title>50-59: 9% [7, 11], 584 respondents</title><line x1="437.3" x2="437.3" y1="183.5" y2="175.4" class="whisker"/><circle cx="437.3" cy="179.8" r="5" class="dot"/></g>
+<g class="hit"><title>50-59: 9% [7, 11], 584 respondents</title><circle cx="437.3" cy="179.8" r="3.5" class="dot"/><line x1="437.3" x2="437.3" y1="183.5" y2="175.4" class="whisker"/><line x1="432.3" x2="442.3" y1="183.5" y2="183.5" class="whisker"/><line x1="432.3" x2="442.3" y1="175.4" y2="175.4" class="whisker"/></g>
 <text x="544.0" y="218" class="tick" text-anchor="middle">60-69</text>
-<g class="hit"><title>60-69: 7% [6, 10], 576 respondents</title><line x1="544.0" x2="544.0" y1="185.9" y2="178.3" class="whisker"/><circle cx="544.0" cy="182.6" r="5" class="dot"/></g>
+<g class="hit"><title>60-69: 7% [6, 10], 576 respondents</title><circle cx="544.0" cy="182.6" r="3.5" class="dot"/><line x1="544.0" x2="544.0" y1="185.9" y2="178.3" class="whisker"/><line x1="539.0" x2="549.0" y1="185.9" y2="185.9" class="whisker"/><line x1="539.0" x2="549.0" y1="178.3" y2="178.3" class="whisker"/></g>
 <text x="650.7" y="218" class="tick" text-anchor="middle">70+</text>
-<text x="650.7" y="104.0" class="note" text-anchor="middle">fewer than 30</text>
-</svg><details><summary>Table: by age band</summary><table><thead><tr><th>Age</th><th>Accepting, %</th><th>90% interval</th><th>Respondents</th></tr></thead><tbody><tr><td>18-29</td><td>31.6</td><td>27.9–35.6</td><td>559</td></tr><tr><td>30-39</td><td>18.8</td><td>15.9–22.0</td><td>584</td></tr><tr><td>40-49</td><td>13.9</td><td>11.6–16.6</td><td>695</td></tr><tr><td>50-59</td><td>8.8</td><td>6.8–11.2</td><td>584</td></tr><tr><td>60-69</td><td>7.3</td><td>5.5–9.6</td><td>576</td></tr></tbody></table><p class='small'>Weighted; Wilson intervals on the effective sample size. Bands with fewer than 30 respondents are left out.</p></details><p>Over all of China's surveys, the model's age gradient is −0.29 logits per decade of age [-0.40, -0.21]: older people less accepting. The data can't tell how much of that is aging and how much is generation.</p></section><section id='surveys'><h2>Surveys</h2><table><thead><tr><th>Year</th><th>Program</th><th>Survey</th><th>Mode</th><th>Used</th><th>Flags</th></tr></thead><tbody><tr><td>1990</td><td>WVS</td><td><code>WVS:1561990</code></td><td>interviewer</td><td>yes</td><td></td></tr><tr><td>1995</td><td>WVS</td><td><code>WVS:1561995</code></td><td>interviewer</td><td>yes</td><td></td></tr><tr><td>2001</td><td>WVS</td><td><code>WVS:1562001</code></td><td>interviewer</td><td>yes</td><td>Model: reads off its country&#x27;s curve: P(|eps| &gt; 2 sigma_surv) = 1.00 in the hierarchical time fit (2 sigma_surv ~ 0.46 logits) <span class='small'>(time_hier.nc)</span></td></tr><tr><td>2007</td><td>WVS</td><td><code>WVS:1562007</code></td><td>interviewer</td><td>yes</td><td></td></tr><tr><td>2013</td><td>WVS</td><td><code>WVS:1562013</code></td><td>interviewer</td><td>yes</td><td></td></tr><tr><td>2018</td><td>WVS</td><td><code>WVS:1562018</code></td><td>interviewer</td><td>yes</td><td></td></tr></tbody></table><p class='small'>Documented flags come from the publishers' documentation or this project's issue log. Model flags mark a survey that reads off its country's curve, which doesn't make it wrong. Mode is shown only where 20% or more answered by web or mail; other surveys are listed as interviewer-administered.</p></section><section id='who-changed'><h2>Who changed</h2><p class='callout'>Not estimated for China alone: in synthetic tests the model didn't recover the split country by country. The figures are for the 9 countries of its region, <a href='index.html#Asia_and_Africa'>Asia and Africa</a>, averaged with equal weight.</p><p>Opinion can change because people change their minds, or because older, less accepting generations are replaced by younger ones. How much is each depends on an assumption the data can't check: f, the share of the age gap that is people growing older rather than belonging to a different generation. So the split is given for every f.</p><table><thead><tr><th>f (share of the age gap that is aging)</th><th>Share of change from generations replacing each other: Asia and Africa</th><th>All 55, equal weight</th></tr></thead><tbody><tr><td>0</td><td>52% [45, 61]</td><td>51% [44, 59]</td></tr><tr><td>0.25</td><td>40% [34, 47]</td><td>38% [34, 45]</td></tr><tr><td>0.5</td><td>27% [23, 31]</td><td>26% [23, 30]</td></tr><tr><td>0.75</td><td>14% [11, 17]</td><td>13% [12, 16]</td></tr><tr><td>1</td><td>1% [-1, 3]</td><td>1% [-1, 3]</td></tr></tbody></table><p class='small'>90% intervals: model intervals for the region, clustered over countries for the 55. Counting "don't know" as accepting moves the 55-country figure at f = 0 from 51% to 44%. Source: <code>who_changed.csv</code>.</p></section><section id='offsets'><h2>Program offset</h2><p>EVS surveys tend to read less accepting than WVS surveys of the same country and year. The trend above is drawn midway between the two. To put it at one program's level, add or subtract half the offset, in log-odds.</p><table><thead><tr><th>EVS − WVS offset, China</th><th>log-odds, 90% interval</th></tr></thead><tbody><tr><td>prior, not estimated (used for the trend above)</td><td>−0.35 [−0.93, +0.25]</td></tr></tbody></table><table><thead><tr><th>EVS − WVS offset, common to the 55</th><th>log-odds, 90% interval</th></tr></thead><tbody><tr><td>close overlaps, random effects</td><td>−0.50 [−0.65, −0.35]</td></tr><tr><td>hierarchical time fit</td><td>−0.21 [−0.33, −0.05]</td></tr><tr><td>production APC fit on interview dates</td><td>−0.20 [−0.34, −0.05]</td></tr></tbody></table></section><section id='compare'><h2>Comparisons</h2><p>Our World in Data publishes the raw share of each wave, at the wave's last year, with "don't know" counted in the denominator. The table steps from OWID's figure to ours.</p><table><thead><tr><th>OWID year</th><th>Surveys</th><th>100 − OWID's share answering 1–4</th><th>Raw, among valid answers</th><th>Our trend, program-neutral</th></tr></thead><tbody><tr><td>1993</td><td>WVS:1561990</td><td>5.0</td><td>2.4</td><td>2.1</td></tr><tr><td>1998</td><td>WVS:1561995</td><td>11.9</td><td>4.3</td><td>2.8</td></tr><tr><td>2004</td><td>WVS:1562001</td><td>12.7</td><td>1.1</td><td>4.0</td></tr><tr><td>2010</td><td>WVS:1562007</td><td>22.5</td><td>6.7</td><td>6.2</td></tr><tr><td>2014</td><td>WVS:1562013</td><td>29.1</td><td>12.8</td><td>10.0</td></tr><tr><td>2022</td><td>WVS:1562018</td><td>17.2</td><td>17.0</td><td>14.5</td></tr></tbody></table><p class='small'>Source: <code>owid_years.csv</code>, which also separates the Sweden 1996 correction and the smoothing. OWID values: Our World in Data, CC BY 4.0.</p><p>For the Williams Institute's Global Acceptance Index (2021 report, Table A.2, 2017–2020 averages, listed as “China”): our trend averaged over the 2 years of 2017–2020 inside China's span is 14% [8, 23]. The index is a different measure, a latent score pooled across surveys and items, and none of its values are copied here.</p></section>
-<p class="small">Download: this country's rows of <code>trend.csv</code>, <code>countries.csv</code>,
-<code>age_latest.csv</code> and <code>survey_flags.csv</code> (links in the site).</p>
+<text x="650.7" y="104.0" class="note" text-anchor="middle">fewer than 30 people</text>
+</svg><details><summary>Table: by age band</summary><table><thead><tr><th>Age</th><th>Accepting, %</th><th>90% interval</th><th>Respondents</th></tr></thead><tbody><tr><td>18-29</td><td>31.6</td><td>27.9–35.6</td><td>559</td></tr><tr><td>30-39</td><td>18.8</td><td>15.9–22.0</td><td>584</td></tr><tr><td>40-49</td><td>13.9</td><td>11.6–16.6</td><td>695</td></tr><tr><td>50-59</td><td>8.8</td><td>6.8–11.2</td><td>584</td></tr><tr><td>60-69</td><td>7.3</td><td>5.5–9.6</td><td>576</td></tr></tbody></table><p class='small'>Weighted; Wilson intervals on the effective sample size. Bands with fewer than 30 respondents are left out.</p></details><p>Across all of China's surveys, older people were less accepting: in the project's age-period-cohort model, each decade of age lowers the log-odds of accepting by 0.29 [0.21, 0.40]. The data can't tell how much of that is growing older and how much is belonging to a different generation.</p></section><section id='surveys'><h2>Surveys</h2><table><thead><tr><th>Year</th><th>Program</th><th>Survey</th><th>Self-administered</th><th>Used</th><th>Notes</th></tr></thead><tbody><tr><td>1990</td><td>WVS</td><td><code>WVS:1561990</code></td><td>not flagged</td><td>yes</td><td></td></tr><tr><td>1995</td><td>WVS</td><td><code>WVS:1561995</code></td><td>not flagged</td><td>yes</td><td></td></tr><tr><td>2001</td><td>WVS</td><td><code>WVS:1562001</code></td><td>not flagged</td><td>yes</td><td>Model flag: reads less accepting than the curve through the country's other surveys. That doesn't make it wrong.</td></tr><tr><td>2007</td><td>WVS</td><td><code>WVS:1562007</code></td><td>not flagged</td><td>yes</td><td></td></tr><tr><td>2013</td><td>WVS</td><td><code>WVS:1562013</code></td><td>not flagged</td><td>yes</td><td></td></tr><tr><td>2018</td><td>WVS</td><td><code>WVS:1562018</code></td><td>not flagged</td><td>yes</td><td></td></tr></tbody></table><p class='small'>Notes come from the publishers' documentation or this project's issue log, except model flags, which mark a survey that reads off its country's curve. The full wording and the source of each are in the <a href='#download'>survey flags table</a>.</p></section><section id='who-changed'><h2>Who changed</h2><p class='callout'>Not estimated for China: in synthetic tests, the model didn't recover this split country by country. The figures below are not China's. They are the average of the 9 countries in its group, <a href='index.html#Asia_and_Africa'>Asia and Africa</a>, and of all 55, each country weighted equally.</p><p>Opinion can change because people change their minds, or because older, less accepting generations are replaced by younger ones. How the change divides depends on something the data can't settle: f, the part of the age gap that comes from people growing older rather than from belonging to a different generation. f is assumed to be the same in every country. The table gives the split at five values of f, from 0 (the age gap is all generation) to 1 (all aging).</p><table><thead><tr><th>f</th><th>Share of the change from generations replacing each other: Asia and Africa</th><th>All 55</th></tr></thead><tbody><tr><td>0</td><td>52% [45, 61]</td><td>51% [47, 55]</td></tr><tr><td>0.25</td><td>40% [34, 47]</td><td>38% [35, 42]</td></tr><tr><td>0.5</td><td>27% [23, 31]</td><td>26% [24, 28]</td></tr><tr><td>0.75</td><td>14% [11, 17]</td><td>13% [12, 15]</td></tr><tr><td>1</td><td>1% [−1, 3]</td><td>1% [−0, 2]</td></tr></tbody></table><p class='small'>Shares of the change in the log-odds of accepting, not in percentage points. 90% model intervals. Counting "don't know" as accepting moves the 55-country share at f = 0 from 51% to about 44% (from an earlier fit). Source: the <a href='#download'>who-changed table</a>.</p></section><section id='offsets'><h2>Program offset</h2><p>EVS surveys tend to read less accepting than WVS surveys of the same country and year. The trend above is drawn midway between the two programs. To move a value p (in percent) to one program's level, with o the offset marked “used” below:</p><p class='formula'>WVS level = logistic(logit(p) − o/2) &nbsp;&nbsp; EVS level = logistic(logit(p) + o/2)</p><p>For example, with o = −0.35, a program-neutral 50% is 54.3% at the WVS level and 45.7% at the EVS level.</p><table><thead><tr><th>EVS − WVS offset, China</th><th>log-odds, 90% interval</th></tr></thead><tbody><tr><td>prior, not estimated (used for the trend above)</td><td>−0.35 [−0.93, +0.25]</td></tr></tbody></table><table><thead><tr><th>EVS − WVS offset, all 55</th><th>log-odds, 90% interval</th></tr></thead><tbody><tr><td>close overlaps, random effects</td><td>−0.50 [−0.65, −0.35]</td></tr><tr><td>hierarchical time fit</td><td>−0.21 [−0.33, −0.05]</td></tr><tr><td>production APC fit on interview dates</td><td>−0.20 [−0.34, −0.05]</td></tr><tr><td>spread between countries (SD), hierarchical time fit</td><td>0.31 [0.12, 0.49]</td></tr></tbody></table></section><section id='compare'><h2>Comparisons</h2><p>Our World in Data publishes the raw share for each wave of surveys, at the wave's last year, with "don't know" and no answer counted in the denominator. The table steps from OWID's figure to ours: leaving out those who didn't answer, smoothing, and moving to the program-neutral level.</p><table><thead><tr><th>OWID year</th><th>Surveys</th><th>OWID: 100 − share answering 1–4</th><th>Don't know or no answer, % (approx.)</th><th>Raw, among those who answered</th><th>Our trend at the surveys' program</th><th>Our trend, program-neutral</th></tr></thead><tbody><tr><td>1993</td><td>WVS:1561990</td><td>5.0</td><td>3</td><td>2.4</td><td>2.5</td><td>2.1</td></tr><tr><td>1998</td><td>WVS:1561995</td><td>11.9</td><td>8</td><td>4.3</td><td>3.3</td><td>2.8</td></tr><tr><td>2004</td><td>WVS:1562001</td><td>12.7</td><td>12</td><td>1.1</td><td>4.7</td><td>4.0</td></tr><tr><td>2010</td><td>WVS:1562007</td><td>22.5</td><td>17</td><td>6.7</td><td>7.3</td><td>6.2</td></tr><tr><td>2014</td><td>WVS:1562013</td><td>29.1</td><td>19</td><td>12.8</td><td>11.8</td><td>10.0</td></tr><tr><td>2022</td><td>WVS:1562018</td><td>17.2</td><td>0</td><td>17.0</td><td>16.9</td><td>14.5</td></tr></tbody></table><p class='small'>The don't-know share is worked out from the two raw figures, 1 − OWID's share answering 1–4 / (100 − our raw share), so it is approximate; where it is high, the raw shares are less certain than their intervals show. Source: the <a href='#download'>OWID comparison table</a>, which also separates the Sweden 1996 correction. OWID values: Our World in Data, CC BY 4.0.</p><p>For the Williams Institute's Global Acceptance Index (2021 report, Table A.2, 2017–2020 averages, where the country is “China”): our trend averaged over the 2 years of 2017–2020 inside China's span is 14% [8, 23]. The index is a different measure, a score pooled across surveys and questions, and none of its values are copied here.</p></section><section id='download'><h2>Download</h2><p>This country's rows of each table: <a href='csv/CHN_trend.csv'><code>trend</code></a>, <a href='csv/CHN_countries.csv'><code>countries</code></a>, <a href='csv/CHN_age_latest.csv'><code>age_latest</code></a>, <a href='csv/CHN_survey_flags.csv'><code>survey_flags</code></a>, <a href='csv/CHN_offsets.csv'><code>offsets</code></a>, <a href='csv/CHN_owid_years.csv'><code>owid_years</code></a>, <a href='csv/CHN_gai_comparison.csv'><code>gai_comparison</code></a>. The pooled tables, who-changed and drift, and the codebook are on the methods page. (Links are placeholders in the mock-up.)</p></section>
 <footer>
 <h2 id="cite">Cite and reuse</h2>
-<p>These estimates are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Credit
-“Allen Downey, Acceptance of homosexuality in 55 countries: estimates v0.1.0, from the WVS and EVS trend
-files”, and cite the two survey files. The survey data are not here and may not be redistributed: they are
-under the IVS Conditions of Use (non-profit use, no redistribution of the data files, a citation wherever
-results are published). Get them from the publishers.</p>
+<p>These estimates are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+(<a href="LICENSE">licence</a>, <a href="NOTICE">notice</a>). Credit “Allen Downey, Acceptance of homosexuality
+in 55 countries: estimates v0.1.0, from the WVS and EVS trend files”, and cite the two survey files. The survey
+data are not here and may not be redistributed: they are under the IVS Conditions of Use (non-profit use, no
+redistribution of the data files, a citation wherever results are published). Get them from the publishers.</p>
 <ul class="refs">
 <li>Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and
 EVS trend files. Version 0.1.0.</li>
@@ -141,8 +152,9 @@ E. Ponarin &amp; B. Puranen et al. (eds.). World Values Survey Trend File (1981-
 Madrid, Spain &amp; Vienna, Austria: JD Systems Institute &amp; WVSA Secretariat. Version 4.0.0,
 <a href="https://doi.org/10.14281/18241.27">doi:10.14281/18241.27</a>. (The file released as v4.1.)</li>
 </ul>
-<p class="small">Methods, the full tables and the codebook: the estimates' README (link). The 55 countries are
-those the WVS and EVS surveyed often enough over a long enough span; they aren't a sample of the world.
-Intervals are 90%, model-based, and ignore the surveys' clustering, so they are somewhat too narrow.</p>
+<p class="small">Methods, the full tables and the codebook: the <a href="methods.html">methods page</a>. The 55
+countries are those the WVS and EVS surveyed often enough over a long enough span; they aren't a sample of the
+world. Intervals are 90% and model-based. They ignore the surveys' clustering, so they are too narrow by the
+design effect, which the files don't allow us to compute.</p>
 </footer>
 </main></body></html>
