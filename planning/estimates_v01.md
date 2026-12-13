@@ -337,3 +337,5 @@ The region scheme is post 1's four groups (`ivs.drift.REGION_SCHEME`). Whether t
 4. **S3's drift truth** is the identified one. The linear part of the post-1985 departure, over the 1900–2005 grid as C's linear trend is removed, joins the gradient, as in §10 of [model_plan.md](model_plan.md) ("what a linear-free curve can show"). The raw truth is also reported, and it fails worse.
 5. **S9's truth** puts the whole step in the cohort part (finding 8).
 6. **Regional drift** averages the countries with base years 2017 and later, as the published rows do.
+
+**Decided (Allen, 2026-12-13):** the drift is published with both variants side by side, `main` and `cohort_frozen_1985`, and neither is the headline. The reason: on the production-setting S2 fit the main variant's interval misses the truth at every f, while the frozen variant covers it; on the real data they differ little (+5.3 [4.9, 5.9] against +5.6 [5.4, 5.8] points at f = 0, H = 20). The README already reads this way (green, 3765dfb).
