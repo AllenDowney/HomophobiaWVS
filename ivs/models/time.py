@@ -15,6 +15,9 @@ the log-odds of the 1-4 share at survey s is
 - eps: a survey shock, Student-t (nu = 4) with scale sigma_surv ~ Exponential(mean 0.2), as in production:
   the variation between surveys beyond sampling, so one survey that reads off doesn't bend the curve.
 No age or generation terms: this is the trend of the adult population as surveyed.
+
+Optional mode term (planning/mode_note.md; not in post 1's fits): with m_prior=(mu, sd), m ~ N(mu, sd) is added
+for self-administered surveys (`selfadm`), and the curve (`accept`) is at the interviewer level.
 """
 import numpy as np
 import pymc as pm
@@ -29,7 +32,7 @@ def grid(c):
     return np.arange(y0, y1 + 1)
 
 
-def build_time(c, sigma_T_mean=0.02):
+def build_time(c, sigma_T_mean=0.02, m_prior=None):
     yrs = grid(c)
     ti = (c.year.values - yrs[0]).astype(int)
     ns = len(c)
@@ -42,6 +45,8 @@ def build_time(c, sigma_T_mean=0.02):
         s_surv = pm.Exponential("sigma_surv", 1 / 0.2)
         eps = pm.Deterministic("eps", s_surv * pm.StudentT("eps_z", nu=4, mu=0, sigma=1, shape=ns))
         eta = alpha + T[ti] + h * (evs - 0.5) + eps
+        if m_prior is not None:
+            eta = eta + pm.Normal("m_selfadm", m_prior[0], m_prior[1]) * c.selfadm.values
         pm.Potential("lik", pt.sum(y * -pt.softplus(-eta) + (n - y) * -pt.softplus(eta)))
         # the curve the post plots: the 5-10 (accepting) share at the country's program level, no survey shock
         pm.Deterministic("accept", 1 - pm.math.sigmoid(alpha + T + h * (program_level(c) - 0.5)))

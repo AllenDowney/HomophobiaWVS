@@ -5,6 +5,8 @@
     python scripts/fit_time.py --country Slovakia --last drop     # without the latest survey (name suffix _droplast)
     python scripts/fit_time.py --country Slovakia --last repeat   # with a made-up second survey a year after the
                                                                   # latest, same program, n and result (_repeatlast)
+    python scripts/fit_time.py --country Japan --mode-prior=-0.10,0.07 --mode-tag exp   # with a mode term
+                                                                  # (name suffix _modeexp; planning/mode_note.md)
 The --last fits measure how much the curve's end follows one survey (post 1, "The latest surveys").
 
 Writes data/models/time_<Country>.nc (posterior of accept, T, alpha, h, sigma_T, sigma_surv; thinned) and
@@ -49,6 +51,8 @@ def main():
     ap.add_argument("--sigma-T-mean", type=float, default=0.02)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--last", choices=["drop", "repeat"], default=None)
+    ap.add_argument("--mode-prior", default=None, help="MU,SD of the self-administered term m")
+    ap.add_argument("--mode-tag", default="")
     a, _ = ap.parse_known_args()       # the array script passes --tune/--draws/--sampler-seed too
     truth = None
     if a.synthetic:
@@ -69,7 +73,11 @@ def main():
             name += f"_{a.last}last"
     if a.sigma_T_mean != 0.02:                    # sensitivity runs keep their own files
         name += f"_sT{a.sigma_T_mean:g}"
-    m = build_time(c, sigma_T_mean=a.sigma_T_mean)
+    mp = tuple(float(x) for x in a.mode_prior.split(",")) if a.mode_prior else None
+    if mp:
+        name += f"_mode{a.mode_tag}"
+        KEY.append("m_selfadm")
+    m = build_time(c, sigma_T_mean=a.sigma_T_mean, m_prior=mp)
     t0 = time.time()
     cm = nutpie.compile_pymc_model(m, backend="numba", var_names=KEY + ["T", "accept", "eps"])
     idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=a.seed, progress_bar=False,

@@ -220,3 +220,7 @@ For researcher review, not the posts: [`review/countries/`](../review/countries/
 Nothing in this list. Done since: the framing revision, its review and Allen's decisions ([model_plan.md §11](model_plan.md), 2026-12-12); interview dates and recorded birth years, adopted as production (§11.6); per-country fits of the 15 longest series (§11.3).
 
 Done since the first results: τ_dev HalfNormal(0.25) adopted (Allen, 2026-12-11); the sensitivities above; clustered intervals; UN WPP 2024 fetched ([`population_weights.md`](population_weights.md)).
+
+## Self-administered mode (2026-12-13)
+
+See [mode_note.md](mode_note.md). The EVS 2017 parallel samples (six countries) give a per-respondent mode effect of −0.07 to −0.13 logits, not clearly different from zero. In the same surveys, the face-to-face respondents alone sit about 0.34 logits more accepting than the hierarchical curve, so the hierarchical m (−0.37) is mostly that curve lagging recent change. Within one country, m isn't identified: the refits with a mode term return the prior. The note recommends keeping post 1's curves and adding a note. Allen decides.

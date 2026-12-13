@@ -1,0 +1,27 @@
+# per-country time fits with a self-administered term m (planning/mode_note.md): exp = the EVS 2017 parallel-sample estimate, hier = the hierarchical time fit's
+--country Australia --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Australia --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Canada --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Canada --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Denmark --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Denmark --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Finland --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Finland --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Germany --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Germany --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Iceland --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Iceland --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Japan --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Japan --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Netherlands --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Netherlands --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country New_Zealand --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country New_Zealand --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Sweden --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Sweden --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country Switzerland --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Switzerland --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country United_Kingdom --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country United_Kingdom --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier
+--country United_States --tune 4000 --draws 2000 --mode-prior=-0.10,0.07 --mode-tag exp
+--country United_States --tune 4000 --draws 2000 --mode-prior=-0.37,0.13 --mode-tag hier

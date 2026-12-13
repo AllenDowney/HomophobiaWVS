@@ -17,9 +17,10 @@ ODD_SCALE = {"WVS:4101990", "WVS:3562006", "WVS:8622021", "WVS:3562001"}      # 
 SUSPECT = {"EVS:3481999": "Hungary EVS 1999: whole battery reads less accepting, cause unknown (issue 6)"}
 
 
-def analysis_frame(countries="planning/coverage_countries.csv", selected_only=True, dates=False):
-    """dates=True adds `iyear`, each respondent's interview year, and `cohort_dated` (model_plan.md section 11.6)."""
-    extra = ["S020", "X001", "X002", "X003", "mode"]
+def analysis_frame(countries="planning/coverage_countries.csv", selected_only=True, dates=False, more=()):
+    """dates=True adds `iyear`, each respondent's interview year, and `cohort_dated` (model_plan.md section 11.6).
+    `more`: further variables to load from both programs (as pdt.load names them)."""
+    extra = ["S020", "X001", "X002", "X003", "mode"] + list(more)
     wx, ex = extra, extra + ["S036"]
     if dates:
         wx, ex = wx + ["S012", "S022", "S023"], ex + ["S022", "S023"]

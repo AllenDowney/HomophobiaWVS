@@ -1,0 +1,4 @@
+# mode fits that missed the bar at 4000/2000/0.95 (planning/mode_note.md)
+--country Netherlands --tune 8000 --draws 4000 --target-accept 0.99 --mode-prior=-0.10,0.07 --mode-tag exp
+--country Sweden --tune 8000 --draws 8000 --target-accept 0.99 --mode-prior=-0.10,0.07 --mode-tag exp
+--country United_Kingdom --tune 8000 --draws 4000 --target-accept 0.99 --mode-prior=-0.37,0.13 --mode-tag hier

@@ -49,7 +49,7 @@ def screen():
     out = []
     for f in sorted(M.glob("time_*.nc")):
         k = f.stem[5:]
-        if k.startswith("Synthetic") or "_sT" in k or k.endswith("last"):
+        if k.startswith("Synthetic") or "_sT" in k or k.endswith("last") or "_mode" in k:
             continue
         c = pd.read_parquet(M / f"{f.stem}_cells.parquet")
         yrs, A = curve(k, c.loc[c.year.idxmax(), "evs"])

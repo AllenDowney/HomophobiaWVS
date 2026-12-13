@@ -107,8 +107,9 @@ def curves():
     from ivs.models.time import accept_draws
     out = {}
     for f in sorted(M.glob("time_*.nc")):
-        name = f.stem[len("time_"):].replace("_", " ")
-        if name.startswith("Synthetic") or "_sT" in name or name.endswith("last"):
+        k = f.stem[len("time_"):]
+        name = k.replace("_", " ")
+        if k.startswith("Synthetic") or "_sT" in k or k.endswith("last") or "_mode" in k:
             continue
         c = pd.read_parquet(M / f"{f.stem}_cells.parquet")
         A = accept_draws(xr.open_dataset(f), c)
