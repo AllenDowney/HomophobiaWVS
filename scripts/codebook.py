@@ -1,0 +1,168 @@
+"""The codebook of the estimates dataset: every column of every table (planning/estimates_v01.md, section 6 check 8).
+
+Each entry: type (string, integer, number, boolean-as-0/1 integer), unit, range or values, definition, source.
+scripts/build_estimates.py writes it to estimates/codebook.yaml; scripts/check_estimates.py checks the tables against it.
+"""
+
+TIME = "per-country time fits, data/models/time_<Country>.nc (ivs/models/time.py; the fits behind post 1)"
+APC = "production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc (ivs/models/binary.py)"
+HIER = "hierarchical time fit, data/models/time_hier.nc (ivs/models/time_hier.py)"
+CELLS = "survey cells, data/cells_time.parquet (scripts/make_time_cells.py)"
+DRIFT = "ivs/drift.py (purple), from the production APC fit"
+PCT = {"type": "number", "unit": "percent", "range": [0, 100]}
+
+
+def col(type_, unit, definition, source="", range_=None, values=None, nullable=False):
+    e = {"type": type_, "unit": unit, "definition": definition}
+    if source:
+        e["source"] = source
+    if range_ is not None:
+        e["range"] = range_
+    if values is not None:
+        e["values"] = values
+    if nullable:
+        e["nullable"] = True
+    return e
+
+
+def triple(name, unit, what, source, range_=None, nullable=False, type_="number"):
+    """name_med, name_lo90, name_hi90."""
+    return {f"{name}_{s}": col(type_, unit, f"{what}: {lab}", source, range_, nullable=nullable)
+            for s, lab in (("med", "posterior median"), ("lo90", "lower end of the 90% interval (5th percentile)"),
+                           ("hi90", "upper end of the 90% interval (95th percentile)"))}
+
+
+KEYS = {
+    "iso3": col("string", "", "ISO 3166-1 alpha-3 code, from WPP 2024's ISO3_code joined on the ISO numeric code (S003 = WPP LocID)", "UN WPP 2024"),
+    "owid_entity": col("string", "", "Our World in Data's entity name for the country", "planning/owid_entities.csv"),
+    "country": col("string", "", "display name used in this project", "planning/coverage_countries.csv"),
+}
+
+CODEBOOK = {
+    "trend": {
+        **KEYS,
+        "year": col("integer", "calendar year", "year of fieldwork (S020); one row per year from the country's first to last survey", CELLS, [1981, 2023]),
+        **triple("accept", "percent", "percent accepting (5-10 on the 1-10 scale, among valid answers) at the program-neutral level, midway between WVS and EVS", TIME, [0, 100]),
+        **triple("accept_surveyed", "percent", "percent accepting at the country's own program level (program_level), as post 1 draws it", TIME, [0, 100]),
+        "program_level": col("string", "", "the level accept_surveyed is drawn at: WVS or EVS where one program surveyed the country, both (midway) where both did", CELLS, values=["WVS", "EVS", "both"]),
+        **triple("slope", "points per decade", "local change of the neutral curve: 10 x (A(year+1) - A(year-1)) / 2, one-sided at the ends", TIME, [-100, 100]),
+        "nearest_survey_years": col("integer", "years", "years to the nearest survey of the country", CELLS, [0, 42]),
+        "surveys_in_year": col("integer", "count", "surveys of the country fielded that year", CELLS, [0, 3]),
+        "near_turn": col("integer", "0/1", "1 where the curve turns sharply at or near this year, so the 90% band is too narrow there (plan section 3.9); NA where the span is under 6 years", TIME + "; threshold from data/models/time_Synthetic10.nc", [0, 1], nullable=True),
+    },
+    "countries": {
+        **KEYS,
+        "first_year": col("integer", "calendar year", "first survey year", CELLS, [1981, 2023]),
+        "last_year": col("integer", "calendar year", "last survey year", CELLS, [1981, 2023]),
+        "surveys": col("integer", "count", "surveys used", CELLS, [1, 20]),
+        "surveys_wvs": col("integer", "count", "WVS surveys used", CELLS, [0, 20]),
+        "surveys_evs": col("integer", "count", "EVS surveys used", CELLS, [0, 20]),
+        "program_level": col("string", "", "WVS, EVS or both: which programs surveyed the country", CELLS, values=["WVS", "EVS", "both"]),
+        **triple("change_pts", "percentage points", "change in percent accepting from the first to the last survey year, program-neutral", TIME, [-100, 100]),
+        **triple("change_per_decade", "points per decade", "change_pts x 10 / span", TIME, [-100, 100]),
+        **triple("change_per_decade_surveyed", "points per decade", "the same at the country's own program level, as post 1 reports it", TIME, [-100, 100]),
+        "change_direction": col("string", "", "rise if the 90% interval of change_pts is above 0, fall if below, else unclear", TIME, values=["rise", "fall", "unclear"]),
+        **triple("gap_young_old", "percentage points", "percent accepting at 18-29 minus 70+ in the latest survey (the larger if two share the year), with Newcombe's hybrid score 90% interval on the Kish n (an interval, not posterior quantiles; _med is the point estimate); NA where either band has fewer than 30 respondents", "data/cells_binary.parquet", [-100, 100], nullable=True),
+        "gap_survey": col("string", "", "the survey the gap comes from (program:S025)", "data/cells_binary.parquet"),
+        "gap_note": col("string", "", "why the gap is NA, if it is; empty otherwise", "", nullable=True),
+        **triple("age_gradient", "logit per decade of age", "-g_c: change in the log-odds of accepting per decade of age, over all surveys (negative: older people less accepting); the sweep splits it between aging and cohort", APC, [-2, 2]),
+        "who_changed_level": col("string", "", "the finest level at which who_changed.csv is published (plan section 5); pending until ivs/drift.py lands", DRIFT, values=["country", "region", "equal_country_mean", "pending"]),
+        "drift_level": col("string", "", "the finest level at which drift.csv is published (plan section 5); pending until ivs/drift.py lands", DRIFT, values=["country", "region", "equal_country_mean", "pending"]),
+        "latest_selfadm": col("integer", "0/1", "1 if the latest survey was self-administered (20% or more by web or mail)", CELLS, [0, 1]),
+        "sharp_turn": col("integer", "0/1", "1 if any year of the country's trend has near_turn", TIME, [0, 1], nullable=True),
+        "late_dip": col("integer", "0/1", "1 where the curve's end rests on a single survey that dips (post 1, 'The latest surveys')", "data/models/late_dips.json (scripts/late_dips.py)", [0, 1]),
+        "documented_flags": col("integer", "count", "rows of survey_flags.csv with flag_kind documented", "survey_flags.csv", [0, 20]),
+        "model_flags": col("integer", "count", "rows of survey_flags.csv with flag_kind model", "survey_flags.csv", [0, 20]),
+        "notes": col("string", "", "short fixed text where needed; empty otherwise", "", nullable=True),
+    },
+    "age_latest": {
+        **KEYS,
+        "survey": col("string", "", "the latest survey (program:S025), the larger if two share the year", "data/cells_binary.parquet"),
+        "program": col("string", "", "WVS or EVS", "data/cells_binary.parquet", values=["WVS", "EVS"]),
+        "year": col("integer", "calendar year", "the survey's year (S020)", "data/cells_binary.parquet", [1981, 2023]),
+        "age_band": col("string", "", "age band; 18-29 includes the few 15-17-year-olds", "data/cells_binary.parquet", values=["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]),
+        "accept_pct": col("number", "percent", "weighted percent accepting (5-10 among valid answers), S017 weights", "data/cells_binary.parquet", [0, 100]),
+        "accept_lo90": col("number", "percent", "Wilson 90% interval, lower end, on the Kish effective n (no design effect)", "data/cells_binary.parquet", [0, 100]),
+        "accept_hi90": col("number", "percent", "Wilson 90% interval, upper end", "data/cells_binary.parquet", [0, 100]),
+        "respondents": col("integer", "count", "respondents with a valid answer in the band; bands under 30 are omitted", "data/cells_binary.parquet", [30, 100000]),
+        "n_eff": col("number", "count", "Kish effective sample size of the band", "data/cells_binary.parquet", [0, 100000]),
+    },
+    "offsets": {
+        "offset": col("string", "", "program_evs_minus_wvs: how much more accepting an EVS survey reads than a WVS one of the same country and year; program_sigma_h: its between-country spread; mode_selfadm: self-administered minus interviewer", "", values=["program_evs_minus_wvs", "program_sigma_h", "mode_selfadm"]),
+        "scope": col("string", "", "all_55 (a parameter common to the 55) or an iso3 code", ""),
+        "method": col("string", "", "where the estimate comes from", "see the note and planning/estimates_v01.md section 3.6"),
+        "estimate": col("number", "logit", "posterior median, or the point estimate for the non-Bayesian rows", "", [-3, 3]),
+        "lo90": col("number", "logit", "90% interval, lower end (posterior, or estimate - 1.645 se)", "", [-3, 3]),
+        "hi90": col("number", "logit", "90% interval, upper end", "", [-3, 3]),
+        "se": col("number", "logit", "standard error where the source gives one", "", [0, 3], nullable=True),
+        "unit": col("string", "", "logit_accepting: the log-odds of answering 5-10, positive = reads more accepting", "", values=["logit_accepting"]),
+        "note": col("string", "", "the estimate's caveat; empty where none", "", nullable=True),
+    },
+    "survey_flags": {
+        **KEYS,
+        "survey": col("string", "", "program:S025", ""),
+        "program": col("string", "", "WVS or EVS", "", values=["WVS", "EVS"]),
+        "year": col("integer", "calendar year", "the survey's year (S020)", "", [1981, 2023]),
+        "flag_kind": col("string", "", "documented (from an issue, a pdt note or the publisher) or model (from the hierarchical fit); never both in one row", "", values=["documented", "model"]),
+        "flag": col("string", "", "what kind of flag", "", values=["reversed_coding", "battery_reads_low", "date_conflict", "odd_scale", "self_administered", "survey_shock"]),
+        "description": col("string", "", "what the flag says", ""),
+        "source": col("string", "", "the evidence: an issue in planning/issues.md, a pdt-wvs or pdt-evs commit, or the fit", ""),
+        "used": col("integer", "0/1", "1 if the survey is in the fits", CELLS, [0, 1]),
+        **triple("eps_hier", "logit", "the survey's shock in the hierarchical time fit, on the accepting side (positive: reads more accepting than its country's curve)", HIER, [-5, 5], nullable=True),
+        "p_exceed": col("number", "probability", "posterior probability that |eps| > 2 sigma_surv in the hierarchical fit; a model flag where it is 0.9 or more", HIER, [0, 1], nullable=True),
+        **triple("eps_country", "logit", "the survey's shock in the per-country time fit, accepting side; published without a flag", TIME, [-5, 5], nullable=True),
+    },
+    "owid_years": {
+        **KEYS,
+        "year": col("integer", "calendar year", "OWID's year: the last year of the survey's wave (1984, 1993, 1998, 2004, 2010, 2014, 2022)", "OWID's ivs_create_file.do", [1984, 2022]),
+        "surveys": col("string", "", "the surveys OWID pools in the cell (program:S025, space-separated)", "the respondent data via ivs/build.py"),
+        "fieldwork_years": col("string", "", "their S020 years, in the same order", "the respondent data via ivs/build.py"),
+        "owid_reject_pct": col("number", "percent", "OWID's published never_just_agg_homosexuality: percent answering 1-4, with DK and no answer in the denominator", "data/owid_never_just_agg_homosexuality.csv (OWID, CC BY 4.0)", [0, 100]),
+        "owid_complement_pct": col("number", "percent", "100 - owid_reject_pct", "", [0, 100]),
+        "raw_published_pct": col("number", "percent", "our weighted percent accepting among valid answers (DK left out), same pooled surveys, published coding; the step from owid_complement_pct is the DK convention", "the respondent data via ivs/build.py (corrected=False)", [0, 100]),
+        "raw_corrected_pct": col("number", "percent", "the same with Sweden 1996's reversed coding corrected; the step is the correction", "the respondent data via ivs/build.py", [0, 100]),
+        "trend_surveyed_pct": col("number", "percent", "our trend at each pooled survey's fieldwork year and program, weighted by the survey's summed S017 as OWID pools; the step from raw_corrected_pct is the smoothing", TIME, [0, 100], nullable=True),
+        **triple("trend_pct", "percent", "the same at the program-neutral level; the step is the program offset", TIME, [0, 100], nullable=True),
+    },
+    "owid_ready": {
+        "entity": col("string", "", "OWID's entity name", "planning/owid_entities.csv"),
+        "year": col("integer", "calendar year", "OWID's wave-end year", "", [1984, 2022]),
+        "accept_pct_trend": col("number", "percent", "our program-neutral trend in percent accepting (5-10 among valid answers) at the cell's surveys' fieldwork years (= owid_years.trend_pct_med)", TIME, [0, 100]),
+    },
+    "gai_comparison": {
+        **KEYS,
+        "gai_country": col("string", "", "the country's name in the GAI 2021 report's Table A.2, for joining (Czech Republic, Great Britain where ours differ)", "Flores (2021), Table A.2"),
+        "gai_edition": col("string", "", "the Global Acceptance Index edition the period matches: Flores (2021), Social Acceptance of LGBTI People in 175 Countries and Locations, 1981 to 2020, Williams Institute", "", values=["2021"]),
+        "gai_table": col("string", "", "the table whose period this matches (2017-2020 averages, 0-10); no GAI values are copied", "", values=["A.2"]),
+        "gai_period": col("string", "", "the period", "", values=["2017-2020"]),
+        "years_in_period": col("integer", "count", "years of 2017-2020 inside the country's span", TIME, [0, 4]),
+        **triple("accept_period_mean", "percent", "our program-neutral trend averaged over those years; NA if none", TIME, [0, 100], nullable=True),
+    },
+    "who_changed": {
+        "scope": col("string", "", "equal_country_mean_55, an iso3 code, or a region (post 1's four groups)", DRIFT),
+        "level": col("string", "", "equal_country_mean_55, country or region", DRIFT, values=["equal_country_mean_55", "country", "region"]),
+        "n_countries": col("integer", "count", "countries averaged in the row (1 for a country row)", DRIFT, [1, 55]),
+        "f": col("number", "fraction", "the aging fraction of the age gap, common to all countries", DRIFT, [0, 1]),
+        "interval": col("string", "", "model, or clustered (Bayesian bootstrap over countries)", DRIFT, values=["model", "clustered"]),
+        **triple("period_per_decade", "logit per decade", "within-cohort ('everyone changing') change, accepting side", DRIFT, [-5, 5]),
+        **triple("cohort_per_decade", "logit per decade", "replacement ('generations replacing each other') change, accepting side", DRIFT, [-5, 5]),
+        **triple("total_per_decade", "logit per decade", "period + cohort, accepting side", DRIFT, [-5, 5]),
+        **triple("cohort_share", "fraction", "cohort / total; NA unless share_published", DRIFT, [-5, 5], nullable=True),
+        "share_published": col("boolean", "", "True where the total's 90% interval excludes 0 and its CV (sd / |median| over draws) is at most 0.25", DRIFT),
+    },
+    "drift": {
+        "scope": col("string", "", "equal_country_mean_base2017on, an iso3 code, or a region", DRIFT),
+        "level": col("string", "", "equal_country_mean, country or region", DRIFT, values=["equal_country_mean", "country", "region"]),
+        "n_countries": col("integer", "count", "countries averaged in the row", DRIFT, [1, 55]),
+        "variant": col("string", "", "main; cohort_frozen_1985 (cohort terms after 1985 held at 1985); dk_bound (from the DK fit, APC_real_t4000_ss0_dk, on S020 cells)", DRIFT, values=["main", "cohort_frozen_1985", "dk_bound"]),
+        "f": col("number", "fraction", "the aging fraction of the age gap, common to all countries", DRIFT, [0, 1]),
+        "base_year": col("integer", "calendar year", "the country's latest survey year; NA in pooled rows", DRIFT, [1981, 2023], nullable=True),
+        "base_year_min": col("integer", "calendar year", "the earliest base year averaged", DRIFT, [1981, 2023]),
+        "base_year_max": col("integer", "calendar year", "the latest base year averaged", DRIFT, [1981, 2023]),
+        "horizon": col("integer", "years", "years after the base year", DRIFT, [10, 30]),
+        "end_year": col("integer", "calendar year", "base_year + horizon; NA in pooled rows", DRIFT, [1990, 2060], nullable=True),
+        "base_level": col("number", "percent", "percent accepting at the base year, program-neutral, WPP-weighted over ages 18-89", DRIFT, [0, 100]),
+        **triple("replacement_only_change_pts", "percentage points", "change in percent accepting if no cohort changed its views and the population aged as WPP 2024 projects; a counterfactual, not a forecast; positive = more accepting", DRIFT, [-100, 100]),
+        "linear_only_change_pts_med": col("number", "percentage points", "the same with every curvature term (A_curv, B_curv, C, K) set to zero; a diagnostic, not a result", DRIFT, [-100, 100]),
+    },
+}

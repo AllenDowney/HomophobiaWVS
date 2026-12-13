@@ -1,0 +1,274 @@
+"""The checks before release of the estimates dataset (planning/estimates_v01.md, section 6).
+
+    python scripts/check_estimates.py [--skip-rebuild]
+
+Prints PASS, FAIL, PENDING (a table from ivs/drift.py not there yet) or SANITY (reported, never failing) for
+each check, and exits 1 if any check fails. Check 9 rebuilds into a temporary directory and compares.
+"""
+import argparse, filecmp, json, subprocess, sys, tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+import numpy as np, pandas as pd, yaml
+
+E = ROOT / "estimates"
+T = E / "tables"
+BAR = {"rhat": 1.01, "ess": 400, "div": 0.005}
+KEYCOLS = {"trend": ["iso3", "year"], "countries": ["iso3"], "age_latest": ["iso3", "age_band"],
+           "offsets": ["offset", "scope", "method"], "survey_flags": ["survey", "flag_kind", "flag"],
+           "owid_years": ["iso3", "year"], "owid_ready": ["entity", "year"], "gai_comparison": ["iso3"],
+           "who_changed": ["scope", "f", "interval"], "drift": ["scope", "variant", "f", "horizon"]}
+results = []
+
+
+def report(n, name, status, detail=""):
+    results.append((n, name, status, detail))
+    print(f"[{status}] {n}. {name}" + (f": {detail}" if detail else ""))
+
+
+def load():
+    cb = yaml.safe_load((E / "codebook.yaml").read_text())
+    tabs = {}
+    for p in sorted(T.glob("*.csv")):
+        st = {c: str for c, e in cb.get(p.stem, {}).items() if e["type"] == "string"}
+        tabs[p.stem] = pd.read_csv(p, keep_default_na=False, na_values=[""], dtype=st)
+    prov = json.loads((E / "provenance.json").read_text())
+    return tabs, cb, prov
+
+
+def drift_module():
+    try:
+        from ivs import drift
+        drift.who_changed, drift.check_drift
+        return drift
+    except (ImportError, AttributeError):
+        return None
+
+
+def check_fits(prov):
+    bad, n = [], 0
+    for d in prov["diagnostics"]:
+        j = json.loads((ROOT / d).read_text())
+        rh = max(v for k, v in j.items() if k.startswith("max_rhat"))
+        es = min(v for k, v in j.items() if k.startswith("min_ess_bulk"))
+        dv = j["div_frac"]
+        n += 1
+        if not (round(rh, 3) <= BAR["rhat"] and es >= BAR["ess"] and dv < BAR["div"]):
+            bad.append(f"{Path(d).name} (rhat {rh:.3f}, ess {es:.0f}, div {dv:.4f})")
+    missing = [f for f in prov["fits"] if f.endswith(".nc") and not any(
+        Path(d).name.startswith(Path(f).name.replace("_scalars.nc", "").replace(".nc", "")) for d in prov["diagnostics"])]
+    report(1, "fits pass the bar", "FAIL" if bad or missing else "PASS",
+           f"{n} diag files; failing {bad}; fits without a diag {missing}" if bad or missing else f"{n} diag files")
+
+
+def check_published(tabs):
+    c, t = tabs["countries"], tabs["trend"]
+    up = int((c.change_per_decade_surveyed_lo90 > 0).sum())
+    med = float(np.median(c.change_per_decade_surveyed_med))
+    def ends(k):
+        r = t[t.country == k].sort_values("year")
+        return int(np.floor(r.accept_surveyed_med.iloc[0] + 0.5)), int(np.floor(r.accept_surveyed_med.iloc[-1] + 0.5))
+    us, jp = ends("United States"), ends("Japan")
+    ok = up == 46 and round(med, 1) == 10.1 and us == (26, 68) and jp == (20, 79)
+    nup = int((c.change_pts_lo90 > 0).sum())
+    nmed = float(np.median(c.change_per_decade_med))
+    tn = lambda k: tuple(round(v, 1) for v in t[t.country == k].sort_values("year").accept_med.iloc[[0, -1]])
+    report(2, "post 1's numbers at its program level", "PASS" if ok else "FAIL",
+           f"rising {up} (46), median {med:.2f}/decade (10.1), US {us} (26, 68), Japan {jp} (20, 79); "
+           f"program-neutral beside them: rising {nup}, median {nmed:.2f}, US {tn('United States')}, Japan {tn('Japan')}")
+    if "who_changed" not in tabs:
+        report(2, "who_changed reproduces 50.8% at f = 0", "PENDING", "who_changed.csv not built (ivs/drift.py)")
+        return
+    w = tabs["who_changed"]
+    p = w[(w.scope == "equal_country_mean_55") & (w.f == 0)]
+    got = {r.interval: r.cohort_share_med for r in p.itertuples()}
+    ok = set(got) == {"model", "clustered"} and all(abs(v - 0.508) <= 0.001 for v in got.values())
+    report(2, "who_changed reproduces 50.8% at f = 0", "PASS" if ok else "FAIL", str({k: round(v, 4) for k, v in got.items()}))
+
+
+def check_keys(tabs):
+    probs = []
+    c = tabs["countries"]
+    wpp = pd.read_csv(ROOT / "data" / "wpp" / "WPP2024_PopulationByAge5GroupSex_Medium.csv.gz", usecols=["ISO3_code"],
+                      low_memory=False).ISO3_code.dropna().unique()
+    ents = set(pd.read_csv(ROOT / "planning" / "owid_entities.csv", keep_default_na=False).owid_entity) - {""}
+    if len(c) != 55 or c.iso3.nunique() != 55:
+        probs.append(f"{len(c)} rows, {c.iso3.nunique()} iso3")
+    if not c.iso3.isin(wpp).all():
+        probs.append(f"iso3 not in WPP: {list(c.iso3[~c.iso3.isin(wpp)])}")
+    iso = set(c.iso3)
+    for name, df in tabs.items():
+        if "iso3" in df and not set(df.iso3).issubset(iso):
+            probs.append(f"{name}: unknown iso3")
+        for col in ("owid_entity", "entity"):
+            if col in df and not set(df[col]).issubset(ents):
+                probs.append(f"{name}: {col} not in OWID's list")
+        if df.duplicated(KEYCOLS[name]).any():
+            probs.append(f"{name}: duplicate keys {KEYCOLS[name]}")
+        first = "iso3" if "iso3" in df else KEYCOLS[name][0]
+        if list(df.sort_values(first, kind="stable").index) != list(df.index):
+            probs.append(f"{name}: not sorted by {first}")
+    span = c.set_index("iso3")[["first_year", "last_year"]]
+    t = tabs["trend"].join(span, on="iso3")
+    if ((t.year < t.first_year) | (t.year > t.last_year)).any():
+        probs.append("trend: a year outside its span")
+    n = t.groupby("iso3").size()
+    if not (n == span.last_year - span.first_year + 1).all():
+        probs.append("trend: a span with missing years")
+    report(3, "keys", "FAIL" if probs else "PASS", "; ".join(probs))
+
+
+def check_values(tabs, cb):
+    probs = []
+    for name, df in tabs.items():
+        for col, e in cb[name].items():
+            if col not in df:
+                continue
+            x = df[col]
+            if x.isna().any() and not e.get("nullable"):
+                probs.append(f"{name}.{col}: {int(x.isna().sum())} missing")
+            v = x.dropna()
+            if "range" in e and len(v):
+                lo, hi = e["range"]
+                if (v < lo).any() or (v > hi).any():
+                    probs.append(f"{name}.{col}: outside [{lo}, {hi}] ({v.min()}, {v.max()})")
+            if "values" in e and not set(v.astype(str) if e["type"] == "boolean" else v).issubset(
+                    set(map(str, e["values"])) if e["type"] == "boolean" else set(e["values"])):
+                probs.append(f"{name}.{col}: values {sorted(set(v) - set(e['values']))[:5]}")
+        for col in df:
+            if col.endswith("_med"):
+                b = col[:-4]
+                if f"{b}_lo90" in df and f"{b}_hi90" in df:
+                    m = df[[f"{b}_lo90", col, f"{b}_hi90"]].dropna()
+                    if ((m.iloc[:, 0] > m.iloc[:, 1] + 1e-9) | (m.iloc[:, 1] > m.iloc[:, 2] + 1e-9)).any():
+                        probs.append(f"{name}.{b}: lo90 <= med <= hi90 fails")
+        if {"estimate", "lo90", "hi90"} <= set(df):
+            if ((df.lo90 > df.estimate + 1e-9) | (df.estimate > df.hi90 + 1e-9)).any():
+                probs.append(f"{name}: lo90 <= estimate <= hi90 fails")
+        for lo_, mid, hi_ in (("accept_lo90", "accept_pct", "accept_hi90"),):
+            if {lo_, mid, hi_} <= set(df) and ((df[lo_] > df[mid]) | (df[mid] > df[hi_])).any():
+                probs.append(f"{name}: {lo_} <= {mid} <= {hi_} fails")
+    report(4, "values (ranges, intervals, missing only where documented)", "FAIL" if probs else "PASS", "; ".join(probs))
+
+
+def check_small(tabs):
+    a, c = tabs["age_latest"], tabs["countries"]
+    probs = []
+    if (a.respondents < 30).any():
+        probs.append("age_latest has a band under 30")
+    have = set(zip(a.survey, a.age_band))
+    for r in c.itertuples():
+        complete = (r.gap_survey, "18-29") in have and (r.gap_survey, "70+") in have
+        if complete == pd.isna(r.gap_young_old_med):
+            probs.append(f"{r.iso3}: gap {'NA with both bands published' if complete else 'computed from a suppressed band'}")
+        if not (a[(a.iso3 == r.iso3)].survey == r.gap_survey).all():
+            probs.append(f"{r.iso3}: age_latest and the gap use different surveys")
+    report(5, "small cells", "FAIL" if probs else "PASS",
+           "; ".join(probs) or f"{len(a)} bands published; {int(c.gap_young_old_med.isna().sum())} gaps NA")
+
+
+def check_drift(tabs):
+    d = drift_module()
+    if d is None or "drift" not in tabs:
+        report(6, "drift", "PENDING", "ivs/drift.py or drift.csv not there yet")
+        return
+    res = d.check_drift(tabs["drift"])
+    bad = {k: v for k, v in res.items() if not v["pass"]}
+    report(6, "drift (purple's check_drift)", "FAIL" if bad else "PASS",
+           "; ".join(f"{k}: {v.get('detail', '')}" for k, v in (bad or res).items()))
+
+
+def check_flags(tabs):
+    f = tabs["survey_flags"]
+    probs = []
+    doc, mod = f[f.flag_kind == "documented"], f[f.flag_kind == "model"]
+    if (doc.source.fillna("").str.strip() == "").any():
+        probs.append("a documented flag with no source")
+    if (mod.flag != "survey_shock").any() or (doc.flag == "survey_shock").any():
+        probs.append("a flag of the wrong kind")
+    if (mod.p_exceed < 0.9).any():
+        probs.append("a model flag below the rule")
+    report(7, "flags", "FAIL" if probs else "PASS", "; ".join(probs) or
+           f"{len(doc)} documented, {len(mod)} model ({' '.join(mod.survey)})")
+    sw = ((f.survey == "WVS:7521996") & (f.flag_kind == "model")).any()
+    hu = ((f.survey == "EVS:3481999") & (f.flag_kind == "model")).any()
+    report(7, "sanity: Sweden 1996 (corrected) has no model flag; Hungary 1999 has one", "SANITY",
+           f"Sweden 1996 model flag: {'yes' if sw else 'no'}; Hungary 1999 model flag: {'yes' if hu else 'no'}")
+
+
+def check_codebook(tabs, cb):
+    probs = []
+    if set(cb) != set(tabs):
+        probs.append(f"tables {sorted(set(tabs) ^ set(cb))} in only one of codebook and tables/")
+    for name, df in tabs.items():
+        cols = set(cb.get(name, {}))
+        if cols != set(df.columns):
+            probs.append(f"{name}: columns not in codebook {sorted(set(df.columns) - cols)}; entries with no column {sorted(cols - set(df.columns))}")
+        for col, e in cb.get(name, {}).items():
+            if col not in df:
+                continue
+            v = df[col].dropna()
+            ty = e["type"]
+            ok = (ty == "string" and all(isinstance(x, str) for x in v)) or \
+                 (ty == "integer" and pd.api.types.is_numeric_dtype(v) and (v == np.round(v)).all()) or \
+                 (ty == "number" and pd.api.types.is_numeric_dtype(v)) or \
+                 (ty == "boolean" and set(v.astype(str)) <= {"True", "False"})
+            if not ok:
+                probs.append(f"{name}.{col}: not {ty}")
+            if not e.get("definition") or "unit" not in e:
+                probs.append(f"{name}.{col}: no definition or unit")
+    report(8, "codebook", "FAIL" if probs else "PASS", "; ".join(probs))
+
+
+def check_rebuild(skip):
+    probs = []
+    if skip:
+        report(9, "rebuild gives identical files", "PENDING", "skipped (--skip-rebuild)")
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_estimates.py"), "--out", tmp],
+                               cwd=ROOT, capture_output=True, text=True)
+            if r.returncode:
+                probs.append("the rebuild failed: " + r.stderr[-500:])
+            else:
+                built = sorted(p.relative_to(tmp) for p in Path(tmp).rglob("*") if p.is_file())
+                for p in built:
+                    if not (E / p).exists() or not filecmp.cmp(Path(tmp) / p, E / p, shallow=False):
+                        probs.append(f"{p} differs")
+                mine = {p.relative_to(T) for p in T.glob("*.csv")}
+                extra = mine - {p.relative_to("tables") for p in built if p.parts[0] == "tables"}
+                if extra:
+                    probs.append(f"stale tables not built now: {sorted(map(str, extra))}")
+        report(9, "rebuild gives identical files", "FAIL" if probs else "PASS", "; ".join(probs))
+    files = [str(p.relative_to(ROOT)) for p in E.rglob("*") if p.is_file()]
+    ign = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    tracked = set(subprocess.run(["git", "ls-files", "estimates"], cwd=ROOT, capture_output=True, text=True).stdout.split())
+    untracked = sorted(set(files) - tracked)
+    changed = subprocess.run(["git", "status", "--porcelain", "--", "estimates"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    report(9, "every built file is tracked by git, none ignored", "FAIL" if ign or untracked or changed else "PASS",
+           f"ignored {ign}; untracked {untracked}; modified since commit: {changed.splitlines()}" if ign or untracked or changed else f"{len(files)} files")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--skip-rebuild", action="store_true")
+    a = ap.parse_args()
+    tabs, cb, prov = load()
+    check_fits(prov)
+    check_published(tabs)
+    check_keys(tabs)
+    check_values(tabs, cb)
+    check_small(tabs)
+    check_drift(tabs)
+    check_flags(tabs)
+    check_codebook(tabs, cb)
+    check_rebuild(a.skip_rebuild)
+    st = [r[2] for r in results]
+    print(f"\n{st.count('PASS')} pass, {st.count('FAIL')} fail, {st.count('PENDING')} pending, {st.count('SANITY')} sanity")
+    sys.exit(1 if "FAIL" in st else 0)
+
+
+if __name__ == "__main__":
+    main()

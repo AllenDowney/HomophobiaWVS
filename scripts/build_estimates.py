@@ -1,0 +1,571 @@
+"""Build the estimates dataset, version 0.1 (planning/estimates_v01.md; Task 96, step 1).
+
+    python scripts/build_estimates.py [--out estimates]
+
+Reads the existing fits in data/models, the cells in data/, the OWID and WPP files in data/, and, for
+owid_years.csv only, the respondent data through ivs/build.py (pdt.load on ~/pdt-wvs and ~/pdt-evs). Writes
+aggregates only:
+  <out>/tables/*.csv       the tables (section 3 of the plan)
+  <out>/codebook.yaml      every column of every table
+  <out>/provenance.json    the inputs and fits used, with SHA-256, the pdt commits and the git commit
+who_changed.csv and drift.csv come from ivs/drift.py (purple); until that module exists they are skipped.
+README, LICENSE, NOTICE, VERSION, CHANGELOG, dataset.yaml and sources.yaml are written by hand.
+Deterministic: running it twice gives identical files (check 9).
+"""
+import argparse, hashlib, json, subprocess, sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import numpy as np, pandas as pd, xarray as xr, yaml
+
+from ivs.models.time import program_level
+from ivs.build import WVS as WVS_REPO, EVS as EVS_REPO
+
+M = ROOT / "data" / "models"
+D = ROOT / "data"
+APC = "APC_real_t4000_ss0_dated"
+H_MU, H_SD_FIT, SIGMA_H = 0.35, 0.15, 0.30        # the time fits' prior on h; the hierarchical fit's sigma_h
+H_SD_NEUTRAL = float(np.hypot(H_SD_FIT, SIGMA_H))  # finding 9: the spread used for single-program countries
+TURN_FACTOR, TURN_W, TURN_MIN_SPAN = 0.5, 8, 6     # section 3.9
+SMALL = 30                                         # minimum respondents in a published cell
+BANDS = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
+GAI_PERIOD = (2017, 2020)
+DIPS_NOTE = "the curve's end rests on a single survey that dips (post 1, 'The latest surveys')"
+NOTES = {
+    "Albania": "Its WVS surveys (1998, 2002) and EVS surveys (2008, 2018) never overlap, so its rise coincides "
+               "with the switch of program; the program-neutral level rests on the offset's prior.",
+    "India": "The 2001 and 2006 surveys asked the item differently, on fewer points, and are excluded (issue 4).",
+    "South Korea": "The 1990 survey used only some of the ten codes and is excluded (issue 4).",
+}
+
+
+def q(x, axis=0):
+    lo, med, hi = np.percentile(x, [5, 50, 95], axis=axis)
+    return med, lo, hi
+
+
+def put(row, name, x, nd=2):
+    med, lo, hi = q(x)
+    row[f"{name}_med"], row[f"{name}_lo90"], row[f"{name}_hi90"] = round(float(med), nd), round(float(lo), nd), round(float(hi), nd)
+
+
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def accept(eta):
+    """Percent accepting (5-10) from the log-odds of the 1-4 share."""
+    return 100 / (1 + np.exp(eta))
+
+
+# ---------------------------------------------------------------- keys
+def countries():
+    cc = pd.read_csv(ROOT / "planning" / "coverage_countries.csv")
+    cc = cc[cc.passes][["S003", "country"]]
+    ent = pd.read_csv(ROOT / "planning" / "owid_entities.csv", keep_default_na=False)[["S003", "owid_entity"]]
+    wpp = pd.read_csv(D / "wpp" / "WPP2024_PopulationByAge5GroupSex_Medium.csv.gz", usecols=["LocID", "ISO3_code"],
+                      low_memory=False).dropna().drop_duplicates()
+    k = cc.merge(ent, on="S003", how="left").merge(wpp, left_on="S003", right_on="LocID", how="left")
+    assert len(k) == 55 and k.ISO3_code.notna().all() and k.owid_entity.ne("").all(), k
+    k = k.rename(columns={"ISO3_code": "iso3"})[["S003", "iso3", "owid_entity", "country"]]
+    return k.sort_values("iso3").reset_index(drop=True)
+
+
+KEYS = ["iso3", "owid_entity", "country"]
+
+
+# ---------------------------------------------------------------- per-country time fits
+def time_fit(country):
+    k = country.replace(" ", "_")
+    c = pd.read_parquet(M / f"time_{k}_cells.parquet")
+    s = xr.open_dataset(M / f"time_{k}.nc").stack(s=("chain", "draw"))
+    return c, s, M / f"time_{k}.nc"
+
+
+def neutral_eta(c, s, seed):
+    """(eta at the program-neutral level, eta at the country's program level, h used for the shift), draws x years."""
+    a, h = s.alpha.values, s.h.values
+    T = s["T"].transpose("s", ...).values
+    pl = program_level(c)
+    surveyed = a[:, None] + T + h[:, None] * (pl - 0.5)
+    if pl == 0.5:
+        return a[:, None] + T, surveyed, h
+    h_new = np.random.default_rng(seed).normal(H_MU, H_SD_NEUTRAL, len(a))
+    return surveyed - h_new[:, None] * (pl - 0.5), surveyed, h_new
+
+
+def turn_stat(T, years):
+    """Section 3.9: |median over draws of (slope over the next w years - slope over the previous w)| at each year,
+    in logits per year, with the pivot held at the nearest year that has w years on each side."""
+    span = int(years[-1] - years[0])
+    if span < TURN_MIN_SPAN:
+        return np.full(len(years), np.nan)
+    w = min(TURN_W, span // 2)
+    out = []
+    for i in range(len(years)):
+        p = min(max(i, w), len(years) - 1 - w)
+        d = (T[:, p + w] - T[:, p]) / w - (T[:, p] - T[:, p - w]) / w
+        out.append(abs(float(np.median(d))))
+    return np.array(out)
+
+
+def turn_threshold():
+    c = pd.read_parquet(M / "time_Synthetic10_cells.parquet")
+    s = xr.open_dataset(M / "time_Synthetic10.nc").stack(s=("chain", "draw"))
+    yrs = np.arange(int(c.year.min()), int(c.year.max()) + 1)
+    st = turn_stat(s["T"].transpose("s", ...).values, yrs)
+    thr = TURN_FACTOR * np.nanmax(st)
+    flagged = yrs[st >= thr]
+    # where the synthetic fit's 90% band misses the truth (fit_time.synthetic regenerates it from its seed)
+    from fit_time import synthetic
+    truth = 100 * np.array(synthetic(10)[1]["accept"])
+    A = 100 * s.accept.transpose("s", ...).values
+    lo, hi = np.percentile(A, [5, 95], axis=0)
+    missed = yrs[(truth < lo) | (truth > hi)]
+    assert len(flagged) and np.isin(missed, flagged).any(), f"the sharp-turn rule doesn't flag the synthetic series: {flagged}"
+    return thr, float(np.nanmax(st)), {"flagged": [int(v) for v in flagged], "band_misses_truth": [int(v) for v in missed]}
+
+
+def trend_tables(keys, cells_time, report):
+    thr, smax, syn_flagged = turn_threshold()
+    report["sharp_turn"] = {"synthetic_max_logit_per_year": round(smax, 5), "factor": TURN_FACTOR,
+                            "threshold_logit_per_year": round(thr, 5), "synthetic_years": syn_flagged}
+    trend, ctry, draws, fits, counts = [], [], {}, [], {0.25: 0, 0.5: 0, 0.75: 0}
+    for _, kr in keys.iterrows():
+        c, s, path = time_fit(kr.country)
+        fits.append(path)
+        yrs = np.arange(int(c.year.min()), int(c.year.max()) + 1)
+        eta_n, eta_s, h_used = neutral_eta(c, s, int(kr.S003))
+        An, As = accept(eta_n), accept(eta_s)
+        draws[kr.country] = {"years": yrs, "neutral": An, "c": c, "s": s}
+        slope = 10 * np.gradient(An, axis=1)                    # central differences, one-sided at the ends
+        st = turn_stat(s["T"].transpose("s", ...).values, yrs)
+        for f in counts:
+            counts[f] += int(np.nansum(st >= f / TURN_FACTOR * thr) > 0)
+        sy = c.year.values
+        pl = program_level(c)
+        plab = {0.0: "WVS", 1.0: "EVS", 0.5: "both"}[pl]
+        for j, y in enumerate(yrs):
+            r = {**kr[KEYS].to_dict(), "year": int(y)}
+            put(r, "accept", An[:, j], 1)
+            put(r, "accept_surveyed", As[:, j], 1)
+            r["program_level"] = plab
+            put(r, "slope", slope[:, j], 1)
+            r["nearest_survey_years"] = int(np.abs(sy - y).min())
+            r["surveys_in_year"] = int((sy == y).sum())
+            r["near_turn"] = pd.NA if np.isnan(st[j]) else int(st[j] >= thr)
+            trend.append(r)
+        span = int(yrs[-1] - yrs[0])
+        latest = c[c.year == c.year.max()].sort_values("n").iloc[-1]
+        r = {**kr[KEYS].to_dict(), "first_year": int(yrs[0]), "last_year": int(yrs[-1]), "surveys": len(c),
+             "surveys_wvs": int((c.program == "WVS").sum()), "surveys_evs": int((c.program == "EVS").sum()),
+             "program_level": plab}
+        ch, chs = An[:, -1] - An[:, 0], As[:, -1] - As[:, 0]
+        put(r, "change_pts", ch, 1)
+        put(r, "change_per_decade", 10 * ch / span, 2)
+        put(r, "change_per_decade_surveyed", 10 * chs / span, 2)
+        lo, hi = np.percentile(ch, [5, 95])
+        r["change_direction"] = "rise" if lo > 0 else "fall" if hi < 0 else "unclear"
+        r["latest_selfadm"] = int(cells_time.set_index("survey").selfadm[latest.survey])
+        r["sharp_turn"] = pd.NA if np.isnan(st).all() else int(np.nanmax(st) >= thr)
+        r["_h_used"] = h_used
+        ctry.append(r)
+    report["sharp_turn"]["countries_flagged_at_factor"] = {str(k): v for k, v in counts.items()}
+    return pd.DataFrame(trend), ctry, draws, fits
+
+
+# ---------------------------------------------------------------- generation gap and age bands
+def wilson(p, n, z=1.645):
+    den = 1 + z ** 2 / n
+    mid = (p + z ** 2 / (2 * n)) / den
+    half = z * np.sqrt(p * (1 - p) / n + z ** 2 / (4 * n ** 2)) / den
+    return mid - half, mid + half
+
+
+def latest_bands(keys):
+    cb = pd.read_parquet(D / "cells_binary.parquet")
+    out = []
+    for _, kr in keys.iterrows():
+        s = cb[cb.country == kr.country]
+        last = s[s.year == s.year.max()]
+        sv = last.groupby("survey").n.sum().idxmax()          # the larger if two programs share the latest year
+        d = last[last.survey == sv].sort_values("band").copy()
+        d["p"] = 1 - d.y / d.n
+        for k in KEYS:
+            d[k] = kr[k]
+        out.append(d)
+    return pd.concat(out, ignore_index=True)
+
+
+def age_latest(bands):
+    b = bands[bands.raw_n >= SMALL].copy()
+    lo, hi = wilson(b.p.values, b.n.values)
+    t = pd.DataFrame({**{k: b[k].values for k in KEYS}, "survey": b.survey.values, "program": b.program.values,
+                      "year": b.year.astype(int).values, "age_band": [BANDS[i] for i in b.band],
+                      "accept_pct": (100 * b.p).round(1).values, "accept_lo90": (100 * lo).round(1),
+                      "accept_hi90": (100 * hi).round(1), "respondents": b.raw_n.astype(int).values,
+                      "n_eff": b.n.round(1).values})
+    return t.sort_values(["iso3", "age_band"]).reset_index(drop=True)
+
+
+def gap(bands, report):
+    rows, suppressed = {}, int((bands.raw_n < SMALL).sum())
+    report["small_cells"] = {"latest_survey_cells": len(bands), "under_30": suppressed,
+                             "which": bands[bands.raw_n < SMALL].apply(lambda r: f"{r.survey} {BANDS[r.band]} ({r.raw_n})", axis=1).tolist()}
+    for k, d in bands.groupby("country"):
+        y, o = d[d.band == 0].iloc[0], d[d.band == 5].iloc[0]
+        r = {"gap_survey": y.survey}
+        if y.raw_n < SMALL or o.raw_n < SMALL:
+            r.update(gap_young_old_med=np.nan, gap_young_old_lo90=np.nan, gap_young_old_hi90=np.nan,
+                     gap_note=f"a band has fewer than {SMALL} respondents")
+        else:                                                # Newcombe's hybrid score interval, Wilson 90% on Kish n
+            l1, u1 = wilson(y.p, y.n)
+            l2, u2 = wilson(o.p, o.n)
+            dd = y.p - o.p
+            r.update(gap_young_old_med=round(100 * dd, 1),
+                     gap_young_old_lo90=round(100 * (dd - np.sqrt((y.p - l1) ** 2 + (u2 - o.p) ** 2)), 1),
+                     gap_young_old_hi90=round(100 * (dd + np.sqrt((u1 - y.p) ** 2 + (o.p - l2) ** 2)), 1), gap_note="")
+        rows[k] = r
+    return rows
+
+
+# ---------------------------------------------------------------- APC fit: age gradient and offsets
+def apc_gradient():
+    s = xr.open_dataset(M / f"{APC}.nc").stack(s=("chain", "draw"))
+    cc = pd.read_parquet(M / f"{APC}_cells.parquet", columns=["country", "ci"]).drop_duplicates()
+    g = s.g.transpose("s", ...).values
+    return {r.country: -g[:, int(r.ci)] for r in cc.itertuples()}
+
+
+def offsets(keys, ctry_h, report):
+    rows = []
+    def add(offset, scope, method, x=None, est=None, lo=None, hi=None, se=None, note=""):
+        if x is not None:
+            est, lo, hi = q(x)
+        rows.append({"offset": offset, "scope": scope, "method": method, "estimate": round(float(est), 3),
+                     "lo90": round(float(lo), 3), "hi90": round(float(hi), 3),
+                     "se": np.nan if se is None else round(float(se), 3), "unit": "logit_accepting", "note": note})
+    P = "program_evs_minus_wvs"
+    sc = xr.open_dataset(M / f"{APC}_scalars.nc").stack(s=("chain", "draw"))
+    add(P, "all_55", "production APC fit on interview dates", -sc.h.values,
+        note="EVS surveys read less accepting than WVS ones of the same country and year. The smooth country trends take up part of what the close overlaps attribute to program")
+    ov = json.load(open(M / "real_report.json"))["house_overlap_only"]
+    add(P, "all_55", "close overlaps, random effects", est=-ov["re_estimate"], lo=-ov["re_hi"], hi=-ov["re_lo"],
+        note=f"{ov['pairs']} same-year or one-year-apart pairs; between-country spread tau {ov['tau']:.2f}; the less model-dependent estimate")
+    hs = xr.open_dataset(M / "time_hier.nc").stack(s=("chain", "draw"))
+    add(P, "all_55", "hierarchical time fit", -hs.h.values, note="the offset common to all countries")
+    add("program_sigma_h", "all_55", "hierarchical time fit", hs.sigma_h.values,
+        note="the between-country spread of the program offset (a standard deviation, unsigned)")
+    hc = pd.read_parquet(M / "time_hier_cells.parquet")
+    hci = dict(zip(hc.country, hc.ci))
+    both = hc.groupby("country").program.nunique() > 1
+    u = hs.u.transpose("s", ...).values
+    for _, kr in keys.iterrows():
+        k = kr.country
+        if both[k]:
+            add(P, kr.iso3, "per-country time fit", -ctry_h[k], note="posterior; prior N(0.35, 0.15) on the 1-4 side")
+            add(P, kr.iso3, "hierarchical time fit, h + u_c", -(hs.h.values + u[:, hci[k]]))
+        else:
+            add(P, kr.iso3, "prior, not estimated", x=-ctry_h[k],
+                note=f"one program surveyed this country, so the offset can't be estimated from its data; the program-neutral level uses N(0.35, {H_SD_NEUTRAL:.2f}) on the 1-4 side")
+    mw = json.load(open(M / "mode_within.json"))["pooled_parallel"]
+    z = 1.645
+    for kind, key_e, key_s, label in (("adjusted", "estimate", "se", "EVS 2017 parallel samples, fixed effect, adjusted"),
+                                      ("adjusted", "re_estimate", "re_se", "EVS 2017 parallel samples, random effects, adjusted"),
+                                      ("raw", "estimate", "se", "EVS 2017 parallel samples, fixed effect, raw")):
+        e, se_ = -mw[kind][key_e], mw[kind][key_s]
+        add("mode_selfadm", "all_55", label, est=e, lo=e - z * se_, hi=e + z * se_, se=se_,
+            note="self-administered minus interviewer, within the same surveys (planning/mode_note.md)")
+    cav = "mostly reflects the curve lagging recent change in the countries that went self-administered, not a mode effect (planning/mode_note.md)"
+    add("mode_selfadm", "all_55", "hierarchical time fit", -hs.m_selfadm.values, note=cav)
+    add("mode_selfadm", "all_55", "production APC fit on interview dates", -sc.m_selfadm.values, note=cav)
+    o = pd.DataFrame(rows)
+    o["_k"] = o.scope.ne("all_55")
+    return o.sort_values(["offset", "_k", "scope", "method"]).drop(columns="_k").reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- survey flags
+DATES = {  # survey: (source, description)
+    "WVS:1522012": ("planning/issues.md #7; pdt-wvs c3a13c6", "interview dates (Dec 2011) and fieldwork months (Dec 2012) disagree by a year; placed at the fieldwork months"),
+    "WVS:2031991": ("planning/issues.md #7", "fieldwork months (S022 = S023 = 199009) are in 1990, not S020's 1991"),
+    "WVS:762014": ("planning/issues.md #7; pdt-wvs 66b0bdd", "a few interview dates (20111231) fall outside the fieldwork months (201405)"),
+    "EVS:2501990": ("planning/issues.md #8; pdt-evs 0a1cc7f", "S022 reads 199906, after S023; the Method Overview gives June 1990"),
+    "EVS:8261990": ("planning/issues.md #8; pdt-evs 0a1cc7f", "S022 reads 199906, after S023; the Method Overview gives June 1990"),
+    "EVS:6882018": ("planning/issues.md #8; pdt-evs 0a1cc7f", "interview dates fall outside S022-S023; the dates agree with the Method Overview"),
+    "EVS:3482008": ("planning/issues.md #8; pdt-evs 0a1cc7f", "interview dates spread over all of 2008, possibly with days and months swapped"),
+    "EVS:2462009": ("planning/issues.md #8; pdt-evs 0a1cc7f", "some interview dates fall outside S022-S023"),
+    "EVS:7922009": ("planning/issues.md #8; pdt-evs 0a1cc7f", "some interview dates fall outside S022-S023"),
+    "EVS:8262009": ("planning/issues.md #8; pdt-evs 0a1cc7f", "some interview dates fall outside S022-S023"),
+    "EVS:2762008": ("planning/issues.md #8; pdt-evs 0a1cc7f", "some interview dates fall outside S022-S023"),
+}
+
+
+def survey_flags(keys, cells_time, draws, report):
+    from ivs.explore import ODD_SCALE
+    by_s003 = keys.set_index("S003")
+    info = cells_time.set_index("survey")
+    hc = pd.read_parquet(M / "time_hier_cells.parquet")
+    hs = xr.open_dataset(M / "time_hier.nc").stack(s=("chain", "draw"))
+    eps = -hs.eps.transpose("s", ...).values                     # accepting side
+    sig = hs.sigma_surv.values
+    p_ex = (np.abs(eps) > 2 * sig[:, None]).mean(0)
+    hier = {sv: (eps[:, i], p_ex[i]) for i, sv in enumerate(hc.survey)}
+    ctry_eps = {}
+    for k, d in draws.items():
+        e = -d["s"].eps.transpose("s", ...).values
+        for i, sv in enumerate(d["c"].survey):
+            ctry_eps[sv] = e[:, i]
+
+    def row(sv, kind, flag, desc, source):
+        prog, s025 = sv.split(":")
+        s003, yr = int(s025) // 10000, int(s025) % 10000
+        if s003 not in by_s003.index:
+            return None
+        kr = by_s003.loc[s003]
+        r = {"iso3": kr.iso3, "owid_entity": kr.owid_entity, "country": kr.country, "survey": sv, "program": prog,
+             "year": int(info.loc[sv, "year"]) if sv in info.index else yr, "flag_kind": kind, "flag": flag,
+             "description": desc, "source": source, "used": int(sv in info.index)}
+        if sv in hier:
+            put(r, "eps_hier", hier[sv][0], 3)
+            r["p_exceed"] = round(float(hier[sv][1]), 3)
+        else:
+            r.update(eps_hier_med=np.nan, eps_hier_lo90=np.nan, eps_hier_hi90=np.nan, p_exceed=np.nan)
+        if sv in ctry_eps:
+            put(r, "eps_country", ctry_eps[sv], 3)
+        else:
+            r.update(eps_country_med=np.nan, eps_country_lo90=np.nan, eps_country_hi90=np.nan)
+        return r
+
+    rows = [row("WVS:7521996", "documented", "reversed_coding",
+                "the justifiability battery is reverse-coded in the 2026-02-14 re-issue; corrected here (11 - x)",
+                "planning/issues.md #1; pdt-wvs 9b1d150 (F118 repo_note); reported to the WVS 2026-12-09"),
+            row("EVS:3481999", "documented", "battery_reads_low",
+                "the whole justifiability battery reads far less accepting than WVS Hungary 1998, cause unknown; kept",
+                "planning/issues.md #6; pdt-evs 6e57dc1 (F118 repo_note)")]
+    rows += [row(sv, "documented", "date_conflict", desc, src) for sv, (src, desc) in DATES.items()]
+    rows += [row(sv, "documented", "odd_scale", "the item was asked or coded on fewer than ten points; excluded",
+                 "planning/issues.md #4; pdt-wvs ca40234 (F118 note)") for sv in sorted(ODD_SCALE)]
+    for sv in cells_time[cells_time.selfadm == 1].survey:
+        rows.append(row(sv, "documented", "self_administered",
+                        "20% or more of respondents answered by web or mail; no mode adjustment (planning/mode_note.md)",
+                        "the survey's mode variable; planning/mode_note.md"))
+    thr = float(np.median(2 * sig))
+    for i, sv in enumerate(hc.survey):
+        if p_ex[i] >= 0.9:
+            rows.append(row(sv, "model", "survey_shock",
+                            f"reads off its country's curve: P(|eps| > 2 sigma_surv) = {p_ex[i]:.2f} in the hierarchical time fit (2 sigma_surv ~ {thr:.2f} logits)",
+                            "time_hier.nc"))
+    f = pd.DataFrame([r for r in rows if r is not None])
+    report["survey_flags"] = f.groupby(["flag_kind", "flag"]).size().to_dict()
+    report["survey_flags"] = {f"{a}/{b}": int(v) for (a, b), v in report["survey_flags"].items()}
+    return f.sort_values(["iso3", "year", "survey", "flag_kind", "flag"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- OWID
+def owid_years(keys, draws, report):
+    from ivs.build import load_ivs
+    from ivs.owid import kept
+    from ivs.variants import prepare, cells
+    ow = pd.read_csv(D / "owid_never_just_agg_homosexuality.csv")
+    ow = ow[ow.entity.isin(keys.owid_entity)]
+    pub, _ = load_ivs(wvs_extra=["S020"], evs_extra=["S020"], corrected=False)
+    cor, _ = load_ivs(wvs_extra=["S020"], evs_extra=["S020"], corrected=True)
+    pub, cor = prepare(pub), prepare(cor)
+    pub, cor = pub[pub.S003.isin(keys.S003)], cor[cor.S003.isin(keys.S003)]
+    by = ("wave_year", "S003")
+    rp = cells(pub, by, lo=5, hi=10, drop_dk=True).rename(columns={"share": "raw_published_pct"})
+    rc = cells(cor, by, lo=5, hi=10, drop_dk=True).rename(columns={"share": "raw_corrected_pct"})
+    # the surveys OWID pools in each cell, with their weight in OWID's denominator and their fieldwork year
+    k = pub[kept(pub.F118)]
+    sw = k.groupby(["wave_year", "S003", "survey"]).agg(w=("S017", "sum"), S020=("S020", "first")).reset_index()
+    out = []
+    kk = keys.set_index("owid_entity")
+    for r in ow.sort_values(["entity", "year"]).itertuples():
+        kr = kk.loc[r.entity]
+        s = sw[(sw.wave_year == r.year) & (sw.S003 == kr.S003)]
+        o = {**{"iso3": kr.iso3, "owid_entity": r.entity, "country": kr.country}, "year": int(r.year),
+             "surveys": " ".join(s.survey), "fieldwork_years": " ".join(str(int(v)) for v in s.S020),
+             "owid_reject_pct": round(float(r.never_just_agg_homosexuality), 2),
+             "owid_complement_pct": round(100 - float(r.never_just_agg_homosexuality), 2)}
+        m = lambda t, col: t[(t.year == r.year) & (t.S003 == kr.S003)][col]
+        o["raw_published_pct"] = round(float(m(rp, "raw_published_pct").iloc[0]), 2)
+        o["raw_corrected_pct"] = round(float(m(rc, "raw_corrected_pct").iloc[0]), 2)
+        d = draws[kr.country]
+        yrs, A = d["years"], d["neutral"]
+        sx = d["s"]
+        a, h, T = sx.alpha.values, sx.h.values, sx["T"].transpose("s", ...).values
+        if ((s.S020 < yrs[0]) | (s.S020 > yrs[-1])).any() or not len(s):
+            o.update(trend_surveyed_pct=np.nan, trend_pct_med=np.nan, trend_pct_lo90=np.nan, trend_pct_hi90=np.nan)
+        else:
+            w = (s.w / s.w.sum()).values
+            j = (s.S020.values - yrs[0]).astype(int)
+            ev = s.survey.str.startswith("EVS").astype(float).values
+            surv = sum(wi * accept(a + T[:, ji] + h * (e - 0.5)) for wi, ji, e in zip(w, j, ev))
+            neu = sum(wi * A[:, ji] for wi, ji in zip(w, j))
+            o["trend_surveyed_pct"] = round(float(np.median(surv)), 2)
+            put(o, "trend_pct", neu, 2)
+        out.append(o)
+    t = pd.DataFrame(out).sort_values(["iso3", "year"]).reset_index(drop=True)
+    dk = (t.raw_published_pct - t.owid_complement_pct)
+    report["owid"] = {"cells": len(t), "dk_convention_median_pts": round(float(dk.median()), 2),
+                      "dk_convention_max_abs_pts": round(float(dk.abs().max()), 2),
+                      "smoothing_median_abs_pts": round(float((t.trend_surveyed_pct - t.raw_corrected_pct).abs().median()), 2),
+                      "offset_median_abs_pts": round(float((t.trend_pct_med - t.trend_surveyed_pct).abs().median()), 2)}
+    ready = t[t.trend_pct_med.notna()][["owid_entity", "year", "trend_pct_med"]].rename(
+        columns={"owid_entity": "entity", "trend_pct_med": "accept_pct_trend"})
+    return t, ready.sort_values(["entity", "year"]).reset_index(drop=True)
+
+
+GAI_NAMES = {"Czechia": "Czech Republic", "United Kingdom": "Great Britain"}   # Table A.2's names, where they differ
+
+
+def gai(keys, draws, report):
+    rows = []
+    for _, kr in keys.iterrows():
+        d = draws[kr.country]
+        yrs = d["years"]
+        sel = (yrs >= GAI_PERIOD[0]) & (yrs <= GAI_PERIOD[1])
+        r = {**kr[KEYS].to_dict(), "gai_country": GAI_NAMES.get(kr.country, kr.country), "gai_edition": "2021",
+             "gai_table": "A.2", "gai_period": f"{GAI_PERIOD[0]}-{GAI_PERIOD[1]}", "years_in_period": int(sel.sum())}
+        if sel.any():
+            put(r, "accept_period_mean", d["neutral"][:, sel].mean(1), 1)
+        else:
+            r.update(accept_period_mean_med=np.nan, accept_period_mean_lo90=np.nan, accept_period_mean_hi90=np.nan)
+        rows.append(r)
+    t = pd.DataFrame(rows)
+    # the rank correlation with Table A.2, computed locally from data/gai/ (scripts/gai_table_a2.py); no GAI value is written
+    a2 = D / "gai" / "gai2021_tableA2.csv"
+    if a2.exists():
+        from scipy.stats import spearmanr
+        m = t.merge(pd.read_csv(a2), on="gai_country", how="left")
+        assert m.gai_2017_2020.notna().all(), f"no Table A.2 row for {list(m.country[m.gai_2017_2020.isna()])}"
+        m = m[m.accept_period_mean_med.notna()]
+        rho = spearmanr(m.accept_period_mean_med, m.gai_2017_2020).statistic
+        report["gai"] = {"spearman_rho": round(float(rho), 3), "countries": len(m), "table_a2_sha256": sha(a2)}
+    else:
+        report["gai"] = "rank correlation not computed: data/gai/gai2021_tableA2.csv absent (scripts/gai_table_a2.py)"
+    return t
+
+
+# ---------------------------------------------------------------- purple's tables
+def drift_tables(report):
+    try:
+        from ivs import drift
+        fns = (drift.who_changed, drift.drift, drift.support)
+    except (ImportError, AttributeError) as e:
+        report["drift"] = f"pending: ivs/drift.py not available ({type(e).__name__})"
+        return None
+    wc, dr, sup = drift.who_changed(), drift.drift(), drift.support()
+    rel = lambda f: str(Path(f).resolve().relative_to(ROOT)) if Path(f).is_absolute() else str(f)
+    report["drift"] = {"support": sup, "fits": [rel(f) for f in getattr(drift, "FITS", [])]}
+    return {"who_changed": wc.sort_values(["scope", "f", "interval"]).reset_index(drop=True),
+            "drift": dr.sort_values(["scope", "variant", "f", "horizon"]).reset_index(drop=True), "support": sup,
+            "fits": list(getattr(drift, "FITS", []))}
+
+
+# ---------------------------------------------------------------- write
+def write(df, path):
+    df.to_csv(path, index=False, float_format="%.6g", lineterminator="\n")
+
+
+def git_state():
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    dirty = subprocess.run(["git", "status", "--porcelain", "--", "ivs", "scripts/build_estimates.py"], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+    return head, bool(dirty)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "estimates"))
+    ap.add_argument("--no-owid", action="store_true", help="skip owid_years (it reads the respondent data)")
+    a = ap.parse_args()
+    out = Path(a.out)
+    (out / "tables").mkdir(parents=True, exist_ok=True)
+    report = {}
+    keys = countries()
+    cells_time = pd.read_parquet(D / "cells_time.parquet")
+    trend, ctry, draws, fits = trend_tables(keys, cells_time, report)
+    bands = latest_bands(keys)
+    gaps = gap(bands, report)
+    grad = apc_gradient()
+    ctry_h = {r["country"]: r.pop("_h_used") for r in ctry}
+    flags = survey_flags(keys, cells_time, draws, report)
+    dips = {d["country"].replace("_", " ") for d in json.load(open(M / "late_dips.json"))["dips"]}
+    dt = drift_tables(report)
+    sup = dt["support"] if dt else None
+    lev = lambda table: "pending" if sup is None else ("country" if sup[table].get("country") else
+                                                        "region" if sup[table].get("region") else "equal_country_mean")
+    cols = []
+    for r in ctry:
+        k = r["country"]
+        r.update(gaps[k])
+        put(r, "age_gradient", grad[k], 3)
+        r["who_changed_level"], r["drift_level"] = lev("who_changed"), lev("drift")
+        r["late_dip"] = int(k in dips)
+        fk = flags[flags.country == k]
+        r["documented_flags"] = int((fk.flag_kind == "documented").sum())
+        r["model_flags"] = int((fk.flag_kind == "model").sum())
+        r["notes"] = NOTES.get(k, "")
+    countries_t = pd.DataFrame(ctry)
+    order = KEYS + ["first_year", "last_year", "surveys", "surveys_wvs", "surveys_evs", "program_level",
+                    *[f"{n}_{s}" for n in ("change_pts", "change_per_decade", "change_per_decade_surveyed") for s in ("med", "lo90", "hi90")],
+                    "change_direction", "gap_young_old_med", "gap_young_old_lo90", "gap_young_old_hi90", "gap_survey", "gap_note",
+                    "age_gradient_med", "age_gradient_lo90", "age_gradient_hi90", "who_changed_level", "drift_level",
+                    "latest_selfadm", "sharp_turn", "late_dip", "documented_flags", "model_flags", "notes"]
+    countries_t = countries_t[order].sort_values("iso3").reset_index(drop=True)
+    tables = {"trend": trend.sort_values(["iso3", "year"]).reset_index(drop=True), "countries": countries_t,
+              "age_latest": age_latest(bands), "offsets": offsets(keys, ctry_h, report), "survey_flags": flags,
+              "gai_comparison": gai(keys, draws, report)}
+    if not a.no_owid:
+        tables["owid_years"], tables["owid_ready"] = owid_years(keys, draws, report)
+    if dt:
+        tables["who_changed"], tables["drift"] = dt["who_changed"], dt["drift"]
+    for name, df in tables.items():
+        write(df, out / "tables" / f"{name}.csv")
+    for name in ("who_changed", "drift"):            # no stale copy while purple's module is pending
+        if not dt and (out / "tables" / f"{name}.csv").exists():
+            (out / "tables" / f"{name}.csv").unlink()
+    from codebook import CODEBOOK
+    cb = {t: CODEBOOK[t] for t in CODEBOOK if t in tables}
+    (out / "codebook.yaml").write_text("# Every column of every table in tables/ (generated by scripts/build_estimates.py).\n"
+                                      + yaml.safe_dump(cb, sort_keys=False, allow_unicode=True, width=110))
+    # provenance
+    inputs = sorted((D / "wpp").glob("*.gz")) + [D / "cells_time.parquet", D / "cells_binary.parquet", D / "owid_never_just_agg_homosexuality.csv",
+              ROOT / "planning" / "coverage_countries.csv",
+              ROOT / "planning" / "owid_entities.csv", M / "late_dips.json", M / "real_report.json", M / "mode_within.json"]
+    fitfiles = sorted(set(fits) | {M / f"{APC}.nc", M / f"{APC}_scalars.nc", M / "time_hier.nc", M / "time_Synthetic10.nc"}
+                      | ({Path(f) if Path(f).is_absolute() else ROOT / f for f in dt["fits"]} if dt else set()))
+    diags = []
+    for f in fitfiles:
+        if f.suffix != ".nc":
+            continue
+        dj = f.with_name(f.name.replace("_scalars.nc", ".nc").replace(".nc", "_diag.json"))
+        if dj.exists() and dj not in diags:
+            diags.append(dj)
+    head, dirty = git_state()
+    import pdt
+    prov = {"dataset": "ivs-acceptance-estimates", "version": (ROOT / "estimates" / "VERSION").read_text().strip()
+            if (ROOT / "estimates" / "VERSION").exists() else "0.1.0",
+            "built_from_commit": head, "code_modified_since_commit": dirty,
+            "toolkit": {"publicdatatoolkit": pdt.__version__,
+                        "pdt-wvs": subprocess.run(["git", "-C", WVS_REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
+                        "pdt-evs": subprocess.run(["git", "-C", EVS_REPO, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()},
+            "survey_files": {"wvs": {"file": "Trends_VS_1981_2022_stata_v4_1", "doi": "10.14281/18241.27"},
+                             "evs": {"file": "ZA7503 v3.0.0", "doi": "10.4232/1.14021"}},
+            "inputs": {str(p.relative_to(ROOT)): sha(p) for p in inputs},
+            "fits": {str(p.relative_to(ROOT)): sha(p) for p in fitfiles},
+            "diagnostics": [str(p.relative_to(ROOT)) for p in diags],
+            "build_report": report}
+    (out / "provenance.json").write_text(json.dumps(prov, indent=1, sort_keys=False, default=str) + "\n")
+    print(json.dumps(report, indent=1, default=str))
+
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    main()
