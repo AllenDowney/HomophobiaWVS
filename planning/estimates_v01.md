@@ -2,46 +2,58 @@
 
 Task 96, step 1. Written 2026-12-13 by Claude (blue), from the plan in PublicDataToolkit (`planning/acceptance_report.md`: "Decisions", "Step 0", "Output 1", and the second review's triage).
 
-**Status (2026-12-13): reviewed cold; triaged (section 9); both judgment calls decided (end of section 9); the body below is the reviewed draft, not yet revised. Nothing is built.** The next step is to revise sections 1–7 as section 9 says, then build. Where section 9 and the body disagree, section 9 wins.
+**Status (2026-12-13): revised to match section 9 and Allen's decisions (green, 2026-12-13); being built.** Section 9 stays as the record of the review and the decisions. Section 10 (purple) will hold the support-check results. The build is `scripts/build_estimates.py`, the checks `scripts/check_estimates.py`.
 
-**What it is.** A versioned table of estimates for the 55 countries, built from the fits that already exist, for other people to take in. The imagined users are the Williams Institute's Global Acceptance Index and Our World in Data. It is measurement, not a report: no ranks, no tiers, no headline country comparisons.
+**What it is.** A versioned table of estimates for the 55 countries, built from the fits that already exist, for other people to take in. The imagined users are the Williams Institute's Global Acceptance Index and Our World in Data. It is measurement, not a report: no ranks, no tiers, no headline country comparisons, and no "fastest" lists.
 
-**Where it goes.** `estimates/` in this repo, laid out like a PDT data repo: CSVs, a codebook, a README with methods, terms and citations, and a version. Version 0.1 is built only from existing fits, plus the support checks in section 5, which reuse existing synthetic fits. Nothing new is fitted unless a check fails and a judgment call says to refit.
+**Where it goes.** `estimates/` in this repo, laid out as far as PDT's STANDARD.md applies to a derived dataset (section 1). Version 0.1 is built from existing fits, plus the section 5 support checks, which use new synthetic fits at production settings (Allen, 2026-12-13). The who-changed and drift tables come from purple's module, `ivs/drift.py`.
 
 ## 1. Files
 
 ```
 estimates/
-  README.md           what it is, methods, limits, terms, citations, how to rebuild
+  README.md           what it is, methods, limits and risks, terms, citations, how to rebuild
   VERSION             0.1.0
   CHANGELOG.md
-  LICENSE             CC BY 4.0, with the IVS notice
-  codebook.yaml       every column of every table: type, unit, range, definition, source fit
-  data/
-    trend.csv           country x year: the trend, its band, its local slope
+  LICENSE             plain CC BY 4.0
+  NOTICE              the IVS and WPP notices, and the citations
+  codebook.yaml       every column of every table: type, unit, range, definition, source
+  dataset.yaml        the dataset, its terms and its release (STANDARD.md §2.1, as far as it applies)
+  sources.yaml        every input: the IVS files, WPP, OWID, the GAI report, the fits (§2.2)
+  provenance.json     fit files and their SHA-256, input hashes, pdt commits, DOIs, the git commit
+  tables/
+    trend.csv           country x year: the trend (program-neutral and as surveyed), its band, its local slope
     countries.csv       country: span-wide summaries, the generation gap, flags and caveats
     age_latest.csv      country x age band: the latest survey's shares (cells of 30+ respondents only)
-    who_changed.csv     the split of change into replacement and within-cohort, over f
-    drift.csv           replacement-only drift: country (or pooled) x f x horizon
+    who_changed.csv     the split of change into replacement and within-cohort, over f (purple)
+    drift.csv           replacement-only change: scope x variant x f x horizon (purple)
     offsets.csv         the program and mode offsets
-    survey_flags.csv    one row per flagged survey, model-derived and documented, kept apart by a column
-    owid_years.csv      our numbers at OWID's years, beside OWID's published values
-    gai_comparison.csv  our level against the Global Acceptance Index, or a stub
+    survey_flags.csv    one row per flag, documented and model-derived kept apart by a column
+    owid_years.csv      our numbers at OWID's (entity, wave-end year) cells, beside OWID's, with the differences separated
+    owid_ready.csv      the same cells in OWID's shape: entity, year, value
+    gai_comparison.csv  our trend averaged over 2017–2020, at the GAI's period; no GAI values
 scripts/build_estimates.py     builds all of it from data/models and data/ (local; aggregates only)
 scripts/check_estimates.py     the checks in section 6
+ivs/drift.py                   who-changed and drift, and the support checks (purple)
 ```
 
-Built by one script from gitignored fits. The estimates are aggregates and are committed, as the review figures are.
+The tables go in `estimates/tables/`, not `estimates/data/`: the unanchored `data/` pattern in .gitignore would swallow it (finding 2). The estimates are aggregates and are committed, as the review figures are.
+
+**STANDARD.md, as far as it applies** (finding 15). STANDARD.md describes repos of a publisher's metadata. This is a derived dataset, so `dataset.yaml` (name, description, terms, the release and its tables with their keys) and `sources.yaml` (each input, with its hash where it is a file) apply, and the README follows §2.3's order where the sections exist. These parts don't apply, and the README says so: `metadata/` and variable records (the codebook takes their place), `download.py`, the common-format parquet, `pdt check`, and the data release, since the tables are small and committed.
+
+**Versions.** Patch: a fix that changes no published value beyond rounding, or documentation. Minor: new rows, columns or tables, or values that move because a fit or input was updated. Major: a change of definition, scale or key. Each version has a CHANGELOG entry.
 
 ## 2. Conventions
 
-- **Countries.** ISO 3166 alpha-3 code (`iso3`), from WPP 2024's `ISO3_code` joined on the ISO numeric code (S003 = WPP LocID, which matches all 55), plus OWID's entity name (`owid_entity`, from `planning/owid_entities.csv`) and our display name (`country`). Taiwan is `TWN`, as in WPP and OWID.
-- **Years.** The trend is by calendar year of fieldwork: each survey sits at its S020 year, and the curve is on a yearly grid. OWID's convention for this indicator is different: each survey gets the last year of its wave (1984, 1993, 1998, 2004, 2010, 2014, 2022), and a WVS and an EVS survey in the same wave are pooled (`planning/owid_reproduction.md`). Rather than shift our years, `owid_years.csv` gives our numbers at OWID's (entity, year) cells (section 3.8), so a user who wants OWID's grid has it.
+- **Countries.** ISO 3166 alpha-3 code (`iso3`), from WPP 2024's `ISO3_code` joined on the ISO numeric code (S003 = WPP LocID, which matches all 55), plus OWID's entity name (`owid_entity`, from `planning/owid_entities.csv`) and our display name (`country`). Taiwan is `TWN`, as in WPP and OWID. Every file is sorted by `iso3`, then its other keys.
+- **Years** (Allen, 2026-12-13). The main tables are by calendar year of fieldwork: each survey sits at its S020 year, and the curve is on a yearly grid. OWID's convention for this indicator is different: each survey gets the last year of its wave (1984, 1993, 1998, 2004, 2010, 2014, 2022), and a WVS and an EVS survey in the same wave are pooled (`planning/owid_reproduction.md`). `owid_years.csv` and `owid_ready.csv` give our numbers on OWID's grid (section 3.8). This changes acceptance_report.md's "years follow OWID's convention".
 - **Span.** Trend rows run from each country's first to last survey year. No extrapolation before or after.
-- **Scale.** Percent accepting: the share answering 5–10 on the 1–10 scale, among those who answered (DK and refusals left out). Model quantities on the logit scale are on the logit of the 1–4 share, as in the fits, and say so.
-- **Intervals.** 90% posterior intervals, model-based, without clustering (the files have no PSUs). Column suffixes are `_lo` and `_hi`, with `_med` for the median.
-- **Small cells.** No published cell rests on fewer than 30 respondents. That affects only `age_latest.csv`: 33 of the 1,896 survey × age-band cells have fewer, and those rows are omitted, with a count in the README.
-- **Terms.** CC BY 4.0 for our estimates. The README and LICENSE carry the notice that the underlying survey data are under the IVS Conditions of Use and must be obtained from the publishers, with both trend-file citations as pdt-wvs and pdt-evs record them. A citation of each publication goes to the EVS and WVS repositories (CLAUDE.md). The UN WPP 2024 population data (CC BY 3.0 IGO) are cited where they're used: the drift.
+- **Scale.** Percent accepting: the share answering 5–10 on the 1–10 scale, among those who answered (DK and refusals left out). OWID keeps DK and no answer in the denominator; section 3.8 separates that difference.
+- **Logits** (finding 13). Every quantity in logits is on the accepting side: the log-odds of answering 5–10, positive meaning more accepting. The fits are on the 1–4 side, so their signs are flipped here. The codebook gives each column's `unit`. Logit totals and percentage-point totals differ, and the README says so where both appear.
+- **Pooled means** (finding 13). An average over countries is named for what it is: `equal_country_mean_55`, each country weighted equally, not a world figure. The population-weighted value is stated beside it where it's given.
+- **Intervals.** 90% posterior intervals, model-based, without clustering (the files have no PSUs). Column suffixes are `_med`, `_lo90` and `_hi90` (finding 15).
+- **Small cells** (finding 1). No published number rests on, or can be computed from, a cell of fewer than 30 respondents. In `age_latest.csv` such bands are omitted; `gap_young_old` is NA where either band is under 30, with a note. The build reports how many latest-survey cells that removes (3 of 348 in the review's count), and a check confirms that nothing published uses a suppressed cell.
+- **Terms.** CC BY 4.0 for our estimates, in a plain LICENSE. NOTICE carries the notice that the underlying survey data are under the IVS Conditions of Use and must be obtained from the publishers, with both trend-file citations as pdt-wvs and pdt-evs record them, and the WPP 2024 notice (CC BY 3.0 IGO), used for the drift. A citation of each publication goes to the EVS and WVS repositories (CLAUDE.md).
 
 ## 3. Tables and where each comes from
 
@@ -50,174 +62,180 @@ Built by one script from gitignored fits. The estimates are aggregates and are c
 | Column | Definition | Source |
 |---|---|---|
 | `iso3`, `owid_entity`, `country`, `year` | keys | |
-| `accept_med`, `accept_lo`, `accept_hi` | percent accepting at the program-neutral level: η = α + T(year) + h·0, that is midway between WVS and EVS | per-country time fits, `time_<Country>.nc` (the fits behind post 1) |
-| `slope_med`, `slope_lo`, `slope_hi` | the curve's local change, points per decade: 10 × (A(year+1) − A(year−1)) / 2, one-sided at the ends | the same draws |
+| `accept_med`, `accept_lo90`, `accept_hi90` | percent accepting at the program-neutral level, midway between WVS and EVS | per-country time fits, `time_<Country>.nc` (the fits behind post 1) |
+| `accept_surveyed_med/_lo90/_hi90` | percent accepting at the country's own program level, as post 1 draws it | the same |
+| `program_level` | `WVS`, `EVS` or `both`: the level `accept_surveyed` is drawn at | cells |
+| `slope_med/_lo90/_hi90` | the neutral curve's local change, points per decade: 10 × (A(year+1) − A(year−1)) / 2, one-sided at the ends | the same draws |
 | `nearest_survey_years` | years to the nearest survey of the country | cells |
 | `surveys_in_year` | number of surveys fielded that year | cells |
+| `near_turn` | 1 where the curve turns sharply near this year, so the band is too narrow there (section 3.9) | the same fits, calibrated on `time_Synthetic10.nc` |
 
-**Program-neutral level.** Post 1 draws each curve at the country's own program level (midway where both surveyed it). For a dataset that pools countries, the level should not depend on which program happened to survey a country, so every curve is at the midpoint (`evs = 0.5` in `time.py`'s coding). For countries surveyed by one program only, this moves the curve by about h/2 (h has prior N(0.35, 0.15) and posterior near it), so their level carries the offset's uncertainty. The offsets are in `offsets.csv`, so a user can move a curve to either program's level. The README gives the formula.
+**Program-neutral level** (finding 9). The time model's curve is α + T + h·(evs − ½). The neutral curve is α + T. For a country both programs surveyed, that is identified from its own overlaps. For the 23 countries one program surveyed, the curve at their own program's level is what the data pin down, and the neutral curve is that level shifted by h/2. Their posterior h is close to its prior N(0.35, 0.15), which understates how much the offset varies between countries (σ_h 0.30 in the hierarchical fit). So for them the shift uses h drawn from N(0.35, √(0.15² + 0.30²)), seeded by the country's ISO numeric code. Neutral stays the primary column; `accept_surveyed` is post 1's curve. `offsets.csv` labels these countries' h "prior, not estimated". The README gives the formula.
 
-**Mode.** No mode adjustment: Allen's decision of 2026-12-13 for post 1 (option c, `mode_note.md`) applies here too. The curves are acceptance as surveyed. The mode offset is published in `offsets.csv` with the evidence, and `countries.csv` marks countries whose latest survey was self-administered.
+**Mode.** No mode adjustment: Allen's decision of 2026-12-13 for post 1 (option c, `mode_note.md`) applies here too. The curves are acceptance as surveyed. The mode offset is published in `offsets.csv` with the evidence, self-administered surveys are documented flags in `survey_flags.csv`, and `countries.csv` marks countries whose latest survey was self-administered.
 
 ### 3.2 `countries.csv`: one row per country
 
 | Column | Definition | Source |
 |---|---|---|
-| keys, `first_year`, `last_year`, `surveys`, `surveys_wvs`, `surveys_evs` | | cells |
-| `change_per_decade_med/_lo/_hi` | (A(last) − A(first)) × 10 / span, program-neutral | per-country time fits (as `time_summary.py`, at the neutral level) |
-| `change_direction` | `rise` if the 90% interval of the total change is above 0, `fall` if below, else `unclear` | the same |
-| `gap_young_old_med/_lo/_hi` | the generation gap in the latest survey: percent accepting at 18–29 minus 70+, Wilson 90% on the Kish n | `cells_binary.parquet` (as post 1's age figure); the latest survey, the larger if two share the year |
-| `gap_survey` | the survey id it comes from | |
-| `age_gradient_med/_lo/_hi` | the model's age gradient g_c: logits of the 1–4 share per decade of age, over all surveys | production APC fit on interview dates, `APC_real_t4000_ss0_dated` |
-| `who_changed_level` | `country` if section 5 supports per-country splits, else `pooled` | section 5 |
+| keys, `first_year`, `last_year`, `surveys`, `surveys_wvs`, `surveys_evs`, `program_level` | | cells |
+| `change_pts_med/_lo90/_hi90` | A(last) − A(first), program-neutral, points | per-country time fits |
+| `change_per_decade_med/_lo90/_hi90` | the same × 10 / span | the same |
+| `change_per_decade_surveyed_med/_lo90/_hi90` | the same at the country's own program level, as post 1 reports it | the same (`time_summary.py`) |
+| `change_direction` | `rise` if the 90% interval of the neutral change is above 0, `fall` if below, else `unclear` | the same |
+| `gap_young_old_med/_lo90/_hi90` | the generation gap in the latest survey: percent accepting at 18–29 minus 70+, with Newcombe's hybrid score 90% interval on the Kish n; NA where either band has fewer than 30 respondents | `cells_binary.parquet` (as post 1's age figure); the latest survey, the larger if two share the year |
+| `gap_survey`, `gap_note` | the survey it comes from; why it is NA | |
+| `age_gradient_med/_lo90/_hi90` | −g_c: logits of accepting per decade of age, over all surveys (negative: older people less accepting) | production APC fit on interview dates, `APC_real_t4000_ss0_dated` |
+| `who_changed_level`, `drift_level` | `country`, `region` or `equal_country_mean`: the finest level section 5 supports | `ivs/drift.py` |
 | `latest_selfadm` | 1 if the latest survey was self-administered (20%+ web or mail) | cells |
-| `sharp_turn` | caveat: 1 where the country's data show a sharp turn, so the band is too narrow there (section 3.9) | per-country time fits |
+| `sharp_turn` | 1 if any year of the country's trend has `near_turn` | section 3.9 |
 | `late_dip` | 1 where the curve's end rests on a single survey that dips (Slovakia, Chile, Peru, Bulgaria) | `late_dips.json` |
 | `documented_flags`, `model_flags` | counts of rows in `survey_flags.csv` | |
 | `notes` | short, fixed text where needed (Albania's program switch, for example) | |
 
 ### 3.3 `age_latest.csv`
 
-One row per country × age band (18–29, 30–39, 40–49, 50–59, 60–69, 70+) for the latest survey: percent accepting with the Wilson 90% interval on the Kish n, and the raw count. Bands with fewer than 30 respondents are omitted.
+One row per country × age band (18–29, 30–39, 40–49, 50–59, 60–69, 70+) for the latest survey: percent accepting with the Wilson 90% interval on the Kish n, the respondent count and the Kish n. Bands with fewer than 30 respondents are omitted.
 
-### 3.4 `who_changed.csv`
+### 3.4 `who_changed.csv` (purple)
 
-The split of each country's change over its span into a period part ("everyone changing") and a cohort part ("generations replacing each other"), by the aging fraction f of the age gap (`ivs/models/sweep.py`).
+The split of change over the span into a period part ("everyone changing") and a cohort part ("generations replacing each other"), by the aging fraction f of the age gap (`ivs/models/sweep.py`), from the production APC fit on interview dates. f is common to all countries (finding 6).
 
 | Column | Definition |
 |---|---|
-| `scope` | `pooled` (equal-country average over the 55) or an `iso3` |
+| `scope`, `level` | `equal_country_mean_55` (level the same), an `iso3` (level `country`) or a region (level `region`) |
+| `n_countries` | countries averaged in the row |
 | `f` | 0, 0.25, 0.5, 0.75, 1 |
-| `period_per_decade_*`, `cohort_per_decade_*` | logits of the 1–4 share per decade (negative = toward acceptance) |
-| `cohort_share_*` | cohort / (period + cohort); only where the 90% interval of the total change excludes 0 |
-| `interval` | `model` or `clustered` (the pooled row also carries the Bayesian bootstrap over countries, as the posts do) |
+| `interval` | `model`, or `clustered` (the Bayesian bootstrap over countries, as the posts do) |
+| `period_per_decade_*`, `cohort_per_decade_*`, `total_per_decade_*` | logits of accepting per decade, positive = toward acceptance |
+| `cohort_share_*`, `share_published` | cohort / total; shown only where the total's 90% interval excludes 0 and its CV (sd / \|median\| over draws) is at most 0.25 (finding 8) |
 
-**Source.** The production APC fit on interview dates. The pooled row reproduces the posts' sweep: 50.8% at f = 0. Per-country rows appear only if the section 5 check supports them. Otherwise the table has the pooled rows and a `who_changed_level` of `pooled` in `countries.csv`.
+The `equal_country_mean_55` rows reproduce the posts' sweep: 50.8% at f = 0. Country rows appear only if section 5's check 1 passes. Region rows (finding 7) appear if the regional averages pass the same check. The scheme is post 1's four groups: Western Europe and Oceania; Post-communist Europe and the Caucasus; the Americas; Asia and Africa.
 
-**Not by region in 0.1.** A regional split needs a regional fit or a regional average of per-country splits. If per-country splits aren't supported, their regional averages aren't either. A regional fit is left for 0.2.
+**The headline framing.** f ≈ 0 is the headline, with the sweep as the sensitivity, as in the posts (model_plan.md §11.4). The README also states the descriptive accounting (56–61% of past change happened within cohorts) and the DK caveat: counting DK as accepting moves the headline from 51% to 44% and removes the post-1990 cohort curvature.
 
-**The headline framing.** f ≈ 0 is the headline, with the sweep as the sensitivity, as in the posts (model_plan.md §11.4). The README also states the descriptive accounting: 56–61% of past change happened within cohorts.
+### 3.5 `drift.csv`: replacement-only change (purple)
 
-### 3.5 `drift.csv`: replacement-only drift
+A counterfactual, not a forecast and not a bound: how much acceptance would change over the next 10, 20 and 30 years if no cohort changed its views, no new generational change arrived, and the population aged as WPP projects. WPP's projection is itself a forecast (finding 6).
 
-A counterfactual, not a forecast: how much acceptance would change over the next 10, 20 and 30 years if each cohort's views stayed where they are and the population aged.
+**Method,** per posterior draw of the production APC fit (finding 3):
+1. **Base year.** t0 = the country's latest survey year. The age profile at t0, by single year of age 18–89:
+   η(a, t0) = α_c + T(t0) + D_c(t0) + g_c z(a) + A_curv(a) + B_curv,c(a) + C(t0 − a) + K_c(t0 − a) + (h + u_c)·½, with no mode term and no shock. A_curv and B_curv are step functions by band in the fit; here they are interpolated between the bands' mean ages. Ages past the 70+ band's mean extend g_c linearly, and the README says so.
+2. **Split the gradient by f.** The fraction f of g_c is aging, so it moves with age. The rest is cohort, so it moves with the cohort. A_curv and B_curv are treated as aging; C and K as cohort.
+3. **The future.** In year t0 + H, a person aged a belongs to cohort b = t0 + H − a. The period level is held at T(t0) + D_c(t0).
+4. **New adults.** Cohorts not yet adult at t0 take the youngest observed cohort's cohort terms: no further generational change.
+5. **Weights.** WPP 2024's single-year population by age (a new download, recorded with its hash; medium variant after 2023).
+6. **Change.** `replacement_only_change_pts` = A(t0 + H) − A(t0), in points of percent accepting, for H = 10, 20 and 30 and f = 0, 0.25, 0.5, 0.75 and 1. Only the change is published, with `base_year`, `end_year` and `base_level` (finding 6), so it isn't read as a projected level.
 
-**Method,** per posterior draw of the production APC fit:
-1. **Base year.** t0 = the country's latest survey year. The age profile at t0 by single year of age, 18–89:
-   η(a, t0) = α_c + P_c(t0) + g_c z(a) + A_curv(a) + C(t0 − a) + K_c(t0 − a), at the program-neutral level, with no mode term and no shock.
-2. **Split the gradient by f.** The fraction f of g_c is aging, so it moves with age. The rest is cohort, so it moves with the cohort. A_curv, the identified age curvature, is treated as aging; C and K, the identified cohort curvature, as cohort.
-3. **The future.** In year t0 + H, a person aged a belongs to cohort b = t0 + H − a. Their logit is
-   α_c + P_c(t0) + f g_c z(a) + A_curv(a) + (1 − f) g_c z(t0 − b) + C(b) + K_c(b).
-   The period level is held at P_c(t0).
-4. **New adults.** Cohorts not yet adult at t0 (b > t0 − 18) take the youngest observed cohort's cohort terms: no further generational change. This is the most conservative choice, and the main judgment in the counterfactual.
-5. **Weights.** The share accepting in each year is the average over ages, weighted by the WPP 2024 population by age (medium variant after 2023). The 5-year groups are split evenly by year of age, 18–19 is two-fifths of 15–19, and 85+ is pooled.
-6. **Drift.** D(H) = A(t0 + H) − A(t0), in points, for H = 10, 20 and 30, and f = 0, 0.25, 0.5, 0.75 and 1.
+**Variants** (finding 5): `main`; `cohort_frozen_1985`, with cohort terms after 1985 held at 1985 (S3 overstates the youngest cohorts' terms); `dk_bound`, from the DK fit, where those terms change sign.
 
-Columns: `scope` (`pooled` or `iso3`), `base_year`, `f`, `horizon`, `drift_med/_lo/_hi` in points, and `level` (`country` or `pooled`).
+**Pooled rows.** `equal_country_mean_base2017on`: the equal-country mean over the countries whose latest survey is 2017 or later (52 of 55; not Belgium 2009, Ireland 2008 or South Africa 2013), each at its own base year, so `base_year` is NA and `base_year_min`/`base_year_max` give the range. `linear_only_change_pts_med` is the same counterfactual with the curvatures zeroed, a diagnostic for check 6.
 
-**The headline is f = 0.** At f = 1 the drift is only the effect of the changing age mix at fixed age profiles, which is slightly toward rejection as populations age. The curve over f is published for every row.
+**The headline is f = 0.** At f = 1 the change comes from the changing age mix and the cohort curvature. The curve over f is published for every row.
 
-**What it leaves out, stated in the README beside every use:**
-- change within cohorts, which was 56–61% of past change in the descriptive accounting;
-- any period change, and any new generational change after t0;
-- migration and differential mortality by attitude.
-
-So it is a lower-bound-style counterfactual for continued change, not a prediction.
-
-**Per country only where supported** (section 5). Otherwise the drift is given as the pooled equal-country average.
+**What it leaves out, stated in the README beside every use:** change within cohorts (56–61% of past change in the descriptive accounting); any period change, and any new generational change after t0; migration and differential mortality by attitude. And f is one value for all countries.
 
 ### 3.6 `offsets.csv`
 
-One row per estimate. All are in logits of the 1–4 share, positive meaning reads less accepting:
+One row per estimate, all in logits of accepting (positive = reads more accepting), with `estimate`, `lo90`, `hi90`, `se` where the source gives one, `unit` and a `note`:
 
 | `offset` | `scope` | `method` | Source |
 |---|---|---|---|
-| program, EVS − WVS | pooled | production APC fit: 0.21 [0.06, 0.34] | model_results.md |
-| program | pooled | close overlaps, random effects: 0.50 [0.35, 0.65], τ 0.40 | model_results.md |
-| program | pooled | hierarchical time fit: h 0.20, σ_h 0.30 | `time_hier.nc` |
-| program | per country | per-country time fit posterior (prior N(0.35, 0.15)), and the hierarchical h + u_c where both programs surveyed the country | `time_<Country>.nc`, `time_hier.nc` |
-| mode, self-administered | pooled | EVS 2017 parallel samples: −0.10 (SE 0.07) fixed effect, −0.07 (SE 0.10) random effects, raw −0.13 | `mode_within.json` |
-| mode | pooled | hierarchical time fit: −0.37 [−0.59, −0.15], with the caveat that it mostly reflects the curve lagging recent change | `time_hier.nc`, `mode_f2f.json` |
-
-A `note` column carries each estimate's caveat.
+| program, EVS − WVS | all 55 | production APC fit on interview dates | `APC_real_t4000_ss0_dated` |
+| program | all 55 | close overlaps, random effects (20 pairs), with τ | `real_report.json` |
+| program | all 55 | hierarchical time fit: h, and σ_h | `time_hier.nc` |
+| program | per country | the per-country time fit's posterior where both programs surveyed it; for the rest, "prior, not estimated", with the distribution the neutral level uses | `time_<Country>.nc` |
+| program | per country | hierarchical h + u_c where both programs surveyed it | `time_hier.nc` |
+| mode, self-administered | all 55 | EVS 2017 parallel samples: fixed effect (adjusted), random effects, raw | `mode_within.json` |
+| mode | all 55 | hierarchical time fit and production APC fit, with the caveat that they mostly reflect the curve lagging recent change | `time_hier.nc`, `APC_real_t4000_ss0_dated` |
 
 ### 3.7 `survey_flags.csv`
 
-One row per flag. `flag_kind` is `documented` or `model`, never mixed.
+One row per flag. `flag_kind` is `documented` or `model`, never mixed in one row. Each row has the survey, whether it is used, and a short description.
 
-- **Documented,** each with `source` (an issue number in `planning/issues.md`, a pdt-wvs or pdt-evs commit or note, or the publisher's documentation):
-  - Sweden WVS 1996, reversed coding, corrected here (issue 1; reported to the WVS on 2026-12-09);
+- **Documented,** each with `source` (an issue in `planning/issues.md`, a pdt-wvs or pdt-evs commit, or the publisher's documentation):
+  - Sweden WVS 1996, reversed coding, corrected here (issue 1);
   - Hungary EVS 1999, the whole battery reads less accepting (issue 6, pdt-evs 6e57dc1);
-  - the date conflicts noted in pdt-wvs and pdt-evs (Chile 2012, Czechia 1991, France 1990, Great Britain 1990, and others recorded for the 55);
-  - the excluded odd-scale surveys (issue 4): India 2001 and 2006 (a different wording and a five-point scale; pdt-wvs ca40234) and the others in `ODD_SCALE`.
-  
-  Each row also says whether the survey is used.
-- **Model:** surveys whose median shock |ε| exceeds 2 × σ_surv (0.46) in the per-country fit or the hierarchical fit. Columns: `eps_country_med/_lo/_hi`, `eps_hier_med/_lo/_hi` and the threshold. A model flag says the survey reads off its country's curve, not that it is wrong.
+  - the date conflicts among the 55 (issues 7 and 8: Chile 2012, Czechia 1991, France 1990, Great Britain 1990, Brazil 2014, Serbia 2018 and the others pdt-evs 0a1cc7f lists);
+  - the excluded odd-scale surveys (issue 4) among the 55;
+  - self-administered surveys (20%+ web or mail; finding 12, `mode_note.md`).
+- **Model** (finding 12): from the hierarchical time fit only, per draw: flagged where P(|ε_s| > 2σ_surv) ≥ 0.9. Columns `eps_hier_*` and `p_exceed`. The per-country fit's ε is published as `eps_country_*` columns on every row, without a flag. ε is on the accepting side. A model flag says the survey reads off its country's curve, not that it is wrong. That Hungary 1999 is flagged and Sweden 1996 (corrected) isn't are sanity checks, not targets.
 
-### 3.8 `owid_years.csv`
+### 3.8 `owid_years.csv` and `owid_ready.csv`
 
-One row per (OWID entity, OWID year) where OWID publishes this indicator for one of the 55 countries (`data/owid_never_just_agg_homosexuality.csv`). It has:
-- OWID's value (the share answering 1–4, as OWID publishes it), and its complement;
-- the surveys OWID pools into the cell, with their fieldwork years;
-- our raw weighted share from the same surveys (from `data/owid_comparison.csv`);
-- our trend at the fieldwork year, program-neutral (the Kish-weighted mean over the pooled surveys' years).
+`owid_years.csv` has one row per (OWID entity, OWID year) where OWID publishes this indicator for one of the 55 countries (`data/owid_never_just_agg_homosexuality.csv`). It separates the four differences (finding 10), one step at a time:
 
-The value of this table to OWID is seeing where we differ, and why: Sweden 1996's reversal, the program offset, and the smoothing.
+| Column | What it is | The difference from the previous column |
+|---|---|---|
+| `owid_reject_pct` | OWID's published value: the share answering 1–4, with DK and no answer in the denominator | |
+| `owid_complement_pct` | 100 − that | |
+| `raw_published_pct` | our raw weighted share accepting, among valid answers, from the same pooled surveys, as published | the DK convention |
+| `raw_corrected_pct` | the same with Sweden 1996 corrected | the Sweden correction |
+| `trend_surveyed_pct` | our trend at each pooled survey's fieldwork year and program level, weighted as OWID pools them (by summed S017) | the smoothing |
+| `trend_pct` | the same at the program-neutral level | the program offset |
 
-### 3.9 The sharp-turn caveat
+with the surveys pooled and their fieldwork years. The DK convention and its size are stated in the README.
 
-The synthetic check behind post 1 (a sharp turn, 10 surveys) found 71% coverage near the turn. A country's flag is set from its own curve:
-- the largest change of slope, as the median over draws of the slope over the next 8 years minus the slope over the previous 8, at any year with 8 years on each side;
-- the flag is set where that exceeds half the same statistic for the synthetic truth's turn.
+`owid_ready.csv` is the same cells in OWID's shape (Allen, 2026-12-13): `entity`, `year` (wave-end) and `accept_pct_trend` (= `trend_pct`).
 
-The threshold is set from the synthetic check, not by looking at the countries. The late dips are a separate flag, `late_dip`. Countries with a span too short for 8-year windows get `NA`.
+### 3.9 The sharp-turn caveat (finding 11)
 
-### 3.10 `gai_comparison.csv`
+The synthetic check behind post 1 (a sharp turn, 10 surveys) found 71% coverage near the turn. The flag is per country-year (`near_turn`), from the median curve T in logits:
+- The statistic at year t is |median over draws of (slope over the next w years − slope over the previous w years)|, with w = min(8, ⌊span/2⌋). Near the ends the windows are one-sided: the pivot is held at the nearest year with w years on each side, so an end year carries the statistic of the last full pair of windows. Spans under 6 years get NA.
+- The threshold is 0.5 × the statistic's maximum on the fitted `time_Synthetic10.nc` (calibrated on a fit, not the truth), and the rule must flag the synthetic series near its 1998 turn.
+- The factor is fixed at 0.5 now. The build reports the counts at 0.25 and 0.75.
 
-Our level against the Global Acceptance Index's score for each country and year where both exist, with the index's year and edition. The index's scores are latent and aren't on our scale, so the table gives both values and their rank correlation, not a difference. **If the scores can't be obtained under recorded terms,** the table is a header-only stub, and the README says what was tried and why it stopped. A first search found the 2021 report's eScholarship record listing its data as "not available: licensing restrictions". The build step reads the reports' appendices and their terms before deciding. No scores are copied unless the terms allow it.
+The late dips are a separate flag, `late_dip`.
+
+### 3.10 `gai_comparison.csv` (finding 14)
+
+No GAI values are copied: the 2021 report has no licence, and the site says "All content copyright © The Williams Institute". Its Table A.2 gives 2017–2020 averages (0–10) for 175 countries. We publish, for each of the 55, our program-neutral trend averaged over the years of 2017–2020 inside the country's span (NA if none), with the number of those years, the GAI edition, period and table cited. A user who has the report can join on `iso3` or the country name. The rank correlation with Table A.2, computed locally, is stated in the README if the report can be read; otherwise the README says it is pending.
 
 ## 4. What it does not include
 
-- No ranks or tiers, and no single-number country scores beyond the trend itself.
-- No extrapolation beyond each country's span.
-- No per-country cohort claims beyond what section 5 supports: S9 showed that a cohort feature confined to a few countries doesn't show in the global cohort curve.
+- No ranks or tiers, no single-number country scores beyond the trend itself, and no "fastest" lists.
+- No extrapolation beyond each country's span; drift is a change, not a level.
+- No per-country or regional cohort claims beyond what section 5 supports: S9 showed that a cohort feature confined to a few countries doesn't show in the global cohort curve.
 - No mode correction (3.1).
+- No GAI values (3.10).
 - Nothing on the 61 countries outside the 55.
 
-## 5. Support for per-country splits and drift
+**Risks, stated in the README** (finding 16): it is one survey item, not a safety assessment; fear and refusal may bias answers in repressive countries; the 55 aren't a global sample; and "justifiable" isn't support for rights.
 
-The "S9-type checks". These reuse the existing synthetic fits. The truths are regenerated from their seeds by `ivs/models/synthetic.py`, which is deterministic.
+## 5. Support for per-country and regional splits and drift (purple)
 
-1. **Per-country split recovery.** In S1 (f = 1), S2 (f = 0) and S7 (f = 0.5), compute each country's period and cohort rates at the true f, and compare them with the truth country by country (the per-country part of `truth_sweep`).
-   - Criteria: coverage of the 90% intervals at least 80% across countries, and an RMSE below 0.1 logits per decade.
-   - S9 (a cohort step in 5 countries): report the error in the 5 step countries against the other 50. The criterion is that the step countries' errors are within the range of the others'. A step the per-country split can't see would show up as larger errors there.
-2. **Per-country age gradient.** In S1, S2 and S7, the identified gradient g_c against the truth: coverage at least 80%, RMSE below 0.05. This is what the per-country drift mostly rests on.
-3. **Drift recovery.** On S2, where the truth is pure cohort with known g_c, compute the drift at f = 0 from the truth and from the fit, per country, against the same criteria in points: coverage at least 80%, RMSE below 1 point at H = 20.
+The S9-type checks, run on new synthetic fits at production settings (Allen, 2026-12-13): S2, S7, and an S9 variant with its step in countries that aren't long series, alongside the existing S1 and S3 fits. The truths are regenerated from their seeds by `ivs/models/synthetic.py`, and S9's truth includes its step. Results go in section 10.
+
+Criteria (finding 8), each with the binomial SE of the coverage reported:
+1. **Per-country split recovery,** at all five f, for the period and cohort rates and the cohort share: 90% coverage at least 85% across countries, a calibration slope (fitted on true) in [0.8, 1.2], and an RMSE below 0.1 logits per decade. Shares are scored only where they'd be published (3.4). S9: the step countries' MAE at most the 90th percentile of the others'.
+2. **Per-country age gradient** g_c against the truth: coverage at least 85%, calibration slope in [0.8, 1.2], RMSE below 0.05.
+3. **Drift recovery** on S2, S3 and S7 (finding 5): the f = 0 drift per country from the truth and from the fit, coverage at least 85%, calibration slope in [0.8, 1.2], RMSE below 1 point at H = 20.
+4. **Regions** (finding 7): the same criteria for the regional averages of the per-country quantities.
 
 **What happens next:**
-- If 1 passes, `who_changed.csv` gets per-country rows (shares only where the total change is clear).
-- If 2 and 3 pass, `drift.csv` gets per-country rows.
-- If one fails, that table is pooled-only in 0.1. The failure is reported, and it's a judgment call for Allen whether to fit something new for 0.2.
+- If 1 passes, `who_changed.csv` gets country rows; if 4 passes for it, region rows.
+- If 2 and 3 pass, `drift.csv` gets country rows; with 4, region rows.
+- If one fails, that table is published at the coarser level in 0.1. The failure is reported, and whether to fit something new for 0.2 is Allen's call.
 
-**Caveat.** These checks are for a correct model. They can't test f, which no check can, and they don't cover misspecification beyond S9's step.
+**Caveat.** These checks are for a correct model. They can't test f, which no check can, and they don't cover misspecification beyond S9's step. The old S1 and S3 fits used the earlier τ_dev prior and S020 cells, a settings mismatch the section 10 results state.
 
 ## 6. Checks before release (`scripts/check_estimates.py`)
 
 1. **Fits.** Every fit used passes the bar (R-hat ≤ 1.01, bulk ESS ≥ 400, divergences < 0.5%), read from its diag file.
-2. **Agreement with what's published.** At the program level post 1 uses, the trend reproduces post 1's numbers: 46 of 55, median 10.1 per decade, the US 26% to 68%, Japan 20% to 79%. The pooled `who_changed` row reproduces 50.8% at f = 0. The program-neutral numbers are then reported beside them.
+2. **Agreement with what's published.** At the program level post 1 uses, the trend reproduces post 1's numbers: 46 of 55 rising, median 10.1 points per decade, the US 26% to 68%, Japan 20% to 79%. The `equal_country_mean_55` who-changed row at f = 0 reproduces 50.8%. The program-neutral numbers are reported beside them.
 3. **Keys.** 55 countries; `iso3` unique and valid; every `owid_entity` in OWID's entity list; years within each span; no duplicate keys.
-4. **Values.** Percentages in [0, 100]; `lo ≤ med ≤ hi`; no missing values except documented `NA`s.
-5. **Small cells.** No row of `age_latest.csv` with fewer than 30 respondents.
-6. **Drift sanity.** D(0) = 0. At f = 1, the drift equals the pure age-composition effect, computed independently. At f = 0, the drift is nonnegative wherever the age gradient is positive.
-7. **Flags.** Each documented flag has a source. No survey is both `documented` and `model` in the same row. Sweden 1996 (corrected) has no model flag, and Hungary 1999 has one.
+4. **Values.** Percentages in [0, 100]; `lo90 ≤ med ≤ hi90`; no missing values except documented NAs.
+5. **Small cells.** No row of `age_latest.csv` under 30 respondents, and no gap computed from a band under 30.
+6. **Drift** (finding 4, purple's `drift.check_drift()`). D(0) = 0. At f = 1, the drift matches an independent computation that keeps C, K and the new-adult rule. At f = 0, the linear-only version is nonnegative wherever the age gradient says older people are less accepting. The full drift's sign is reported, not asserted.
+7. **Flags.** Each documented flag has a source; no row mixes kinds. Sanity, reported without failing: Sweden 1996 (corrected) has no model flag, and Hungary 1999 has one.
 8. **Codebook.** Every column of every CSV has an entry, and every entry a column. Types and ranges match.
-9. **Rebuild.** Running the build twice gives identical files.
+9. **Files.** Running the build twice gives identical files, and every built file is tracked by git (none ignored).
 
-## 7. Judgment calls I expect to need
+## 7. Judgment calls
 
-- **The new-adult rule for drift** (3.5, step 4). Holding new cohorts at the youngest observed cohort is conservative. The alternative continues the cohort trend, which would be a forecast of generational change. I propose the conservative rule, and to decide it myself unless the review objects.
-- **A failed support check** (section 5): whether 0.1 ships pooled-only, or waits for a fit. I propose shipping pooled-only and asking only if a check fails.
-- **The GAI** (3.10): if the scores' terms are unclear rather than prohibitive, the terms rule says proceed with a dated basis. But copying another institute's index is outward-facing, so I'd ask main before including any scores.
+Settled: calendar years in the main table, and the production-setting synthetic refits (Allen, 2026-12-13); the new-adult rule (no further generational change) and the GAI (no values copied), by the triage. Still to come only if they arise:
+- **A failed support check** (section 5): 0.1 ships at the coarser level, and whether to fit something new for 0.2 is Allen's.
+- **Anything the build finds** that the plan and triage don't settle goes to the coordinator before it's decided.
 
 ## 8. Order
 
