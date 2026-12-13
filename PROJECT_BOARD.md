@@ -37,7 +37,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 7 — Post 1: trends by country and the age gap
 
-`IN PROGRESS`. Brief: [planning/post1_brief.md](planning/post1_brief.md). Draft: [jb/acceptance_wvs.md](jb/acceptance_wvs.md). It's built on per-country time fits, and all 55 pass. Done except Allen's revision of the intro; the draft-notes box at the top of the post lists what's open. Decisions: two posts; Albania stays in, with a note; the late dips get a note around a four-country figure; self-administered surveys get a note (Task 8).
+`ON HOLD (Allen, 2026-12-13)`: results and the country site come first. Brief: [planning/post1_brief.md](planning/post1_brief.md). Draft: [jb/acceptance_wvs.md](jb/acceptance_wvs.md). It's built on per-country time fits, and all 55 pass. Done except Allen's revision of the intro; the draft-notes box at the top of the post lists what's open. Decisions: two posts; Albania stays in, with a note; the late dips get a note around a four-country figure; self-administered surveys get a note (Task 8).
 
 ### Task 8 — Review figures and self-administered surveys
 
@@ -45,11 +45,11 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 9 — Post 2: generations and everyone changing
 
-`IN PROGRESS`. Red is writing the brief, planning/post2_brief.md, from post1_brief.md's generations material and model_plan.md §11. The brief gets a cold review, then waits for Allen's approval before drafting.
+`ON HOLD (Allen, 2026-12-13)`. The brief is written and cold-reviewed: [planning/post2_brief.md](planning/post2_brief.md). It waits for Allen's approval before drafting.
 
 ### Task 10 — Estimates dataset v0.1 (PDT Task 96, Output 1)
 
-`IN PROGRESS`. Plan: [planning/estimates_v01.md](planning/estimates_v01.md), reviewed cold; all 16 findings were accepted (section 9). Terms (2026-12-13): aggregates may be published; CC BY 4.0, with the IVS notice; no cell below about 30 respondents. Allen decided on 2026-12-13:
+`BUILT (2026-12-13)`, local, in [estimates/](estimates/); all checks pass. Support checks (section 10): who-changed by region and the 55-country average, not by country; drift as the average only, with two variants side by side. Plan: [planning/estimates_v01.md](planning/estimates_v01.md), reviewed cold; all 16 findings were accepted (section 9). Terms (2026-12-13): aggregates may be published; CC BY 4.0, with the IVS notice; no cell below about 30 respondents. Allen decided on 2026-12-13:
 - calendar years of fieldwork in the main table, with an OWID-ready side file on wave-end years;
 - new synthetic fits at production settings for the support checks.
 
