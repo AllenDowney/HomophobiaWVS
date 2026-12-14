@@ -96,26 +96,44 @@ def _months(yyyymm):
     return (yyyymm // 100) * 12 + (yyyymm % 100) - 1
 
 
-def gate(agg, wave=None, cover_year=None, start=None, end=None):
+def _years(cover_year):
+    """A cover year or a printed range [first, last], as (first, last)."""
+    if isinstance(cover_year, (list, tuple)):
+        return int(cover_year[0]), int(cover_year[1])
+    return int(cover_year), int(cover_year)
+
+
+def gate(agg, wave=None, cover_year=None, start=None, end=None, wave_ranges=()):
     """The data part of the right-document gate. start and end are YYYYMM ints (documented
-    fieldwork); any argument may be None. Returns (passed, reasons)."""
-    reasons = []
+    fieldwork); any argument may be None. cover_year is a year or a printed range [first, last];
+    a range overlapping the allowed years passes. wave_ranges are the ranges printed on the covers
+    of the wave's posted masters: a cover range equal to one of them is the wave's label, not a
+    cover year, and passes with a flag (field_definitions.md, section 4).
+    Returns (passed, reasons); a flag is a reason that starts with "flag:" and doesn't fail."""
+    reasons, flags = [], []
     if wave is not None and int(wave) != int(agg['wave']):
         reasons.append(f"wave {wave}, data wave {agg['wave']}")
+    if cover_year is not None and isinstance(cover_year, (list, tuple)) and \
+            [int(x) for x in cover_year] in [[int(x) for x in r] for r in wave_ranges]:
+        flags.append(f'flag: cover range {cover_year[0]}-{cover_year[1]} is the wave label')
+        cover_year = None
     if agg['S022'] == '' or agg['S023'] == '':
-        if cover_year is not None and not (int(agg['S020']) - COVER_YEARS_BEFORE <= int(cover_year) <= int(agg['S020'])):
-            reasons.append(f"cover year {cover_year}, S020 {agg['S020']} (no S022/S023)")
-        return not reasons, reasons
+        if cover_year is not None:
+            a, b = _years(cover_year)
+            if b < int(agg['S020']) - COVER_YEARS_BEFORE or a > int(agg['S020']):
+                reasons.append(f"cover year {cover_year}, S020 {agg['S020']} (no S022/S023)")
+        return not reasons, reasons + flags
     s022, s023 = _months(agg['S022']), _months(agg['S023'])
     if cover_year is not None:
         lo, hi = int(agg['S022']) // 100 - COVER_YEARS_BEFORE, int(agg['S023']) // 100
-        if not lo <= int(cover_year) <= hi:
+        a, b = _years(cover_year)
+        if b < lo or a > hi:
             reasons.append(f'cover year {cover_year} outside {lo}-{hi}')
     if start is not None and end is not None:
         a, b = _months(start), _months(end)
         if b < s022 - DATE_SLACK_MONTHS or a > s023 + DATE_SLACK_MONTHS:
             reasons.append(f"documented fieldwork {start}-{end} misses S022-S023 {agg['S022']}-{agg['S023']}")
-    return not reasons, reasons
+    return not reasons, reasons + flags
 
 
 def parse_listing_dates(text):

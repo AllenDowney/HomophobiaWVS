@@ -141,6 +141,14 @@ def test_detector():
         p2 = d['page_detail'][1]
         check('a page under the page threshold is broken when its document is garbled',
               p2['indic_bad'] / p2['indic_marks'] <= tl.MAX_INDIC_BAD and p2['class'] == 'broken')
+    # Symbol lines from an unmapped font (detector 1.4.0). Invented text.
+    form = 'Q27. If interviews were not face-to-face, please specify the way of interviewing:\n'
+    check('a line of symbol tokens is a symbol line', tl.symbol_line('! " # !$ #% #% !$'))
+    for ok_line in ('45 %', '18-24 11,4% 11,9% 13,0%', '2 * - 0.1 - 0.2 - - -', '1 2 3 4 5 6 7 8 9 10', '( ) ( ) ( )', '% % %'):
+        check(f'an ordinary line is not a symbol line: {ok_line}', not tl.symbol_line(ok_line))
+    garbled_form = (form + '! % & ( *\n$ % & ! ")\n') * 3 + TEXTS['Latin']
+    check('a page with symbol lines is broken', tl.classify_text(garbled_form, 'Latin')['class'] == 'broken')
+    check('a page of tables with percentages is text', tl.classify_text((TEXTS['Latin'] + '\n18-24 11,4% 11,9%\n45 %\n') * 3, 'Latin')['class'] == 'text')
     check('a short page with an image is no_text', tl.classify_text('12', has_image=True)['class'] == 'no_text')
     check('a short page without an image is blank', tl.classify_text('12', has_image=False)['class'] == 'blank')
 
@@ -450,6 +458,52 @@ def test_compare():
           and tl.page_basis('2311', 4, 'text', {('2311', 3): 'transcription'}) == ('text_layer', False))
     check('1.4: the recorded appeal is loaded', tl.load_appeals().get(('11798', 11)) == 'transcription')
 
+
+    # Version 1.5 comparison: values, documents and anchors; text only for the item and the stem.
+    def agree(fa, fb, key):
+        return result([read('e', 'extractor', **{key.replace('@', '__'): fa}), read('c', 'checker', **{key.replace('@', '__'): fb})], key)['result'] == 'agent-checked'
+
+    def tq(text, role, anchor, doc='2310', page=12):
+        return dict(role=role, doc_id=doc, page=page, kind='transcribed', anchor=anchor, text=text)
+
+    stem_a = 'Please look at this card and tell me how acceptable you find each of the following things.'
+    stem_b = 'Now I will read some things. Please look at this card and tell me how acceptable you find each of the following'
+    w_t = lambda stem, item='Q12. Pineapple on pizza', anchor='Q12', doc='2310': wording(  # noqa: E731
+        quotes=[tq(stem, 'stem', 'Q10', doc), tq(item, 'item', anchor, doc)] + wording()['quotes'][2:])
+    check('1.5: transcribed stems that start and end differently agree on their overlap', agree(w_t(stem_a), w_t(stem_b), 'wording@2310'))
+    check('1.5: a stem with one word changed disagrees', not agree(w_t(stem_a), w_t(stem_a.replace('acceptable', 'tolerable')), 'wording@2310'))
+    check('1.5: stems that share little disagree', not agree(w_t(stem_a), w_t('Which of these would you not like to have as neighbours? Please name them.'), 'wording@2310'))
+    s1 = q('How acceptable is each of these?', role='stem')
+    s2 = dict(s1, start=s1['start'] + 4, text=PAGE[s1['start'] + 4:s1['end']])
+    check('1.5: text-layer stems that start differently agree', agree(wording(quotes=[s1] + wording()['quotes'][1:]), wording(quotes=[s2] + wording()['quotes'][1:]), 'wording@2310'))
+    check('1.5: an item at another anchor disagrees', not agree(w_t(stem_a), w_t(stem_a, 'Q13. Cold coffee', 'Q13'), 'wording@2310'))
+    check('1.5: the item from another document disagrees', not agree(wording(), wording(quotes=[q('Q12. Pineapple on pizza', doc='1317', page=40)] + wording()['quotes'][:1] + wording()['quotes'][2:]), 'wording@2310'))
+    check('1.5: an item with a few characters changed is held to k', not agree(w_t(stem_a), w_t(stem_a, 'Q12. Pineapple on pasta'), 'wording@2310'))
+    row12 = q('1 2 3 4 5 6 7 8 9 10', role='scale')
+    row13 = q('1 2 3 4 5 6 7 8 9 10', role='scale', start=PAGE.rfind('1 2 3 4 5 6 7 8 9 10'))
+    lab = lambda s: dict(role='scale_labels', doc_id='2310', page=12, kind='transcribed', anchor='Q10', text=s)  # noqa: E731
+    sc = lambda *qs, **kw: scale(quotes=list(qs), **kw)  # noqa: E731
+    check('1.5: scale codes and labels agree whatever the labels\' extent', agree(sc(row12, lab('Not at all Completely')), sc(row12, lab('Not at all acceptable Completely acceptable')), 'scale@2310'))
+    check('1.5: a scale row of another item on the same page disagrees', not agree(sc(row12), sc(row13), 'scale@2310'))
+    check('1.5: a scale from another document disagrees', not agree(sc(row12), sc(dict(row12, doc_id='1317', page=40)), 'scale@2310'))
+    check('1.5: scale_end in one read only is not a disagreement', agree(sc(row12), sc(row12, dict(row12, role='scale_end')), 'scale@2310'))
+    check('1.5: scale_labels in one read only is a disagreement', not agree(sc(row12), sc(row12, lab('Not at all Completely')), 'scale@2310'))
+    d5 = scale(derived=dict(scale_points=5, scale_codes=[1, 2, 3, 4, 5], scale_direction='as_master', scale_labels_match_master=False, scale_conflict=False))
+    check('1.5: a different number of points disagrees', not agree(scale(), d5, 'scale@2310'))
+    rev = scale(derived=dict(scale(derived=None)['derived'] or {}, scale_points=10, scale_codes=list(range(1, 11)), scale_direction='reversed_from_master', scale_labels_match_master=False, scale_conflict=False))
+    check('1.5: a different direction disagrees', not agree(scale(), rev, 'scale@2310'))
+    m_other_extent = mode(quotes=[dict(role='mode', doc_id='2311', page=3, kind='text_layer', start=90, end=150, text='y' * 60)])
+    check('1.5: mode quotes of different extent on the same page agree', agree(mode(), m_other_extent, 'mode'))
+    check('1.5: a mode quote from another document disagrees', not agree(mode(), mode(doc_id='9001', quotes=[dict(mode()['quotes'][0], doc_id='9001')]), 'mode'))
+    for cls in ('face_to_face_computer', 'telephone'):
+        check(f'1.5: mode_class {cls} against face_to_face_paper disagrees', not agree(mode(), mode(derived=dict(mode_class=cls, mode_conflict=False)), 'mode'))
+    dkq = lambda s: dict(status='found', doc_id='2310', quotes=[tq(s, 'dk', 'Q12')], derived=dict(dk_handling='code_printed', dk_code=11))  # noqa: E731
+    check('1.5: dk quotes of different extent agree', agree(dkq("Don't know"), dkq("Don't know 11"), 'dk@2310'))
+    g = lambda s, y: dict(status='found', doc_id='2310', quotes=[tq(s, 'cover_year', '', page=1)], derived=dict(doc_country=None, doc_year=y, doc_language=None, doc_kind=None))  # noqa: E731
+    check('1.5: gate quotes of different extent agree on equal values', agree(g('2017-2020', [2017, 2020]), g('WVS 2017-2020', [2017, 2020]), 'gate@2310'))
+    check('1.5: gate values still decide', not agree(g('1998', 1998), g('1998', 1996), 'gate@2310'))
+    check('1.5: overlap distance ignores where stems start and end', cr.overlap_distance(stem_a, stem_b)[0] == 0)
+
     # cannot_read rates by script.
     res = cr.compare([e, read('c', 'checker', mode=cr_ok)])
     rates = cr.cannot_read_rates(res, {'WVS:81998': 'Latin, other languages'})
@@ -475,6 +529,10 @@ def test_data_checks():
     check('gate fails a cover year from another wave', not dc.gate(a, cover_year=2002)[0])
     check('gate allows a cover year two years early', dc.gate(a, cover_year=1996)[0])
     check('gate fails fieldwork dates a year off', not dc.gate(a, start=199912, end=199912)[0])
+    check('gate passes a cover range overlapping the fieldwork', dc.gate(a, cover_year=[1995, 1998])[0])
+    check('gate fails a cover range before the fieldwork', not dc.gate(a, cover_year=[1990, 1994])[0])
+    ok, why = dc.gate(a, cover_year=[2017, 2020], wave_ranges=[[2017, 2020]])
+    check('gate passes a wave label and flags it', ok and any(w.startswith('flag:') for w in why))
 
 
 if __name__ == '__main__':

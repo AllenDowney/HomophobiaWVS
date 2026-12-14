@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "measurement/schema/read.schema.json",
   "title": "One read of one survey (measurement record, Task 11)",
-  "description": "Written to measurement/work/reads/<role>/<S025>.json. Field definitions: measurement/field_definitions.md, version 1.4. Schema version 1.4.0.",
+  "description": "Written to measurement/work/reads/<role>/<S025>.json. Field definitions: measurement/field_definitions.md, version 1.5. Schema version 1.5.0.",
   "type": "object",
   "required": [
     "read_id",
@@ -137,7 +137,7 @@
   "$defs": {
     "role": {
       "type": "string",
-      "pattern": "^((stem|item|publisher_english|scale|scale_end|scale_precodes|mode|mode_conflicting|dates|languages|cover_year|doc_country|doc_language|doc_kind|card_label|dk|national)(_cont)?|(master_stem|master_item|master_scale|master_scale_end|master)(_cont)?@[0-9]+)$"
+      "pattern": "^((stem|item|publisher_english|scale|scale_labels|scale_end|scale_precodes|mode|mode_conflicting|dates|languages|cover_year|doc_country|doc_language|doc_kind|card_label|dk|national)(_cont)?|(master_stem|master_item|master_scale|master_scale_labels|master_scale_end|master)(_cont)?@[0-9]+)$"
     },
     "quote": {
       "type": "object",
@@ -539,7 +539,7 @@
                 "other",
                 null
               ],
-              "description": "other: anything that isn't a national questionnaire, master or back-translation, including cover sheets and method reports."
+              "description": "As the cover states it (master included for a master-titled cover in a fieldwork language); other: anything that isn't a national questionnaire, master or back-translation."
             }
           },
           "anyOf": [

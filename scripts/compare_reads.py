@@ -44,7 +44,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E402
 
-COMPARE_VERSION = '1.4.0'
+COMPARE_VERSION = '1.5.0'
 MIN_OVERLAP = 0.80
 MIN_CHARS = 2
 # k per role: FROZEN 2026-12-14 on the known-answer set (10 surveys, extractor and checker reads).
@@ -224,21 +224,76 @@ def validate_read(read):
     return out
 
 
+# Which quotes carry their text as a value, and which roles are tied to the item (1.5).
+TEXT_ROLES = ('item', 'master_item')
+OVERLAP_ROLES = ('stem', 'master_stem')
+ITEM_ROLES = ('item', 'scale', 'scale_precodes', 'card_label', 'national', 'master_item', 'master_scale', 'master')
+EXTENT_ROLES = ('scale_end', 'master_scale_end', 'publisher_english')
+MIN_STEM_OVERLAP = 0.5
+
+
+def extent_only(role):
+    """Roles that only carry extent: one read giving one and the other not isn't a disagreement."""
+    return (role or '').split('@')[0].endswith('_cont') or base_role(role) in EXTENT_ROLES
+
+
+def overlap_distance(a, b):
+    """Edits within the best overlap of two texts, where either may start or end beyond the other.
+    Returns (edits, overlap length in characters of the shorter text)."""
+    a, b = normalize(a), normalize(b)
+    if len(a) > len(b):
+        a, b = b, a
+    n, m = len(a), len(b)
+    # D[i][j]: edits aligning a[s:i] with b[t:j] for the best free start (s or t is 0);
+    # L[i][j]: how many characters of a that alignment covers.
+    prev_d, prev_l = [0] * (m + 1), [0] * (m + 1)
+    best = (n + m, 0)
+    for i in range(1, n + 1):
+        cur_d, cur_l = [0] * (m + 1), [0] * (m + 1)   # a may start late: a[:i] skipped for free
+        for j in range(1, m + 1):
+            sub = prev_d[j - 1] + (a[i - 1] != b[j - 1])
+            dele = prev_d[j] + 1
+            ins = cur_d[j - 1] + 1
+            d = min(sub, dele, ins)
+            cur_d[j] = d
+            cur_l[j] = (prev_l[j - 1] + 1) if d == sub else (prev_l[j] + 1) if d == dele else cur_l[j - 1]
+        prev_d, prev_l = cur_d, cur_l
+        # a may end early only at its own end or where b ends: take the last column too
+        if cur_l[m] and (cur_d[m], -cur_l[m]) < (best[0], -best[1]) and cur_l[m] >= MIN_STEM_OVERLAP * n:
+            best = (cur_d[m], cur_l[m])
+    for j in range(1, m + 1):   # a ends, b may go on
+        if prev_l[j] >= MIN_STEM_OVERLAP * n and (prev_d[j], -prev_l[j]) < (best[0], -best[1]):
+            best = (prev_d[j], prev_l[j])
+    return best
+
+
 def quote_agrees(qa, qb):
+    """Two reads' quotes of one role: where they are, and for the item and the stem, their text."""
+    role = base_role(qa.get('role'))
     if qa.get('kind') != qb.get('kind') or qa.get('doc_id') != qb.get('doc_id') or qa.get('page') != qb.get('page'):
         return False
     if qa.get('item_number') and qb.get('item_number') and norm_item(qa['item_number']) != norm_item(qb['item_number']):
         return False
     if qa['kind'] == 'text_layer':
         lo, hi = max(qa['start'], qb['start']), min(qa['end'], qb['end'])
-        shorter = min(qa['end'] - qa['start'], qb['end'] - qb['start'])
-        if hi <= lo or (hi - lo) < MIN_OVERLAP * shorter:
-            return False
         ta, tb = normalize(qa['text']), normalize(qb['text'])
-        return ta[lo - qa['start']:hi - qa['start']] == tb[lo - qb['start']:hi - qb['start']]
+        same_text = ta[lo - qa['start']:hi - qa['start']] == tb[lo - qb['start']:hi - qb['start']]
+        if role in TEXT_ROLES:
+            shorter = min(qa['end'] - qa['start'], qb['end'] - qb['start'])
+            return hi > lo and (hi - lo) >= MIN_OVERLAP * shorter and same_text
+        if role in OVERLAP_ROLES:
+            return hi > lo and same_text
+        if role in ITEM_ROLES:
+            return hi > lo
+        return True
     if norm_item(qa.get('anchor')) != norm_item(qb.get('anchor')):
         return False
-    return edit_distance(qa['text'], qb['text']) <= tolerance(qa.get('role'), qa['text'], qb['text'])
+    if role in TEXT_ROLES:
+        return edit_distance(qa['text'], qb['text']) <= tolerance(qa.get('role'), qa['text'], qb['text'])
+    if role in OVERLAP_ROLES:
+        edits, length = overlap_distance(qa['text'], qb['text'])
+        return length > 0 and edits <= max(MIN_CHARS, K.get(role, DEFAULT_K) * length)
+    return True
 
 
 def _derived(f, key):
@@ -279,7 +334,8 @@ def components(a, b, basis=None, key='', cross=False):
     qb = {q.get('role'): q for q in b.get('quotes', [])}
     for role in sorted(set(qa) | set(qb)):
         if role not in qa or role not in qb:
-            out.append(f'quote:{role}')
+            if not extent_only(role):
+                out.append(f'quote:{role}')
         elif qa[role].get('item_number') and qb[role].get('item_number') and \
                 norm_item(qa[role]['item_number']) != norm_item(qb[role]['item_number']):
             out.append('item_number')

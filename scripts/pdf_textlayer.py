@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import script_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DETECTOR_VERSION = '1.3.0'
+DETECTOR_VERSION = '1.4.0'
 MIN_CHARS = 40
 MAX_BAD = 0.05          # private-use, U+FFFD and control characters, share of non-space characters
 MIN_LETTERS = 0.60      # letters, share of non-space characters other than digits and punctuation
@@ -43,6 +43,14 @@ MIN_INDIC_MARKS = 20     # marks on a page before its own rate is judged
 MAX_INDIC_BAD = 0.02     # a page whose marks are out of order at more than this rate is broken
 MIN_DOC_INDIC_MARKS = 100
 MAX_DOC_INDIC_BAD = 0.01  # a document over this rate has every page of Indic text broken: the fault is in its fonts
+# Symbol lines (1.4.0). A font with no Unicode map extracts as the low ASCII codes it was given:
+# lines of tokens like '! " # !$ #%'. Typed-in answers of completed methodology questionnaires are
+# the usual case. A symbol line has 3 or more tokens, all made of ASCII punctuation and digits, and
+# 2 or more of them hold one of ! " # $ & ' * + (so '45 %', '18-24 11,4%' and '2 * - 0.1' don't count).
+SYMBOL_CHARS = set('!"#$%&\'()*+,-./0123456789')
+SYMBOL_MARKS = set('!"#$&\'*+')
+MIN_SYMBOL_LINES = 2     # on one page: broken
+MIN_DOC_SYMBOL_LINES = 6  # in one document: every page with text is broken
 NEUTRAL = set('.,:;!?-–—_()[]{}/\\%+=*…·"\'«»“”‘’„#&|<>~^')
 VOWELS = set('aeiouyAEIOUYáéíóúàèìòùâêîôûäëïöüãõåæøœąęėįųūıəÁÉÍÓÚÄÖÜ')
 
@@ -115,6 +123,13 @@ def indic_marks(text):
     return n, bad
 
 
+def symbol_line(line):
+    toks = line.split()
+    if len(toks) < 3 or not all(set(t) <= SYMBOL_CHARS for t in toks):
+        return False
+    return sum(1 for t in toks if set(t) & SYMBOL_MARKS) >= 2
+
+
 def classify_text(text, script=None, has_image=True):
     """Counts and a class for one page's text layer. `script` is the expected script, if known."""
     chars = [c for c in text if not c.isspace()]
@@ -153,6 +168,11 @@ def classify_text(text, script=None, has_image=True):
             m['vowel_words'] = round(share, 4)
             if share < MIN_VOWEL_WORDS:
                 reasons.append('Latin words without vowels')
+    n_sym = sum(symbol_line(x) for x in text.splitlines())
+    if n_sym:
+        m['symbol_lines'] = n_sym
+        if n_sym >= MIN_SYMBOL_LINES:
+            reasons.append('lines of symbols from an unmapped font')
     n_marks, n_bad = indic_marks(text)
     if n_marks:
         m.update(indic_marks=n_marks, indic_bad=n_bad)
@@ -178,6 +198,12 @@ def detect(path, script=None):
             if p['class'] == 'text' and p.get('indic_marks', 0):
                 p['class'] = 'broken'
                 p['reasons'] = p.get('reasons', []) + ['the document\'s Indic text layer is garbled']
+    sym = sum(p.get('symbol_lines', 0) for p in pages)
+    if sym >= MIN_DOC_SYMBOL_LINES:
+        for p in pages:
+            if p['class'] == 'text':
+                p['class'] = 'broken'
+                p['reasons'] = p.get('reasons', []) + ['the document has lines of symbols from an unmapped font']
     counted = [p for p in pages if p['class'] != 'blank']
     share = sum(p['class'] == 'text' for p in counted) / len(counted) if counted else 0.0
     kind = 'digital' if share >= DIGITAL_SHARE else 'scan' if share <= 1 - DIGITAL_SHARE else 'mixed'
@@ -189,7 +215,7 @@ def detect(path, script=None):
     return dict(file=os.path.relpath(path, ROOT) if path.startswith(ROOT) else path, pages=len(pages),
                 text_share=round(share, 4), kind=kind, expected_script=script,
                 classes={c: sum(p['class'] == c for p in pages) for c in ('text', 'broken', 'no_text', 'blank')},
-                indic_bad=round(bad_marks / marks, 4) if marks else None,
+                indic_bad=round(bad_marks / marks, 4) if marks else None, symbol_lines=sym,
                 note=note, digits=sum(p.get('digits', 0) for p in pages), detector=DETECTOR_VERSION, poppler=poppler_version(), pdftotext_mode=PDFTOTEXT_MODE,
                 page_detail=pages)
 
