@@ -1,0 +1,124 @@
+# Terms of each source the measurement record uses (planning/measurement_record.md, section 1
+# and phase 0). One entry per host page. Saved copies of the pages are in data/terms/, which is
+# gitignored; the sha256 below is of the saved bytes. Quotes are verbatim from the saved page,
+# with HTML tags removed and whitespace collapsed, and were checked as substrings of that text.
+#
+# Rule (Allen's standing one): comply with what the terms require; where they are silent,
+# proceed on a dated basis; stop on a clear prohibition. Terms that couldn't be read are not
+# silence.
+
+normalization: "HTML tags removed, entities unescaped, whitespace collapsed to one space"
+
+hosts:
+  - id: wvs-ajdownloadlicense
+    host: www.worldvaluessurvey.org
+    url: "https://www.worldvaluessurvey.org/AJDownloadLicense.jsp"
+    what: >-
+      The registration form and conditions of use shown with each data-file download. Fetched
+      without a document id, so it shows the bare form.
+    read_on: "2026-12-14"
+    fetched_at: "2026-12-14T20:35Z"
+    how_fetched: curl (plain HTTP)
+    saved_as: data/terms/wvs/AJDownloadLicense.html
+    bytes: 8783
+    sha256: 85d1b2043d08d2c7fb75094102188dac83501834a05148368e14531576c7565f
+    quotes:
+      - "In order to download the file you are asked to fill the following registration form and agree on the \"Conditions of Use\"."
+      - "These data files are available without restrictions, provided:"
+      - "a) that they are used for non-profit purposes;"
+      - "b) correct citations are provided and sent to the World Values Survey Association for each publication of results based in part or entirely on these data files;"
+      - "c) the data files themselves are not redistributed;"
+      - "d) proper citation to the WVS data is included into the references list of the publication (citation format available for downloading in the Documentation section)."
+      - "I have read the 'Conditions of use' and agree with them"
+    form_fields: [Title (position), Full name, Company/Institution, E-mail, Project title, Intended use, Brief description of the purpose of application]
+    says_on_documents: nothing (the conditions name data files only)
+    says_on_quotation: nothing
+    says_on_automated_access: nothing
+    status: proceed on a dated basis (terms silent)
+    basis: >-
+      The conditions bind the data files. They are silent on documentation (questionnaires,
+      method reports), on quotation and on automated access. For non-profit research we may
+      list and read the documents, keep local copies and quote short passages with citation.
+      Copies are not redistributed. Clause (d) is met by citing the WVS data in each
+      publication's references, and (b) by sending the citation to the WVSA.
+    decided_by: main, 2026-12-14 (recorded by purple)
+
+  - id: wvs-intconduse
+    host: www.worldvaluessurvey.org
+    url: "https://www.worldvaluessurvey.org/WVSContents.jsp?CMSID=intconduse"
+    what: >-
+      Conditions of use for the integrated IVS file (EVS 1981-2008 and WVS 1981-2014). The only
+      conditions page linked from the site map (WVSSiteMap.jsp, saved as
+      data/terms/wvs/sitemap.html, sha256 9a0042696a7529cd3d44c894ffa0ba15e54ca58f87554088be18827d7ac23983,
+      where it is titled "Integrated EVS/WVS 1981-2008 Conditions of Use").
+    read_on: "2026-12-14"
+    fetched_at: "2026-12-14T20:35Z"
+    how_fetched: curl (plain HTTP)
+    saved_as: data/terms/wvs/intconduse.html
+    bytes: 16003
+    sha256: d353d2b9bdefbeace7ed3f6ea2dcfd7a3eceb75b39a5878d3f08daeec68ecc70
+    quotes:
+      - "Data file: Integrated Values Surveys 1981-2014"
+      - "The data are available without restrictions, provided that 1. They are used for non-profit purposes 2. Data files are not redistributed 3. Correct citations are provided wherever results based on the data are published."
+      - "A bibliographic citation or electronic copies of each completed report, article, conference paper or thesis abstract based in part or entirely on these data files is provided to EVS as well as WVS."
+      - "Copyright @2020 World Values Survey Association"
+    says_on_documents: nothing
+    says_on_quotation: nothing
+    says_on_automated_access: nothing
+    status: proceed on a dated basis (terms silent)
+    basis: As for wvs-ajdownloadlicense. The copyright notice means we quote and don't republish.
+    decided_by: main, 2026-12-14 (recorded by purple)
+
+  - id: wvs-robots
+    host: www.worldvaluessurvey.org
+    url: "https://www.worldvaluessurvey.org/robots.txt"
+    read_on: "2026-12-14"
+    fetched_at: "2026-12-14T20:35Z"
+    how_fetched: curl (plain HTTP)
+    saved_as: data/terms/wvs/robots.txt
+    bytes: 66
+    sha256: 612cda629414f7c4c6778c1d0bbc9529b1b9e384094406fa7973d7ab426ca959
+    quotes:
+      - "User-agent:*"
+    status: no disallow rules; automated access to listing pages at a polite rate
+    decided_by: purple, 2026-12-14
+
+  - id: wvs-documentation-listing
+    host: www.worldvaluessurvey.org
+    url: "https://www.worldvaluessurvey.org/AJDocumentationSmpl.jsp"
+    what: >-
+      The per-survey document listing behind WVSDocumentationWV1.jsp to WV7.jsp (framed by
+      AJDocumentation.jsp?CndWAVE=n). Read 2026-12-14 with headless Chrome for the inventory.
+      No terms or notice appear on the listing.
+    read_on: "2026-12-14"
+    registration_form_for_listing: no. The listings are served without any form or login.
+    registration_form_for_documents: >-
+      Not tested by a download (phase 0 opened no document). From the listing pages' own
+      script, on the 193 listings read (186 surveys and 7 wave-level pages): all 767 document
+      links (questionnaires, method reports, results, codebooks) call DocDownload(id), which
+      posts to AJDownload.jsp. Only the 101 links to the cross-national data files on the
+      wave-level pages call DocDownloadLicense(id), which posts to AJDownloadLicense.jsp, the
+      registration form above. So the listings give no sign that a document needs the form.
+      Whether AJDownload.jsp itself asks for it is confirmed only at the first document fetch;
+      if it does, the WVS stops there.
+    how_fetched: >-
+      Headless Chrome 159 (--dump-dom), one page about every 5 s, 2026-12-14 20:40-21:00 UTC.
+      The wave 6 and 7 wave-level listings hung headless twice and were fetched with curl
+      (plain GET, 21:02 UTC). Saved in data/wvs_listings/ (gitignored); script
+      scripts/inventory_wvs.py.
+    status: proceed on a dated basis (terms silent)
+    decided_by: purple, 2026-12-14, under main's decision for the WVS
+
+  - id: evs
+    host: europeanvaluesstudy.eu
+    url: "https://europeanvaluesstudy.eu/surveys/data-access/"
+    status: blocked on GESIS's terms (main, 2026-12-14)
+    note: Not fetched in phase 0, which is WVS only. See planning/measurement_record.md, section 1.1.
+
+  - id: gesis
+    host: www.gesis.org, search.gesis.org
+    url: "https://www.gesis.org/en/institute/data-usage-terms"
+    status: blocked until read (main, 2026-12-14)
+    note: >-
+      Not fetched in phase 0. Cloudflare blocks scripts; Allen is asked to save the terms to
+      ~/pdt-private/gesis_terms/ (measurement_record.md, judgment call 1).
