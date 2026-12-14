@@ -87,7 +87,8 @@ Each fetch records the URL, the date, the bytes, the sha256 and the terms entry 
 
 **Comparison with the master.** The master wording is always quoted from the wave's master questionnaire, never supplied from memory (section 8). Each read compares the national text with the master in the national language itself. Where the two reads agree, the comparison is agent-checked. It is "unassessed" only if they disagree after the tie-break, or if a reader reports that it can't reliably read the script or the scan.
 
-**Cross-checks with the data.** Three fields have a counterpart in our aggregate tables:
+**Cross-checks with the data.** Four fields have a counterpart in the data or our aggregate tables:
+- the scale, against the distinct F118 codes observed in the survey, counted through pdt.load (3.1);
 - the mode, against mode_code and selfadm in surveys.csv;
 - the fieldwork dates, against S022–S023 and the date_conflict flags;
 - DK, against dk_pct.
@@ -108,74 +109,95 @@ Decided by Allen on 2026-12-14 (section 10, addendum): the checking is done by a
   - line-end hyphens joined, by a rule tested in phase 1 on fixtures that include real hyphenated words.
 
   The normalization rules are versioned.
-- **Scans.** A PDF whose text layer is missing or broken counts as a scan; phase 1 tests the detector. For a scan, the published value is a transcription of the page image (basis "transcribed"). An OCR text, with its engine and version recorded, is matched against it as check evidence only. The page image is kept with its hash.
+- **Scans.** A PDF whose text layer is missing or broken counts as a scan; phase 1 tests the detector. For a scan, each read transcribes the page image itself (basis "transcribed"). The page image is kept with its hash. No OCR is run in the pilot, except where the two transcriptions of a scan disagree. Then an OCR text, with its engine and version recorded, is added as evidence for the routing in 3.2.
+- **The scale against the data.** The number of points a record gives is compared with the distinct F118 codes observed in that survey, counted through pdt.load as an aggregate. For example, a 10-point record for a survey that uses only five codes is a disagreement. It is logged in [issues.md](issues.md) and doesn't change the record.
 - The script fails on any quote that doesn't match or isn't unique, any changed hash, and any document whose terms entry isn't cleared.
 
 ### 3.2 Two independent reads
 
-Each survey's record comes from two reads that never see each other.
+**Set-up, fixed in phase 1:**
+- One author writes the field definitions. They are reviewed before either prompt is written, so both reads work to the same definitions.
+- The extractor's and checker's prompts are then written by different authors.
+- The model for each role (listing, extractor, checker, tie-break) is named in phase 1 and recorded in every row of `reads.jsonl`.
+- The listing of documents comes from the phase 2 inventory. That is a separate step, not the extractor.
 
-1. **The extractor** finds the documents, quotes the key fields, transcribes scans, derives the values and gives its English reading.
-2. **The checker** is a separate session, from a prompt by a different author, on a different model where one is available. It is given only:
+**The reads:**
+1. **The extractor** picks its document from the inventory's listing for the survey. It quotes the key fields, transcribes scans, derives the values and gives its English reading.
+2. **The checker** is a separate session. It is given only:
    - the survey's identifier (program, country, wave, S020, S025);
    - the field definitions;
-   - the archived documents: page images, plus the text layer where there is one.
+   - every document the inventory lists for the survey, as page images plus the text layer where there is one.
 
-   It never sees the extractor's answer. It reads the source in its own language, and records its own quote anchors, scale, mode, English reading and choice of document.
-3. **A script compares** the two:
-   - anchors, quotes and transcriptions as normalized strings;
-   - derived values for equality;
-   - English readings for meaning, judged by a third session that sees only the two readings.
+   It picks its own document, and never sees the extractor's answer. It reads the source in its own language, and records its own document, quote anchors, transcriptions, scale, mode, English reading and derived classifications.
+3. **A script compares** the two reads. They agree on a field when:
+   - **Quotes:** both name the same source, page and item anchor, and their spans overlap.
+   - **Transcriptions:** both meet the quote rule, and the strings are within an edit-distance tolerance. The tolerance is tested on the known-answer set before the freeze.
+   - **Derived values** (scale_points, labels match, mode_class, wording_class, differs_from_master): they are equal.
+
+   Both English readings are kept in `reads.jsonl`, but they aren't compared: only the derived classifications are.
 4. **Agreement** on a key field makes it agent-checked.
-5. **A disagreement** goes to a tie-break read: a third session, blind to both answers, on a third model where available. If the tie-break agrees with one side and the losing side's mistake is identified, the field is agent-checked. Its history stays in `checks.jsonl`.
-6. **What reaches Allen:** a disagreement still open after the tie-break, if a person who doesn't read the language can settle it from the page. Examples are the item number, the numerals of a scale, a mode statement in English, or which document is the national one. Anything else is recorded as "unassessed".
+5. **A disagreement** gets a tie-break: a third read, blind to both answers, made the checker's way. If two of the three reads agree, the field is agent-checked, and its history stays in `checks.jsonl`.
+6. **Routing of what is still open.** The comparison script applies a fixed rule:
+   - If the disputed value is an item number, a numeral, Latin-script or English text, or a document's identity, it goes to Allen's list.
+   - Otherwise it is unassessed.
+   - A three-way split is unassessed, whatever the value.
 
 **Right-document gate.** Both reads must pick the same document by identity: the listing entry, title, country, wave and language, with a hash match as one signal. The gate also needs:
 - the document to be the national questionnaire, not the master;
 - its language to be a documented fieldwork language of the survey, from the method report or the interview-language variable, so a back-translation is rejected;
-- the cover year, the wave and the documented fieldwork dates to agree with S020 and S022–S023.
+- the cover year, the wave and the documented fieldwork dates to agree with S020 and with S022–S023, read through pdt.load.
 
-The dates and S020 come from the data, not from an agent, so this part of the gate doesn't depend on agents agreeing.
+Every WVS survey in the frame has S022 and S023. Six EVS surveys don't: Canada 1982, Germany 1981, Iceland 1984, Norway 1990, Romania 1993 and Sweden 1982 (counted 2026-12-14). For these the gate falls back to the cover year and the wave. The dates and S020 come from the data, not from an agent, so this part of the gate doesn't depend on agents agreeing.
 
 **Labels.** Each value carries a check status beside its basis (section 4.3):
 
 | Check status | Meaning |
 |---|---|
-| agent-checked | Two independent agent reads agree, directly or after the tie-break |
+| agent-checked | Two of the agent reads agree, the extractor and checker directly or two of three after the tie-break |
 | allen-checked | Settled by Allen from the disagreement list |
-| unassessed | The reads still disagree, or a reader reported it couldn't reliably read the script or scan |
+| unassessed | Still open after the tie-break and not routed to Allen, or a reader reported it couldn't reliably read the script or scan. No value is shown on the pages; both readings stay in the record |
 | machine-only | Hash and quote checks pass, but no second read was made (never the case for a key field) |
 
-### 3.3 The pilot sample, and what its bound means
+### 3.3 Calibration, the pilot sample and what the bound means
 
-- **The pilot.** 60 WVS surveys, drawn in proportion to script from the 177 in the WVS frame: 12 English, 31 other Latin-script, 7 Cyrillic and 10 other scripts, by the provisional strata of the previous version. The draw is systematic within strata, sorted by region and era, from a seed committed before any record is built.
-- **No supplement.** The agents read every script, so the separate non-Latin supplement is dropped.
-- **The EVS** gets the same design when GESIS is cleared.
-- **Records for every survey.** Each sampled survey gets both reads, and so does every survey when the record is extended. What the sample measures is how well the two-read process works, not which records got checked.
+**Calibration set.** About 20 WVS surveys are drawn across scripts: 9 other Latin-script, 4 English, 3 Cyrillic and 4 other scripts. They are kept out of the pilot's 60 and run before the freeze.
+- Each survey gets an extractor read and a checker read as usual.
+- Then one error is planted in each of the extractor's three key fields, so each planted survey-field has its own comparison. That is about 60 trials.
+- **Plants run from gross to subtle:**
+  - gross: the master's text in place of the national text, a 5-point scale written as 10, a document from the wrong year;
+  - subtle: a near-synonym in the stem, a neighbouring item that shares the scale, a mode taken from another wave's report.
+- A plant is caught if the comparison flags the field.
+- If any plant is missed, the checker's prompt or the comparison is fixed once and rechecked on fresh calibration surveys drawn from the frame, if any are left. Otherwise the result is reported as it is.
 
-**Three numbers are reported for each key field:**
+**The pilot.** After the freeze, 60 WVS surveys are drawn in proportion to script from the 157 left in the frame: 31 other Latin-script, 12 English, 7 Cyrillic and 10 other scripts. The strata are provisional until the inventory. The draw is systematic within strata, sorted by region and era, from a committed seed. Every sampled survey gets both reads, and every survey gets them when the record is extended. The EVS gets the same design when GESIS is cleared.
 
-| Number | What it measures | How |
-|---|---|---|
-| Agreement rate | How often the extractor and checker agree on the first read | Share of the 60 |
-| Planted-error catch rate | Whether a checker catches an extractor's mistake | Before the pilot, 60 copies of known-answer and early records are altered with realistic errors: a neighbouring item, the master's text, a 5-point scale written as 10, the wrong mode, a document from the wrong year or language. They are spread over the three fields and the four scripts. The comparison is run as usual. With none missed, the upper bound on the miss rate is 4.9% (one-sided 95%). With one missed, it is 7.7% |
-| Disagreement list | Allen's work, and what stays unassessed | Count, by field and script |
+**Reported for each key field:**
 
-**What the bound means, plainly.** With no planted errors missed, the bound says that a checker misses fewer than about 1 in 20 errors of the kinds we planted. It doesn't say that fewer than 1 in 20 records are wrong. Three gaps remain:
-- **Planted errors aren't real errors.** Real mistakes may be subtler than the ones we invent.
-- **Correlated errors aren't measured.** Two models can make the same mistake independently: the same mislabelled listing entry, the same smudged numeral, the same wrong sense of a word, or the same habit of supplying the familiar master wording. Different prompt authors and models, page images rather than text alone, and a gate built on the data's dates reduce this, but nothing here measures what's left.
-- **No person reads the languages.** Meaning in languages nobody here reads rests on the agents alone. That is why the labels say "agent-checked", never "verified".
+| Number | What it measures |
+|---|---|
+| Agreement rate on the first read | How well the extractor and checker work to the same definitions; share of the 60 |
+| Planted-error bound | How often the checker misses an extractor's error of the kinds planted; from the calibration set |
+| Found share | How often the field was found in the documents at all |
+| Allen's list and unassessed | The count, by field and script |
 
-The pages and the README say this in those words (section 5.1).
+**The bound statement** (method decision, 2026-12-14; it goes in the README, never on country pages):
+
+> With no planted error missed, the upper bound (one-sided 95%) on the checker's miss rate is 4.9% if the 60 planted survey-fields are counted as independent trials, and 14% if each of the 20 calibration surveys is counted as one trial, since a survey's three fields share one checker read. The true figure lies between the two, nearer the second if a checker's misses cluster by survey. Either way it is a bound on missing errors like the ones we planted, not on how many records are wrong. Errors that two models make in common aren't measured at all.
+
+**The page note** (written once here, and reused in 5.1):
+
+> How this was checked: each entry was read from the publisher's document by an AI model, and read again by a second, separate AI read that didn't see the first. Where the two disagreed, a third read settled it if it agreed with one of them. No person checked the entries, except those marked as checked by Allen. We tested the checking by planting errors, and it caught them, but the test can't show how often AI reads make the same mistake. So an entry can be wrong even when the reads agree. Entries marked "not assessed" are ones the reads couldn't settle.
+
+Where the checker really runs on a different model from the extractor, the note says "a second AI model" instead of "a second, separate AI read". Where a planted error was missed, the note says so.
 
 ### 3.4 Known-answer set
 
-These are built first by the full process, and are removed from the frame before the draw:
+These are built first by the full process, and are removed from the frame before any draw:
 - India's six surveys, from pdt-wvs's notes on F118. Those notes come from earlier agent reading of the WVS's documents, not from a person, so agreement is a consistency test, not proof.
 - Korea 1990, and Venezuela 2021's questionnaire (outside the frame).
 - Sweden 1996, and Hungary's EVS 1999 and WVS 1998. These are open questions (issues.md #1 and #6), not known answers: the record may add evidence, but they test nothing.
 
-Where a record disagrees with pdt-wvs's notes, the coordinator finds which is wrong before the pilot. If pdt-wvs is wrong, it goes to issues.md. The set also supplies the first records for the planted-error test, and a first estimate of the agreement rate and of the disagreement list's length.
+Where a record disagrees with pdt-wvs's notes, the coordinator finds which is wrong before the freeze. If pdt-wvs is wrong, it goes to issues.md. The set is also where the transcription tolerance is tested, and where the first agreement rate and length of Allen's list come from.
 
 ## 4. The record's format
 
@@ -195,12 +217,12 @@ Its versions run on their own. Until a program's pilot passes, its quote, field 
 | `terms.yaml` | host | URL, date read, quotes, status, basis, who decided and when (section 1's table) |
 | `sources.jsonl` | archived document | id, survey ids, role (national, master, method, show card), language, script, scan or digital, URL, date fetched, how fetched, bytes, sha256, terms entry; for scans, the OCR engine and version and the page images' hashes |
 | `quotes.jsonl` | quoted passage | id, survey, language version, source id, page, anchor, kind (text_layer or transcribed), the text, length, check result and script version |
-| `ocr.jsonl` | OCR comparison | quote id, the OCR string, engine, match result. Check evidence only, never published as a value |
-| `reads.jsonl` | read | survey, role (extractor, checker, tie-break), model, prompt id and hash, date, its own values and quote anchors |
+| `ocr.jsonl` | OCR text, only where two transcriptions of a scan disagree | quote id, the OCR string, engine and version. Routing evidence only, never published as a value |
+| `reads.jsonl` | read | survey, role (listing, extractor, checker, tie-break), the model named for that role, prompt id and hash, date, the document it picked, its own quote anchors, transcriptions, derived values and English reading |
 | `fields.jsonl` | survey × field | the value, its basis, its check status, the ids of the quotes behind it (never the text again), the read ids that agree |
-| `checks.jsonl` | check | survey, field, kind (machine, comparison, tie-break, allen), date, result, note |
-| `planted.jsonl` | planted error | the record altered, the field, the error kind, caught or not |
-| `sample.csv` | sampled survey | program, stratum, sort keys, seed |
+| `checks.jsonl` | check | survey, field, kind (machine, comparison, tie-break, routing, allen, scale against the data), date, result, note |
+| `planted.jsonl` | planted error | calibration survey, field, error kind (gross or subtle, and which), caught or not |
+| `sample.csv` | drawn survey | program, set (calibration or pilot), stratum, sort keys, seed |
 | `tables/summary.csv` | survey | the derived values the pages and estimates use, each with `_basis` and `_check` columns beside it: wording_class, scale_points, scale_labels_match_master, mode_class, show_card, dk_offered, differs_from_master, plus iso3, program, year and survey to join surveys.csv |
 
 ### 4.3 Keeping the publisher's text apart from ours
@@ -245,7 +267,7 @@ It also has a check status (section 3.2): agent-checked, allen-checked, unassess
 - that no quote is over the cap, and every item quote is unique on its page;
 - that every source has a cleared terms entry;
 - that the sample can be redrawn from its seed;
-- that the model, the prompts and the normalization rules match the frozen versions (section 6).
+- that the models named for each role, the prompts, the field definitions, the transcription tolerance and the normalization rules match the frozen versions (section 6).
 
 A new WVS or EVS release, or a new document, gives a new version, with a CHANGELOG note on what changed.
 
@@ -260,7 +282,7 @@ Each page gets a section "How the question was asked", as [country_pages.md](cou
 
 Surveys whose record differs from the master on a key field are marked.
 
-**What was checked, said plainly.** Every page and the README carry the same short note. It says that each entry was read from the publisher's document by one AI model and read again, separately, by another, and that the two agreed. It says no person checked it, except where marked. It adds that AI models can make the same mistake, so an entry can be wrong even when both agree. Values marked "unassessed" are shown as such, with the reason.
+**What was checked, said plainly.** Every page and the README carry the page note from section 3.3, word for word. The bound statement goes in the README only, never on a country page. A key field that is unassessed shows no value on the page, only "not assessed"; both readings stay in the record.
 
 **Decision (2026-12-14): no quotes on public pages until the pilot passes.** Until a program's pilot passes, its surveys show no quoted text on the pages.
 
@@ -295,35 +317,44 @@ The WVS runs now. The EVS runs the same phases once GESIS is cleared, with Allen
 | Phase | Work | Who |
 |---|---|---|
 | 0. Terms | Save the WVS and EVS terms pages with hashes into `measurement/terms.yaml`. Confirm whether a WVS document download brings up the registration form (if so, stop). Main reads GESIS's terms once Allen has saved them | Another worker; main for GESIS |
-| 1. Tools | Schema, `check_measurement.py`, the fetch log, the scan detector, OCR, the hyphen and NFKC tests, the extractor, checker and tie-break prompts (by different authors), and the comparison script | Agents |
-| 2. Inventory | For each survey, list the documents the publisher posts: title, language, scan or digital. Listing pages only, nothing opened. This fixes the strata and shows which surveys have no questionnaire | Agents (WVS); Allen for GESIS |
-| 3. Known-answer set | Both reads for section 3.4's surveys; compare with pdt-wvs's notes | Agents, then the coordinator |
-| 4. Planted errors | Alter 60 records, run the comparison, count catches | Agents |
-| 5. Freeze and draw | Freeze the models, prompts and normalization. Commit the sorted frame and seed, and draw the 60 | Agent |
+| 1. Tools | Schema, `check_measurement.py`, the fetch log, the scan detector, the hyphen and NFKC tests. The field definitions (one author, reviewed), then the extractor's and checker's prompts (different authors). The models for each role, named. The comparison and routing script, and the scale check against the data | Agents |
+| 2. Inventory | For each survey, list the documents the publisher posts: title, language, scan or digital. Listing pages only, nothing opened. A separate listing step, not the extractor. This fixes the strata, gives the checker its document list, and shows which surveys have no questionnaire | Agents (WVS); Allen for GESIS |
+| 3. Known-answer set | Both reads for section 3.4's surveys; compare with pdt-wvs's notes; set the transcription tolerance | Agents, then the coordinator |
+| 4. Calibration | Draw about 20 surveys across scripts; both reads; plant one error per key field (about 60 trials, gross and subtle); count catches; at most one fix and recheck on fresh surveys | Agents |
+| 5. Freeze and draw | Freeze the models, prompts, field definitions, tolerance and normalization. Commit the sorted frame and seed, and draw the 60 from the 157 left | Agent |
 | 6. Build and check | Both reads for the 60, tie-breaks, machine checks, the gate | Agents |
 | 7. Allen's list | The disagreements a person can settle from the page | Allen |
-| 8. Report | Per key field: the agreement rate, the planted-error bound, the found share, the unassessed count and the list's length; extend or not | Worker, then Allen |
+| 8. Report | Per key field: the agreement rate, both planted-error bounds, the found share, the unassessed count and the list's length; extend or not | Worker, then Allen |
 
 ### 6.2 Effort
 
-| Item | WVS pilot (60 surveys) | Extension to all 177 WVS surveys | EVS (after clearance) |
-|---|---|---|---|
-| Agent time: extractor, checker and tie-breaks, at about 30–60 minutes of agent time a survey, run in parallel | about 30–60 agent-hours | about 90–180 agent-hours | about the same as the WVS |
-| Worker time: tools, prompts and comparison script (2–3 days); inventory (1 day); planted errors (1 day); report (1 day) | about 5–6 worker-days | about 1–2 more | about 3–4 |
-| Allen's disagreement list | about 5–15 items, at 5–10 minutes each: 1–2 hours | about 15–40 items: 2–5 hours | about the same as the WVS |
-| Allen: GESIS listing and fetching (about 3–5 h listing; 80–100 documents at 3–5 minutes, 4–8 h) | none | none | about 8–14 h, once |
-| Calendar time | about 2–3 weeks | about 1–2 more | after GESIS is cleared and the documents are fetched |
+All figures are restated after phase 3, from the known-answer set.
 
-**The list's length.** I estimated it as follows. Perhaps 10–20% of survey-fields disagree on the first read: scans, multilingual surveys, unclear mode statements. A tie-break settles most of those. Perhaps 2–5% of key survey-fields stay open, plus a few right-document cases. Of those, the ones a person can settle from the page reach Allen, and the rest become unassessed. For the pilot's 180 key survey-fields, that gives about 5–15 items. These are guesses: the known-answer set gives the first real figure, and this table is restated after phase 3.
+| Item | WVS calibration (20 surveys) | WVS pilot (60 surveys) | Increment: the remaining 97 WVS surveys | EVS (after clearance) |
+|---|---|---|---|---|
+| Agent time, at about 30–60 minutes a survey for both reads and any tie-break, run in parallel | about 10–20 agent-hours, plus about 2–4 for re-comparing the planted copies | about 30–60 agent-hours | about 50–100 agent-hours | about the same as the WVS |
+| Worker time | planting and scoring: about 1–2 days | tools, definitions, prompts and comparison script, 2–3 days; inventory, 1 day; report, 1 day | about 1 day | about 3–4 days |
+| Allen's disagreement list, at 5–10 minutes an item | a few items, under an hour | about 5–15 items: 1–2 hours | about 10–25 items: 1–4 hours | about the same as the WVS |
+| Allen: GESIS listing and fetching (listing about 3–5 h; 80–100 documents at 3–5 minutes, 4–8 h) | none | none | none | about 8–14 h, once |
+| Calendar time | | about 3–4 weeks, calibration included | about 1–2 more | after GESIS is cleared and the documents are fetched |
+
+The review's figure for the increment was 117 surveys (177 less the 60). It is 97 here because the 20 calibration surveys are also read in full.
+
+**The list's length.** I estimated it as follows:
+- Perhaps 10–20% of survey-fields disagree on the first read: scans, multilingual surveys, unclear mode statements.
+- A tie-break settles most of those. Perhaps 2–5% of key survey-fields stay open, plus a few right-document cases.
+- The routing rule in 3.2 sends item numbers, numerals, Latin-script or English text, and document identity to Allen. The rest become unassessed.
+
+For the pilot's 180 key survey-fields, that gives about 5–15 items. These are guesses.
 
 ### 6.3 Method decisions and stopping rules (2026-12-14)
 
 - **Terms.** Stop on a clear prohibition in any source's terms, record it here and drop that source. Stop the WVS fetch if a document download needs the registration form.
-- **The bound.** One-sided 95% exact, on the planted-error miss rate per program, over 60 planted errors. No second round at a stricter bound, and no finite-population correction.
-- **A miss.** If a planted error is missed, fix the checker's prompt or the comparison and rerun once with 60 fresh plants. Then report the bound as it comes out, whatever it is, and say so on the pages.
+- **The bound.** One-sided 95% exact, on the checker's miss rate over the calibration plants, reported both per survey-field and by survey (the statement in 3.3). No second round at a stricter bound, and no finite-population correction.
+- **A miss.** If a planted error is missed, fix the checker's prompt or the comparison once, and recheck on fresh calibration surveys from the frame if any are left. Otherwise report the bound as it comes out, and say so in the page note.
 - **Agreement.** If the first-read agreement rate on a key field is below 80% in the pilot, stop and fix the extractor before going on. That many disagreements would mean the extraction, not the check, is the problem.
 - **Unassessed.** If more than a fifth of the pilot's key fields end unassessed, report it and ask Allen whether the record is worth extending as it is.
-- **Extension.** A program's record is extended to all its surveys if the planted-error bound is below 5% and the agreement rule holds. The extension uses the frozen models, prompts and normalization. Any change to them after the pilot means a fresh planted-error run before more records are added.
+- **Extension.** A program's record is extended to all its surveys if no planted error was missed (after at most one fix) and the agreement rule holds. The extension uses the frozen models, prompts and normalization. Any change to them after the pilot means a fresh planted-error run before more records are added.
 
 ## 7. Options and recommendations
 
@@ -331,9 +362,9 @@ The WVS runs now. The EVS runs the same phases once GESIS is cleared, with Allen
 |---|---|---|---|
 | 7.1 | Frame | (a) the 55 countries' surveys, less the known-answer set; (b) every IVS survey with F118 | (a): it matches the estimates and the pages |
 | 7.2 | Who checks | (a) independent agent reads, with Allen settling a short list; (b) a person checking a sample by hand | Decided (a), by Allen, 2026-12-14 |
-| 7.3 | What the bound measures | (a) the checker's miss rate on planted errors; (b) the error rate, against a person's check | (a): it is what agents can measure honestly. The pages state its limits (3.3) |
-| 7.4 | Sample | (a) 60 WVS surveys, proportional by script, with both reads on every record; (b) a supplement for non-Latin scripts | (a): the agents read every script, so (b) is moot |
-| 7.5 | After a miss | (a) fix, rerun once, report what comes out; (b) further rounds at a stricter bound | Decided (a) |
+| 7.3 | What the bound measures | (a) the checker's miss rate on errors planted in a separate calibration set, one per key field per survey; (b) the error rate, against a person's check | Decided (a), reported per survey-field and by survey. The README states its limits; the pages carry the plain note (3.3) |
+| 7.4 | Sample | (a) about 20 calibration surveys, then 60 pilot surveys, both proportional by script, with both reads on every record; (b) a supplement for non-Latin scripts | (a): the agents read every script, so (b) is moot |
+| 7.5 | After a miss | (a) one fix, rechecked on fresh calibration surveys if any are left, then report what comes out; (b) further rounds at a stricter bound | Decided (a) |
 | 7.6 | Archived copies | (a) local only, publish hashes; (b) deposit with the record, if the WVS agrees | Ask the WVS (Allen, 2026-12-14); (a) until they answer |
 | 7.7 | Neighbouring items | (a) by number and master code, quoted only where they differ from the master; (b) quoted in full | (a): it keeps the quotes short |
 | 7.8 | Where | (a) `measurement/` in this repo; (b) a table in `estimates/`; (c) the dataset repos | (a): its own version and notice; (c) isn't ours to change |
@@ -347,8 +378,8 @@ The WVS runs now. The EVS runs the same phases once GESIS is cleared, with Allen
 
 | Risk | What could happen | Handling |
 |---|---|---|
-| Correlated agent errors | Two models make the same mistake, so they agree and the error passes as agent-checked | Different prompt authors and models; reads from page images; a gate built on the data's dates; stated on every page; not measured (3.3) |
-| Planted errors unlike real ones | The catch rate overstates how well real errors are caught | Plants modelled on the error kinds seen in the known-answer set and in issues.md; the limit is stated |
+| Correlated agent errors | Two reads make the same mistake, so they agree and the error passes as agent-checked. Likelier still if both roles run on the same model | Different prompt authors; models named per role and recorded; reads from page images; a gate built on the data's dates; the scale checked against the data's codes; stated in the page note; not measured (3.3) |
+| Planted errors unlike real ones | The catch rate overstates how well real errors are caught | Subtle plants beside gross ones (3.3); the limit is stated in the README's bound statement |
 | Silent re-issue | The publisher replaces a document under the same name, so a published hash no longer matches what users download | Hash comparisons with pdt-wvs at fetch; the check script reports a mismatch as a re-issue, not a quote error; the deposit request to the WVS |
 | A checker that isn't blind | The checker sees the extractor's answer and copies it | Separate sessions; the checker gets the documents and field definitions only; the script, not an agent, compares |
 | Master wording from memory | An agent "knows" the master's wording and writes it in place of the national text, or compares against a remembered master | The master is quoted from the wave's master questionnaire like any document; the check script rejects a comparison without the master's quote ids |
@@ -398,3 +429,20 @@ Earlier, a13be6d (main, 2026-12-14) marked the EVS and GESIS as blocked until GE
 | 3. Copies | Ask the WVS whether we may deposit our archived copies alongside the public record | A draft request for Allen to send is in his private folder, outside the repo. Copies stay local until the WVS answers (4.4) |
 
 The triage table above records the plan as it stood before this addendum. Where they differ (findings 1, 4, 14 and 15 on the hand-checked samples, rounds and effort, and finding 9's gloss_assisted basis), this addendum and the body govern. The findings on anchors, scans, the right-document gate, the schema split, the licence, terms and risks stand as fixed.
+
+### Addendum: scoped re-review of sections 3 and 6 (2026-12-14)
+
+A scoped cold review of aba39ff returned 10 findings; the coordinator accepted all of them. Kept modest, per Allen's "let's not overdo it".
+
+| # | Finding | Decision | Where fixed |
+|---|---|---|---|
+| 1 | Blocking: plants on about 8 known-answer surveys reuse the same checker reads, so the trials cluster. With about 20 independent survey-fields the bound is about 14%, not 4.9%. Most plants were gross, the spread over scripts was impossible, and a rerun had nothing left to plant on | A calibration set of about 20 surveys across scripts, kept out of the 60 and run before the freeze. One plant per key field per survey, about 60 trials, gross and subtle. Both bounds reported: 4.9% per survey-field and 14% by survey, at zero misses. The "fewer than 1 in 20" wording is dropped. One fix, rechecked on fresh calibration surveys if any are left; otherwise report as is | 3.3, 6.1, 6.3, 7.3–7.5 |
+| 2 | The checker took the extractor's documents | The checker gets every document the phase 2 inventory lists for the survey, made by a separate listing step, and picks its own | 3.2, 6.1 |
+| 3 | Independence was asserted, not arranged | Models named per role in phase 1 and recorded in reads.jsonl; one author writes the field definitions, reviewed before either prompt; the page says "a second, separate AI read" unless the model really differs; 4.5 freezes the models | 3.2, 3.3, 4.2, 4.5 |
+| 4 | "Agreement" was undefined | Quotes agree when they name the same source, page and item anchor with overlapping spans. Transcriptions agree within an edit-distance tolerance tested on the known-answer set | 3.2, 3.4 |
+| 5 | A third session judging the meaning of English readings adds cost and another shared error | Dropped. Both readings kept in reads.jsonl; only the derived classifications are compared | 3.2 |
+| 6 | The routing to Allen was a judgment, not a rule | Fixed rule in the comparison script. Item numbers, numerals, Latin-script or English text and document identity go to Allen; the rest is unassessed; a three-way split is unassessed | 3.2 |
+| 7 | The page wording was described, not written, and the bound could leak onto pages | One page note, written in 3.3 and reused in 5.1, covering two-of-three agreement, the planted-error limits and correlated error. The bound only in the README. An unassessed key field shows no value on the page; both readings stay in the record | 3.2, 3.3, 5.1 |
+| 8 | The scale could be checked against the data for free | scale_points compared with the distinct observed F118 codes per survey, through pdt.load; disagreements to issues.md | 2, 3.1 |
+| 9 | OCR in every scan was unneeded, and the gate's reliance on S022/S023 wasn't checked | OCR only where the two transcriptions of a scan disagree. Counted through pdt.load: every WVS survey in the frame has S022/S023; six EVS surveys don't (Canada 1982, Germany 1981, Iceland 1984, Norway 1990, Romania 1993, Sweden 1982), and for them the gate falls back to the cover year and wave | 3.1, 3.2, 4.2 |
+| 10 | The extension column read as a total | Relabelled as an increment. With the calibration set also read in full, the remainder is 97 surveys, about 50–100 agent-hours (the review's 117 and 60–120 predate the calibration set). Planted-error time restated; everything is restated after phase 3 | 6.2 |
