@@ -521,7 +521,7 @@ Run with `data_checks.check_scale`. Every survey shows all ten F118 codes, and e
 | Extractor, 20 surveys | about 19 minutes |
 | Checker, 20 surveys | about 18 minutes |
 | Plants, basis appeals, detector 1.5.0 | 24 minutes |
-| Comparison and this report | about 35 minutes |
+| Comparison and this report | about 5 minutes |
 
 That is a small fraction of 6.2's estimate of 10–20 agent-hours for the calibration.
 
