@@ -446,3 +446,99 @@ A scoped cold review of aba39ff returned 10 findings; the coordinator accepted a
 | 8 | The scale could be checked against the data for free | scale_points compared with the distinct observed F118 codes per survey, through pdt.load; disagreements to issues.md | 2, 3.1 |
 | 9 | OCR in every scan was unneeded, and the gate's reliance on S022/S023 wasn't checked | OCR only where the two transcriptions of a scan disagree. Counted through pdt.load: every WVS survey in the frame has S022/S023; six EVS surveys don't (Canada 1982, Germany 1981, Iceland 1984, Norway 1990, Romania 1993, Sweden 1982), and for them the gate falls back to the cover year and wave | 3.1, 3.2, 4.2 |
 | 10 | The extension column read as a total | Relabelled as an increment. With the calibration set also read in full, the remainder is 97 surveys, about 50–100 agent-hours (the review's 117 and 60–120 predate the calibration set). Planted-error time restated; everything is restated after phase 3 | 6.2 |
+
+## Calibration results (2026-12-14)
+
+Twenty WVS calibration surveys were read twice: by the extractor (`measurement/prompts/extractor.md@0a59912`, about 19 minutes) and by the checker (sonnet, `checker.md@51daf05`, about 18 minutes, blind to both the original and the planted extractor reads). Both used field definitions 1.5. They were compared with `scripts/compare_reads.py` 1.5.0, with k frozen, and the page basis was set by detector 1.5.0 after eight basis appeals on form-box date pages were upheld (5d2e9da). The reads, plants and comparison outputs stay in the gitignored `measurement/work/`.
+
+### Planted errors
+
+The plants were made before the checker ran, one per key field per survey, from seed 7041 (section 3.3). Of the 60 planned, 53 were made before the checker ran and count toward the bound. The other 7 were mode plants on surveys where the extractor found no mode and no other-wave report stated one. The design's fallback was to make them from the checker's reading, but the checker also found no mode in all 7, so they could not be made at all. Fifteen of the 53 use the other variant of their field, mostly because an other-wave document could not be fetched or left the mode question blank. Each substitution is recorded with its reason.
+
+| Field | Gross caught | Subtle caught | All |
+|---|---|---|---|
+| wording | 11 of 11 | 9 of 9 | 20 of 20 |
+| scale | 10 of 10 | 10 of 10 | 20 of 20 |
+| mode | 9 of 9 | 4 of 4 | 13 of 13 |
+| All | 30 of 30 | 23 of 23 | 53 of 53 |
+
+No plant was missed. Four catches came on a field where the two original reads already disagreed, so the comparison would have flagged the field without the plant. Per section 3.3 they still count as caught, but they say nothing about the checker's sensitivity. Without them, 49 of 49 were caught.
+
+The four near-synonym plants sit on text-layer pages. Each was caught twice over:
+
+| Check | Caught |
+|---|---|
+| Machine check (the quote is not the page's text at its span) | 4 of 4 |
+| Comparison alone (the stem's text differs on the overlap; the original reads agreed on the stem) | 4 of 4 |
+
+The two subtle plants on transcribed text that change the text differ by 4 and 12 edits, against a tolerance of 2. Two more keep the scale row's text and move only its anchor to the neighbouring item; the anchor caught both. The data's scale check (section 3.1) would also catch the five plants that change the number of points, and none of the others.
+
+**Bounds.** One-sided 95% exact upper bounds on the checker's miss rate, at zero misses:
+
+| Counting | Trials | Upper bound |
+|---|---|---|
+| Per survey-field | 53 | 5.5% |
+| Per survey | 20 | 13.9% |
+| Per survey-field, the four uninformative catches left out | 49 | 5.9% |
+
+The statement in 3.3 used 60 survey-fields (4.9%). With 53 made, it should read 5.5%.
+
+### First-read agreement, without plants
+
+| Field | Keys | Agree | Rate |
+|---|---|---|---|
+| wording | 21 | 14 | 67% |
+| scale | 21 | 14 | 67% |
+| mode | 20 | 18 | 90% |
+| Other fields | 250 | 199 | 80% |
+
+There are 21 wording and scale keys because Australia 2005 has two versions. The two reads chose the same document for every key field in all 20 surveys.
+
+How the 16 key-field disagreements sort:
+
+| Kind | wording | scale | mode | What |
+|---|---|---|---|---|
+| Definitions gap | 7 | 6 | 1 | stem_class for near-equivalent or self-completion stems (4); item_class for the standard term with a descriptive phrase (1); the item number and anchor for items with only a letter or a data-column number printed (2 wording, 1 scale); scale_labels_match_master for labels that name the same ends in other words (4); a card in a method bundle against a truncated printed row (1); whether "interviews were conducted by interviewers" is a statement of mode (1) |
+| Reading error | 0 | 1 | 1 | Labels taken from a stem clause that does not tie the ends to codes (checker); a questionnaire's instruction to return it by post, which the definitions allow as a mode source, missed (checker) |
+| Tool or basis | 0 | 0 | 0 | |
+
+The 51 disagreements in other fields: 38 definitions gaps, of which about half follow from the key-field gaps above (the difference values and the anchors of the same items), the rest mostly the source of the fieldwork dates, the cover year, and whether an interviewer instruction differs from the master's; 9 reading errors (the master instruction quoted from the wrong battery on the same master page, 4; national-quote anchors and DK, 5); 4 tool or basis. The 4 are the extractor's dates on the surveys whose date pages moved to transcription after the extractor read them; they need re-reading under the new basis and are not reading errors.
+
+Most of the false disagreement is in three derived judgments that the definitions leave open: stem_class, scale_labels_match_master, and the number of an item printed without one. Wording and scale fall below the 80% agreement rule of 6.3. That rule applies to the pilot, but the cause is the definitions, not the extractor.
+
+### Tie-break and Allen's list
+
+No tie-break read has been made. All 16 key-field disagreements would go to a tie-break. If the tie-break failed, the routing rule would send 12 to Allen's list and leave 4 unassessed (stem_class on a Chinese-script stem, and scale_labels_match_master on Cyrillic and Japanese labels). One of the 12, a mode found against not_found, rests on a Japanese quote, but the rule routes any found against not_found to Allen.
+
+### The scale against the data
+
+Run with `data_checks.check_scale`. Every survey shows all ten F118 codes, and every 10-point record agrees. Germany 2013 is the one case that matters. The questionnaire's code row prints 1 to 9, while the card (in the method report bundle) prints 1 to 10. The extractor took the card (10 points); the checker took the printed row (9 points). The data has 545 respondents at code 10, so the 9-point reading fails the check: the printed row is truncated and the card is what was asked. The check settles this disagreement in the extractor's favour.
+
+### Time
+
+| Step | Time |
+|---|---|
+| Extractor, 20 surveys | about 19 minutes |
+| Checker, 20 surveys | about 18 minutes |
+| Plants, basis appeals, detector 1.5.0 | 24 minutes |
+| Comparison and this report | about 35 minutes |
+
+That is a small fraction of 6.2's estimate of 10–20 agent-hours for the calibration.
+
+### Shrinking the pilot
+
+**What the calibration shows.**
+- The checker missed none of 53 plants. The bound comes from calibration, not from the pilot, so the pilot adds nothing to it.
+- The document choice agreed in every survey, and so did scale_points, apart from Germany's print error, which the data check settles. For points, the data check covers what a second read would add. Direction and labels it does not cover.
+- No key field was always right. Mode agreed 18 of 20. Wording and scale disagree mostly on derived classes, not on quotes or values.
+- The pilot's remaining job is to measure first-read agreement, the found share and the length of Allen's list. The calibration already gives these for 20 surveys. They are low on wording and scale, for reasons the definitions can fix.
+
+**Options.**
+
+| Option | For | Against |
+|---|---|---|
+| Keep 60 | Agreement to about ±12 points; the plan as decided | Measures definitions known to be loose |
+| Fix the three gaps, then 30 | Tests the fixes under the 80% rule at about ±17 points; half the cost | Wider interval; strata of 2–4 surveys for Cyrillic and other scripts |
+| Fix the gaps, no pilot | Cheapest; the bound doesn't need a pilot | The fixes are untested, and two key fields failed the agreement rule here |
+
+**Recommendation.** Fix the three definitions gaps first: a rule for stem_class when a stem is adapted for self-completion or uses a near-equivalent verb; a rule for scale_labels_match_master when labels name the same ends in other words; and a rule for the number and anchor of an item printed with only a letter or a data-column number. Then run a pilot of 30, in proportion to script, to check that wording and scale reach 80%. Let the data check stand in for a second read of scale_points. These rule changes don't touch how a plant is caught (documents, anchors, quotes and values), so the planted-error result should still hold. The fix comes before the freeze, which 6.3 allows.
