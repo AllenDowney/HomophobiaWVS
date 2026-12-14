@@ -65,6 +65,8 @@ For each national document you use, record `gate@<doc_id>`: what the document sa
 | doc_language | The language, English name | doc_language |
 | doc_kind | national_questionnaire, master, back_translation or other (anything that isn't one of the first three, including cover sheets and method reports). doc_kind records the kind the cover states, in words that name a kind of document (questionnaire, schedule, master, translation, report and the like, in any language). A survey's title alone (its name and a year) doesn't state it, and doc_kind is then null. A cover in a fieldwork language that calls the document a master questionnaire is recorded as doc_kind master; the document passes the gate and is used as national, since masters are the documents posted on the wave's listing | doc_kind |
 
+A cover year or range that equals the range printed on the cover of a master posted for the wave is the wave's label, not the document's year: record it as printed, say so in a `note`; it passes the gate and the script flags it.
+
 A sub-field the cover doesn't state is null and has no quote. Every sub-field with a value has its quote, and every quote has its value. The gate is found if at least one sub-field is stated; it is not_found (reason absent_from_documents, with docs_searched) only if none is. Its field-level doc_id is the national document.
 
 Fieldwork languages come from the first of these that gives them:
