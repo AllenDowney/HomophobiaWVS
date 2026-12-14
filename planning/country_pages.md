@@ -171,3 +171,12 @@ A cold review (agent, no prior context) read this plan, the first three mock-ups
 | 21 | Low | The survey-list check compares only counts by year | Accepted. Also checks WVS and EVS counts per country; per-survey checks wait for `surveys.csv` |
 
 The review's view of the judgment calls: it agreed with 1, 2, 3 and 5, and suggested the don't-know share for 4 and applying 2's reasoning to the group's who-changed. Call 4 now recommends the don't-know share, and the who-changed question is call 6.
+
+## 8. Decisions (2026-12-13)
+
+| Question | Decision | By |
+|---|---|---|
+| Per-country who-changed on the pages | Regional figures for now, with the callout. The multi-seed check ([cohort_bend.md](cohort_bend.md), option B) is not run | Allen |
+| Judgment calls 1–4 and 6 in section 6 | As recommended there | Coordinator, with Allen's silence on them |
+| Hosting | A public GitHub remote for this repo; how the site is served from it is still open | Allen |
+| Next | Green fixes the estimates gaps the mock-ups found (version 0.1.1), then the site is built from them | Allen |
