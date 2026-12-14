@@ -34,8 +34,9 @@ BANDS = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
 GAI_PERIOD = (2017, 2020)
 DIPS_NOTE = "the curve's end rests on a single survey that dips (post 1, 'The latest surveys')"
 NOTES = {
-    "Albania": "Its WVS surveys (1998, 2002) and EVS surveys (2008, 2018) never overlap, so its rise coincides "
-               "with the switch of program; its fit uses the wider offset prior (trend_fit time_wide), so its change carries that uncertainty.",
+    "Albania": "Its WVS surveys (1998, 2002) and EVS surveys (2008, 2018) never overlap, so the change across the "
+               "switch of program can't be separated from the program offset; with the wider offset prior (trend_fit "
+               "time_wide) its direction is unclear.",
     "India": "The 2001 and 2006 surveys asked the item differently, on fewer points, and are excluded (issue 4).",
     "South Korea": "The 1990 survey used only some of the ten codes and is excluded (issue 4).",
 }
