@@ -21,6 +21,7 @@ import numpy as np, pandas as pd, xarray as xr, yaml
 
 from ivs.models.time import program_level
 from ivs.build import WVS as WVS_REPO, EVS as EVS_REPO
+from ivs.drift import region4
 
 M = ROOT / "data" / "models"
 D = ROOT / "data"
@@ -177,6 +178,21 @@ def trend_tables(keys, cells_time, report):
         ctry.append(r)
     report["sharp_turn"]["countries_flagged_at_factor"] = {str(k): v for k, v in counts.items()}
     return pd.DataFrame(trend), ctry, draws, fits
+
+
+CLOSE_YEARS = 1     # a WVS and an EVS survey of a country are close in time if their S020 years differ by at most this
+REGION_OWID = pd.read_csv(ROOT / "planning" / "coverage_countries.csv").set_index("country").region.to_dict()
+
+
+def overlap(c):
+    """one_program; close (some WVS and EVS survey within CLOSE_YEARS); otherwise interleaved (the programs alternate
+    in time) or sequential (every survey of one program precedes every survey of the other)."""
+    w, e = c[c.program == "WVS"].year.values, c[c.program == "EVS"].year.values
+    if not len(w) or not len(e):
+        return "one_program"
+    if (np.abs(w[:, None] - e[None, :]) <= CLOSE_YEARS).any():
+        return "close"
+    return "sequential" if w.max() < e.min() or e.max() < w.min() else "interleaved"
 
 
 # ---------------------------------------------------------------- generation gap and age bands
@@ -347,6 +363,9 @@ def survey_flags(keys, cells_time, draws, report):
             row("EVS:3481999", "documented", "battery_reads_low",
                 "the whole justifiability battery reads far less accepting than WVS Hungary 1998, cause unknown; kept",
                 "planning/issues.md #6; pdt-evs 6e57dc1 (F118 repo_note)")]
+    rows.append(row("EVS:3481991", "documented", "distribution_unusual",
+                    "answers bunched at 1 (73%) and 10 (13%), with almost no age gradient; kept",
+                    "planning/issues.md #6"))
     rows += [row(sv, "documented", "date_conflict", desc, src) for sv, (src, desc) in DATES.items()]
     rows += [row(sv, "documented", "odd_scale", "the item was asked or coded on fewer than ten points; excluded",
                  "planning/issues.md #4; pdt-wvs ca40234 (F118 note)") for sv in sorted(ODD_SCALE)]
@@ -364,6 +383,52 @@ def survey_flags(keys, cells_time, draws, report):
     report["survey_flags"] = f.groupby(["flag_kind", "flag"]).size().to_dict()
     report["survey_flags"] = {f"{a}/{b}": int(v) for (a, b), v in report["survey_flags"].items()}
     return f.sort_values(["iso3", "year", "survey", "flag_kind", "flag"]).reset_index(drop=True)
+
+
+# ---------------------------------------------------------------- surveys
+def surveys(keys, cells_time, report):
+    """One row per survey of the 55 countries in the IVS (corrected coding), used or not."""
+    from ivs.build import load_ivs
+    from ivs.explore import ODD_SCALE
+    from ivs.variants import prepare
+    d, _ = load_ivs(wvs_extra=["S020", "mode"], evs_extra=["S020", "mode", "S036"], corrected=True)
+    d = prepare(d)
+    d = d[d.S003.isin(keys.S003) & (d.S036.ne(1) | d.S036.isna())]      # the duplicate-case rule, as analysis_frame
+    d["valid"] = d.F118.between(1, 10).fillna(False)
+    d["answered"] = d.valid | d.F118.isin([-1, -2]).fillna(False)
+    d["acc"] = d.F118.between(5, 10).fillna(False).astype(float)
+    used = cells_time.set_index("survey")
+    kk = keys.set_index("S003")
+    rows = []
+    for sv, g in d.groupby("survey"):
+        kr = kk.loc[int(g.S003.iloc[0])]
+        v = g[g.valid]
+        n = len(v)
+        r = {"iso3": kr.iso3, "owid_entity": kr.owid_entity, "country": kr.country, "survey": sv,
+             "program": sv.split(":")[0], "year": int(g.S020.iloc[0]), "used": int(sv in used.index)}
+        r["not_used_reason"] = "" if r["used"] else ("odd_scale" if sv in ODD_SCALE else "not_asked" if n == 0 else "other")
+        m = g["mode"].where(g["mode"] > 0)
+        r["mode_code"] = int(m.mode().iloc[0]) if m.notna().any() else pd.NA
+        r["selfadm"] = int(used.selfadm[sv]) if r["used"] else int(g["mode"].isin([3, 4, 7]).mean() >= 0.2)
+        r["respondents"] = n
+        if n >= SMALL and sv not in ODD_SCALE:          # an odd-scale survey's 5-10 share isn't comparable
+            w = v.S017
+            p = float((w * v.acc).sum() / w.sum())
+            neff = float(w.sum() ** 2 / (w ** 2).sum())
+            lo, hi = wilson(p, neff)
+            r.update(accept_pct=round(100 * p, 2), accept_lo90=round(100 * lo, 2), accept_hi90=round(100 * hi, 2),
+                     n_eff=round(neff, 1))
+        else:
+            r.update(accept_pct=np.nan, accept_lo90=np.nan, accept_hi90=np.nan, n_eff=np.nan)
+        a = g[g.answered]
+        r["dk_pct"] = round(100 * float((a.S017 * ~a.valid).sum() / a.S017.sum()), 2) if len(a) >= SMALL else np.nan
+        rows.append(r)
+    t = pd.DataFrame(rows)
+    assert (t.not_used_reason != "other").all(), t[t.not_used_reason == "other"]
+    assert set(t.survey[t.used == 1]) == set(cells_time.survey), "surveys.csv and the time cells disagree"
+    report["surveys"] = {"rows": len(t), "used": int(t.used.sum()),
+                         "not_used": t[t.used == 0].groupby("not_used_reason").size().to_dict()}
+    return t.sort_values(["iso3", "year", "survey"]).reset_index(drop=True)
 
 
 # ---------------------------------------------------------------- OWID
@@ -424,6 +489,21 @@ def owid_years(keys, draws, report):
 GAI_NAMES = {"Czechia": "Czech Republic", "United Kingdom": "Great Britain"}   # Table A.2's names, where they differ
 
 
+def calibration(report):
+    """The method's constants that the README quotes, one row each (estimates 0.1.1)."""
+    syn = json.load(open(M / "time_Synthetic10_diag.json"))
+    st = report["sharp_turn"]
+    return pd.DataFrame([
+        {"quantity": "sharp_turn_band_coverage", "value": round(float(syn["truth_coverage_90"]), 3), "unit": "fraction of years",
+         "source": "data/models/time_Synthetic10_diag.json (scripts/fit_time.py --synthetic 10)",
+         "note": "share of years in which the 90% band of a per-country time fit covered the true curve, for a synthetic country with a sharp turn and 10 surveys"},
+        {"quantity": "sharp_turn_factor", "value": TURN_FACTOR, "unit": "fraction",
+         "source": "planning/estimates_v01.md section 3.9", "note": "near_turn's threshold as a fraction of the synthetic curve's largest change of slope"},
+        {"quantity": "sharp_turn_threshold", "value": st["threshold_logit_per_year"], "unit": "logit per year per year",
+         "source": "data/models/time_Synthetic10.nc", "note": "the change of slope over w-year windows above which near_turn is 1"},
+    ]).sort_values("quantity").reset_index(drop=True)
+
+
 def gai(keys, draws, report):
     rows = []
     for _, kr in keys.iterrows():
@@ -461,11 +541,20 @@ def drift_tables(report):
         report["drift"] = f"pending: ivs/drift.py not available ({type(e).__name__})"
         return None
     wc, dr, sup = drift.who_changed(), drift.drift(), drift.support()
+    # the DK sensitivity (README; estimates 0.1.1): the survey-year fit and its DK-as-accepting twin, pooled rows only
+    wc["fit"] = "dated"
+    sens = []
+    for fit, name in (("survey_year", "APC_real_t4000_ss0"), ("survey_year_dk", "APC_real_t4000_ss0_dk")):
+        w = drift.who_changed(name, levels={})
+        w["fit"] = fit
+        sens.append(w)
+        report.setdefault("who_changed_fits", []).append(f"data/models/{name}.nc")
+    wc = pd.concat([wc, *sens], ignore_index=True)
     rel = lambda f: str(Path(f).resolve().relative_to(ROOT)) if Path(f).is_absolute() else str(f)
     report["drift"] = {"support": sup, "fits": [rel(f) for f in getattr(drift, "FITS", [])]}
-    return {"who_changed": wc.sort_values(["scope", "f", "interval"]).reset_index(drop=True),
+    return {"who_changed": wc.sort_values(["scope", "fit", "f", "interval"]).reset_index(drop=True),
             "drift": dr.sort_values(["scope", "variant", "f", "horizon"]).reset_index(drop=True), "support": sup,
-            "fits": list(getattr(drift, "FITS", []))}
+            "fits": list(getattr(drift, "FITS", [])) + [ROOT / f for f in report["who_changed_fits"]]}
 
 
 # ---------------------------------------------------------------- write
@@ -513,8 +602,10 @@ def main():
         r["documented_flags"] = int((fk.flag_kind == "documented").sum())
         r["model_flags"] = int((fk.flag_kind == "model").sum())
         r["notes"] = NOTES.get(k, "")
+        r["region"] = region4(k, REGION_OWID[k])
+        r["programs_overlap"] = overlap(cells_time[cells_time.country == k])
     countries_t = pd.DataFrame(ctry)
-    order = KEYS + ["first_year", "last_year", "surveys", "surveys_wvs", "surveys_evs", "program_level",
+    order = KEYS + ["region", "first_year", "last_year", "surveys", "surveys_wvs", "surveys_evs", "program_level", "programs_overlap",
                     *[f"{n}_{s}" for n in ("change_pts", "change_per_decade", "change_per_decade_surveyed") for s in ("med", "lo90", "hi90")],
                     "change_direction", "gap_young_old_med", "gap_young_old_lo90", "gap_young_old_hi90", "gap_survey", "gap_note",
                     "age_gradient_med", "age_gradient_lo90", "age_gradient_hi90", "who_changed_level", "drift_level",
@@ -522,7 +613,9 @@ def main():
     countries_t = countries_t[order].sort_values("iso3").reset_index(drop=True)
     tables = {"trend": trend.sort_values(["iso3", "year"]).reset_index(drop=True), "countries": countries_t,
               "age_latest": age_latest(bands), "offsets": offsets(keys, ctry_h, report), "survey_flags": flags,
-              "gai_comparison": gai(keys, draws, report)}
+              "gai_comparison": gai(keys, draws, report), "calibration": calibration(report)}
+    if not a.no_owid:
+        tables["surveys"] = surveys(keys, cells_time, report)
     if not a.no_owid:
         tables["owid_years"], tables["owid_ready"] = owid_years(keys, draws, report)
     if dt:

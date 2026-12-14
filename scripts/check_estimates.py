@@ -19,7 +19,7 @@ BAR = {"rhat": 1.01, "ess": 400, "div": 0.005}
 KEYCOLS = {"trend": ["iso3", "year"], "countries": ["iso3"], "age_latest": ["iso3", "age_band"],
            "offsets": ["offset", "scope", "method"], "survey_flags": ["survey", "flag_kind", "flag"],
            "owid_years": ["iso3", "year"], "owid_ready": ["entity", "year"], "gai_comparison": ["iso3"],
-           "who_changed": ["scope", "f", "interval"], "drift": ["scope", "variant", "f", "horizon"]}
+           "who_changed": ["scope", "fit", "f", "interval"], "surveys": ["survey"], "calibration": ["quantity"], "drift": ["scope", "variant", "f", "horizon"]}
 results = []
 
 
@@ -82,10 +82,16 @@ def check_published(tabs):
         report(2, "who_changed reproduces 50.8% at f = 0", "PENDING", "who_changed.csv not built (ivs/drift.py)")
         return
     w = tabs["who_changed"]
-    p = w[(w.scope == "equal_country_mean_55") & (w.f == 0)]
+    p = w[(w.scope == "equal_country_mean_55") & (w.f == 0) & (w.fit == "dated")]
     got = {r.interval: r.cohort_share_med for r in p.itertuples()}
     ok = set(got) == {"model", "clustered"} and all(abs(v - 0.508) <= 0.001 for v in got.values())
     report(2, "who_changed reproduces 50.8% at f = 0", "PASS" if ok else "FAIL", str({k: round(v, 4) for k, v in got.items()}))
+    s = w[(w.scope == "equal_country_mean_55") & (w.f == 0) & (w.interval == "model")].set_index("fit").cohort_share_med
+    ok = round(s.get("survey_year", 0), 2) == 0.51 and round(s.get("survey_year_dk", 0), 2) == 0.44
+    report(2, "who_changed DK sensitivity reproduces 51% to 44% (survey-year fits)", "PASS" if ok else "FAIL", str(s.round(4).to_dict()))
+    cal = tabs["calibration"].set_index("quantity").value
+    report(2, "calibration: sharp-turn band coverage is post 1's 71%", "PASS" if round(cal["sharp_turn_band_coverage"], 2) == 0.71 else "FAIL",
+           f"{cal['sharp_turn_band_coverage']}")
 
 
 def check_keys(tabs):
@@ -167,6 +173,41 @@ def check_small(tabs):
             probs.append(f"{r.iso3}: age_latest and the gap use different surveys")
     report(5, "small cells", "FAIL" if probs else "PASS",
            "; ".join(probs) or f"{len(a)} bands published; {int(c.gap_young_old_med.isna().sum())} gaps NA")
+
+
+def check_new(tabs):
+    """Estimates 0.1.1: the surveys table against trend and countries; region against who_changed; programs_overlap."""
+    s, t, c, w = tabs["surveys"], tabs["trend"], tabs["countries"], tabs["who_changed"]
+    probs = []
+    u = s[s.used == 1]
+    by_year = u.groupby(["iso3", "year"]).size()
+    ty = t.set_index(["iso3", "year"]).surveys_in_year
+    if not by_year.reindex(ty.index, fill_value=0).eq(ty).all() or not set(by_year.index) <= set(ty.index):
+        probs.append("used surveys by year disagree with trend.surveys_in_year")
+    cnt = u.groupby(["iso3", "program"]).size().unstack(fill_value=0).reindex(c.iso3, fill_value=0)
+    if not ((cnt.get("WVS", 0).values == c.surveys_wvs.values).all() and (cnt.get("EVS", 0).values == c.surveys_evs.values).all()):
+        probs.append("used surveys by program disagree with countries.surveys_wvs/evs")
+    if ((s.used == 0) == s.not_used_reason.isna()).any():
+        probs.append("not_used_reason missing or set on a used survey")
+    if ((s.respondents < 30) | (s.not_used_reason == "odd_scale")).sum() != s.accept_pct.isna().sum() or (s[s.accept_pct.notna()].respondents < 30).any():
+        probs.append("a share published under 30 respondents, or withheld above")
+    flagged = set(tabs["survey_flags"].survey)
+    if not flagged <= set(s.survey):
+        probs.append(f"flagged surveys missing from surveys.csv: {sorted(flagged - set(s.survey))}")
+    reg = w[w.level == "region"].drop_duplicates("scope").set_index("scope").n_countries
+    if not c.region.value_counts().sort_index().equals(reg.sort_index().rename("count")):
+        probs.append(f"region counts {c.region.value_counts().to_dict()} disagree with who_changed {reg.to_dict()}")
+    for r in c.itertuples():
+        cs = u[u.iso3 == r.iso3]
+        wy, ey = cs[cs.program == "WVS"].year.values, cs[cs.program == "EVS"].year.values
+        exp = "one_program" if not len(wy) or not len(ey) else \
+            "close" if (np.abs(wy[:, None] - ey[None, :]) <= 1).any() else \
+            "sequential" if wy.max() < ey.min() or ey.max() < wy.min() else "interleaved"
+        if exp != r.programs_overlap:
+            probs.append(f"{r.iso3}: programs_overlap {r.programs_overlap}, expected {exp}")
+    never = sorted(c.country[c.programs_overlap == "sequential"])
+    report(10, "surveys table, region and programs_overlap (0.1.1)", "FAIL" if probs else "PASS",
+           "; ".join(probs) or f"{len(s)} surveys, {len(u)} used; sequential: {never}; " + str(c.programs_overlap.value_counts().to_dict()))
 
 
 def check_drift(tabs):
@@ -263,6 +304,7 @@ def main():
     check_small(tabs)
     check_drift(tabs)
     check_flags(tabs)
+    check_new(tabs)
     check_codebook(tabs, cb)
     check_rebuild(a.skip_rebuild)
     st = [r[2] for r in results]
