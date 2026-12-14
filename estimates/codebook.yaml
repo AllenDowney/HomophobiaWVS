@@ -133,6 +133,18 @@ countries:
   iso3: *id004
   owid_entity: *id005
   country: *id006
+  region:
+    type: string
+    unit: ''
+    definition: 'the country''s group, as in who_changed.csv''s regional rows and the project''s first post: post-communist
+      countries (China excepted) and the Caucasus first; then by OWID region, Europe and Oceania, North and South
+      America, and the rest (ivs/drift.py region4())'
+    source: planning/coverage_countries.csv (OWID region) and ivs/models/cells.py POST_COMMUNIST
+    values:
+    - Western Europe and Oceania
+    - Post-communist Europe and the Caucasus
+    - The Americas
+    - Asia and Africa
   first_year:
     type: integer
     unit: calendar year
@@ -182,6 +194,20 @@ countries:
     - WVS
     - EVS
     - both
+  programs_overlap:
+    type: string
+    unit: ''
+    definition: 'one_program: only WVS or only EVS surveyed the country; close: some WVS and some EVS survey were
+      close in time, meaning their S020 years differ by 0 or 1 (the rule of the close-overlap offset estimate);
+      interleaved: both programs, none close in time, but their surveys alternate in time; sequential: both programs,
+      none close in time, and every survey of one program precedes every survey of the other, so the program offset
+      can''t be told from the trend and rests on its prior (the per-country fit''s N(0.35, 0.15) on the 1-4 side)'
+    source: survey cells, data/cells_time.parquet (scripts/make_time_cells.py)
+    values:
+    - one_program
+    - close
+    - interleaved
+    - sequential
   change_pts_med:
     type: number
     unit: percentage points
@@ -386,6 +412,144 @@ countries:
     unit: ''
     definition: short fixed text where needed; empty otherwise
     nullable: true
+surveys:
+  iso3: *id004
+  owid_entity: *id005
+  country: *id006
+  survey:
+    type: string
+    unit: ''
+    definition: program:S025, every survey of the country in the WVS and EVS trend files
+    source: the respondent data via ivs/build.py
+  program:
+    type: string
+    unit: ''
+    definition: WVS or EVS
+    values:
+    - WVS
+    - EVS
+  year:
+    type: integer
+    unit: calendar year
+    definition: the survey's year (S020), where trend.csv places it
+    range:
+    - 1981
+    - 2023
+  used:
+    type: integer
+    unit: 0/1
+    definition: 1 if the survey is in the fits
+    source: survey cells, data/cells_time.parquet (scripts/make_time_cells.py)
+    range:
+    - 0
+    - 1
+  not_used_reason:
+    type: string
+    unit: ''
+    definition: 'odd_scale: the item was asked or coded on fewer than ten points (issue 4); not_asked: F118 has
+      no answers in the survey; empty if used'
+    values:
+    - odd_scale
+    - not_asked
+    nullable: true
+  mode_code:
+    type: integer
+    unit: code
+    definition: the survey's most common interview mode, as the publisher codes it (mode variable; 1 and 2 face
+      to face, 3 mail, 4 web, 6 face to face in WVS waves 1-6, 7 other self-administered); NA if not recorded
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 20
+    nullable: true
+  selfadm:
+    type: integer
+    unit: 0/1
+    definition: 1 if 20% or more of respondents answered by web or mail (codes 3, 4 or 7)
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 1
+  respondents:
+    type: integer
+    unit: count
+    definition: respondents with a valid answer (1-10), after the duplicate-case rule (S036)
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 100000
+  accept_pct:
+    type: number
+    unit: percent
+    definition: weighted percent accepting (5-10 among valid answers), S017 weights, Sweden 1996 corrected; NA under
+      30 respondents and for the odd-scale surveys, whose scale isn't comparable
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 100
+    nullable: true
+  accept_lo90:
+    type: number
+    unit: percent
+    definition: Wilson 90% interval, lower end, on the Kish effective n (no design effect)
+    range:
+    - 0
+    - 100
+    nullable: true
+  accept_hi90:
+    type: number
+    unit: percent
+    definition: Wilson 90% interval, upper end
+    range:
+    - 0
+    - 100
+    nullable: true
+  n_eff:
+    type: number
+    unit: count
+    definition: Kish effective sample size of the valid answers
+    range:
+    - 0
+    - 100000
+    nullable: true
+  dk_pct:
+    type: number
+    unit: percent
+    definition: weighted percent answering DK or giving no answer, among those asked (valid + DK + no answer); NA
+      under 30
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 100
+    nullable: true
+calibration:
+  quantity:
+    type: string
+    unit: ''
+    definition: the constant's name
+    values:
+    - sharp_turn_band_coverage
+    - sharp_turn_factor
+    - sharp_turn_threshold
+  value:
+    type: number
+    unit: see unit
+    definition: its value
+    range:
+    - 0
+    - 1
+  unit:
+    type: string
+    unit: ''
+    definition: the value's unit
+  source:
+    type: string
+    unit: ''
+    definition: where it comes from
+  note:
+    type: string
+    unit: ''
+    definition: what it means
 age_latest:
   iso3: *id004
   owid_entity: *id005
@@ -559,6 +723,7 @@ survey_flags:
     values:
     - reversed_coding
     - battery_reads_low
+    - distribution_unusual
     - date_conflict
     - odd_scale
     - self_administered
@@ -854,6 +1019,17 @@ who_changed:
     values:
     - model
     - clustered
+  fit:
+    type: string
+    unit: ''
+    definition: 'dated: the production APC fit on interview dates (the main rows); survey_year: the APC fit on survey
+      years (S020 cells, APC_real_t4000_ss0); survey_year_dk: the same with DK and no answer counted as accepting
+      (APC_real_t4000_ss0_dk), the DK sensitivity. The sensitivity fits have equal_country_mean_55 rows only'
+    source: ivs/drift.py (purple), from the production APC fit
+    values:
+    - dated
+    - survey_year
+    - survey_year_dk
   period_per_decade_med:
     type: number
     unit: logit per decade

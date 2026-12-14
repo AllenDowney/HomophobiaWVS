@@ -1,7 +1,7 @@
 {
  "dataset": "ivs-acceptance-estimates",
- "version": "0.1.0",
- "code_commit": "ffda530844414b48288083a8c28678db96003d3b",
+ "version": "0.1.1",
+ "code_commit": "259bae2522eed617f462d4d87bb01040112ab20e",
  "code_modified_since_commit": false,
  "toolkit": {
   "publicdatatoolkit": "0.6.1",
@@ -33,6 +33,7 @@
   "data/models/support_checks.json": "c6e127fb97b0f0baaf323f6fac610df6274985f5fda72f56f6a84d6e4df91905"
  },
  "fits": {
+  "data/models/APC_real_t4000_ss0.nc": "67d7d58c08c20662f01dcc7829edd2c6c9e219cef7c756bad50ad9b037da60c6",
   "data/models/APC_real_t4000_ss0_dated.nc": "3c8e6be4c95810d91318a3458a7f9162f20cc65c8e047aad439b78598f85c2dc",
   "data/models/APC_real_t4000_ss0_dated_cells.parquet": "d6c444bd164045fc694de9e9d79eae8718cd561573132ef1dad59ae02a0511a6",
   "data/models/APC_real_t4000_ss0_dated_diag.json": "a2c03cdab7bc6d9463717d8e2c3688af8bf3c0a194130dd6e45874b2c09630fa",
@@ -100,6 +101,7 @@
   "data/wpp_pop_single.csv": "15ace6bcf025e71d7e4e9ba9d7e65f237ded854efd74aa79b5fa2e4038f72201"
  },
  "diagnostics": [
+  "data/models/APC_real_t4000_ss0_diag.json",
   "data/models/APC_real_t4000_ss0_dated_diag.json",
   "data/models/APC_real_t4000_ss0_dk_diag.json",
   "data/models/time_Albania_diag.json",
@@ -223,11 +225,16 @@
   "survey_flags": {
    "documented/battery_reads_low": 1,
    "documented/date_conflict": 11,
+   "documented/distribution_unusual": 1,
    "documented/odd_scale": 3,
    "documented/reversed_coding": 1,
    "documented/self_administered": 15,
    "model/survey_shock": 4
   },
+  "who_changed_fits": [
+   "data/models/APC_real_t4000_ss0.nc",
+   "data/models/APC_real_t4000_ss0_dk.nc"
+  ],
   "drift": {
    "support": {
     "who_changed": {
@@ -254,6 +261,14 @@
    "spearman_rho": 0.931,
    "countries": 52,
    "table_a2_sha256": "a1128ec47ebf92a08ebfa7dd63068f92dfde93b0bd10be248efac1450f521e50"
+  },
+  "surveys": {
+   "rows": 327,
+   "used": 320,
+   "not_used": {
+    "not_asked": 4,
+    "odd_scale": 3
+   }
   },
   "owid": {
    "cells": 288,

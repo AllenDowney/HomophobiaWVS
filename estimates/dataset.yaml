@@ -17,7 +17,7 @@ description: >-
 scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md); one item, F118"
 citation: >-
   Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and
-  EVS trend files. Version 0.1.0. Cite also the EVS and WVS trend files (README.md, NOTICE).
+  EVS trend files. Version 0.1.1. Cite also the EVS and WVS trend files (README.md, NOTICE).
 built_from: [ivs-wvs-trend, ivs-evs-trend, wpp-2024, owid-ivs]
 terms:
   url: "LICENSE"
@@ -40,14 +40,20 @@ terms:
 releases:
   - id: "0.1.0"
     kind: compiled
-    status: current
+    status: superseded
     released_on: "2026-12-13"
     note: "Built from the existing fits; who_changed and drift pooled only (planning/estimates_v01.md, sections 5 and 10)."
+  - id: "0.1.1"
+    kind: compiled
+    status: current
+    released_on: "2026-12-13"
+    supersedes: "0.1.0"
+    note: "Adds surveys and calibration, region and programs_overlap, the DK sensitivity rows; no published value changes (CHANGELOG.md)."
     tables:
       - {id: trend, label: "country x year trend", key: [iso3, year]}
       - {id: countries, label: "country summaries", key: [iso3]}
       - {id: age_latest, label: "latest survey by age band", key: [iso3, age_band]}
-      - {id: who_changed, label: "replacement and within-cohort change over f", key: [scope, f, interval]}
+      - {id: who_changed, label: "replacement and within-cohort change over f", key: [scope, fit, f, interval]}
       - {id: drift, label: "replacement-only change", key: [scope, variant, f, horizon]}
       - {id: offsets, label: "program and mode offsets", key: [offset, scope, method]}
       - {id: survey_flags, label: "survey flags", key: [survey, flag_kind, flag]}
@@ -55,3 +61,5 @@ releases:
          references: [{columns: [owid_entity, year], table: owid_ready, target_columns: [entity, year]}]}
       - {id: owid_ready, label: "OWID-ready file", key: [entity, year]}
       - {id: gai_comparison, label: "our trend at the GAI 2021 period", key: [iso3]}
+      - {id: surveys, label: "every survey (0.1.1)", key: [survey]}
+      - {id: calibration, label: "the method's constants (0.1.1)", key: [quantity]}

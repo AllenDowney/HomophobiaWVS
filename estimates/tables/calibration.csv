@@ -1,0 +1,4 @@
+quantity,value,unit,source,note
+sharp_turn_band_coverage,0.714,fraction of years,data/models/time_Synthetic10_diag.json (scripts/fit_time.py --synthetic 10),"share of years in which the 90% band of a per-country time fit covered the true curve, for a synthetic country with a sharp turn and 10 surveys"
+sharp_turn_factor,0.5,fraction,planning/estimates_v01.md section 3.9,near_turn's threshold as a fraction of the synthetic curve's largest change of slope
+sharp_turn_threshold,0.01756,logit per year per year,data/models/time_Synthetic10.nc,the change of slope over w-year windows above which near_turn is 1
