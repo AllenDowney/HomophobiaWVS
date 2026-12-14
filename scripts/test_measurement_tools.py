@@ -113,121 +113,186 @@ def test_detector():
     garbage = ' '.join(['xqzt', 'brrkl', 'fgh', 'tsklm', 'pqrst'] * 30)
     check('vowel-less Latin is broken', tl.classify_text(garbage, 'Latin')['class'] == 'broken')
     check('ordinary Latin is text', tl.classify_text(TEXTS['Latin'] * 2, 'Latin')['class'] == 'text')
+    guru = 'ਇਹ ਜਾਂਚ ਲਈ ਇੱਕ ਪਰੀਖਣ ਪੰਨਾ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਜਵਾਬ ਦਿਓ। ' * 6
+    check('Gurmukhi with vowel signs is text (combining marks count as letters)', tl.classify_text(guru, 'Gurmukhi')['class'] == 'text')
+    check('a bilingual page with the expected script in the minority is text',
+          tl.classify_text(TEXTS['Latin'] * 3 + TEXTS['Devanagari'], 'Devanagari')['class'] == 'text')
+    check('Latin glyphs from a legacy font where Devanagari is expected are broken',
+          tl.classify_text(TEXTS['Latin'] * 3, 'Devanagari')['class'] == 'broken')
     check('a short page with an image is no_text', tl.classify_text('12', has_image=True)['class'] == 'no_text')
     check('a short page without an image is blank', tl.classify_text('12', has_image=False)['class'] == 'blank')
 
 
 # ---------------------------------------------------------------- comparison and routing
+# Fixtures use an invented item ("Q12. Pineapple on pizza"), not a survey's text.
 
-PAGE = normalize('V197. Homosexuality 1 2 3 4 5 6 7 8 9 10 Never justifiable Always justifiable')
+PAGE = normalize('How acceptable is each of these? Q12. Pineapple on pizza 1 2 3 4 5 6 7 8 9 10 '
+                 'Not at all Completely Q13. Cold coffee 1 2 3 4 5 6 7 8 9 10')
 
 
-def q(text, item='V197', role='item', start=None, doc='2310', page=12, kind='text_layer'):
+def q(text, role='item', item='Q12', doc='2310', page=12, kind='text_layer', start=None, anchor='Q12'):
     t = normalize(text)
-    s = PAGE.find(t) if start is None else start
-    return dict(role=role, doc_id=doc, page=page, start=s, end=s + len(t), item_number=item, kind=kind, text=t)
+    if kind == 'text_layer':
+        s = PAGE.find(t) if start is None else start
+        return dict(role=role, doc_id=doc, page=page, kind=kind, start=s, end=s + len(t), item_number=item, text=t)
+    return dict(role=role, doc_id=doc, page=page, kind=kind, anchor=anchor, item_number=item, text=t)
 
 
-def read(rid, role, wording=None, scale=None, mode=None):
-    base = dict(
-        wording=dict(status='found', document=dict(doc_id='2310', sha256='a' * 64),
-                     quotes=[q('V197. Homosexuality')], derived=dict(wording_class='as_master')),
-        scale=dict(status='found', document=dict(doc_id='2310', sha256='a' * 64),
-                   quotes=[q('1 2 3 4 5 6 7 8 9 10', role='scale')], derived=dict(scale_points=10, scale_labels_match_master=True)),
-        mode=dict(status='found', document=dict(doc_id='2311', sha256='b' * 64),
-                  quotes=[dict(role='mode', doc_id='2311', page=3, start=100, end=140, item_number=None, kind='text_layer',
-                               text='x' * 40)], derived=dict(mode_class='face_to_face_paper')))
-    if wording:
-        base['wording'] = wording
-    if scale:
-        base['scale'] = scale
-    if mode:
-        base['mode'] = mode
-    return dict(read_id=rid, survey='WVS:81998', role=role, fields=base)
+def wording(doc='2310', **kw):
+    f = dict(status='found', doc_id=doc, master_doc_id='1317',
+             quotes=[q('How acceptable is each of these?', role='stem', doc=doc), q('Q12. Pineapple on pizza', doc=doc),
+                     q('Q12. Pineapple on pizza', role='master_item', doc='1317', page=40)],
+             derived=dict(item_class='same_as_master', stem_class='same_as_master', wording_class='same_as_master'),
+             not_compared=dict(wording_en_agent='an English reading', wording_en_publisher=None))
+    f.update(kw)
+    return f
 
 
-def result(reads, field):
-    return next(r for r in cr.compare(reads) if r['field'] == field)
+def scale(doc='2310', **kw):
+    f = dict(status='found', doc_id=doc, master_doc_id='1317',
+             quotes=[q('1 2 3 4 5 6 7 8 9 10 Not at all Completely', role='scale', doc=doc)],
+             derived=dict(scale_points=10, scale_codes=list(range(1, 11)), scale_direction='as_master',
+                          scale_labels_match_master=True, scale_conflict=False))
+    f.update(kw)
+    return f
+
+
+def mode(**kw):
+    f = dict(status='found', doc_id='2311',
+             quotes=[dict(role='mode', doc_id='2311', page=3, kind='text_layer', start=100, end=140, text='x' * 40)],
+             derived=dict(mode_class='face_to_face_paper', mode_conflict=False),
+             not_compared=dict(mode_shares=None))
+    f.update(kw)
+    return f
+
+
+def read(rid, role, **fields):
+    base = {'wording@2310': wording(), 'scale@2310': scale(), 'mode': mode()}
+    for k, v in fields.items():
+        k = k.replace('__', '@')
+        if v is None:
+            base.pop(k, None)
+        else:
+            base[k] = v
+    return dict(read_id=rid, survey='WVS:81998', role=role, model='m', prompt_id='p', date='2026-12-14',
+                set_aside=[], fields=base)
+
+
+def result(reads, key, basis=None):
+    return next(r for r in cr.compare(reads, basis) if r['key'] == key)
 
 
 def test_compare():
+    import json
+    import jsonschema
+    schema = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                         'measurement', 'schema', 'read.schema.json')))
     e, c = read('e', 'extractor'), read('c', 'checker')
-    check('identical reads agree on all three fields', all(r['result'] == 'agent-checked' for r in cr.compare([e, c])))
-    c2 = copy.deepcopy(c)
-    c2['fields']['wording']['quotes'] = [q('Homosexuality')]
-    c2['fields']['wording']['quotes'][0]['item_number'] = 'V197'
-    check('overlapping spans agree', result([e, c2], 'wording')['result'] == 'agent-checked')
+    check('fixture reads are valid against the schema', not list(jsonschema.Draft202012Validator(schema).iter_errors(e)))
+    check('identical reads agree on every key', all(r['result'] == 'agent-checked' for r in cr.compare([e, c])))
+    check('key fields marked', {r['key'] for r in cr.compare([e, c]) if r['key_field']} == {'wording@2310', 'scale@2310', 'mode'})
 
-    plants = {
-        'gross: master text in place of national': ('wording', lambda f: f.update(
-            document=dict(doc_id='1317', sha256='c' * 64), quotes=[q('V197. Homosexuality', doc='1317', page=40)])),
-        'gross: 5-point scale written as 10': ('scale', lambda f: f['derived'].update(scale_points=5)),
-        'gross: document from the wrong year': ('wording', lambda f: f.update(
-            document=dict(doc_id='169', sha256='d' * 64), quotes=[q('V197. Homosexuality', doc='169', page=9)])),
-        'subtle: near-synonym in the stem': ('wording', lambda f: f['quotes'][0].update(
-            text=f['quotes'][0]['text'].replace('Homosexuality', 'Homosexualism')[:f['quotes'][0]['end'] - f['quotes'][0]['start']])),
-        'subtle: neighbouring item sharing the scale': ('wording', lambda f: f.update(
-            quotes=[dict(q('V197. Homosexuality'), item_number='V198', start=400, end=419)])),
-        'subtle: mode from another wave\'s report': ('mode', lambda f: f.update(
-            document=dict(doc_id='1375', sha256='e' * 64),
-            quotes=[dict(f['quotes'][0], doc_id='1375')])),
+    # Per-version keys: a version one read records and the other doesn't.
+    e2 = read('e', 'extractor', wording__2999=wording('2999'))
+    check('a version only one read records is a disagreement', result([e2, c], 'wording@2999')['result'] == 'needs_tiebreak')
+    # Roles are not collapsed: an extra role in one read disagrees.
+    w = wording()
+    w['quotes'] = w['quotes'] + [q('1 2 3 4 5 6 7 8 9 10', role='scale_precodes')]
+    check('a role only one read gives is a disagreement', result([read('e', 'extractor', wording__2310=w), c], 'wording@2310')['result'] == 'needs_tiebreak')
+    w = wording()
+    w['quotes'] = w['quotes'] + [q('Q12. Pineapple', role='item')]
+    check('a role given twice makes the read invalid', 'invalid' in result([read('e', 'extractor', wording__2310=w), c], 'wording@2310').get('disputed', []))
+
+    # Overlap: at least 80% of the shorter span, with the same text.
+    w = wording()
+    w['quotes'][1] = q('Q12. Pineapple on pizza 1')
+    check('overlap covering the shorter span agrees', result([read('e', 'extractor', wording__2310=w), c], 'wording@2310')['result'] == 'agent-checked')
+    w = wording()
+    w['quotes'][1] = q('pizza 1 2 3 4 5 6 7', item='Q12')
+    check('overlap under 80% of the shorter span disagrees', result([read('e', 'extractor', wording__2310=w), c], 'wording@2310')['result'] == 'needs_tiebreak')
+
+    # Disagreements of several kinds are all flagged.
+    cases = {
+        'a different document': ('wording@2310', lambda f: f.update(doc_id='1317')),
+        'another document for the item quote': ('wording@2310', lambda f: f['quotes'].__setitem__(1, q('Q12. Pineapple on pizza', doc='169', page=9))),
+        'a different count of points': ('scale@2310', lambda f: f['derived'].update(scale_points=5, scale_codes=[1, 2, 3, 4, 5])),
+        'altered text at the right anchor': ('wording@2310', lambda f: f['quotes'][0].update(text=f['quotes'][0]['text'].replace('acceptable', 'acceptible'))),
+        'another item number on the same page': ('wording@2310', lambda f: f['quotes'].__setitem__(1, q('Q13. Cold coffee', item='Q13'))),
+        'the direction': ('scale@2310', lambda f: f['derived'].update(scale_direction='reversed_from_master')),
+        'the mode document': ('mode', lambda f: f.update(doc_id='1375') or f['quotes'][0].update(doc_id='1375')),
+        'the mode class': ('mode', lambda f: f['derived'].update(mode_class='face_to_face_computer')),
+        'the master used': ('wording@2310', lambda f: f.update(master_doc_id='1316')),
     }
-    for name, (field, plant) in plants.items():
+    for name, (key, change) in cases.items():
         ep = copy.deepcopy(e)
-        plant(ep['fields'][field])
-        r = result([ep, c], field)
-        check(f'plant caught ({name})', r['result'] == 'needs_tiebreak')
+        change(ep['fields'][key])
+        check(f'flagged: {name}', result([ep, c], key)['result'] == 'needs_tiebreak')
 
-    # Tie-break: two of three agree.
+    # Not compared: English renderings and mode shares.
     ep = copy.deepcopy(e)
-    ep['fields']['scale']['derived']['scale_points'] = 5
+    ep['fields']['wording@2310']['not_compared']['wording_en_agent'] = 'another English reading'
+    ep['fields']['mode']['not_compared']['mode_shares'] = {'face_to_face_paper': 1.0}
+    check('English readings and mode shares are not compared', all(r['result'] == 'agent-checked' for r in cr.compare([ep, c])))
+
+    # Statuses.
+    nf = lambda reason: dict(status='not_found', reason=reason, docs_searched=['2310', '2311'])  # noqa: E731
+    check('not_found with the same reason agrees',
+          result([read('e', 'extractor', mode=nf('absent_from_documents')), read('c', 'checker', mode=nf('absent_from_documents'))], 'mode')['result'] == 'agent-checked')
+    check('not_found with different reasons disagrees',
+          result([read('e', 'extractor', mode=nf('absent_from_documents')), read('c', 'checker', mode=nf('no_national_document'))], 'mode')['result'] == 'needs_tiebreak')
+    check('not_found without documents searched is invalid',
+          'invalid' in result([read('e', 'extractor', mode=dict(status='not_found', reason='absent_from_documents')), c], 'mode')['disputed'])
+    cr_ok = dict(status='cannot_read', doc_id='2311', page=3, reason='text layer garbled')
+    r = result([e, read('c', 'checker', mode=cr_ok)], 'mode')
+    check('cannot_read makes the field unassessed, with its reason', r['result'] == 'unassessed' and 'text layer garbled' in r['reason'])
+
+    # Page basis is binding.
+    basis = {('2310', 12): 'transcription'}
+    check('a text-layer quote on a transcription page is invalid',
+          'invalid' in result([e, c], 'wording@2310', basis).get('disputed', []))
+
+    # Transcriptions: tolerance max(2 chars, k x length).
+    tw = lambda text: wording(quotes=[q('How acceptable is each of these?', role='stem', kind='transcribed'),  # noqa: E731
+                                      q(text, kind='transcribed'),
+                                      q('Q12. Pineapple on pizza', role='master_item', doc='1317', page=40)])
+    a, b = read('e', 'extractor', wording__2310=tw('Q12. Pineapple on pizza')), read('c', 'checker', wording__2310=tw('Q12. Pinapple on pizza'))
+    check('transcriptions one character apart agree (2-character floor)', result([a, b], 'wording@2310')['result'] == 'agent-checked')
+    b = read('c', 'checker', wording__2310=tw('Q12. Pineapple on pasta'))
+    check('transcriptions one word apart disagree', result([a, b], 'wording@2310')['result'] == 'needs_tiebreak')
+    moved = tw('Q12. Pineapple on pizza')
+    moved['quotes'][1]['anchor'] = 'Q13'
+    b = read('c', 'checker', wording__2310=moved)
+    check('transcriptions at different anchors disagree', result([a, b], 'wording@2310')['result'] == 'needs_tiebreak')
+    check('item numbers compared without punctuation or spaces', cr.norm_item('V 197.') == 'V197' and cr.norm_item('q-12a') == 'Q12A')
+
+    # Tie-break and routing.
+    ep = copy.deepcopy(e)
+    ep['fields']['scale@2310']['derived']['scale_points'] = 5
     t = read('t', 'tie-break')
-    r = result([ep, c, t], 'scale')
+    r = result([ep, c, t], 'scale@2310')
     check('two of three agree after the tie-break', r['result'] == 'agent-checked' and set(r['reads']) == {'c', 't'})
-    # Three-way split on a numeral is unassessed.
     t3 = copy.deepcopy(t)
-    t3['fields']['scale']['derived']['scale_points'] = 7
-    check('three-way split is unassessed', result([ep, c, t3], 'scale')['result'] == 'unassessed')
-    # Open with two values on a numeral (tie-break differs only in an unrelated derived value): to Allen.
+    t3['fields']['scale@2310']['derived']['scale_points'] = 7
+    check('three different values on the disputed part: unassessed', result([ep, c, t3], 'scale@2310')['result'] == 'unassessed')
     t4 = copy.deepcopy(c)
     t4['read_id'] = 't'
-    t4['fields']['scale']['derived']['scale_labels_match_master'] = False
-    r = result([ep, c, t4], 'scale')
-    check('open numeral with two values goes to Allen', r['result'] == 'allen')
-    # Non-Latin quote dispute: unassessed.
-    cy = lambda rid, role, word: read(rid, role, wording=dict(  # noqa: E731
-        status='found', document=dict(doc_id='560', sha256='f' * 64),
-        quotes=[dict(role='item', doc_id='560', page=5, start=0, end=len(word), item_number='V203', kind='transcribed', text=word)],
-        derived=dict(wording_class='as_master')))
-    a, b, t5 = cy('e', 'extractor', 'V203 Гомосексуализм'), cy('c', 'checker', 'V203 Гомосексуальность'), cy('t', 'tie-break', 'V203 Гомосексуализм')
-    b['fields']['wording']['derived']['wording_class'] = 'differs'
-    t5['fields']['wording']['derived']['wording_class'] = 'differs'
-    r = result([a, b, t5], 'wording')
-    check('Cyrillic dispute not settled is unassessed', r['result'] == 'unassessed')
-    # Latin-script quote dispute with two values: to Allen.
-    la, lb = copy.deepcopy(e), copy.deepcopy(c)
-    lb['fields']['wording']['quotes'] = [dict(q('V197. Homosexuality'), start=0, end=19, kind='transcribed', text='V197. Homosexualite')]
-    la['fields']['wording']['quotes'] = [dict(q('V197. Homosexuality'), kind='transcribed')]
-    lt = copy.deepcopy(lb)
-    lt['read_id'] = 't'
-    lt['fields']['wording']['derived']['wording_class'] = 'differs'
-    r = result([la, lb, lt], 'wording')
-    check('Latin-script quote dispute goes to Allen', r['result'] == 'allen')
-    # Transcriptions within tolerance agree; beyond it they don't.
-    ta, tb = copy.deepcopy(la), copy.deepcopy(la)
-    for x in (ta, tb):
-        x['fields']['wording']['quotes'][0]['text'] = 'V197. Homosexuality, on a ten-point card'
-    tb['fields']['wording']['quotes'][0]['text'] = 'V197. Homosexualty, on a ten-point card'
-    check('transcriptions one character in 40 apart agree (tolerance 5%)', result([ta, tb], 'wording')['result'] == 'agent-checked')
-    tb['fields']['wording']['quotes'][0]['text'] = 'V197. Homosex'
-    check('transcriptions far apart disagree', result([ta, tb], 'wording')['result'] == 'needs_tiebreak')
-    # A reader who can't read the script.
-    cn = copy.deepcopy(c)
-    cn['fields']['mode'] = dict(status='cannot_read')
-    check('cannot_read makes the field unassessed', result([e, cn], 'mode')['result'] == 'unassessed')
-    # not_found on both sides agrees.
-    nf = dict(status='not_found')
-    check('not_found on both reads agrees', result([read('e', 'extractor', mode=nf), read('c', 'checker', mode=nf)], 'mode')['result'] == 'agent-checked')
+    t4['fields']['scale@2310']['derived']['scale_conflict'] = True
+    check('open, two values on a numeral: Allen', result([ep, c, t4], 'scale@2310')['result'] == 'allen')
+    cyr = lambda rid, role, text, cls: read(rid, role, wording__2310=dict(  # noqa: E731
+        wording(), quotes=[q('Вопрос', role='stem', kind='transcribed'), q(text, kind='transcribed')],
+        derived=dict(item_class=cls, stem_class='same_as_master', wording_class=cls)))
+    r = result([cyr('e', 'extractor', 'Q12 Ананас на пицце', 'same_as_master'), cyr('c', 'checker', 'Q12 Ананасы и пицца', 'different_concept'),
+                cyr('t', 'tie-break', 'Q12 Ананас на пицце', 'different_concept')], 'wording@2310')
+    check('open Cyrillic dispute: unassessed', r['result'] == 'unassessed')
+    la = read('e', 'extractor', wording__2310=tw('Q12. Pineapple on pizza'))
+    lb = read('c', 'checker', wording__2310=dict(tw('Q12. Pineapple on pasta'), derived=dict(item_class='different_concept', stem_class='same_as_master', wording_class='different_concept')))
+    lt = read('t', 'tie-break', wording__2310=dict(tw('Q12. Pineapple on pasta')))
+    check('open Latin-script dispute: Allen', result([la, lb, lt], 'wording@2310')['result'] == 'allen')
+
+    # cannot_read rates by script.
+    res = cr.compare([e, read('c', 'checker', mode=cr_ok)])
+    rates = cr.cannot_read_rates(res, {'WVS:81998': 'Latin, other languages'})
+    check('cannot_read rate by script', rates['Latin, other languages']['cannot_read'] == 1)
 
 
 # ---------------------------------------------------------------- data checks

@@ -29,6 +29,8 @@ def match():
             if m: lst.append(dict(wave=w,said=i,label=n,name=m.group(1).strip(),y1=int(m.group(3)),y2=int(m.group(3)[:2]+m.group(4)[-2:]) if m.group(4) else int(m.group(3))))
             else: lst.append(dict(wave=w,said=i,label=n,name=n.replace(' EVS','').strip(),y1=None,y2=None))
     fr=[x for x in csv.DictReader(open(os.path.join(ROOT, 'estimates', 'tables', 'surveys.csv'))) if x['program']=='WVS' and x['not_used_reason']!='not_asked']
+    # Venezuela 2021 is outside the 55 countries; its documents serve the known-answer set only.
+    fr.append(dict(iso3='VEN', country='Venezuela', survey='WVS:8622021', program='WVS', year='2021', used='0', not_used_reason='outside_frame'))
     out=[]
     for s in fr:
         names=alias.get(s['country'],[s['country']]); y=int(s['survey'][-4:])
@@ -61,12 +63,12 @@ def build():
     SCRIPT={'Russian':'Cyrillic','Ukrainian':'Cyrillic','Belarusian':'Cyrillic','Bulgarian':'Cyrillic','Macedonian':'Cyrillic','Armenian':'Armenian','Georgian':'Georgian','Hindi':'Devanagari','Marathi':'Devanagari','Bengali':'Bengali','Assamese':'Bengali','Gujarati':'Gujarati','Kannada':'Kannada','Malayalam':'Malayalam','Punjabi':'Gurmukhi','Telugu':'Telugu','Japanese':'Japanese','Korean':'Hangul','Mandarin':'Han','Chinese':'Han','Arabic':'Arabic'}
     def script(l): return SCRIPT.get(l,'Latin')
     # country -> (main fieldwork language, proxy stratum as in measurement_record.md 3.3)
-    C={'ALB':'Albanian','ARG':'Spanish','ARM':'Armenian','AUS':'English','BLR':'Russian','BIH':'Bosnian/Serbian/Croatian','BRA':'Portuguese','BGR':'Bulgarian','CAN':'English','CHL':'Spanish','CHN':'Mandarin','COL':'Spanish','CZE':'Czech','EST':'Estonian','FIN':'Finnish','FRA':'French','GEO':'Georgian','DEU':'German','HUN':'Hungarian','IND':'Hindi','ITA':'Italian','JPN':'Japanese','LVA':'Latvian','LTU':'Lithuanian','MEX':'Spanish','NLD':'Dutch','NZL':'English','NGA':'English','MKD':'Macedonian','NOR':'Norwegian','PER':'Spanish','PHL':'English','POL':'Polish','ROU':'Romanian','RUS':'Russian','SRB':'Serbian','SVK':'Slovak','SVN':'Slovenian','ZAF':'English','KOR':'Korean','ESP':'Spanish','SWE':'Swedish','CHE':'German','TWN':'Mandarin','TUR':'Turkish','UKR':'Ukrainian','GBR':'English','USA':'English','URY':'Spanish'}
+    C={'ALB':'Albanian','ARG':'Spanish','ARM':'Armenian','AUS':'English','BLR':'Russian','BIH':'Bosnian/Serbian/Croatian','BRA':'Portuguese','BGR':'Bulgarian','CAN':'English','CHL':'Spanish','CHN':'Mandarin','COL':'Spanish','CZE':'Czech','EST':'Estonian','FIN':'Finnish','FRA':'French','GEO':'Georgian','DEU':'German','HUN':'Hungarian','IND':'Hindi','ITA':'Italian','JPN':'Japanese','LVA':'Latvian','LTU':'Lithuanian','MEX':'Spanish','NLD':'Dutch','NZL':'English','NGA':'English','MKD':'Macedonian','NOR':'Norwegian','PER':'Spanish','PHL':'English','POL':'Polish','ROU':'Romanian','RUS':'Russian','SRB':'Serbian','SVK':'Slovak','SVN':'Slovenian','ZAF':'English','KOR':'Korean','ESP':'Spanish','SWE':'Swedish','CHE':'German','TWN':'Mandarin','TUR':'Turkish','UKR':'Ukrainian','GBR':'English','USA':'English','URY':'Spanish','VEN':'Spanish'}
     PROXY={}
     for i in 'AUS CAN GBR IRL NGA NZL PHL USA ZAF'.split(): PROXY[i]='Latin, English'
     for i in 'BGR BIH BLR MKD RUS SRB UKR'.split(): PROXY[i]='Cyrillic'
     for i in 'ARM CHN GEO IND JPN KOR TWN'.split(): PROXY[i]='Other scripts'
-    KNOWN={'WVS:3561990','WVS:3561995','WVS:3562001','WVS:3562006','WVS:3562012','WVS:3562023','WVS:4101990','WVS:7521996','WVS:3481998'}
+    KNOWN={'WVS:3561990','WVS:3561995','WVS:3562001','WVS:3562006','WVS:3562012','WVS:3562023','WVS:4101990','WVS:7521996','WVS:3481998','WVS:8622021'}
     def langs(t,country):
         t=re.sub(r'(Questionnaire)(?=[A-Z])',r'\1 ',t)
         out=[]

@@ -9,6 +9,12 @@ through pdt.load; no respondent-level data is written anywhere.
 
     python scripts/data_checks.py aggregate   # write measurement/work/survey_aggregates.csv
     python scripts/data_checks.py listings    # test the gate on the listings' own fieldwork dates
+    python scripts/data_checks.py inputs      # write measurement/work/survey_inputs.csv
+
+survey_inputs.csv is what the coordinator gives both reads, the same for each: per survey, the
+wave, S020, S022, S023 and the interview languages. No F118 codes: the scale check is the
+script's, not the reads'. pdt-wvs has no interview-language variable (planning/issues.md, 9), so
+that column is empty and marked so until it does.
 
 survey_aggregates.csv holds, per survey (S025): the wave, S020, the earliest S022 and latest
 S023, and the count of respondents at each valid F118 code. Counts only.
@@ -141,5 +147,17 @@ def listings():
         print('  ', *f)
 
 
+def inputs():
+    rows = [dict(survey=a['survey'], S025=a['S025'], wave=a['wave'], S020=a['S020'], S022=a['S022'], S023=a['S023'],
+                 interview_languages='', interview_languages_source='not in pdt-wvs (planning/issues.md, 9)')
+            for a in aggregates().values()]
+    out = os.path.join(WORK, 'survey_inputs.csv')
+    with open(out, 'w', newline='') as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(len(rows), 'surveys written to', os.path.relpath(out, ROOT))
+
+
 if __name__ == '__main__':
-    {'aggregate': aggregate, 'listings': listings}[sys.argv[1]]()
+    {'aggregate': aggregate, 'listings': listings, 'inputs': inputs}[sys.argv[1]]()

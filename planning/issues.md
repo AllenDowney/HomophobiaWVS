@@ -107,3 +107,11 @@ Each entry: date, repo, what was asked, what came back, what was expected, evide
   - **Hungary 2008:** dates spread over all of 2008, possibly with days and months swapped.
   - **Others:** Finland 2009, Montenegro 2018, Turkey 2009, GB 2009 and Germany 2008.
   S022's repo_note gives June 1990 for France and Great Britain 1990, per the Method Overview. The data aren't corrected, so this repo applies both (model_plan.md §11.6).
+
+## 9. pdt-wvs: no interview-language variable (S016) in the view (2026-12-14, open)
+
+- **Asked:** the language in which each interview was conducted, per WVS survey, as a data-side input to the measurement record's right-document gate (measurement_record.md, section 3.2; Task 11). `load("~/pdt-wvs", ["S016"])`.
+- **Came back:** `LoadError: no variable S016`. None of the 30 variables in pdt-wvs's records is an interview language.
+- **Expected:** S016, or the trend file's equivalent, in the view. The Common EVS/WVS Dictionary that pdt-wvs ships (F00011424-Common_EVS_WVS_Dictionary_IVS.xlsx) lists S016, "Language in which interview was conducted", and also names wave-level sources for it ("language of interview (WVS/EVS numeric 3-digit) (Q110)" and an ISO 639-1 version).
+- **Why it matters:** the gate checks that a national questionnaire is in a documented fieldwork language. Without the data's language, only the method reports and the listing titles say which languages were used, and those are documents the reads themselves choose from.
+- **Workaround:** `scripts/data_checks.py inputs` leaves `interview_languages` empty, with its source marked "not in pdt-wvs (issue 9)". The gate then rests on the method report's statement of languages. Remove the workaround when S016 is in the view.

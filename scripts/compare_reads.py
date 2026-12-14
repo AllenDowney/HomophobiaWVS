@@ -1,187 +1,291 @@
 """Compare independent reads of a survey and route what stays open (Task 11, phase 1 tool).
 
-planning/measurement_record.md, section 3.2. A read is a JSON object (one line of
-measurement/work/reads.jsonl):
+planning/measurement_record.md, section 3.2; measurement/field_definitions.md; the read format
+is measurement/schema/read.schema.json.
 
-    {"read_id": "...", "survey": "WVS:81998", "role": "extractor|checker|tie-break", "model": "...",
-     "prompt_id": "...",
-     "fields": {
-       "wording": {"status": "found|not_found|cannot_read",
-                   "document": {"doc_id": "2310", "sha256": "..."},
-                   "quotes": [{"role": "item", "doc_id": "2310", "page": 12, "start": 1040, "end": 1102,
-                               "item_number": "V197", "kind": "text_layer|transcribed", "text": "..."}],
-                   "derived": {"wording_class": "..."}},
-       "scale": {...same shape, "derived": {"scale_points": 10, "scale_labels_match_master": true}},
-       "mode":  {...same shape, "derived": {"mode_class": "face_to_face_paper"}}}}
+Field keys. Per-version fields carry the national document's id (wording@<doc_id>,
+scale@<doc_id>, gate@<doc_id>, ...); survey-level fields have none (mode, dates, ...). The set
+of keys is itself compared: a key one read has and the other hasn't is a disagreement on that
+key. Key fields for the bound are wording@*, scale@* and mode.
 
-A field's value is its document, quotes and derived values. English readings may be present but
-are never compared.
+Agreement on a field key (all must hold):
+- valid reads: each role at most once in the key; quote kinds as the page basis sets them;
+  cannot_read and not_found carry what the definitions require;
+- the same status; for not_found, the same reason;
+- the same document (doc_id) where both give one;
+- the same set of quote roles, and for each role:
+  - text-layer quotes on the same document and page, overlapping by at least MIN_OVERLAP of the
+    shorter span, with the same text on the overlap;
+  - transcribed quotes on the same document and page with the same anchor, within
+    max(MIN_CHARS, k[role] x length) edits;
+- equal derived values. Values under "not_compared" (English renderings, mode shares) are not
+  compared.
 
-Agreement on a field (all must hold):
-- the same status;
-- the same document (doc_id; sha256 too where both give it);
-- quotes, matched by role: text-layer quotes on the same document and page, with the same item
-  number where both give one, overlapping [start, end) spans (offsets in the normalized page
-  text of measurement_text.py) and the same text on the overlap; transcribed quotes both
-  containing their item number where they give one, and within TOLERANCE relative edit
-  distance;
-- equal derived values.
-
-With two reads that agree, the field is agent-checked. If they disagree, a tie-break read is
-needed. With three reads, two that agree settle it. What is still open is routed by a fixed rule:
-- a three-way split (three distinct values of the disputed component) is unassessed;
-- a read that reports it can't read the script or scan makes the field unassessed;
+Routing (confirmed by the coordinator, 2026-12-14). Two agreeing reads make a field
+agent-checked. If they disagree, a tie-break read is made; two of three agreeing settle it.
+A field still open is routed by a fixed rule:
+- a cannot_read from either of the first two reads: unassessed;
+- a three-way split, meaning three different values on a disputed component: unassessed;
 - otherwise, if every disputed component is a document's identity, an item number, a numeral,
-  or Latin-script text (quotes, or a derived class resting on Latin-script quotes), the field
-  goes to Allen's list; else it is unassessed.
+  or Latin-script text (quotes, or a class resting on Latin-script quotes): Allen's list;
+- otherwise unassessed.
 
-    python scripts/compare_reads.py READS.jsonl [OUT.jsonl]
+    python scripts/compare_reads.py READS.jsonl [--basis PAGE_BASIS.jsonl] [OUT.jsonl]
+    python scripts/compare_reads.py distances READS.jsonl   # per-role distances, to set k
 """
 import itertools
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from measurement_text import is_latin_text, normalize, relative_distance  # noqa: E402
+from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E402
 
-COMPARE_VERSION = '1.0.0'
-TOLERANCE = 0.05   # provisional; set on the known-answer set before the freeze (section 3.4)
-KEY_FIELDS = ('wording', 'scale', 'mode')
+COMPARE_VERSION = '1.1.0'
+MIN_OVERLAP = 0.80
+MIN_CHARS = 2
+# k per role: PROVISIONAL. Set on the known-answer set's transcriptions and frozen before the
+# calibration reads (field_definitions.md, section 7). Roles not listed use DEFAULT_K.
+K = {'stem': 0.03, 'item': 0.03, 'scale': 0.03, 'scale_precodes': 0.03, 'master_item': 0.03,
+     'master_scale': 0.03, 'mode': 0.03, 'dates': 0.0, 'cover_year': 0.0, 'doc_country': 0.03,
+     'doc_language': 0.03, 'doc_kind': 0.03, 'publisher_english': 0.03, 'card_label': 0.03, 'dk': 0.03}
+DEFAULT_K = 0.03
+K_STATUS = 'provisional'
+NOT_FOUND_REASONS = {'no_national_document', 'absent_from_documents', 'not_asked_in_this_ballot'}
+KEY_PREFIXES = ('wording@', 'scale@')
+KEY_FIELDS = ('mode',)
 
 
-def _doc(f):
-    d = f.get('document') or {}
-    return d.get('doc_id'), d.get('sha256')
+def is_key_field(key):
+    return key in KEY_FIELDS or key.startswith(KEY_PREFIXES)
 
 
-def same_document(a, b):
-    (ida, sha_a), (idb, sha_b) = _doc(a), _doc(b)
-    if ida != idb:
-        return False
-    return not (sha_a and sha_b and sha_a != sha_b)
+def norm_item(s):
+    """Item number as printed, without punctuation or spaces; a letter prefix is kept."""
+    return re.sub(r'[\W_]+', '', normalize(s or '')).upper()
+
+
+def tolerance(role, a, b):
+    n = max(len(normalize(a)), len(normalize(b)))
+    return max(MIN_CHARS, K.get(role, DEFAULT_K) * n)
+
+
+def validate(field, basis=None):
+    """Problems with one read of one field key (empty list: valid)."""
+    out = []
+    st = field.get('status')
+    if st == 'not_found':
+        if field.get('reason') not in NOT_FOUND_REASONS:
+            out.append('not_found without a valid reason')
+        if not field.get('docs_searched'):
+            out.append('not_found without the documents searched')
+    if st == 'cannot_read':
+        if not (field.get('doc_id') and field.get('page') and field.get('reason')):
+            out.append('cannot_read without doc_id, page and reason')
+    roles = [q.get('role') for q in field.get('quotes', [])]
+    for r in set(roles):
+        if roles.count(r) > 1:
+            out.append(f'role {r} occurs {roles.count(r)} times')
+    for q in field.get('quotes', []):
+        if basis is not None:
+            want = basis.get((q.get('doc_id'), q.get('page')))
+            if want == 'text_layer' and q.get('kind') != 'text_layer':
+                out.append(f"{q.get('role')}: transcribed on a text-layer page")
+            if want == 'transcription' and q.get('kind') != 'transcribed':
+                out.append(f"{q.get('role')}: text_layer on a page set for transcription")
+        if q.get('kind') == 'text_layer' and len(normalize(q.get('text', ''))) != q.get('end', 0) - q.get('start', 0):
+            out.append(f"{q.get('role')}: text length doesn't match its span")
+    return out
 
 
 def quote_agrees(qa, qb):
-    if qa.get('kind') != qb.get('kind'):
+    if qa.get('kind') != qb.get('kind') or qa.get('doc_id') != qb.get('doc_id') or qa.get('page') != qb.get('page'):
         return False
-    if qa.get('item_number') and qb.get('item_number') and normalize(qa['item_number']) != normalize(qb['item_number']):
+    if qa.get('item_number') and qb.get('item_number') and norm_item(qa['item_number']) != norm_item(qb['item_number']):
         return False
     if qa['kind'] == 'text_layer':
-        if not (qa.get('doc_id') == qb.get('doc_id') and qa.get('page') == qb.get('page')
-                and qa['start'] < qb['end'] and qb['start'] < qa['end']):
-            return False
-        # The spans overlap; the text each read gives for the overlap must be the same, so an
-        # altered quote at the right anchor (a near-synonym) is still a disagreement.
-        ta, tb = normalize(qa.get('text', '')), normalize(qb.get('text', ''))
-        if len(ta) != qa['end'] - qa['start'] or len(tb) != qb['end'] - qb['start']:
-            return False
         lo, hi = max(qa['start'], qb['start']), min(qa['end'], qb['end'])
-        return ta[lo - qa['start']:hi - qa['start']] == tb[lo - qb['start']:hi - qb['start']]
-    # transcribed
-    for q in (qa, qb):
-        if q.get('role') == 'item' and q.get('item_number') and normalize(q['item_number']) not in normalize(q['text']):
+        shorter = min(qa['end'] - qa['start'], qb['end'] - qb['start'])
+        if hi <= lo or (hi - lo) < MIN_OVERLAP * shorter:
             return False
-    return qa.get('doc_id') == qb.get('doc_id') and qa.get('page') == qb.get('page') and \
-        relative_distance(qa['text'], qb['text']) <= TOLERANCE
+        ta, tb = normalize(qa['text']), normalize(qb['text'])
+        return ta[lo - qa['start']:hi - qa['start']] == tb[lo - qb['start']:hi - qb['start']]
+    if norm_item(qa.get('anchor')) != norm_item(qb.get('anchor')):
+        return False
+    return edit_distance(qa['text'], qb['text']) <= tolerance(qa.get('role'), qa['text'], qb['text'])
 
 
-def components(a, b):
-    """The components on which two reads of one field disagree (empty list: they agree)."""
+def _canon(v):
+    if isinstance(v, list) and v and isinstance(v[0], dict) and 'master_doc_id' in v[0]:
+        v = sorted(v, key=lambda x: x['master_doc_id'])
+    return json.dumps(v, sort_keys=True, ensure_ascii=False)
+
+
+def components(a, b, basis=None):
+    """Components on which two reads of one field key disagree (empty list: they agree)."""
+    if a is None or b is None:
+        return ['key_missing']
     out = []
+    if validate(a, basis) or validate(b, basis):
+        out.append('invalid')
     if a.get('status') != b.get('status'):
-        out.append('status')
+        return out + ['status']
+    if a['status'] == 'not_found':
+        if a.get('reason') != b.get('reason'):
+            out.append('not_found_reason')
         return out
-    if a.get('status') != 'found':
+    if a['status'] != 'found':
         return out
-    if not same_document(a, b):
+    if a.get('doc_id') and b.get('doc_id') and a['doc_id'] != b['doc_id']:
         out.append('document')
-    qa = {q.get('role', 'item'): q for q in a.get('quotes', [])}
-    qb = {q.get('role', 'item'): q for q in b.get('quotes', [])}
+    qa = {q.get('role'): q for q in a.get('quotes', [])}
+    qb = {q.get('role'): q for q in b.get('quotes', [])}
     for role in sorted(set(qa) | set(qb)):
         if role not in qa or role not in qb:
             out.append(f'quote:{role}')
         elif qa[role].get('item_number') and qb[role].get('item_number') and \
-                normalize(qa[role]['item_number']) != normalize(qb[role]['item_number']):
+                norm_item(qa[role]['item_number']) != norm_item(qb[role]['item_number']):
             out.append('item_number')
         elif not quote_agrees(qa[role], qb[role]):
             out.append(f'quote:{role}')
+    if a.get('master_doc_id') != b.get('master_doc_id'):
+        out.append('master_doc_id')
     da, db = a.get('derived', {}), b.get('derived', {})
     for k in sorted(set(da) | set(db)):
-        if da.get(k) != db.get(k):
+        if _canon(da.get(k)) != _canon(db.get(k)):
             out.append(f'derived:{k}')
     return out
 
 
 def _value(f, comp):
+    if f is None:
+        return None
     if comp == 'status':
         return f.get('status')
-    if comp == 'document':
-        return _doc(f)[0]
+    if comp == 'not_found_reason':
+        return f.get('reason')
+    if comp in ('document', 'master_doc_id'):
+        return f.get('doc_id' if comp == 'document' else 'master_doc_id')
     if comp == 'item_number':
-        return tuple(sorted(normalize(q.get('item_number') or '') for q in f.get('quotes', [])))
+        return tuple(sorted(norm_item(q.get('item_number')) for q in f.get('quotes', [])))
     if comp.startswith('quote:'):
-        q = next((q for q in f.get('quotes', []) if q.get('role', 'item') == comp[6:]), None)
+        q = next((q for q in f.get('quotes', []) if q.get('role') == comp[6:]), None)
         return None if q is None else (q.get('doc_id'), q.get('page'), normalize(q.get('text', '')))
     if comp.startswith('derived:'):
-        v = f.get('derived', {}).get(comp[8:])
-        return json.dumps(v, sort_keys=True)
-    return None
+        return _canon(f.get('derived', {}).get(comp[8:]))
+    return comp
 
 
 def _routable(comp, fields):
-    """Can a person settle this component from the page (the fixed rule)?"""
-    if comp in ('document', 'item_number', 'status'):
-        return comp != 'status' or all(f.get('status') in ('found', 'not_found') for f in fields)
-    texts = [q.get('text', '') for f in fields for q in f.get('quotes', [])]
-    latin = all(is_latin_text(t) for t in texts) if texts else False
+    if comp in ('document', 'master_doc_id', 'item_number', 'not_found_reason', 'key_missing'):
+        return True
+    if comp == 'status':
+        return all(f is not None and f.get('status') in ('found', 'not_found') for f in fields)
+    if comp == 'invalid':
+        return False
+    texts = [q.get('text', '') for f in fields if f for q in f.get('quotes', [])]
+    latin = bool(texts) and all(is_latin_text(t) for t in texts)
     if comp.startswith('quote:'):
         return latin
     if comp.startswith('derived:'):
-        values = [f.get('derived', {}).get(comp[8:]) for f in fields]
-        if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values if v is not None):
-            return True          # a numeral, such as scale_points
-        return latin             # a class resting on Latin-script quotes
+        values = [f.get('derived', {}).get(comp[8:]) for f in fields if f]
+        if all(isinstance(v, int) and not isinstance(v, bool) for v in values if v is not None):
+            return True
+        return latin
     return False
 
 
-def compare_field(reads, field):
-    fs = [(r['read_id'], r['fields'].get(field, {'status': 'not_given'})) for r in reads]
-    if any(f.get('status') == 'cannot_read' for _, f in fs[:2]):
-        return dict(field=field, result='unassessed', reason='a reader reported it could not read the script or scan')
-    pairs = {(i, j): components(fs[i][1], fs[j][1]) for i, j in itertools.combinations(range(len(fs)), 2)}
+def compare_key(reads, key, basis=None):
+    fs = [(r['read_id'], r['fields'].get(key)) for r in reads]
+    if any(f is not None and f.get('status') == 'cannot_read' for _, f in fs[:2]):
+        f = next(f for _, f in fs[:2] if f is not None and f.get('status') == 'cannot_read')
+        return dict(key=key, result='unassessed', reason=f"cannot_read: {f.get('reason')}",
+                    cannot_read=dict(doc_id=f.get('doc_id'), page=f.get('page')))
+    pairs = {(i, j): components(fs[i][1], fs[j][1], basis) for i, j in itertools.combinations(range(len(fs)), 2)}
     agreeing = [(i, j) for (i, j), c in pairs.items() if not c]
     if agreeing:
         i, j = agreeing[0]
-        return dict(field=field, result='agent-checked', reads=[fs[i][0], fs[j][0]])
+        return dict(key=key, result='agent-checked', reads=[fs[i][0], fs[j][0]])
     if len(fs) < 3:
-        return dict(field=field, result='needs_tiebreak', disputed=pairs[(0, 1)])
+        return dict(key=key, result='needs_tiebreak', disputed=pairs[(0, 1)])
     disputed = sorted(set(itertools.chain.from_iterable(pairs.values())))
-    fields = [f for _, f in fs if f.get('status') != 'cannot_read']
+    fields = [f for _, f in fs]
     for comp in disputed:
-        if len({json.dumps(_value(f, comp), default=str) for f in fields}) >= 3:
-            return dict(field=field, result='unassessed', reason=f'three-way split on {comp}', disputed=disputed)
+        if len({_value(f, comp) for f in fields}) >= 3:
+            return dict(key=key, result='unassessed', reason=f'three-way split on {comp}', disputed=disputed)
     if all(_routable(c, fields) for c in disputed):
-        return dict(field=field, result='allen', disputed=disputed)
-    return dict(field=field, result='unassessed', reason='disputed value not settleable from the page by the rule',
-                disputed=disputed)
+        return dict(key=key, result='allen', disputed=disputed)
+    return dict(key=key, result='unassessed', reason='not settleable from the page by the rule', disputed=disputed)
 
 
-def compare(reads):
-    """reads: the reads of one survey, extractor first, checker second, tie-break third."""
+def compare(reads, basis=None):
+    """The reads of one survey: extractor, checker and, if made, the tie-break."""
     order = {'extractor': 0, 'checker': 1, 'tie-break': 2}
     reads = sorted(reads, key=lambda r: order.get(r.get('role'), 9))
-    out = [dict(survey=reads[0]['survey'], compare_version=COMPARE_VERSION, tolerance=TOLERANCE,
-                **compare_field(reads, f)) for f in KEY_FIELDS]
+    keys = sorted(set().union(*(r['fields'].keys() for r in reads)))
+    return [dict(survey=reads[0]['survey'], compare_version=COMPARE_VERSION, k_status=K_STATUS,
+                 key_field=is_key_field(k), **compare_key(reads, k, basis)) for k in keys]
+
+
+def load_basis(path):
+    """measurement/work/page_basis.jsonl -> {(doc_id, page): 'text_layer' | 'transcription'}."""
+    out = {}
+    for line in open(path):
+        r = json.loads(line)
+        out[(r['doc_id'], r['page'])] = r['basis']
     return out
 
 
-if __name__ == '__main__':
+def distances(reads):
+    """Per role, the edit distances between transcriptions of agreeing location (same document,
+    page and anchor) across reads of one survey: the evidence for setting k."""
     by = {}
-    for line in open(sys.argv[1]):
+    for r in reads:
+        by.setdefault(r['survey'], []).append(r)
+    out = {}
+    for rs in by.values():
+        for a, b in itertools.combinations(rs, 2):
+            for key in set(a['fields']) & set(b['fields']):
+                qa = {q['role']: q for q in a['fields'][key].get('quotes', []) if q.get('kind') == 'transcribed'}
+                qb = {q['role']: q for q in b['fields'][key].get('quotes', []) if q.get('kind') == 'transcribed'}
+                for role in set(qa) & set(qb):
+                    x, y = qa[role], qb[role]
+                    if (x['doc_id'], x['page'], norm_item(x.get('anchor'))) == (y['doc_id'], y['page'], norm_item(y.get('anchor'))):
+                        n = max(len(normalize(x['text'])), len(normalize(y['text'])), 1)
+                        out.setdefault(role, []).append((edit_distance(x['text'], y['text']), n))
+    return out
+
+
+def cannot_read_rates(results, script_of_survey):
+    """Share of key-field comparisons ending in cannot_read, by script stratum."""
+    tally = {}
+    for r in results:
+        if not r['key_field']:
+            continue
+        s = script_of_survey.get(r['survey'], 'unknown')
+        n, c = tally.get(s, (0, 0))
+        tally[s] = (n + 1, c + int(r.get('reason', '').startswith('cannot_read')))
+    return {s: dict(fields=n, cannot_read=c, rate=round(c / n, 4) if n else None) for s, (n, c) in tally.items()}
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'distances':
+        reads = [json.loads(l) for l in open(sys.argv[2])]
+        for role, ds in sorted(distances(reads).items()):
+            print(role, len(ds), 'pairs; max relative', max(d / n for d, n in ds), '; max chars', max(d for d, _ in ds))
+        sys.exit(0)
+    args = sys.argv[1:]
+    basis = None
+    if '--basis' in args:
+        i = args.index('--basis')
+        basis = load_basis(args[i + 1])
+        del args[i:i + 2]
+    by = {}
+    for line in open(args[0]):
         r = json.loads(line)
         by.setdefault(r['survey'], []).append(r)
-    out = open(sys.argv[2], 'w') if len(sys.argv) > 2 else sys.stdout
+    out = open(args[1], 'w') if len(args) > 1 else sys.stdout
     for s in sorted(by):
-        for row in compare(by[s]):
+        for row in compare(by[s], basis):
             out.write(json.dumps(row, ensure_ascii=False) + '\n')

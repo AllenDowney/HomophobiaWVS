@@ -35,7 +35,9 @@ DOCS = os.path.join(ROOT, 'data', 'questionnaires', 'wvs')
 SOURCES = os.path.join(WORK, 'sources.jsonl')
 BASE = 'https://www.worldvaluessurvey.org/'
 TERMS = 'wvs-ajdownloadlicense; wvs-intconduse; wvs-documentation-listing (measurement/terms.yaml)'
-ALLOWED_KINDS = {'national_questionnaire', 'method', 'master'}
+# Documentation kinds of the inventory; 'data' is never among them.
+ALLOWED_KINDS = {'national_questionnaire', 'method', 'master', 'show_cards', 'back_translation',
+                 'country_specific_codes', 'notes', 'cover_sheet', 'codebook', 'results', 'documentation'}
 PAUSE = 6          # seconds between documents
 TIMEOUT = 90       # seconds to wait for one download
 
@@ -149,8 +151,31 @@ def fetch_one(chrome, doc, tmpdir):
     if done is None:
         raise RuntimeError(f"no download within {TIMEOUT}s for {doc['doc_id']}; requests {reqs}")
     if done['method'] != 'Browser.downloadProgress':
-        page = chrome.send('Runtime.evaluate', session=True, expression='document.body ? document.body.innerText.slice(0,400) : ""')['result'].get('value', '')
-        raise FormHit(f'an HTML page came back instead of a file ({done["method"]}); requests {reqs}; page begins: {page!r}')
+        # Something other than a download came back. Record what, without touching the page.
+        chrome.wait(lambda e: e.get('method') == 'Network.loadingFinished', 15)
+        resp = [e['params'] for e in chrome.events if e.get('method') == 'Network.responseReceived'
+                and 'AJDownload' in e['params']['response']['url']]
+        info = dict(doc_id=doc['doc_id'], event=done['method'], requests=reqs,
+                    at=datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        if resp:
+            r = resp[-1]['response']
+            info.update(status=r.get('status'), mime=r.get('mimeType'), url=r.get('url'),
+                        headers={k: v for k, v in r.get('headers', {}).items() if k.lower() in ('content-type', 'content-disposition', 'content-length', 'location')})
+            try:
+                chrome.ws.settimeout(15)
+                body = chrome.send('Network.getResponseBody', session=True, requestId=resp[-1]['requestId'])
+                stop_dir = os.path.join(WORK, 'fetch_stops')
+                os.makedirs(stop_dir, exist_ok=True)
+                path = os.path.join(stop_dir, f"{doc['doc_id']}.body")
+                data = body.get('body', '')
+                with open(path, 'wb') as fh:
+                    fh.write(__import__('base64').b64decode(data) if body.get('base64Encoded') else data.encode('utf-8'))
+                info['saved_body'] = os.path.relpath(path, ROOT)
+            except Exception as ex:  # noqa: BLE001
+                info['body_error'] = repr(ex)
+        with open(os.path.join(WORK, 'fetch_stops.jsonl'), 'a') as fh:
+            fh.write(json.dumps(info) + '\n')
+        raise FormHit(f'not a download: {info}')
     if done['params']['state'] != 'completed':
         raise RuntimeError(f"download canceled for {doc['doc_id']}")
     begin = next(e for e in chrome.events if e.get('method') == 'Browser.downloadWillBegin')
@@ -215,8 +240,23 @@ def calibration_ids():
     return list(dict.fromkeys(ids))
 
 
+def known_answer_ids():
+    """Every documentation item the inventory lists for the WVS known-answer set (section 3.4),
+    which the checker receives in full, plus the masters of their waves."""
+    rows = list(csv.DictReader(open(os.path.join(WORK, 'inventory_wvs_surveys.csv'))))
+    surveys = {r['survey'] for r in rows if r['known_answer'] == '1'}
+    waves = {r['wave'] for r in rows if r['known_answer'] == '1'}
+    ids = [d['doc_id'] for d in csv.DictReader(open(os.path.join(WORK, 'inventory_wvs_documents.csv')))
+           if d['survey'] in surveys and d['kind'] in ALLOWED_KINDS]
+    ids += [m['doc_id'] for m in csv.DictReader(open(os.path.join(WORK, 'inventory_wvs_masters.csv')))
+            if m['wave'] in waves and 'MenaModule' not in m['title']]
+    return list(dict.fromkeys(ids))
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'calibration':
         main(calibration_ids())
+    elif sys.argv[1] == 'known':
+        main(known_answer_ids())
     elif sys.argv[1] == 'ids':
         main(sys.argv[2:])

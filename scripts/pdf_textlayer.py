@@ -23,16 +23,17 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import script_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DETECTOR_VERSION = '1.1.0'
+DETECTOR_VERSION = '1.2.0'
 MIN_CHARS = 40
 MAX_BAD = 0.05          # private-use, U+FFFD and control characters, share of non-space characters
 MIN_LETTERS = 0.60      # letters, share of non-space characters other than digits and punctuation
-MIN_SCRIPT = 0.50       # letters in the expected script, share of letters
+MIN_SCRIPT = 0.10       # letters in the expected script, share of letters (bilingual pages are normal)
 MIN_VOWEL_WORDS = 0.60  # Latin: words of 3+ letters that contain a vowel
 DIGITAL_SHARE = 0.80
 NEUTRAL = set('.,:;!?-–—_()[]{}/\\%+=*…·"\'«»“”‘’„#&|<>~^')
@@ -81,7 +82,8 @@ def classify_text(text, script=None, has_image=True):
         m['class'] = 'no_text' if has_image else 'blank'
         return m
     bad = sum(1 for c in chars if 0xE000 <= ord(c) <= 0xF8FF or c == '�' or (ord(c) < 32) or 0x7F <= ord(c) < 0xA0)
-    letters = [c for c in chars if c.isalpha()]
+    # Letters include combining marks (category M): Indic vowel signs aren't isalpha().
+    letters = [c for c in chars if c.isalpha() or unicodedata.category(c).startswith('M')]
     scripts = {}
     for c in letters:
         s = script_of(c) or 'other'
@@ -138,7 +140,10 @@ def detect(path, script=None):
 
 
 SCRIPT_OF_LANGUAGE = {'Russian': 'Cyrillic', 'Ukrainian': 'Cyrillic', 'Bulgarian': 'Cyrillic', 'Japanese': 'Japanese',
-                      'Mandarin': 'Han', 'Korean': 'Hangul', 'Armenian': 'Armenian', 'Georgian': 'Georgian', 'Hindi': 'Devanagari'}
+                      'Mandarin': 'Han', 'Chinese': 'Han', 'Korean': 'Hangul', 'Armenian': 'Armenian', 'Georgian': 'Georgian',
+                      'Hindi': 'Devanagari', 'Marathi': 'Devanagari', 'Bengali': 'Bengali', 'Assamese': 'Bengali',
+                      'Punjabi': 'Gurmukhi', 'Gujarati': 'Gujarati', 'Telugu': 'Telugu', 'Kannada': 'Kannada',
+                      'Malayalam': 'Malayalam', 'Belarusian': 'Cyrillic', 'Macedonian': 'Cyrillic', 'Serbian': None}
 
 
 def run_sources():
@@ -148,22 +153,30 @@ def run_sources():
     work = os.path.join(ROOT, 'measurement', 'work')
     inv = {r['survey']: r for r in csv.DictReader(open(os.path.join(work, 'inventory_wvs_surveys.csv')))}
     out = open(os.path.join(work, 'textlayer.jsonl'), 'w')
+    # The page basis both reads receive and can't override: text_layer where the page's text
+    # layer is good, transcription otherwise (field_definitions.md, section 2.3).
+    basis = open(os.path.join(work, 'page_basis.jsonl'), 'w')
     for line in open(os.path.join(work, 'sources.jsonl')):
         s = json.loads(line)
         if not s['file'].lower().endswith('.pdf'):
             continue
         script = None
-        if s['kind'] != 'master' and s['surveys']:
+        if s['kind'] not in ('master',) and s['surveys'] and s['surveys'][0] in inv:
             r = inv[s['surveys'][0]]
             lang = s.get('languages_in_title') or r['primary_language']
-            script = SCRIPT_OF_LANGUAGE.get(lang.split(';')[0], 'Latin')
-            if s['kind'] == 'method' and not s.get('languages_in_title'):
-                script = None   # method reports are often in English; don't presume
+            l0 = lang.split(';')[0]
+            script = SCRIPT_OF_LANGUAGE[l0] if l0 in SCRIPT_OF_LANGUAGE else 'Latin'
+            if s['kind'] != 'national_questionnaire' and not s.get('languages_in_title'):
+                script = None   # method reports, cards, back-translations: don't presume a script
         else:
             script = 'Latin'
         d = detect(os.path.join(ROOT, s['file']), script)
         d.update(doc_id=s['doc_id'], sha256=s['sha256'], kind_of_document=s['kind'])
         out.write(json.dumps(d, ensure_ascii=False) + '\n')
+        for p in d['page_detail']:
+            basis.write(json.dumps(dict(doc_id=s['doc_id'], sha256=s['sha256'], page=p['page'],
+                                        basis='text_layer' if p['class'] == 'text' else 'transcription',
+                                        page_class=p['class'], detector=DETECTOR_VERSION)) + '\n')
         print(s['doc_id'], s['kind'], d['kind'], d['text_share'], d['classes'], script, flush=True)
 
 

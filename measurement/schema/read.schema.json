@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "measurement/schema/read.schema.json",
+  "title": "One read of one survey (measurement record, Task 11)",
+  "description": "One line of measurement/work/reads.jsonl. Field definitions: measurement/field_definitions.md. Version 1.1.0.",
+  "type": "object",
+  "required": ["read_id", "survey", "role", "model", "prompt_id", "date", "fields", "set_aside"],
+  "additionalProperties": false,
+  "properties": {
+    "read_id": {"type": "string"},
+    "survey": {"type": "string", "pattern": "^WVS:[0-9]+$"},
+    "role": {"enum": ["extractor", "checker", "tie-break"]},
+    "model": {"type": "string"},
+    "prompt_id": {"type": "string"},
+    "prompt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "date": {"type": "string", "format": "date"},
+    "set_aside": {
+      "description": "National documents listed for the survey and not used, each with the reason.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["doc_id", "reason"],
+        "additionalProperties": false,
+        "properties": {"doc_id": {"type": "string"}, "reason": {"type": "string", "minLength": 1}}
+      }
+    },
+    "fields": {
+      "description": "Keyed by field name. Per-version fields carry the national document's id: wording@<doc_id>, scale@<doc_id>, gate@<doc_id>, show_card@<doc_id>, position@<doc_id>, dk@<doc_id>, differences@<doc_id>. Survey-level fields have no suffix: mode, item_mode, dates, language_versions.",
+      "type": "object",
+      "propertyNames": {"pattern": "^(wording|scale|gate|show_card|position|dk|differences)@[0-9]+$|^(mode|item_mode|dates|language_versions)$|^(wording|scale)@none$"},
+      "additionalProperties": {"$ref": "#/$defs/field"}
+    }
+  },
+  "$defs": {
+    "role": {
+      "enum": ["stem", "item", "scale", "scale_precodes", "master_item", "master_scale", "mode", "dates",
+               "cover_year", "doc_country", "doc_language", "doc_kind", "publisher_english", "card_label", "dk"]
+    },
+    "quote": {
+      "type": "object",
+      "required": ["role", "doc_id", "page", "kind", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "role": {"$ref": "#/$defs/role"},
+        "doc_id": {"type": "string"},
+        "page": {"type": "integer", "minimum": 1},
+        "kind": {"enum": ["text_layer", "transcribed"]},
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1},
+        "anchor": {"type": "string", "description": "Transcribed quotes: the item number as printed, normalized (no punctuation or spaces, letter prefix kept); for a stem, the battery's first item number; for a show card, its label."},
+        "item_number": {"type": ["string", "null"]},
+        "text": {"type": "string", "maxLength": 300}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "text_layer"}}}, "then": {"required": ["start", "end"]}},
+        {"if": {"properties": {"kind": {"const": "transcribed"}}}, "then": {"required": ["anchor"]}}
+      ]
+    },
+    "class": {"enum": ["same_as_master", "same_concept_different_words", "different_concept"]},
+    "per_master": {
+      "description": "Where the master is undetermined, one comparison per posted master.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["master_doc_id", "value"],
+        "properties": {"master_doc_id": {"type": "string"}, "value": {}}
+      }
+    },
+    "field": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["found", "not_found", "cannot_read"]},
+        "reason": {"type": "string"},
+        "docs_searched": {"type": "array", "items": {"type": "string"}},
+        "doc_id": {"type": "string"},
+        "page": {"type": "integer", "minimum": 1},
+        "master_doc_id": {"type": "string", "description": "A master's document id, or \"undetermined\"."},
+        "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}},
+        "derived": {
+          "type": "object",
+          "properties": {
+            "item_class": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
+            "stem_class": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
+            "wording_class": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
+            "scale_points": {"type": "integer", "minimum": 2},
+            "scale_codes": {"type": "array", "items": {"type": "integer"}},
+            "scale_direction": {"oneOf": [{"enum": ["as_master", "reversed_from_master", "other"]}, {"$ref": "#/$defs/per_master"}]},
+            "scale_labels_match_master": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/per_master"}]},
+            "scale_conflict": {"type": "boolean"},
+            "mode_class": {"enum": ["face_to_face_paper", "face_to_face_computer", "face_to_face_unspecified", "telephone", "self_completion", "mixed"]},
+            "mode_conflict": {"type": "boolean"},
+            "show_card": {"enum": ["yes", "no", "not_stated"]},
+            "dk_handling": {"enum": ["on_card", "read_out", "volunteered_only", "not_stated"]},
+            "item_number": {"type": "string"},
+            "place_in_battery": {"type": "integer", "minimum": 1},
+            "start": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"},
+            "end": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"}
+          }
+        },
+        "not_compared": {
+          "description": "Kept with the read, never compared: English renderings and mode shares.",
+          "type": "object",
+          "properties": {
+            "wording_en_agent": {"type": ["string", "null"]},
+            "wording_en_publisher": {"type": ["string", "null"]},
+            "mode_shares": {
+              "oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}}]
+            }
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "not_found"}}},
+         "then": {"required": ["reason", "docs_searched"],
+                  "properties": {"reason": {"enum": ["no_national_document", "absent_from_documents", "not_asked_in_this_ballot"]}}}},
+        {"if": {"properties": {"status": {"const": "cannot_read"}}},
+         "then": {"required": ["reason", "doc_id", "page"]}}
+      ]
+    }
+  }
+}
