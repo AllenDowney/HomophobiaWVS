@@ -76,5 +76,5 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 14 — Country pages site
 
-`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.1. Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: not yet sent for this one.
+`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: not yet sent for this one.
 
