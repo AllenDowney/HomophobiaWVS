@@ -208,6 +208,16 @@ countries:
     - close
     - interleaved
     - sequential
+  trend_fit:
+    type: string
+    unit: ''
+    definition: 'which per-country time fit the country''s rows use: time, post 1''s fit (h ~ N(0.35, 0.15)), or
+      time_wide, a refit with h ~ N(0.35, 0.34) for the five countries whose programs_overlap is sequential (estimates
+      0.2; planning/estimates_v01.md section 11)'
+    source: per-country time fits, data/models/time_<Country>.nc (ivs/models/time.py; the fits behind post 1)
+    values:
+    - time
+    - time_wide
   change_pts_med:
     type: number
     unit: percentage points
@@ -254,7 +264,8 @@ countries:
   change_per_decade_surveyed_med:
     type: number
     unit: points per decade
-    definition: 'the same at the country''s own program level, as post 1 reports it: posterior median'
+    definition: 'the same at the country''s own program level, as post 1 reports it (from the trend_fit fit, so
+      it differs from post 1 for the time_wide countries): posterior median'
     source: per-country time fits, data/models/time_<Country>.nc (ivs/models/time.py; the fits behind post 1)
     range: &id009
     - -100
@@ -262,15 +273,15 @@ countries:
   change_per_decade_surveyed_lo90:
     type: number
     unit: points per decade
-    definition: 'the same at the country''s own program level, as post 1 reports it: lower end of the 90% interval
-      (5th percentile)'
+    definition: 'the same at the country''s own program level, as post 1 reports it (from the trend_fit fit, so
+      it differs from post 1 for the time_wide countries): lower end of the 90% interval (5th percentile)'
     source: per-country time fits, data/models/time_<Country>.nc (ivs/models/time.py; the fits behind post 1)
     range: *id009
   change_per_decade_surveyed_hi90:
     type: number
     unit: points per decade
-    definition: 'the same at the country''s own program level, as post 1 reports it: upper end of the 90% interval
-      (95th percentile)'
+    definition: 'the same at the country''s own program level, as post 1 reports it (from the trend_fit fit, so
+      it differs from post 1 for the time_wide countries): upper end of the 90% interval (95th percentile)'
     source: per-country time fits, data/models/time_<Country>.nc (ivs/models/time.py; the fits behind post 1)
     range: *id009
   change_direction:

@@ -1,8 +1,8 @@
 entity,year,accept_pct_trend
-Albania,1998,5.58
-Albania,2004,7.07
-Albania,2010,10.95
-Albania,2022,17.6
+Albania,1998,5.98
+Albania,2004,7.32
+Albania,2010,10.37
+Albania,2022,16.04
 Argentina,1984,17.32
 Argentina,1993,29.39
 Argentina,1998,38.45
@@ -33,10 +33,10 @@ Belgium,1984,36.48
 Belgium,1993,49.6
 Belgium,2004,65.13
 Belgium,2010,75.2
-Bosnia and Herzegovina,1998,10.51
-Bosnia and Herzegovina,2004,11.11
-Bosnia and Herzegovina,2010,11.87
-Bosnia and Herzegovina,2022,11.63
+Bosnia and Herzegovina,1998,10.63
+Bosnia and Herzegovina,2004,11.15
+Bosnia and Herzegovina,2010,11.81
+Bosnia and Herzegovina,2022,11.52
 Brazil,1993,19.77
 Brazil,1998,28.5
 Brazil,2010,43.78
@@ -47,11 +47,11 @@ Bulgaria,1998,25.88
 Bulgaria,2004,28.76
 Bulgaria,2010,35
 Bulgaria,2022,31.63
-Canada,1984,36.71
-Canada,1993,47.86
-Canada,2004,60.45
-Canada,2010,68.24
-Canada,2022,86.61
+Canada,1984,35.04
+Canada,1993,46.84
+Canada,2004,61.48
+Canada,2010,70.01
+Canada,2022,87.21
 Chile,1993,12.93
 Chile,1998,27.58
 Chile,2004,38.92
@@ -171,10 +171,10 @@ Nigeria,1998,4.41
 Nigeria,2004,4.34
 Nigeria,2014,4.77
 Nigeria,2022,4.09
-North Macedonia,1998,8.81
-North Macedonia,2004,10.81
-North Macedonia,2010,15.77
-North Macedonia,2022,18.69
+North Macedonia,1998,9.5
+North Macedonia,2004,11.15
+North Macedonia,2010,14.94
+North Macedonia,2022,17.79
 Norway,1984,39.09
 Norway,1993,49.42
 Norway,1998,60.06
@@ -276,13 +276,13 @@ United Kingdom,1998,57.05
 United Kingdom,2004,58.39
 United Kingdom,2010,68.26
 United Kingdom,2022,84.29
-United States,1984,25.51
-United States,1993,34.16
-United States,1998,40.45
-United States,2004,45.58
-United States,2010,54.36
-United States,2014,60.82
-United States,2022,68.14
+United States,1984,25.37
+United States,1993,34.19
+United States,1998,40.52
+United States,2004,45.71
+United States,2010,54.49
+United States,2014,60.86
+United States,2022,68.03
 Uruguay,1998,43.15
 Uruguay,2010,64.37
 Uruguay,2014,68.08

@@ -1,15 +1,15 @@
 iso3,owid_entity,country,gai_country,gai_edition,gai_table,gai_period,years_in_period,accept_period_mean_med,accept_period_mean_lo90,accept_period_mean_hi90
-ALB,Albania,Albania,Albania,2021,A.2,2017-2020,2,17.2,9.4,33.9
+ALB,Albania,Albania,Albania,2021,A.2,2017-2020,2,15.8,8.7,33.1
 ARG,Argentina,Argentina,Argentina,2021,A.2,2017-2020,1,67.8,57.6,77.1
 ARM,Armenia,Armenia,Armenia,2021,A.2,2017-2020,4,4.3,2.4,7.1
 AUS,Australia,Australia,Australia,2021,A.2,2017-2020,2,79.8,73.2,85
 AUT,Austria,Austria,Austria,2021,A.2,2017-2020,2,80,71.5,87
 BEL,Belgium,Belgium,Belgium,2021,A.2,2017-2020,0,,,
 BGR,Bulgaria,Bulgaria,Bulgaria,2021,A.2,2017-2020,1,31.6,25,44
-BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,Bosnia and Herzegovina,2021,A.2,2017-2020,3,11.7,9,15.8
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,Bosnia and Herzegovina,2021,A.2,2017-2020,3,11.6,8.4,17
 BLR,Belarus,Belarus,Belarus,2021,A.2,2017-2020,2,20.6,15.9,30.3
 BRA,Brazil,Brazil,Brazil,2021,A.2,2017-2020,2,53.9,45.5,62
-CAN,Canada,Canada,Canada,2021,A.2,2017-2020,4,85,79.9,87.6
+CAN,Canada,Canada,Canada,2021,A.2,2017-2020,4,85.7,80.5,88.7
 CHE,Switzerland,Switzerland,Switzerland,2021,A.2,2017-2020,1,87.8,82.1,91.4
 CHL,Chile,Chile,Chile,2021,A.2,2017-2020,2,58.5,46.8,79.2
 CHN,China,China,China,2021,A.2,2017-2020,2,14.1,8.2,23.1
@@ -33,7 +33,7 @@ KOR,South Korea,South Korea,South Korea,2021,A.2,2017-2020,2,27,18.9,40.1
 LTU,Lithuania,Lithuania,Lithuania,2021,A.2,2017-2020,2,26.9,19,38.7
 LVA,Latvia,Latvia,Latvia,2021,A.2,2017-2020,4,35.4,25.7,45
 MEX,Mexico,Mexico,Mexico,2021,A.2,2017-2020,2,47.5,38.4,58.5
-MKD,North Macedonia,North Macedonia,North Macedonia,2021,A.2,2017-2020,3,18.6,13.7,26.7
+MKD,North Macedonia,North Macedonia,North Macedonia,2021,A.2,2017-2020,3,17.7,12.9,26.3
 NGA,Nigeria,Nigeria,Nigeria,2021,A.2,2017-2020,2,4.2,2.6,7.4
 NLD,Netherlands,Netherlands,Netherlands,2021,A.2,2017-2020,4,92.2,88,94.5
 NOR,Norway,Norway,Norway,2021,A.2,2017-2020,2,91.2,88.5,93.2
@@ -52,5 +52,5 @@ TUR,Turkey,Turkey,Turkey,2021,A.2,2017-2020,2,11.3,7.5,14
 TWN,Taiwan,Taiwan,Taiwan,2021,A.2,2017-2020,3,53.8,42.7,70.5
 UKR,Ukraine,Ukraine,Ukraine,2021,A.2,2017-2020,4,21.6,15.9,27.8
 URY,Uruguay,Uruguay,Uruguay,2021,A.2,2017-2020,4,69.8,59,81.1
-USA,United States,United States,United States,2021,A.2,2017-2020,1,68.1,62.2,72.8
+USA,United States,United States,United States,2021,A.2,2017-2020,1,68,60.7,74.5
 ZAF,South Africa,South Africa,South Africa,2021,A.2,2017-2020,0,,,

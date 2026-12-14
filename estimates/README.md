@@ -1,4 +1,4 @@
-# Acceptance of homosexuality in 55 countries, 1981–2023: estimates, version 0.1
+# Acceptance of homosexuality in 55 countries, 1981–2023: estimates, version 0.2
 
 Estimates of how acceptance of homosexuality changed in 55 countries, from the World Values Survey (WVS) and the European Values Study (EVS). Each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, and a replacement-only counterfactual. Tables on Our World in Data's grid are included.
 
@@ -10,7 +10,7 @@ The plan and its review are in [../planning/estimates_v01.md](../planning/estima
 
 ## Terms of use
 
-Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 55 countries: estimates v0.1, from the WVS and EVS trend files", with the two citations below.
+Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 55 countries: estimates v0.2, from the WVS and EVS trend files", with the two citations below.
 
 The survey data behind them are not here, and may not be redistributed. They are under the IVS Conditions of Use: non-profit use, no redistribution of the data files, a citation wherever results are published, and a citation of each publication sent to the EVS and WVS. Get them from the publishers. [NOTICE](NOTICE) gives the notices for the survey data and for the UN population data used in the drift table.
 
@@ -39,13 +39,13 @@ All are CSV files in [tables/](tables/), sorted by `iso3`. Every column is in [c
 
 **Years.** The tables are by calendar year of fieldwork (S020). OWID puts each survey at the last year of its wave and pools a WVS and an EVS survey in the same wave; `owid_years.csv` and `owid_ready.csv` follow that convention.
 
-**Trend.** Each country is fitted alone with a smooth curve (a second-order random walk), a shock for each survey and an EVS − WVS offset with prior N(0.35, 0.15) on the log-odds of answering 1–4. These are the fits behind the project's first blog post. The log-odds of answering 1–4 in survey s is α + T(year) + h·(evs − ½) + ε_s. The trend is drawn without the survey shocks:
+**Trend.** Each country is fitted alone with a smooth curve (a second-order random walk), a shock for each survey and an EVS − WVS offset with prior N(0.35, 0.15) on the log-odds of answering 1–4. These are the fits behind the project's first blog post, except for five countries refitted with a wider prior on the offset (below). The log-odds of answering 1–4 in survey s is α + T(year) + h·(evs − ½) + ε_s. The trend is drawn without the survey shocks:
 - `accept_*`, the program-neutral level, is 100 / (1 + exp(α + T)): midway between the programs.
 - `accept_surveyed_*` is at the country's own program level: WVS (evs = 0) or EVS (evs = 1) where one program surveyed it, midway where both did, as the post's figures draw it. For the countries one program surveyed it goes through their surveys. For the others it equals the neutral level, and each program's surveys sit about half the program offset above or below it.
 
 For the 23 countries one program surveyed, the data pin down the level at that program, and the neutral level is shifted by h/2. Their own posterior for h is close to its prior, which understates how much the offset varies between countries (σ_h ≈ 0.30 in the hierarchical fit). So the shift uses h drawn from N(0.35, 0.34), and their neutral level carries that uncertainty. To move a curve to one program's level, add or subtract half the program offset in `offsets.csv`.
 
-Five countries were surveyed by both programs, but one program's surveys all came before the other's: Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States (`programs_overlap` is `sequential`). For them the offset can't be told apart from the trend, so it rests on its prior N(0.35, 0.15), and the change across the switch carries that assumption. In version 0.1.1 they keep that prior; whether to give them the wider treatment above is an open question (CHANGELOG).
+Five countries were surveyed by both programs, but one program's surveys all came before the other's: Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States (`programs_overlap` is `sequential`). For them the offset can't be told apart from the trend, so it rests on its prior, and the change across the switch carries that assumption. Since version 0.2 they are refitted with the wider prior N(0.35, 0.34) that the single-program countries get, so their bands carry that uncertainty (`trend_fit` is `time_wide`). Unlike a single-program country, the wider prior changes their trend's shape, not just its level. Albania's rise is no longer clear: +5.0 points per decade [−0.1, +14.6], against post 1's +5.9 [+1.0, +14.9]. North Macedonia's is barely clear (+4.0 [+0.1, +9.0]). Canada, the United States and Bosnia and Herzegovina change little. So 45 of the 55 countries have a clear rise here, against 46 in post 1.
 
 **Mode.** No adjustment for self-administered (web or mail) surveys. The curves are acceptance as surveyed. The within-survey evidence puts the mode effect at about 0.1 logits toward acceptance, not clearly different from zero ([../planning/mode_note.md](../planning/mode_note.md)). Self-administered surveys are flagged in `survey_flags.csv`.
 
@@ -67,7 +67,7 @@ The project's review figures (`review/countries/`) mark a few more surveys, by a
 
 The pooled rows average the 52 countries whose latest survey is 2017 or later. At f = 0 their mean change over 20 years is +5.3 points [4.9, 5.9] in the main variant and +5.6 [5.4, 5.8] with the young cohorts frozen at 1985. At f = 1, where only the changing age mix and the cohort curvature act, it is −2.3. Read the two variants together. In a synthetic check with no cohort curvature in the truth, the fit's cohort curve bent at the youngest cohorts, so the main variant read low: 6.5 against a true 6.84, with its interval missing the truth at every f. The frozen variant covered it (6.77 [6.61, 6.94]). Details are in section 10 of the plan.
 
-**Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). In version 0.1 the who-changed table has regional rows, with model intervals, and no country rows. The regions are the four groups of the project's first post: Western Europe and Oceania (18 countries), Post-communist Europe and the Caucasus (19), the Americas (9), and Asia and Africa (9). The drift table is pooled only. `countries.csv` gives each table's level in `who_changed_level` and `drift_level`, and each country's group in `region`.
+**Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). In version 0.2 the who-changed table has regional rows, with model intervals, and no country rows. The regions are the four groups of the project's first post: Western Europe and Oceania (18 countries), Post-communist Europe and the Caucasus (19), the Americas (9), and Asia and Africa (9). The drift table is pooled only. `countries.csv` gives each table's level in `who_changed_level` and `drift_level`, and each country's group in `region`.
 
 ## Comparisons
 
@@ -97,7 +97,7 @@ This is a derived dataset, so PublicDataToolkit's STANDARD.md applies only in pa
 
 Cite this dataset, and both survey files:
 
-- Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.1.1.
+- Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.2.0.
 - EVS (2022): EVS Trend File 1981-2017. GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0, doi:10.4232/1.14021.
 - Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano J., M. Lagos, P. Norris, E. Ponarin & B. Puranen et al. (eds.). World Values Survey Trend File (1981-2022) Cross-National Data-Set. Madrid, Spain & Vienna, Austria: JD Systems Institute & WVSA Secretariat. Version 4.0.0, doi:10.14281/18241.27. (This dataset uses the file released as v4.1.)
 

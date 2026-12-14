@@ -339,3 +339,31 @@ The region scheme is post 1's four groups (`ivs.drift.REGION_SCHEME`). Whether t
 6. **Regional drift** averages the countries with base years 2017 and later, as the published rows do.
 
 **Decided (Allen, 2026-12-13):** the drift is published with both variants side by side, `main` and `cohort_frozen_1985`, and neither is the headline. The reason: on the production-setting S2 fit the main variant's interval misses the truth at every f, while the frozen variant covers it; on the real data they differ little (+5.3 [4.9, 5.9] against +5.6 [5.4, 5.8] points at f = 0, H = 20). The README already reads this way (green, 3765dfb).
+
+## 11. Sequential-program countries refitted (estimates 0.2; green, 2026-12-13)
+
+**The problem.** Five countries were surveyed by both programs, but every survey of one program came before every survey of the other: Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States (`countries.programs_overlap` = `sequential`). For them the program offset h can't be told apart from the trend, so its posterior is its prior N(0.35, 0.15), which finding 9 judged too narrow for single-program countries. Unlike those countries, a post-hoc shift can't fix it: h trades against the change across the switch, so a wider prior changes the trend's shape. The country-page plan found the gap ([country_pages.md](country_pages.md), "Gaps").
+
+**Decided (Allen, 2026-12-13):** option (b), refit the five with h ~ N(0.35, 0.34), the spread finding 9 gives single-program countries, and release the estimates as 0.2. Post 1's fits stay as they are.
+
+**The fits.** `scripts/fit_time.py --country <C> --h-sd 0.34 --draws 2000 --tune 4000 --target-accept 0.99` (seed 7), run locally, saved as `data/models/time_<Country>_wide.nc`. All pass the bar with no divergences:
+
+| Country | max R-hat | min bulk ESS | h, posterior mean (SD) |
+|---|---|---|---|
+| Albania | 1.005 | 1,139 | 0.10 (0.34) |
+| Bosnia and Herzegovina | 1.003 | 1,406 | 0.33 (0.25) |
+| Canada | 1.005 | 753 | 0.16 (0.24) |
+| North Macedonia | 1.002 | 1,471 | 0.20 (0.29) |
+| United States | 1.008 | 1,281 | 0.29 (0.22) |
+
+**Results.** Change in percent accepting per decade, program-neutral, median [90% interval]:
+
+| Country | Post 1's fit | Wide refit | Direction in 0.2 |
+|---|---|---|---|
+| Albania | +5.9 [+1.0, +14.9] | +5.0 [−0.1, +14.6] | unclear (was rise) |
+| Bosnia and Herzegovina | +0.5 [−1.7, +3.2] | +0.4 [−2.5, +4.3] | unclear |
+| Canada | +13.2 [+10.3, +14.8] | +13.7 [+10.8, +15.8] | rise |
+| North Macedonia | +4.7 [+1.6, +9.5] | +4.0 [+0.1, +9.0] | rise, barely |
+| United States | +12.2 [+9.5, +14.3] | +12.3 [+8.5, +14.8] | rise |
+
+So 45 of 55 countries have a clear rise in 0.2, against 46 in post 1; the median change is unchanged (10.05 points per decade at the surveyed level). Check 2 still reproduces post 1's numbers from post 1's own fits, and reports the 0.2 numbers beside them. The build uses the wide fits where `programs_overlap` is `sequential` (`countries.trend_fit` = `time_wide`), and `provenance.json` lists them. Post 1's scripts (`time_summary.py`, `make_post_figures.py`, `late_dips.py`) skip the `_wide` files.

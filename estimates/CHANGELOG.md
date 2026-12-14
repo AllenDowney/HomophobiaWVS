@@ -2,6 +2,15 @@
 
 Versions follow the policy in the README: patch for fixes that change no published value beyond rounding, minor for new rows, columns or tables or updated fits, major for a change of definition, scale or key.
 
+## 0.2.0 (2026-12-13)
+
+The five countries whose two programs are sequential (one program's surveys all before the other's: Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States) now use refits of the per-country time model with the program offset's prior widened from N(0.35, 0.15) to N(0.35, 0.34), the spread single-program countries get (plan finding 9). Their offset can't be told apart from their trend, so the narrower prior made their change look surer than the data allow (Allen, 2026-12-13; [../planning/estimates_v01.md](../planning/estimates_v01.md), section 11).
+
+- Values change for those five in `trend.csv`, `countries.csv`, `offsets.csv`, `owid_years.csv`, `owid_ready.csv`, `gai_comparison.csv` and the `eps_country_*` columns of `survey_flags.csv`. Every other country is unchanged.
+- Albania's change becomes `unclear` (+5.0 points per decade [−0.1, +14.6]); 45 countries have a clear rise, against 46 in 0.1.
+- New column `countries.trend_fit`: `time` (post 1's fit) or `time_wide` (the refit).
+- Post 1's fits are untouched; the refits are separate files (`time_<Country>_wide.nc`), listed in `provenance.json`.
+
 ## 0.1.1 (2026-12-13)
 
 Fills the gaps the country-page plan found ([../planning/country_pages.md](../planning/country_pages.md)), so pages can be built from this folder alone. No estimate changes; Hungary's `documented_flags` count rises by one.
