@@ -1,0 +1,177 @@
+"""Text-layer and scan detector for archived PDFs (Task 11, phase 1 tool).
+
+planning/measurement_record.md, section 3.1: a PDF whose text layer is missing or broken counts
+as a scan. This script reads each page's text layer with pdftotext -raw (poppler, version recorded)
+and counts characters; it never prints the text. A page is
+
+- "no_text": fewer than MIN_CHARS non-space characters, while the page carries an image (a scan);
+- "blank": fewer than MIN_CHARS and no image;
+- "broken": a text layer that can't be the page's words: too many private-use, replacement or
+  control characters, too few letters, letters mostly outside the expected script, or (for
+  Latin) too few words with a vowel;
+- "text": otherwise.
+
+A document is "digital" if at least DIGITAL_SHARE of its non-blank pages are "text", "scan" if
+at most 1 - DIGITAL_SHARE are, and "mixed" between. Mixed documents are treated as scans for
+the pages that aren't "text".
+
+    python scripts/pdf_textlayer.py FILE.pdf [--script Cyrillic]
+    python scripts/pdf_textlayer.py --sources     # every PDF in measurement/work/sources.jsonl
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from measurement_text import script_of  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DETECTOR_VERSION = '1.1.0'
+MIN_CHARS = 40
+MAX_BAD = 0.05          # private-use, U+FFFD and control characters, share of non-space characters
+MIN_LETTERS = 0.60      # letters, share of non-space characters other than digits and punctuation
+MIN_SCRIPT = 0.50       # letters in the expected script, share of letters
+MIN_VOWEL_WORDS = 0.60  # Latin: words of 3+ letters that contain a vowel
+DIGITAL_SHARE = 0.80
+NEUTRAL = set('.,:;!?-–—_()[]{}/\\%+=*…·"\'«»“”‘’„#&|<>~^')
+VOWELS = set('aeiouyAEIOUYáéíóúàèìòùâêîôûäëïöüãõåæøœąęėįųūıəÁÉÍÓÚÄÖÜ')
+
+
+def poppler_version():
+    r = subprocess.run(['pdftotext', '-v'], capture_output=True, text=True)
+    return (r.stderr or r.stdout).splitlines()[0].strip()
+
+
+def n_pages(path):
+    out = subprocess.run(['pdfinfo', path], capture_output=True, text=True).stdout
+    m = re.search(r'^Pages:\s+(\d+)', out, re.M)
+    return int(m.group(1)) if m else 0
+
+
+def image_pages(path):
+    """Pages that carry at least one image, from pdfimages -list."""
+    out = subprocess.run(['pdfimages', '-list', path], capture_output=True, text=True).stdout
+    pages = set()
+    for line in out.splitlines()[2:]:
+        f = line.split()
+        if f and f[0].isdigit():
+            pages.add(int(f[0]))
+    return pages
+
+
+PDFTOTEXT_MODE = '-raw'
+
+
+def page_text(path, page):
+    """A page's text layer, as pdftotext gives it in content-stream order (-raw). The default
+    mode joins line-end hyphens itself, which turns face-/to-face into "faceto-face"; -raw keeps
+    the hyphen and the line break, so measurement_text's rule decides (tested)."""
+    return subprocess.run(['pdftotext', PDFTOTEXT_MODE, '-f', str(page), '-l', str(page), '-enc', 'UTF-8', path, '-'],
+                          capture_output=True, text=True, errors='replace').stdout
+
+
+def classify_text(text, script=None, has_image=True):
+    """Counts and a class for one page's text layer. `script` is the expected script, if known."""
+    chars = [c for c in text if not c.isspace()]
+    n = len(chars)
+    m = dict(chars=n)
+    if n < MIN_CHARS:
+        m['class'] = 'no_text' if has_image else 'blank'
+        return m
+    bad = sum(1 for c in chars if 0xE000 <= ord(c) <= 0xF8FF or c == '�' or (ord(c) < 32) or 0x7F <= ord(c) < 0xA0)
+    letters = [c for c in chars if c.isalpha()]
+    scripts = {}
+    for c in letters:
+        s = script_of(c) or 'other'
+        scripts[s] = scripts.get(s, 0) + 1
+    m.update(bad=round(bad / n, 4), letters=round(len(letters) / n, 4), digits=sum(c.isdigit() for c in chars),
+             scripts={k: round(v / max(len(letters), 1), 4) for k, v in sorted(scripts.items(), key=lambda kv: -kv[1])})
+    reasons = []
+    if bad / n > MAX_BAD:
+        reasons.append('bad characters')
+    # Letters against the other non-space characters, leaving out digits and ordinary
+    # punctuation: dot leaders, code grids and numbered lists are normal in questionnaires.
+    other = [c for c in chars if not (c.isdigit() or c in NEUTRAL)]
+    if other and len(letters) / len(other) < MIN_LETTERS:
+        reasons.append('few letters')
+    if script and letters:
+        share = scripts.get(script, 0) / len(letters)
+        if script == 'Japanese':
+            share = (scripts.get('Japanese', 0) + scripts.get('Han', 0)) / len(letters)
+        if share < MIN_SCRIPT:
+            reasons.append(f'expected {script}, found {share:.0%}')
+    if (script in (None, 'Latin')) and scripts.get('Latin', 0) > 0.5 * max(len(letters), 1):
+        words = [w for w in re.findall(r'[^\W\d_]{3,}', text) if all(script_of(c) == 'Latin' for c in w)]
+        if len(words) >= 20:
+            share = sum(1 for w in words if set(w) & VOWELS) / len(words)
+            m['vowel_words'] = round(share, 4)
+            if share < MIN_VOWEL_WORDS:
+                reasons.append('Latin words without vowels')
+    m['class'] = 'broken' if reasons else 'text'
+    if reasons:
+        m['reasons'] = reasons
+    return m
+
+
+def detect(path, script=None):
+    imgs = image_pages(path)
+    pages = []
+    for p in range(1, n_pages(path) + 1):
+        m = classify_text(page_text(path, p), script, has_image=p in imgs)
+        m['page'] = p
+        pages.append(m)
+    counted = [p for p in pages if p['class'] != 'blank']
+    share = sum(p['class'] == 'text' for p in counted) / len(counted) if counted else 0.0
+    kind = 'digital' if share >= DIGITAL_SHARE else 'scan' if share <= 1 - DIGITAL_SHARE else 'mixed'
+    note = None
+    if pages and not counted:
+        # No page has text, and pdfimages lists no image: the pages are drawn some other way
+        # (vector outlines, or an image encoding pdfimages doesn't list). Treat as a scan.
+        kind, note = 'scan', 'no text layer on any page, and no images listed'
+    return dict(file=os.path.relpath(path, ROOT) if path.startswith(ROOT) else path, pages=len(pages),
+                text_share=round(share, 4), kind=kind, expected_script=script,
+                classes={c: sum(p['class'] == c for p in pages) for c in ('text', 'broken', 'no_text', 'blank')},
+                note=note, digits=sum(p.get('digits', 0) for p in pages), detector=DETECTOR_VERSION, poppler=poppler_version(), pdftotext_mode=PDFTOTEXT_MODE,
+                page_detail=pages)
+
+
+SCRIPT_OF_LANGUAGE = {'Russian': 'Cyrillic', 'Ukrainian': 'Cyrillic', 'Bulgarian': 'Cyrillic', 'Japanese': 'Japanese',
+                      'Mandarin': 'Han', 'Korean': 'Hangul', 'Armenian': 'Armenian', 'Georgian': 'Georgian', 'Hindi': 'Devanagari'}
+
+
+def run_sources():
+    """Detect every PDF in sources.jsonl; expected script from the calibration sample's stratum
+    where the inventory names no language. Writes measurement/work/textlayer.jsonl."""
+    import csv
+    work = os.path.join(ROOT, 'measurement', 'work')
+    inv = {r['survey']: r for r in csv.DictReader(open(os.path.join(work, 'inventory_wvs_surveys.csv')))}
+    out = open(os.path.join(work, 'textlayer.jsonl'), 'w')
+    for line in open(os.path.join(work, 'sources.jsonl')):
+        s = json.loads(line)
+        if not s['file'].lower().endswith('.pdf'):
+            continue
+        script = None
+        if s['kind'] != 'master' and s['surveys']:
+            r = inv[s['surveys'][0]]
+            lang = s.get('languages_in_title') or r['primary_language']
+            script = SCRIPT_OF_LANGUAGE.get(lang.split(';')[0], 'Latin')
+            if s['kind'] == 'method' and not s.get('languages_in_title'):
+                script = None   # method reports are often in English; don't presume
+        else:
+            script = 'Latin'
+        d = detect(os.path.join(ROOT, s['file']), script)
+        d.update(doc_id=s['doc_id'], sha256=s['sha256'], kind_of_document=s['kind'])
+        out.write(json.dumps(d, ensure_ascii=False) + '\n')
+        print(s['doc_id'], s['kind'], d['kind'], d['text_share'], d['classes'], script, flush=True)
+
+
+if __name__ == '__main__':
+    if sys.argv[1] == '--sources':
+        run_sources()
+    else:
+        script = sys.argv[sys.argv.index('--script') + 1] if '--script' in sys.argv else None
+        d = detect(os.path.abspath(sys.argv[1]), script)
+        d.pop('page_detail')
+        print(json.dumps(d, ensure_ascii=False, indent=1))

@@ -99,8 +99,13 @@ hosts:
       posts to AJDownload.jsp. Only the 101 links to the cross-national data files on the
       wave-level pages call DocDownloadLicense(id), which posts to AJDownloadLicense.jsp, the
       registration form above. So the listings give no sign that a document needs the form.
-      Whether AJDownload.jsp itself asks for it is confirmed only at the first document fetch;
-      if it does, the WVS stops there.
+      Settled by the first real fetch, 2026-12-14T21:09Z (scripts/fetch_wvs_docs.py, headless
+      Chrome 159 over the DevTools protocol): on the Albania 1998 listing (CndWAVE=3,
+      SAID=1285), the page's own DocDownload('2310') posted to AJDownload.jsp, and the server
+      answered with the PDF itself (F00002310-WV3_Questionnaire_Albania_1998.pdf, 1,884,490
+      bytes). No request went to AJDownloadLicense.jsp and no form or page came back. The same
+      held for all 56 documents fetched for the calibration set that day.
+    registration_form_result: no form for documents (2026-12-14)
     how_fetched: >-
       Headless Chrome 159 (--dump-dom), one page about every 5 s, 2026-12-14 20:40-21:00 UTC.
       The wave 6 and 7 wave-level listings hung headless twice and were fetched with curl
