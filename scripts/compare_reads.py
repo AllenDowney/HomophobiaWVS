@@ -19,7 +19,7 @@ Agreement on a field key (all must hold):
   - transcribed quotes on the same document and page with the same anchor, within
     max(MIN_CHARS, k[role] x length) edits;
 - equal derived values. Values under "not_compared" (English renderings, mode shares) are not
-  compared.
+  compared. Notes are never compared.
 
 Routing (confirmed by the coordinator, 2026-12-14). Two agreeing reads make a field
 agent-checked. If they disagree, a tie-break read is made; two of three agreeing settle it.
@@ -30,7 +30,7 @@ A field still open is routed by a fixed rule:
   or Latin-script text (quotes, or a class resting on Latin-script quotes): Allen's list;
 - otherwise unassessed.
 
-    python scripts/compare_reads.py READS.jsonl [--basis PAGE_BASIS.jsonl] [OUT.jsonl]
+    python scripts/compare_reads.py READS(.jsonl or measurement/work/reads/) [--basis PAGE_BASIS.jsonl] [OUT.jsonl]
     python scripts/compare_reads.py distances READS.jsonl   # per-role distances, to set k
 """
 import itertools
@@ -42,14 +42,16 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E402
 
-COMPARE_VERSION = '1.1.0'
+COMPARE_VERSION = '1.2.0'
 MIN_OVERLAP = 0.80
 MIN_CHARS = 2
 # k per role: PROVISIONAL. Set on the known-answer set's transcriptions and frozen before the
 # calibration reads (field_definitions.md, section 7). Roles not listed use DEFAULT_K.
-K = {'stem': 0.03, 'item': 0.03, 'scale': 0.03, 'scale_precodes': 0.03, 'master_item': 0.03,
-     'master_scale': 0.03, 'mode': 0.03, 'dates': 0.0, 'cover_year': 0.0, 'doc_country': 0.03,
-     'doc_language': 0.03, 'doc_kind': 0.03, 'publisher_english': 0.03, 'card_label': 0.03, 'dk': 0.03}
+K = {'stem': 0.03, 'item': 0.03, 'publisher_english': 0.03, 'scale': 0.03, 'scale_end': 0.03,
+     'scale_precodes': 0.03, 'master_stem': 0.03, 'master_item': 0.03, 'master_scale': 0.03,
+     'master_scale_end': 0.03, 'mode': 0.03, 'mode_conflicting': 0.03, 'dates': 0.0, 'languages': 0.03,
+     'cover_year': 0.0, 'doc_country': 0.03, 'doc_language': 0.03, 'doc_kind': 0.03, 'card_label': 0.03,
+     'dk': 0.03, 'national': 0.03, 'master': 0.03}
 DEFAULT_K = 0.03
 K_STATUS = 'provisional'
 NOT_FOUND_REASONS = {'no_national_document', 'absent_from_documents', 'not_asked_in_this_ballot'}
@@ -66,15 +68,41 @@ def norm_item(s):
     return re.sub(r'[\W_]+', '', normalize(s or '')).upper()
 
 
+MAIN_ROLE = {'mode': 'mode', 'item_mode': 'mode', 'dates': 'dates', 'language_versions': 'languages'}
+GATE_ROLE = {'doc_country': 'doc_country', 'doc_year': 'cover_year', 'doc_language': 'doc_language', 'doc_kind': 'doc_kind'}
+
+
+def base_role(role):
+    """master_item@1317 -> master_item."""
+    return (role or '').split('@')[0]
+
+
 def tolerance(role, a, b):
     n = max(len(normalize(a)), len(normalize(b)))
-    return max(MIN_CHARS, K.get(role, DEFAULT_K) * n)
+    return max(MIN_CHARS, K.get(base_role(role), DEFAULT_K) * n)
 
 
-def validate(field, basis=None):
+def validate(field, basis=None, key=''):
     """Problems with one read of one field key (empty list: valid)."""
     out = []
     st = field.get('status')
+    if st == 'found':
+        if not field.get('doc_id'):
+            out.append('found without a doc_id')
+        main = MAIN_ROLE.get(key)
+        mq = [q for q in field.get('quotes', []) if q.get('role') == main] if main else []
+        if mq and mq[0].get('doc_id') != field.get('doc_id'):
+            out.append(f'doc_id is not the {main} quote\'s document')
+        if '@' in key and not key.endswith('@none') and field.get('doc_id') != key.split('@')[1]:
+            out.append('doc_id is not the key\'s document')
+        if key.startswith('gate@'):
+            d = field.get('derived', {})
+            roles = {q.get('role') for q in field.get('quotes', [])}
+            for sub, role in GATE_ROLE.items():
+                if (d.get(sub) is not None) != (role in roles):
+                    out.append(f'gate {sub}: value and quote must go together')
+            if all(d.get(sub) is None for sub in GATE_ROLE):
+                out.append('gate found with no sub-field stated')
     if st == 'not_found':
         if field.get('reason') not in NOT_FOUND_REASONS:
             out.append('not_found without a valid reason')
@@ -122,12 +150,12 @@ def _canon(v):
     return json.dumps(v, sort_keys=True, ensure_ascii=False)
 
 
-def components(a, b, basis=None):
+def components(a, b, basis=None, key=''):
     """Components on which two reads of one field key disagree (empty list: they agree)."""
     if a is None or b is None:
         return ['key_missing']
     out = []
-    if validate(a, basis) or validate(b, basis):
+    if validate(a, basis, key) or validate(b, basis, key):
         out.append('invalid')
     if a.get('status') != b.get('status'):
         return out + ['status']
@@ -202,7 +230,7 @@ def compare_key(reads, key, basis=None):
         f = next(f for _, f in fs[:2] if f is not None and f.get('status') == 'cannot_read')
         return dict(key=key, result='unassessed', reason=f"cannot_read: {f.get('reason')}",
                     cannot_read=dict(doc_id=f.get('doc_id'), page=f.get('page')))
-    pairs = {(i, j): components(fs[i][1], fs[j][1], basis) for i, j in itertools.combinations(range(len(fs)), 2)}
+    pairs = {(i, j): components(fs[i][1], fs[j][1], basis, key) for i, j in itertools.combinations(range(len(fs)), 2)}
     agreeing = [(i, j) for (i, j), c in pairs.items() if not c]
     if agreeing:
         i, j = agreeing[0]
@@ -269,9 +297,17 @@ def cannot_read_rates(results, script_of_survey):
     return {s: dict(fields=n, cannot_read=c, rate=round(c / n, 4) if n else None) for s, (n, c) in tally.items()}
 
 
+def load_reads(path):
+    """Reads from a JSONL file, or from measurement/work/reads/<role>/<S025>.json under a directory."""
+    if os.path.isdir(path):
+        import glob
+        return [json.load(open(f)) for f in sorted(glob.glob(os.path.join(path, '*', '*.json')))]
+    return [json.loads(l) for l in open(path)]
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'distances':
-        reads = [json.loads(l) for l in open(sys.argv[2])]
+        reads = load_reads(sys.argv[2])
         for role, ds in sorted(distances(reads).items()):
             print(role, len(ds), 'pairs; max relative', max(d / n for d, n in ds), '; max chars', max(d for d, _ in ds))
         sys.exit(0)
@@ -282,8 +318,7 @@ if __name__ == '__main__':
         basis = load_basis(args[i + 1])
         del args[i:i + 2]
     by = {}
-    for line in open(args[0]):
-        r = json.loads(line)
+    for r in load_reads(args[0]):
         by.setdefault(r['survey'], []).append(r)
     out = open(args[1], 'w') if len(args) > 1 else sys.stdout
     for s in sorted(by):

@@ -141,7 +141,8 @@ def q(text, role='item', item='Q12', doc='2310', page=12, kind='text_layer', sta
 def wording(doc='2310', **kw):
     f = dict(status='found', doc_id=doc, master_doc_id='1317',
              quotes=[q('How acceptable is each of these?', role='stem', doc=doc), q('Q12. Pineapple on pizza', doc=doc),
-                     q('Q12. Pineapple on pizza', role='master_item', doc='1317', page=40)],
+                     q('How acceptable is each of these?', role='master_stem@1317', doc='1317', page=40),
+                     q('Q12. Pineapple on pizza', role='master_item@1317', doc='1317', page=40)],
              derived=dict(item_class='same_as_master', stem_class='same_as_master', wording_class='same_as_master'),
              not_compared=dict(wording_en_agent='an English reading', wording_en_publisher=None))
     f.update(kw)
@@ -174,7 +175,7 @@ def read(rid, role, **fields):
             base.pop(k, None)
         else:
             base[k] = v
-    return dict(read_id=rid, survey='WVS:81998', role=role, model='m', prompt_id='p', date='2026-12-14',
+    return dict(read_id=f'{role}-81998', survey='WVS:81998', role=role, model='m', prompt_id='p', date='2026-12-14',
                 set_aside=[], fields=base)
 
 
@@ -254,7 +255,7 @@ def test_compare():
     # Transcriptions: tolerance max(2 chars, k x length).
     tw = lambda text: wording(quotes=[q('How acceptable is each of these?', role='stem', kind='transcribed'),  # noqa: E731
                                       q(text, kind='transcribed'),
-                                      q('Q12. Pineapple on pizza', role='master_item', doc='1317', page=40)])
+                                      q('Q12. Pineapple on pizza', role='master_item@1317', doc='1317', page=40)])
     a, b = read('e', 'extractor', wording__2310=tw('Q12. Pineapple on pizza')), read('c', 'checker', wording__2310=tw('Q12. Pinapple on pizza'))
     check('transcriptions one character apart agree (2-character floor)', result([a, b], 'wording@2310')['result'] == 'agent-checked')
     b = read('c', 'checker', wording__2310=tw('Q12. Pineapple on pasta'))
@@ -270,7 +271,7 @@ def test_compare():
     ep['fields']['scale@2310']['derived']['scale_points'] = 5
     t = read('t', 'tie-break')
     r = result([ep, c, t], 'scale@2310')
-    check('two of three agree after the tie-break', r['result'] == 'agent-checked' and set(r['reads']) == {'c', 't'})
+    check('two of three agree after the tie-break', r['result'] == 'agent-checked' and set(r['reads']) == {'checker-81998', 'tie-break-81998'})
     t3 = copy.deepcopy(t)
     t3['fields']['scale@2310']['derived']['scale_points'] = 7
     check('three different values on the disputed part: unassessed', result([ep, c, t3], 'scale@2310')['result'] == 'unassessed')
@@ -288,6 +289,56 @@ def test_compare():
     lb = read('c', 'checker', wording__2310=dict(tw('Q12. Pineapple on pasta'), derived=dict(item_class='different_concept', stem_class='same_as_master', wording_class='different_concept')))
     lt = read('t', 'tie-break', wording__2310=dict(tw('Q12. Pineapple on pasta')))
     check('open Latin-script dispute: Allen', result([la, lb, lt], 'wording@2310')['result'] == 'allen')
+
+
+    # Version 1.2 rules.
+    import tempfile as _tf
+    g = lambda **d: dict(status='found', doc_id='2310', quotes=[q(v, role=r, kind='transcribed', anchor='') for r, v in  # noqa: E731
+                         [('doc_country', 'Albania'), ('cover_year', '1998')] if (r == 'doc_country' and d.get('doc_country')) or (r == 'cover_year' and d.get('doc_year'))],
+                         derived=dict(dict(doc_country=None, doc_year=None, doc_language=None, doc_kind=None), **d))
+    ok_gate = g(doc_country='Albania', doc_year=1998)
+    gc = read('c', 'checker', gate__2310=ok_gate)
+    check('gate with two stated sub-fields agrees', result([read('e', 'extractor', gate__2310=copy.deepcopy(ok_gate)), gc], 'gate@2310')['result'] == 'agent-checked')
+    bad = copy.deepcopy(ok_gate)
+    bad['quotes'] = bad['quotes'][:1]
+    check('gate value without its quote is invalid', 'invalid' in result([read('e', 'extractor', gate__2310=bad), gc], 'gate@2310')['disputed'])
+    none = g()
+    check('gate found with nothing stated is invalid', 'invalid' in result([read('e', 'extractor', gate__2310=none), gc], 'gate@2310')['disputed'])
+    check('gate fixture valid against the schema', not list(jsonschema.Draft202012Validator(schema).iter_errors(read('e', 'extractor', gate__2310=ok_gate))))
+    check('schema rejects a gate with nothing stated', list(jsonschema.Draft202012Validator(schema).iter_errors(read('e', 'extractor', gate__2310=none))))
+    m = mode(doc_id='9999')
+    check('survey-level doc_id must be its main quote\'s document', 'invalid' in result([read('e', 'extractor', mode=m), c], 'mode')['disputed'])
+    ep = copy.deepcopy(e)
+    ep['fields']['mode']['note'] = 'a remark'
+    check('notes are ignored', result([ep, c], 'mode')['result'] == 'agent-checked')
+    und = lambda order: wording(master_doc_id='undetermined',  # noqa: E731
+                                quotes=wording()['quotes'][:2] + [q('Q12. Pineapple on pizza', role=f'master_item@{m}', doc=m, page=40) for m in ('1310', '1311')]
+                                + [q('How acceptable is each of these?', role=f'master_stem@{m}', doc=m, page=40) for m in ('1310', '1311')],
+                                derived=dict(item_class=[dict(master_doc_id=m, value='same_as_master') for m in order],
+                                             stem_class=[dict(master_doc_id=m, value='same_as_master') for m in order],
+                                             wording_class=[dict(master_doc_id=m, value='same_as_master') for m in order]))
+    a, b = read('e', 'extractor', wording__2310=und(['1310', '1311'])), read('c', 'checker', wording__2310=und(['1311', '1310']))
+    check('undetermined master: per-master roles and lists agree in any order', result([a, b], 'wording@2310')['result'] == 'agent-checked')
+    check('undetermined master read valid against the schema', not list(jsonschema.Draft202012Validator(schema).iter_errors(a)))
+    b2 = copy.deepcopy(b)
+    b2['fields']['wording@2310']['quotes'] = [x for x in b2['fields']['wording@2310']['quotes'] if x['role'] != 'master_item@1311']
+    check('a master quoted by one read only is a disagreement', result([a, b2], 'wording@2310')['result'] == 'needs_tiebreak')
+    check('tolerance by base role', cr.tolerance('master_item@1317', 'x' * 100, 'x' * 100) == cr.tolerance('master_item', 'x' * 100, 'x' * 100))
+    full = read('e', 'extractor',
+                show_card__2310=dict(status='found', doc_id='2310', quotes=[q('Q12', role='card_label', kind='transcribed')], derived=dict(show_card='yes', card_text_given=True)),
+                position__2310=dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza')], derived=dict(item_number='Q12', battery=None, place_in_battery=1, before=None, after='Q13')),
+                dk__2310=dict(status='not_found', reason='absent_from_documents', docs_searched=['2310']),
+                difference_order__2310=dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza', role='national'), q('Q12. Pineapple on pizza', role='master@1317', doc='1317', page=40)], derived=dict(value='same')),
+                difference_wording__2310=dict(status='found', doc_id='2310', quotes=[], derived=dict(value='same')),
+                dates=dict(status='found', doc_id='2311', quotes=[dict(role='dates', doc_id='2311', page=2, kind='transcribed', anchor='', text='x')], derived=dict(start='1998-12', end='1998-12')),
+                language_versions=dict(status='found', doc_id='2311', quotes=[], derived=dict(languages=['Albanian'], versions=['2310']), note='from the posted questionnaire'))
+    errs = list(jsonschema.Draft202012Validator(schema).iter_errors(full))
+    check('a read with every field kind is valid against the schema', not errs)
+    with _tf.TemporaryDirectory() as d:
+        for r in (e, c):
+            os.makedirs(os.path.join(d, r['role']), exist_ok=True)
+            json.dump(r, open(os.path.join(d, r['role'], '81998.json'), 'w'))
+        check('reads load from measurement/work/reads/<role>/<S025>.json', len(cr.load_reads(d)) == 2)
 
     # cannot_read rates by script.
     res = cr.compare([e, read('c', 'checker', mode=cr_ok)])

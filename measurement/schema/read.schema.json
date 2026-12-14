@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "measurement/schema/read.schema.json",
   "title": "One read of one survey (measurement record, Task 11)",
-  "description": "One line of measurement/work/reads.jsonl. Field definitions: measurement/field_definitions.md. Version 1.1.0.",
+  "description": "Written to measurement/work/reads/<role>/<S025>.json. Field definitions: measurement/field_definitions.md, version 1.2. Schema version 1.2.0.",
   "type": "object",
   "required": ["read_id", "survey", "role", "model", "prompt_id", "date", "fields", "set_aside"],
   "additionalProperties": false,
   "properties": {
-    "read_id": {"type": "string"},
+    "read_id": {"type": "string", "pattern": "^(extractor|checker|tie-break)-[0-9]+$"},
     "survey": {"type": "string", "pattern": "^WVS:[0-9]+$"},
     "role": {"enum": ["extractor", "checker", "tie-break"]},
     "model": {"type": "string"},
@@ -15,7 +15,7 @@
     "prompt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "date": {"type": "string", "format": "date"},
     "set_aside": {
-      "description": "National documents listed for the survey and not used, each with the reason.",
+      "description": "National documents listed for the survey and not used, each with the reason. Never masters.",
       "type": "array",
       "items": {
         "type": "object",
@@ -25,16 +25,29 @@
       }
     },
     "fields": {
-      "description": "Keyed by field name. Per-version fields carry the national document's id: wording@<doc_id>, scale@<doc_id>, gate@<doc_id>, show_card@<doc_id>, position@<doc_id>, dk@<doc_id>, differences@<doc_id>. Survey-level fields have no suffix: mode, item_mode, dates, language_versions.",
       "type": "object",
-      "propertyNames": {"pattern": "^(wording|scale|gate|show_card|position|dk|differences)@[0-9]+$|^(mode|item_mode|dates|language_versions)$|^(wording|scale)@none$"},
-      "additionalProperties": {"$ref": "#/$defs/field"}
+      "propertyNames": {
+        "pattern": "^((wording|scale|gate|show_card|position|dk|difference_(wording|scale|labels|card|order|instructions))@[0-9]+|(wording|scale)@none|mode|item_mode|dates|language_versions)$"
+      },
+      "patternProperties": {
+        "^wording@": {"$ref": "#/$defs/wording"},
+        "^scale@": {"$ref": "#/$defs/scale"},
+        "^gate@": {"$ref": "#/$defs/gate"},
+        "^show_card@": {"$ref": "#/$defs/show_card"},
+        "^position@": {"$ref": "#/$defs/position"},
+        "^dk@": {"$ref": "#/$defs/dk"},
+        "^difference_": {"$ref": "#/$defs/difference"},
+        "^mode$": {"$ref": "#/$defs/mode"},
+        "^item_mode$": {"$ref": "#/$defs/item_mode"},
+        "^dates$": {"$ref": "#/$defs/dates"},
+        "^language_versions$": {"$ref": "#/$defs/language_versions"}
+      }
     }
   },
   "$defs": {
     "role": {
-      "enum": ["stem", "item", "scale", "scale_precodes", "master_item", "master_scale", "mode", "dates",
-               "cover_year", "doc_country", "doc_language", "doc_kind", "publisher_english", "card_label", "dk"]
+      "type": "string",
+      "pattern": "^(stem|item|publisher_english|scale|scale_end|scale_precodes|mode|mode_conflicting|dates|languages|cover_year|doc_country|doc_language|doc_kind|card_label|dk|national|(master_stem|master_item|master_scale|master_scale_end|master)@[0-9]+)$"
     },
     "quote": {
       "type": "object",
@@ -47,9 +60,9 @@
         "kind": {"enum": ["text_layer", "transcribed"]},
         "start": {"type": "integer", "minimum": 0},
         "end": {"type": "integer", "minimum": 1},
-        "anchor": {"type": "string", "description": "Transcribed quotes: the item number as printed, normalized (no punctuation or spaces, letter prefix kept); for a stem, the battery's first item number; for a show card, its label."},
+        "anchor": {"type": "string", "description": "Transcribed quotes: the item number as printed, or \"\" for mode, mode_conflicting, dates, languages and the gate roles (field_definitions.md, 3.3)."},
         "item_number": {"type": ["string", "null"]},
-        "text": {"type": "string", "maxLength": 300}
+        "text": {"type": "string", "minLength": 1, "maxLength": 300, "description": "Text-layer quotes: exactly the slice [start, end) of the page's normalized text, including any U+00AD marker."}
       },
       "allOf": [
         {"if": {"properties": {"kind": {"const": "text_layer"}}}, "then": {"required": ["start", "end"]}},
@@ -58,65 +71,167 @@
     },
     "class": {"enum": ["same_as_master", "same_concept_different_words", "different_concept"]},
     "per_master": {
-      "description": "Where the master is undetermined, one comparison per posted master.",
+      "description": "Where master_doc_id is \"undetermined\": one entry per posted master.",
       "type": "array",
+      "minItems": 1,
       "items": {
         "type": "object",
         "required": ["master_doc_id", "value"],
+        "additionalProperties": false,
         "properties": {"master_doc_id": {"type": "string"}, "value": {}}
       }
     },
-    "field": {
+    "class_or_list": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
+    "base": {
+      "description": "Common to every field.",
       "type": "object",
       "required": ["status"],
       "properties": {
         "status": {"enum": ["found", "not_found", "cannot_read"]},
         "reason": {"type": "string"},
-        "docs_searched": {"type": "array", "items": {"type": "string"}},
-        "doc_id": {"type": "string"},
+        "docs_searched": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "doc_id": {"type": "string", "description": "Per-version keys: the national document. Survey-level keys: the document of the main quote."},
         "page": {"type": "integer", "minimum": 1},
-        "master_doc_id": {"type": "string", "description": "A master's document id, or \"undetermined\"."},
+        "master_doc_id": {"type": "string", "pattern": "^([0-9]+|undetermined)$"},
         "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}},
-        "derived": {
-          "type": "object",
-          "properties": {
-            "item_class": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
-            "stem_class": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
-            "wording_class": {"oneOf": [{"$ref": "#/$defs/class"}, {"$ref": "#/$defs/per_master"}]},
-            "scale_points": {"type": "integer", "minimum": 2},
-            "scale_codes": {"type": "array", "items": {"type": "integer"}},
-            "scale_direction": {"oneOf": [{"enum": ["as_master", "reversed_from_master", "other"]}, {"$ref": "#/$defs/per_master"}]},
-            "scale_labels_match_master": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/per_master"}]},
-            "scale_conflict": {"type": "boolean"},
-            "mode_class": {"enum": ["face_to_face_paper", "face_to_face_computer", "face_to_face_unspecified", "telephone", "self_completion", "mixed"]},
-            "mode_conflict": {"type": "boolean"},
-            "show_card": {"enum": ["yes", "no", "not_stated"]},
-            "dk_handling": {"enum": ["on_card", "read_out", "volunteered_only", "not_stated"]},
-            "item_number": {"type": "string"},
-            "place_in_battery": {"type": "integer", "minimum": 1},
-            "start": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"},
-            "end": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"}
-          }
-        },
-        "not_compared": {
-          "description": "Kept with the read, never compared: English renderings and mode shares.",
-          "type": "object",
-          "properties": {
-            "wording_en_agent": {"type": ["string", "null"]},
-            "wording_en_publisher": {"type": ["string", "null"]},
-            "mode_shares": {
-              "oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}}]
-            }
-          }
-        }
+        "note": {"type": "string", "description": "Free text; ignored by the comparison; never evidence."}
       },
       "allOf": [
+        {"if": {"properties": {"status": {"const": "found"}}}, "then": {"required": ["doc_id", "quotes", "derived"]}},
         {"if": {"properties": {"status": {"const": "not_found"}}},
          "then": {"required": ["reason", "docs_searched"],
                   "properties": {"reason": {"enum": ["no_national_document", "absent_from_documents", "not_asked_in_this_ballot"]}}}},
         {"if": {"properties": {"status": {"const": "cannot_read"}}},
          "then": {"required": ["reason", "doc_id", "page"]}}
       ]
+    },
+    "wording": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {
+          "type": "object", "additionalProperties": false,
+          "required": ["item_class", "stem_class", "wording_class"],
+          "properties": {
+            "item_class": {"$ref": "#/$defs/class_or_list"},
+            "stem_class": {"$ref": "#/$defs/class_or_list"},
+            "wording_class": {"$ref": "#/$defs/class_or_list"}
+          }
+        },
+        "not_compared": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"wording_en_agent": {"type": ["string", "null"]}, "wording_en_publisher": {"type": ["string", "null"]}}
+        }
+      }
+    },
+    "scale": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {
+          "type": "object", "additionalProperties": false,
+          "required": ["scale_points", "scale_codes", "scale_direction", "scale_labels_match_master", "scale_conflict"],
+          "properties": {
+            "scale_points": {"type": "integer", "minimum": 2},
+            "scale_codes": {"type": "array", "items": {"type": "integer"}},
+            "scale_direction": {"oneOf": [{"enum": ["as_master", "reversed_from_master", "other"]}, {"$ref": "#/$defs/per_master"}]},
+            "scale_labels_match_master": {"oneOf": [{"type": "boolean"}, {"$ref": "#/$defs/per_master"}]},
+            "scale_conflict": {"type": "boolean"}
+          }
+        }
+      }
+    },
+    "gate": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "description": "A sub-field the cover doesn't state is null and has no quote; the gate is not_found only if none is stated.",
+      "properties": {
+        "derived": {
+          "type": "object", "additionalProperties": false,
+          "required": ["doc_country", "doc_year", "doc_language", "doc_kind"],
+          "properties": {
+            "doc_country": {"type": ["string", "null"]},
+            "doc_year": {"type": ["integer", "null"]},
+            "doc_language": {"type": ["string", "null"]},
+            "doc_kind": {"enum": ["national_questionnaire", "master", "back_translation", "other", null]}
+          },
+          "anyOf": [
+            {"properties": {"doc_country": {"type": "string"}}},
+            {"properties": {"doc_year": {"type": "integer"}}},
+            {"properties": {"doc_language": {"type": "string"}}},
+            {"properties": {"doc_kind": {"type": "string"}}}
+          ]
+        }
+      }
+    },
+    "mode_class": {"enum": ["face_to_face_paper", "face_to_face_computer", "face_to_face_unspecified", "telephone", "self_completion", "mixed"]},
+    "mode": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {
+          "type": "object", "additionalProperties": false,
+          "required": ["mode_class", "mode_conflict"],
+          "properties": {"mode_class": {"$ref": "#/$defs/mode_class"}, "mode_conflict": {"type": "boolean"}}
+        },
+        "not_compared": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "mode_shares": {"oneOf": [{"type": "null"}, {"type": "object", "propertyNames": {"$ref": "#/$defs/mode_class"}, "additionalProperties": {"type": "number", "minimum": 0, "maximum": 1}}]}
+          }
+        }
+      }
+    },
+    "item_mode": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false, "required": ["item_mode_class"],
+                    "properties": {"item_mode_class": {"$ref": "#/$defs/mode_class"}}}
+      }
+    },
+    "date": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"},
+    "dates": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false, "required": ["start", "end"],
+                    "properties": {"start": {"$ref": "#/$defs/date"}, "end": {"$ref": "#/$defs/date"}}}
+      }
+    },
+    "language_versions": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false, "required": ["languages", "versions"],
+                    "properties": {"languages": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+                                   "versions": {"type": "array", "items": {"type": "string"}}}}
+      }
+    },
+    "show_card": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false, "required": ["show_card", "card_text_given"],
+                    "properties": {"show_card": {"enum": ["yes", "no", "not_stated"]}, "card_text_given": {"type": "boolean"}}}
+      }
+    },
+    "position": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false,
+                    "required": ["item_number", "battery", "place_in_battery", "before", "after"],
+                    "properties": {"item_number": {"type": "string"}, "battery": {"type": ["string", "null"]},
+                                   "place_in_battery": {"type": "integer", "minimum": 1},
+                                   "before": {"type": ["string", "null"]}, "after": {"type": ["string", "null"]}}}
+      }
+    },
+    "dk": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false, "required": ["dk_handling", "dk_code"],
+                    "properties": {"dk_handling": {"enum": ["on_card", "read_out", "volunteered_only", "not_stated"]},
+                                   "dk_code": {"type": ["integer", "null"]}}}
+      }
+    },
+    "difference": {
+      "allOf": [{"$ref": "#/$defs/base"}],
+      "properties": {
+        "derived": {"type": "object", "additionalProperties": false, "required": ["value"],
+                    "properties": {"value": {"oneOf": [{"enum": ["same", "differs", "not_assessed"]}, {"$ref": "#/$defs/per_master"}]}}}
+      }
     }
   }
 }
