@@ -149,6 +149,10 @@ def test_detector():
     garbled_form = (form + '! % & ( *\n$ % & ! ")\n') * 3 + TEXTS['Latin']
     check('a page with symbol lines is broken', tl.classify_text(garbled_form, 'Latin')['class'] == 'broken')
     check('a page of tables with percentages is text', tl.classify_text((TEXTS['Latin'] + '\n18-24 11,4% 11,9%\n45 %\n') * 3, 'Latin')['class'] == 'text')
+    q29 = 'Q29. Please write in the approximate start and end dates of fieldwork. D D M M Y Y\n'
+    check('form-box dates missing from the layer are broken', tl.classify_text(TEXTS['Latin'] + q29 + 'Start date\nEnd date\n', 'Latin')['class'] == 'broken')
+    check('form-box dates out of order are broken', tl.classify_text(TEXTS['Latin'] + q29 + 'Start date 1\n1 6\n0\nEnd date 2\n1 6\n0\n', 'Latin')['class'] == 'broken')
+    check('form-box dates in order are text', tl.classify_text(TEXTS['Latin'] + q29 + 'Start date 3 0 0 1 0 6\nEnd date 2 4 0 2 0 6\n', 'Latin')['class'] == 'text')
     check('a short page with an image is no_text', tl.classify_text('12', has_image=True)['class'] == 'no_text')
     check('a short page without an image is blank', tl.classify_text('12', has_image=False)['class'] == 'blank')
 

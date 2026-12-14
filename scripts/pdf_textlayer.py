@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import script_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DETECTOR_VERSION = '1.4.0'
+DETECTOR_VERSION = '1.5.0'
 MIN_CHARS = 40
 MAX_BAD = 0.05          # private-use, U+FFFD and control characters, share of non-space characters
 MIN_LETTERS = 0.60      # letters, share of non-space characters other than digits and punctuation
@@ -51,6 +51,13 @@ SYMBOL_CHARS = set('!"#$%&\'()*+,-./0123456789')
 SYMBOL_MARKS = set('!"#$&\'*+')
 MIN_SYMBOL_LINES = 2     # on one page: broken
 MIN_DOC_SYMBOL_LINES = 6  # in one document: every page with text is broken
+# Form-box dates (1.5.0). The methodology questionnaire's fieldwork-date question prints a DD MM YY
+# header and a box per digit; the typed digits are usually missing from the layer or come out
+# detached and out of order. A page with that question is broken unless both dates follow their
+# labels as six digits in order.
+FORM_DATES = re.compile(r'start\s+date.*?end\s+date', re.I | re.S)
+FORM_HEADER = re.compile(r'D\s*D\s*M\s*M\s*Y\s*Y')
+FORM_GOOD = re.compile(r'start\s+date[ \t:]*(\d[ \t]*){6}.*?end\s+date[ \t:]*(\d[ \t]*){6}', re.I | re.S)
 NEUTRAL = set('.,:;!?-–—_()[]{}/\\%+=*…·"\'«»“”‘’„#&|<>~^')
 VOWELS = set('aeiouyAEIOUYáéíóúàèìòùâêîôûäëïöüãõåæøœąęėįųūıəÁÉÍÓÚÄÖÜ')
 
@@ -173,6 +180,8 @@ def classify_text(text, script=None, has_image=True):
         m['symbol_lines'] = n_sym
         if n_sym >= MIN_SYMBOL_LINES:
             reasons.append('lines of symbols from an unmapped font')
+    if FORM_DATES.search(text) and FORM_HEADER.search(text) and not FORM_GOOD.search(text):
+        reasons.append('form-box dates not in the layer')
     n_marks, n_bad = indic_marks(text)
     if n_marks:
         m.update(indic_marks=n_marks, indic_bad=n_bad)
