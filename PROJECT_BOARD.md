@@ -78,3 +78,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 `PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: not yet sent for this one.
 
+
+### Task 15 — Country site revision for its audience
+
+`PLANNING` (2026-12-14). Make the published pages accessible to their intended reader. Plan: [planning/site_revision.md](planning/site_revision.md). It starts by defining the audience and the goal, which need Allen's decision. Then come his list of adjustments, a plan of changes, a cold review and triage. Presentation only: the estimates stay at 0.2.2.
