@@ -48,7 +48,7 @@ releases:
     status: current
     released_on: "2026-12-13"
     supersedes: "0.1.0"
-    note: "Adds surveys and calibration, region and programs_overlap, the DK sensitivity rows; no published value changes (CHANGELOG.md)."
+    note: "Adds surveys and calibration, region and programs_overlap, the DK sensitivity rows; no estimate changes (CHANGELOG.md)."
     tables:
       - {id: trend, label: "country x year trend", key: [iso3, year]}
       - {id: countries, label: "country summaries", key: [iso3]}

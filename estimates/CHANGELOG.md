@@ -4,7 +4,7 @@ Versions follow the policy in the README: patch for fixes that change no publish
 
 ## 0.1.1 (2026-12-13)
 
-Fills the gaps the country-page plan found ([../planning/country_pages.md](../planning/country_pages.md)), so pages can be built from this folder alone. No published value changes.
+Fills the gaps the country-page plan found ([../planning/country_pages.md](../planning/country_pages.md)), so pages can be built from this folder alone. No estimate changes; Hungary's `documented_flags` count rises by one.
 
 - New `surveys.csv`: every survey of the 55 countries, used or not (320 used; 3 odd-scale and 4 with no answers to the item left out), with mode, respondents, the raw percent accepting and the DK share. Shares under 30 respondents, and those of odd-scale surveys, are withheld.
 - New `calibration.csv`: the sharp-turn band coverage (71%), factor and threshold.
