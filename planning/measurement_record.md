@@ -1,6 +1,6 @@
 # Measurement record pilot: plan
 
-Task 11 (PublicDataToolkit Task 96, step 3, Output 2). Written 2026-12-14 by green, and revised the same day after a cold review: all 18 findings were accepted (section 10). This is a plan only. Nothing is built, no questionnaire has been downloaded or read, and nothing here quotes one. The only pages read for it are the terms pages in section 1.
+Task 11 (PublicDataToolkit Task 96, step 3, Output 2). Written 2026-12-14 by green, revised the same day after a cold review (all 18 findings accepted), and revised again after Allen's decisions on the judgment calls (section 10, addendum): the checking is done by agents. This is a plan only. Nothing is built, no questionnaire has been downloaded or read, and nothing here quotes one. The only pages read for it are the terms pages in section 1.
 
 The record says, for each survey that asks F118 ("Justifiable: Homosexuality", 1–10), how that survey asked it, quoted from the publisher's documents. PublicDataToolkit's [acceptance_report.md](../../PublicDataToolkit/planning/acceptance_report.md) ("Output 2: the measurement record") sets its aim and its verification rules. This plan works them out against our survey list.
 
@@ -63,7 +63,7 @@ Each fetch records the URL, the date, the bytes, the sha256 and the terms entry 
 
 | Field | What it holds | Typical source | Key field |
 |---|---|---|---|
-| Wording | Three fields kept apart: wording_original (the item and its stem in the fieldwork language, quoted), wording_en_publisher (the publisher's own English, quoted, where one exists) and wording_gloss (a model's English, an aid) | National questionnaire | Yes |
+| Wording | Three fields kept apart: wording_original (the item and its stem in the fieldwork language, quoted), wording_en_publisher (the publisher's own English, quoted, where one exists) and wording_en_agent (an agent's English reading, labelled as such) | National questionnaire | Yes |
 | Scale | Number of points, the codes, the labels as printed, and their direction | National questionnaire, show card | Yes |
 | Mode | How the interviews were done: face to face (paper or computer), phone, mail, web or mixed, with shares where stated | Method report, technical sheet; the questionnaire's header | Yes |
 | Show card | Whether a card was used for the item, its label, and whether the card text is given | National questionnaire | No |
@@ -74,30 +74,18 @@ Each fetch records the URL, the date, the bytes, the sha256 and the terms entry 
 | Differences from the master | Wording, scale, labels, card, order or instructions that differ from the wave's master questionnaire | Derived: the national text against the master, both quoted | No |
 | Documents | Every document used, with its role (national questionnaire, master, method report, show cards) | Fetch log | Gate |
 
-**Key fields.** Wording, scale and mode, as acceptance_report.md sets. The right document is a gate for all of them: a wrong document makes every key field of that survey wrong. The other fields are machine-checked like the key fields, but carry no error-rate threshold (option 7.10).
+**Key fields.** Wording, scale and mode, as acceptance_report.md sets. The right document is a gate for all of them: a wrong document makes every key field of that survey wrong. The other fields get the same agent checks but aren't part of the reported bound.
 
-**What counts as an error** in a key field, judged by the hand checker against the archived document:
+**What counts as an error** in a key field:
 - a quote that isn't the item, scale or mode statement it claims to be, such as a neighbouring item, the master in place of the national text, or a back-translation;
 - a derived value, such as the number of points or the mode class, that the quotes don't support;
 - "not_found" when the documents do state it;
 - a value from the wrong survey, year or language version;
 - for a survey with several language versions, an error in any version. Each error counts once for the survey.
 
-A field recorded as "not_found" that truly isn't in the documents is correct. A poor model gloss is logged, but it isn't an error, since glosses are aids.
+**Confirming "not_found".** A key field is recorded as not_found only after a set search. Every document listed for the survey (questionnaire, method report, show cards) is searched by the item's number, its master code and the battery. Both reads (section 3.2) must find it absent. The report gives, for each field, the share of surveys where it was found, because a check on few values found says little.
 
-**Confirming "not_found".** A key field is recorded as not_found only after a set search. Every document listed for the survey (questionnaire, method report, show cards) is searched by the item's number, its master code and the battery. The builder searches, and the right-document agent searches independently. The hand checker then spends up to 10 minutes looking before confirming it. The report gives, for each field, the share of surveys where it was found, beside the bound. A field that passes with few values found says little.
-
-**Comparison with the master.** "Differences from the master" and the wording class need someone who reads the language. Each such value has one of three bases:
-- derived, where the checker or a named bilingual reader reads the language;
-- gloss_assisted, made with a model gloss, labelled so and never used as evidence for a flag;
-- unassessed.
-
-The master wording itself is always quoted from the wave's master questionnaire, never supplied from memory (section 8). A real comparison is possible for:
-- the English-language questionnaires (about 48 surveys, 35 WVS and 13 EVS);
-- the surveys where the publisher posts an English version beside the national one;
-- the languages a named reader covers (judgment call 2).
-
-Everything else is unassessed or gloss_assisted.
+**Comparison with the master.** The master wording is always quoted from the wave's master questionnaire, never supplied from memory (section 8). Each read compares the national text with the master in the national language itself. Where the two reads agree, the comparison is agent-checked. It is "unassessed" only if they disagree after the tie-break, or if a reader reports that it can't reliably read the script or the scan.
 
 **Cross-checks with the data.** Three fields have a counterpart in our aggregate tables:
 - the mode, against mode_code and selfadm in surveys.csv;
@@ -108,7 +96,9 @@ A disagreement between the documents and the data is logged in [issues.md](issue
 
 ## 3. Verification
 
-### 3.1 Machine-checked quotes
+Decided by Allen on 2026-12-14 (section 10, addendum): the checking is done by agents that read the documents in their own languages, kept reasonable. Allen's only hand work is a short list of disagreements. Nothing checked by agents is presented as checked by a person.
+
+### 3.1 Machine checks (cheap, kept)
 
 - Every quote is stored with the archived document's id and sha256, the page, and an anchor: a character offset in the page's normalized text, or the item number as printed.
 - **The item quote** must include the item's number or code as printed, and must occur once only on its page. **The scale quote** must be on the same page as the item, or on the show card the item names.
@@ -118,85 +108,74 @@ A disagreement between the documents and the data is logged in [issues.md](issue
   - line-end hyphens joined, by a rule tested in phase 1 on fixtures that include real hyphenated words.
 
   The normalization rules are versioned.
+- **Scans.** A PDF whose text layer is missing or broken counts as a scan; phase 1 tests the detector. For a scan, the published value is a transcription of the page image (basis "transcribed"). An OCR text, with its engine and version recorded, is matched against it as check evidence only. The page image is kept with its hash.
 - The script fails on any quote that doesn't match or isn't unique, any changed hash, and any document whose terms entry isn't cleared.
 
-### 3.2 Scans and broken text layers
+### 3.2 Two independent reads
 
-- A PDF whose text layer is missing or broken counts as a scan. Phase 1 tests the detector, for example on text layers that lack the expected numerals or script or that disagree with OCR.
-- **For a scan:**
-  - The published value is a transcription of the page image, with basis "transcribed". It is made without seeing the OCR text.
-  - The OCR text is run separately, with the engine, version and language pack recorded. Its match with the transcription is check evidence only, and is never published as the value.
-  - The page image is kept with its own hash.
-- Where the transcription and the OCR differ, the field goes to the hand-check queue, whether or not the survey is in the sample. Scans in non-Latin scripts are expected to fill most of that queue. Its hours are budgeted in section 6.
+Each survey's record comes from two reads that never see each other.
 
-### 3.3 The hand-checked samples
+1. **The extractor** finds the documents, quotes the key fields, transcribes scans, derives the values and gives its English reading.
+2. **The checker** is a separate session, from a prompt by a different author, on a different model where one is available. It is given only:
+   - the survey's identifier (program, country, wave, S020, S025);
+   - the field definitions;
+   - the archived documents: page images, plus the text layer where there is one.
 
-**Two samples, one per program.** The WVS gets a sample of 60 from its 177 surveys, with its own bound. The EVS gets its own 60 from its 136 surveys, when GESIS is cleared. Neither waits for the other.
+   It never sees the extractor's answer. It reads the source in its own language, and records its own quote anchors, scale, mode, English reading and choice of document.
+3. **A script compares** the two:
+   - anchors, quotes and transcriptions as normalized strings;
+   - derived values for equality;
+   - English readings for meaning, judged by a third session that sees only the two readings.
+4. **Agreement** on a key field makes it agent-checked.
+5. **A disagreement** goes to a tie-break read: a third session, blind to both answers, on a third model where available. If the tie-break agrees with one side and the losing side's mistake is identified, the field is agent-checked. Its history stays in `checks.jsonl`.
+6. **What reaches Allen:** a disagreement still open after the tie-break, if a person who doesn't read the language can settle it from the page. Examples are the item number, the numerals of a scale, a mode statement in English, or which document is the national one. Anything else is recorded as "unassessed".
 
-**The bound (method decision, 2026-12-14).** A key field passes if the one-sided 95% exact (Clopper–Pearson) upper bound on its error rate, unweighted, is below 5%.
+**Right-document gate.** Both reads must pick the same document by identity: the listing entry, title, country, wave and language, with a hash match as one signal. The gate also needs:
+- the document to be the national questionnaire, not the master;
+- its language to be a documented fieldwork language of the survey, from the method report or the interview-language variable, so a back-translation is rejected;
+- the cover year, the wave and the documented fieldwork dates to agree with S020 and S022–S023.
 
-| Errors found in the field | Surveys needed |
+The dates and S020 come from the data, not from an agent, so this part of the gate doesn't depend on agents agreeing.
+
+**Labels.** Each value carries a check status beside its basis (section 4.3):
+
+| Check status | Meaning |
 |---|---|
-| 0 | 59 |
-| 1 | 93 |
-| 2 | 124 |
-| 3 | 153 |
+| agent-checked | Two independent agent reads agree, directly or after the tie-break |
+| allen-checked | Settled by Allen from the disagreement list |
+| unassessed | The reads still disagree, or a reader reported it couldn't reliably read the script or scan |
+| machine-only | Hash and quote checks pass, but no second read was made (never the case for a key field) |
 
-So each sample is 60 surveys, each checked for all three key fields. With zero errors the bound is 4.9%. One error in 60 fails the field (bound 7.7%).
+### 3.3 The pilot sample, and what its bound means
 
-- A second round must meet a stricter one-sided 97.5% bound, to allow for the second look: 72 surveys with zero errors.
-- Each field's bound is at 95%. The joint claim that all three fields are below 5% holds at less than 95%: at least 85%, by Bonferroni. The report states it that way.
-- No finite-population correction is used, because the record is meant to extend to new surveys. For reference, with N = 323 and "below 5%" meaning at most 16 surveys in error, zero errors in 51 would do: with 17 errors, the chance of drawing none in 51 is 0.0496. The review gave 54, which I couldn't reproduce. A two-sided 95% bound would need 72.
+- **The pilot.** 60 WVS surveys, drawn in proportion to script from the 177 in the WVS frame: 12 English, 31 other Latin-script, 7 Cyrillic and 10 other scripts, by the provisional strata of the previous version. The draw is systematic within strata, sorted by region and era, from a seed committed before any record is built.
+- **No supplement.** The agents read every script, so the separate non-Latin supplement is dropped.
+- **The EVS** gets the same design when GESIS is cleared.
+- **Records for every survey.** Each sampled survey gets both reads, and so does every survey when the record is extended. What the sample measures is how well the two-read process works, not which records got checked.
 
-**Allocation (method decision, 2026-12-14, before any draw).** Within each program, the 60 are allocated in proportion to script.
-- An oversampled design has a frame-weighted worst case of about 7% at zero errors (Kish design effect 1.18, effective n about 51), so it couldn't support the claim.
-- Non-Latin scripts get a supplement instead. It is drawn and checked the same way and reported beside the bound, but not counted toward it.
+**Three numbers are reported for each key field:**
 
-| Stratum (proxy) | Countries | WVS frame | WVS sample | WVS supplement | EVS frame | EVS sample | EVS supplement |
-|---|---|---|---|---|---|---|---|
-| Latin script, English | AUS, CAN, GBR, IRL, NGA, NZL, PHL, USA, ZAF | 35 | 12 | 0 | 13 | 6 | 0 |
-| Latin script, other languages | 32 countries | 91 | 31 | 0 | 100 | 44 | 0 |
-| Cyrillic | BGR, BIH, BLR, MKD, RUS, SRB, UKR | 22 | 7 | 6 | 19 | 8 | 5 |
-| Other scripts | ARM, CHN, GEO, IND, JPN, KOR, TWN | 29 | 10 | 3 | 4 | 2 | 2 |
-| All | 55 | 177 | 60 | 9 | 136 | 60 | 7 |
+| Number | What it measures | How |
+|---|---|---|
+| Agreement rate | How often the extractor and checker agree on the first read | Share of the 60 |
+| Planted-error catch rate | Whether a checker catches an extractor's mistake | Before the pilot, 60 copies of known-answer and early records are altered with realistic errors: a neighbouring item, the master's text, a 5-point scale written as 10, the wrong mode, a document from the wrong year or language. They are spread over the three fields and the four scripts. The comparison is run as usual. With none missed, the upper bound on the miss rate is 4.9% (one-sided 95%). With one missed, it is 7.7% |
+| Disagreement list | Allen's work, and what stays unassessed | Count, by field and script |
 
-- The strata here use each country's main fieldwork language as a proxy, and are provisional. The inventory (phase 2) records each survey's primary language, script and whether its document is a scan. The allocation is recomputed from it before the draw.
-- Within each stratum the draw is systematic, after sorting by region, then era (1981–1999, 2000–2009, 2010–2023). That spreads the sample over regions and decades, and over scans, which fall mostly in the early era.
-- The seed and the sorted frame are committed before any record is built, so the draw can't be tuned.
-- Surveys with versions in several languages (for example Belgium, Switzerland, Canada, the Baltic states with Russian versions, India, South Africa and Nigeria) are checked in every version posted. They cost more (section 6) and count once toward the 60.
+**What the bound means, plainly.** With no planted errors missed, the bound says that a checker misses fewer than about 1 in 20 errors of the kinds we planted. It doesn't say that fewer than 1 in 20 records are wrong. Three gaps remain:
+- **Planted errors aren't real errors.** Real mistakes may be subtler than the ones we invent.
+- **Correlated errors aren't measured.** Two models can make the same mistake independently: the same mislabelled listing entry, the same smudged numeral, the same wrong sense of a word, or the same habit of supplying the familiar master wording. Different prompt authors and models, page images rather than text alone, and a gate built on the data's dates reduce this, but nothing here measures what's left.
+- **No person reads the languages.** Meaning in languages nobody here reads rests on the agents alone. That is why the labels say "agent-checked", never "verified".
 
-**The checker.**
-- The checker works from a fixed form. They don't know which build process or prompt version made each record: records are shown under a neutral id, with the build metadata hidden.
-- The checker first finds the national questionnaire in the publisher's listing on their own, from the survey's identifier. Only then do they open the archived copy and compare.
-- For a script the checker can't read, the check is of identity and place: the same glyph string, at the item's number and position in the battery, with the scale's numerals, on the right cover. What the words mean rests on the bilingual spot-check (3.5).
+The pages and the README say this in those words (section 5.1).
 
-### 3.4 Right-document check and the known-answer set
+### 3.4 Known-answer set
 
-**Right-document check.**
-- A second agent gets the survey's program, country, wave, S020 and S025.
-- It runs from a prompt written by a different author from the builder's prompt, on a different model where one is available.
-- It finds the national questionnaire in the publisher's listing on its own. Then it compares document identity with the builder's choice: the listing entry, title, country, wave, language and cover year. A hash match is one signal among these, not the test.
-
-The gate passes only if all of these hold:
-- the document is the national questionnaire, not the master;
-- its language is a documented fieldwork language of the survey, from the method report or the interview-language variable. A document in any other language is rejected as a possible back-translation;
-- the cover year, the wave and the documented fieldwork dates agree with S020 and with S022–S023.
-
-A disagreement between the agents, or a failed gate, sends the survey to the hand-check queue. Agreement between agents is not counted as verification: only the hand check feeds the bound. Both prompts are stored with their hashes, and each record names the prompt and model that made it.
-
-**Known-answer set.** These are built first, by the full process, and are removed from the frame before the draw:
-- India's six surveys, from pdt-wvs's notes on F118. Those notes come from earlier agent reading of the WVS's documents, not from a hand check, so agreement is a consistency test, not proof.
+These are built first by the full process, and are removed from the frame before the draw:
+- India's six surveys, from pdt-wvs's notes on F118. Those notes come from earlier agent reading of the WVS's documents, not from a person, so agreement is a consistency test, not proof.
 - Korea 1990, and Venezuela 2021's questionnaire (outside the frame).
 - Sweden 1996, and Hungary's EVS 1999 and WVS 1998. These are open questions (issues.md #1 and #6), not known answers: the record may add evidence, but they test nothing.
 
-Where a record disagrees with pdt-wvs's notes, the coordinator finds which is wrong before the sample is built. If pdt-wvs is wrong, it goes to issues.md. The known-answer set is also the timed trial for the hand check (section 6).
-
-### 3.5 Translations
-
-- English text is evidence only where the publisher printed it: an English questionnaire, or an English version the publisher posts.
-- A model's English goes in wording_gloss, labelled "aid: model gloss" with the model's name and the date. It never derives a value, except under the gloss_assisted basis (section 2), and is never shown without its label.
-- A wording-variant flag (section 5) never rests on a gloss.
-- **Bilingual spot-check.** Where readers can be found, three to five languages, about five surveys each, preferring languages in the sample. The reader confirms that the quoted text is the item, judges whether it carries the master's meaning, and grades the gloss. It takes about 30–60 minutes per language. It isn't part of the bound; its findings are reported beside it.
+Where a record disagrees with pdt-wvs's notes, the coordinator finds which is wrong before the pilot. If pdt-wvs is wrong, it goes to issues.md. The set also supplies the first records for the planted-error test, and a first estimate of the agreement rate and of the disagreement list's length.
 
 ## 4. The record's format
 
@@ -207,7 +186,7 @@ A new directory, `measurement/`, in this repo, beside `estimates/` and built the
 - a JSON Schema;
 - the scripts' outputs.
 
-Its versions run on their own. Until a program's pilot passes, its quote, field and gloss tables stay in `measurement/work/`, which is gitignored, because the repo's remote is public (section 8). Only the schema, the scripts and the terms are committed. Version 0.1 is the first release after a pass. The archived documents, OCR text and page images go in `data/questionnaires/`, which is gitignored. Nothing goes into pdt-wvs or pdt-evs.
+Its versions run on their own. Until a program's pilot passes, its quote, field and reading tables stay in `measurement/work/`, which is gitignored, because the repo's remote is public (section 8). Only the schema, the scripts and the terms are committed. Version 0.1 is the first release after a pass. The archived documents, OCR text and page images go in `data/questionnaires/`, which is gitignored. Nothing goes into pdt-wvs or pdt-evs.
 
 ### 4.2 Tables
 
@@ -217,34 +196,33 @@ Its versions run on their own. Until a program's pilot passes, its quote, field 
 | `sources.jsonl` | archived document | id, survey ids, role (national, master, method, show card), language, script, scan or digital, URL, date fetched, how fetched, bytes, sha256, terms entry; for scans, the OCR engine and version and the page images' hashes |
 | `quotes.jsonl` | quoted passage | id, survey, language version, source id, page, anchor, kind (text_layer or transcribed), the text, length, check result and script version |
 | `ocr.jsonl` | OCR comparison | quote id, the OCR string, engine, match result. Check evidence only, never published as a value |
-| `fields.jsonl` | survey × field | the value, its basis, the ids of the quotes behind it (never the text again), who or what made it (prompt and model, or person), the date |
-| `glosses.jsonl` | gloss | quote id, English text, model, date, label "aid" |
-| `checks.jsonl` | check | survey, field, kind (machine, right_document, hand, bilingual), who, date, result, note |
-| `sample.csv` | sampled survey | program, stratum, sort keys, seed, round, sample or supplement |
-| `tables/summary.csv` | survey | the derived values the pages and estimates use, each with a `_basis` column beside it: wording_class, scale_points, scale_labels_match_master, mode_class, show_card, dk_offered, differs_from_master, plus iso3, program, year and survey to join surveys.csv, and the survey's verification status |
+| `reads.jsonl` | read | survey, role (extractor, checker, tie-break), model, prompt id and hash, date, its own values and quote anchors |
+| `fields.jsonl` | survey × field | the value, its basis, its check status, the ids of the quotes behind it (never the text again), the read ids that agree |
+| `checks.jsonl` | check | survey, field, kind (machine, comparison, tie-break, allen), date, result, note |
+| `planted.jsonl` | planted error | the record altered, the field, the error kind, caught or not |
+| `sample.csv` | sampled survey | program, stratum, sort keys, seed |
+| `tables/summary.csv` | survey | the derived values the pages and estimates use, each with `_basis` and `_check` columns beside it: wording_class, scale_points, scale_labels_match_master, mode_class, show_card, dk_offered, differs_from_master, plus iso3, program, year and survey to join surveys.csv |
 
 ### 4.3 Keeping the publisher's text apart from ours
 
-Every value in `fields.jsonl` has one basis:
+Every value in `fields.jsonl` has one basis, saying where it comes from:
 
 | Basis | Meaning | Example |
 |---|---|---|
 | quoted | the publisher's text, character for character, from a text layer, with source, page and anchor | the item in a born-digital questionnaire |
-| transcribed | our reading of a scanned page image, made without the OCR text | the item in a scanned 1990 questionnaire |
-| derived | our reading of quoted or transcribed text, by a stated rule, by someone who reads the language | scale_points = 10, from the quoted card |
-| gloss_assisted | a comparison made with a model gloss; not evidence | differences from the master in a language nobody here reads |
+| transcribed | an agent's reading of a scanned page image, made without the OCR text | the item in a scanned 1990 questionnaire |
+| derived | our reading of quoted or transcribed text, by a stated rule | scale_points = 10, from the quoted card |
+| agent_reading | an agent's English rendering or judgment of meaning | the English of a Georgian item |
 | corrected | the publisher's documents conflict or are wrong; we state which reading we take and why, with an issues.md link | method report and questionnaire disagree on the dates |
-| aid | a model gloss | the English gloss of a Georgian item |
-| unassessed | not judged, for lack of a reader | differs_from_master for a language nobody here reads |
 | not_found | searched for by the rule in section 2, and absent from the documents posted | Korea 1990's questionnaire, of which pdt-wvs found no copy |
 
-Quoted and transcribed values are never edited. A correction is a new row beside them.
+It also has a check status (section 3.2): agent-checked, allen-checked, unassessed or machine-only. Quoted and transcribed values are never edited. A correction is a new row beside them.
 
 ### 4.4 Licence
 
 - **Our part** is under CC BY 4.0, as Allen decided for Task 96's outputs on 2026-12-13. That covers the schema, derived values, corrections, flags and check results.
 - **The quotes and transcriptions** are the publishers' text. They are included as short quotations with a citation to each document, and are not relicensed. NOTICE says so, and says the rights remain with each document's authors and publishers.
-- **Glosses** are translations of that text, so they are derivatives. NOTICE treats them like the quotes, not as CC BY.
+- **The agents' English readings** are translations of that text, so they are derivatives. NOTICE treats them like the quotes, not as CC BY.
 - **What may be quoted.** Only what a field needs:
   - the item and its stem;
   - the scale labels and the card label;
@@ -252,21 +230,21 @@ Quoted and transcribed values are never edited. A correction is a new row beside
   - one sentence each on mode and dates.
 
   That is a few hundred characters per survey, never a page or a whole battery. Neighbouring items are recorded by number and master code, not quoted (option 7.7). The check script caps each quote at 300 characters as a starting value. For EVS documents, whether category-A documents may be quoted at all is part of the GESIS reading (section 1.2).
-- **Archived copies, OCR text and page images stay local** and are not redistributed. The record publishes each document's URL, date and sha256, so anyone can fetch the same file and rerun the check. A silent re-issue by the publisher would break that (section 8).
-- **Depositing copies.** One option is to ask the WVS whether we may deposit our archived copies with the record, which would protect the hashes against re-issue. That is a question for Allen (judgment call 3), not a decision.
+- **Archived copies, OCR text and page images stay local** and are not redistributed, unless the WVS agrees to a deposit. The record publishes each document's URL, date and sha256 either way, so anyone can fetch the same file and rerun the check.
+- **Depositing copies.** Allen decided on 2026-12-14 to ask the WVS whether we may deposit our archived copies alongside the public record, which would protect the hashes against a silent re-issue. Until they answer, copies stay local.
 - **Citations.** Each publication of the record cites both trend files (as the README does), plus each document quoted. A citation of each publication goes to the EVS and WVS repositories, as CLAUDE.md requires.
 
 ### 4.5 Versions and the check script
 
 `scripts/build_measurement.py` assembles `tables/summary.csv` from the JSONL files. `scripts/check_measurement.py` checks the following and exits non-zero on any failure:
-- the schema, and every row's basis;
+- the schema, and every row's basis and check status;
 - every quote, as in 3.1, wherever the local copies exist. Without them, it checks that hashes are recorded and reports that the quotes went unchecked;
 - that every derived value cites quotes;
-- that every gloss is labelled an aid;
+- that every agent-checked value names two agreeing reads with different read ids;
+- that no key field is machine-only;
 - that no quote is over the cap, and every item quote is unique on its page;
 - that every source has a cleared terms entry;
 - that the sample can be redrawn from its seed;
-- that the hand-check tallies give the stated bounds;
 - that the model, the prompts and the normalization rules match the frozen versions (section 6).
 
 A new WVS or EVS release, or a new document, gives a new version, with a CHANGELOG note on what changed.
@@ -277,12 +255,14 @@ A new WVS or EVS release, or a new document, gives a new version, with a CHANGEL
 
 Each page gets a section "How the question was asked", as [country_pages.md](country_pages.md) section 6 left room for. It has one row per survey:
 - the scale, the mode, the show card and the DK handling;
-- the wording, in the fieldwork language, with the English labelled as the publisher's or as a model gloss;
+- the wording, in the fieldwork language, with the English labelled as the publisher's or as an agent's reading;
 - a link to the document, with its citation.
 
 Surveys whose record differs from the master on a key field are marked.
 
-**Decision (2026-12-14): no quotes on public pages until the pilot passes.** Until a program's pilot passes, its surveys show no quoted text on the pages. Then the section shows only records whose key fields passed.
+**What was checked, said plainly.** Every page and the README carry the same short note. It says that each entry was read from the publisher's document by one AI model and read again, separately, by another, and that the two agreed. It says no person checked it, except where marked. It adds that AI models can make the same mistake, so an entry can be wrong even when both agree. Values marked "unassessed" are shown as such, with the reason.
+
+**Decision (2026-12-14): no quotes on public pages until the pilot passes.** Until a program's pilot passes, its surveys show no quoted text on the pages.
 
 ### 5.2 The estimates' documented flags
 
@@ -290,14 +270,14 @@ Surveys whose record differs from the master on a key field are marked.
 
 | Flag | Rule (derived) | Relation to what exists |
 |---|---|---|
-| wording_variant | The item names a different concept from the master, such as behaviour in place of orientation. Only with basis derived, never gloss_assisted | India 2001 and 2006 asked about physical relations between people of the same sex (pdt-wvs's note on F118); they are already excluded as odd_scale. By the same note, India's four used surveys asked "Homosexuality" on 1–10; the record would quote them and confirm or not |
+| wording_variant | The item names a different concept from the master, such as behaviour in place of orientation. Only when agent-checked or allen-checked, and labelled with its check status | India 2001 and 2006 asked about physical relations between people of the same sex (pdt-wvs's note on F118); they are already excluded as odd_scale. By the same note, India's four used surveys asked "Homosexuality" on 1–10; the record would quote them and confirm or not |
 | scale_variant | Fewer or more than ten points, or labels that differ from the master | Today's odd_scale flags (ODD_SCALE in ivs/explore.py; issues.md #4) rest on the code distribution and pdt-wvs's notes. The record adds the quotes for India. Korea 1990 stays not_found, flagged from the data alone. Venezuela 2021 is outside the 55 |
 | mode_documented | The documented mode, where it differs from the data's mode variable or is self-administered | The 15 self_administered flags come from the data's mode variable ([mode_note.md](mode_note.md)). The record adds the documented mode; a disagreement is an issue, not a silent change |
 | no_show_card, dk_offered | As named | New |
 | date_documented | The documented fieldwork dates | The date_conflict flags already cite the EVS Method Overview for France and the UK 1990 |
 
 Rules:
-- Flags from the record name it as their source, with its version and the field.
+- Flags from the record name it as their source, with its version, the field and the check status.
 - Model flags stay separate.
 - No flag changes which surveys the estimates use. A change to ODD_SCALE or any exclusion is a separate decision, with a planning doc.
 - **Covariates.** A survey-level covariate from the record (scale variant, mode, show card, DK offered) enters the time model only if a fit with it beats one without. The rule is fixed in advance in that later planning doc, for example PSIS-LOO by more than twice the standard error of the difference. That would be new. mode_note.md weighed the EVS 2017 parallel samples and a placebo check, and made no fit comparison.
@@ -306,83 +286,81 @@ Rules:
 
 Survey Data Recycling (SDR) documents harmonization and source-item properties across 23 projects, including WVS and EVS, at the level of the source variable. The record goes one level down: the quoted national text, the card and the mode of each survey. It cites SDR in its README, and links to SDR's entry for a survey where one exists. It doesn't copy SDR's codes. Comparing our derived scale values with SDR's would be a useful outside check. It needs SDR's terms recorded first, so it is left for after the pilot.
 
-## 6. Order of work, effort and stopping rules
+## 6. Order of work, effort and method decisions
 
 ### 6.1 Phases
 
-The WVS runs now. The EVS runs the same phases once GESIS is cleared, with Allen doing its listing and fetching.
+The WVS runs now. The EVS runs the same phases once GESIS is cleared, with Allen doing its listing and fetching. Phase 0 is with another worker.
 
 | Phase | Work | Who |
 |---|---|---|
-| 0. Terms | Save the WVS and EVS terms pages with hashes into `measurement/terms.yaml`. Confirm whether a WVS document download brings up the registration form (if so, stop). Record GESIS's terms once Allen has saved them | Worker; Allen for GESIS |
-| 1. Tools | Schema, `check_measurement.py`, the fetch log, the scan detector, OCR, the hyphen and NFKC tests, both agent prompts (two authors), and the blind hand-check form | Agents |
-| 2. Inventory | For each survey, list the documents the publisher posts: title, language, scan or digital. Listing pages only, nothing opened. This sets the strata and shows which surveys have no questionnaire | Agents (WVS); Allen for GESIS |
-| 3. Known-answer set and timed trial | Records for section 3.4's surveys. The checker hand-checks them, timed. All hour figures in 6.2 are then restated from the trial | Agents; the checker |
-| 4. Freeze and draw | Freeze the model, prompts and normalization. Commit the sorted frame and seed, and draw the 60 and the supplement | Agent |
-| 5. Build | Records for the sample and supplement: fetch, quote or transcribe, derive, gloss, machine check, right-document check | Agents |
-| 6. Hand check | The 60, the supplement, and the queue from 3.1, 3.2 and 3.4 | Allen or a delegate |
-| 7. Bilingual spot-check | Three to five languages | Readers Allen names |
-| 8. Report | Errors per key field, bounds, the found share per field, error classes and hours spent; extend or not | Worker, then Allen |
+| 0. Terms | Save the WVS and EVS terms pages with hashes into `measurement/terms.yaml`. Confirm whether a WVS document download brings up the registration form (if so, stop). Main reads GESIS's terms once Allen has saved them | Another worker; main for GESIS |
+| 1. Tools | Schema, `check_measurement.py`, the fetch log, the scan detector, OCR, the hyphen and NFKC tests, the extractor, checker and tie-break prompts (by different authors), and the comparison script | Agents |
+| 2. Inventory | For each survey, list the documents the publisher posts: title, language, scan or digital. Listing pages only, nothing opened. This fixes the strata and shows which surveys have no questionnaire | Agents (WVS); Allen for GESIS |
+| 3. Known-answer set | Both reads for section 3.4's surveys; compare with pdt-wvs's notes | Agents, then the coordinator |
+| 4. Planted errors | Alter 60 records, run the comparison, count catches | Agents |
+| 5. Freeze and draw | Freeze the models, prompts and normalization. Commit the sorted frame and seed, and draw the 60 | Agent |
+| 6. Build and check | Both reads for the 60, tie-breaks, machine checks, the gate | Agents |
+| 7. Allen's list | The disagreements a person can settle from the page | Allen |
+| 8. Report | Per key field: the agreement rate, the planted-error bound, the found share, the unassessed count and the list's length; extend or not | Worker, then Allen |
 
-### 6.2 Effort (estimates, to be restated after the timed trial)
+### 6.2 Effort
 
-| Item | WVS | EVS (after clearance) |
-|---|---|---|
-| Hand check, sample of 60, at 20–40 minutes a survey | 20–40 h | 20–40 h |
-| Hand check, supplement (9 WVS, 7 EVS; mostly non-Latin, slower) | 5–6 h | 4–5 h |
-| Extra language versions (perhaps a fifth of surveys, 10–20 minutes each) | 2–4 h | 2–4 h |
-| Queue: agent disagreements, scan mismatches, not_found confirmations | 3–6 h | 2–4 h |
-| Hand check, round 1, total | about 30–55 h | about 30–50 h |
-| Hand check, round 2 if needed (72 surveys plus queue) | about 30–60 h | about 30–60 h |
-| Allen: GESIS terms, listing and fetching (terms 1 h; listing about 3–5 h; about 80–100 documents for the sample, supplement, masters and method reports at 3–5 minutes each, 4–8 h) | none | about 8–14 h |
-| Bilingual readers | 30–60 minutes per language | the same |
-| Agent build: tools and prompts about 2–3 worker-days; inventory about a day; records at 15–30 minutes of agent time a survey, in parallel | about 4–6 worker-days | about 3–5 worker-days |
-| Calendar time, if the checker gives about 10 hours a week | about 6–9 weeks to the WVS result | about the same, after GESIS is cleared and the documents are fetched |
+| Item | WVS pilot (60 surveys) | Extension to all 177 WVS surveys | EVS (after clearance) |
+|---|---|---|---|
+| Agent time: extractor, checker and tie-breaks, at about 30–60 minutes of agent time a survey, run in parallel | about 30–60 agent-hours | about 90–180 agent-hours | about the same as the WVS |
+| Worker time: tools, prompts and comparison script (2–3 days); inventory (1 day); planted errors (1 day); report (1 day) | about 5–6 worker-days | about 1–2 more | about 3–4 |
+| Allen's disagreement list | about 5–15 items, at 5–10 minutes each: 1–2 hours | about 15–40 items: 2–5 hours | about the same as the WVS |
+| Allen: GESIS listing and fetching (about 3–5 h listing; 80–100 documents at 3–5 minutes, 4–8 h) | none | none | about 8–14 h, once |
+| Calendar time | about 2–3 weeks | about 1–2 more | after GESIS is cleared and the documents are fetched |
 
-### 6.3 Stopping rules (method decisions, 2026-12-14)
+**The list's length.** I estimated it as follows. Perhaps 10–20% of survey-fields disagree on the first read: scans, multilingual surveys, unclear mode statements. A tie-break settles most of those. Perhaps 2–5% of key survey-fields stay open, plus a few right-document cases. Of those, the ones a person can settle from the page reach Allen, and the rest become unassessed. For the pilot's 180 key survey-fields, that gives about 5–15 items. These are guesses: the known-answer set gives the first real figure, and this table is restated after phase 3.
+
+### 6.3 Method decisions and stopping rules (2026-12-14)
 
 - **Terms.** Stop on a clear prohibition in any source's terms, record it here and drop that source. Stop the WVS fetch if a document download needs the registration form.
-- **A failed field.** A key field fails if it has any error in the 60. Then the errors are classified and the process fixed: prompt, model, OCR, normalization or form. All records are rebuilt. A fresh 72 is drawn from surveys not yet hand-checked, to meet the 97.5% bound.
-- **Rounds.** At most two rounds per program. If a field still fails after round two, that program's record is not extended or published. The report then describes the hand-checked surveys only.
-- **Early stop.** If five errors in one field turn up before the 60 are done, stop the round: the process is broken.
-- **Agent disagreement.** If the two agents disagree on more than one survey in ten in phase 5, stop before the hand check and fix the inventory.
-- **The checker's time.** If a round runs past 60 hours, stop and report.
-- **Extension.** A program's record is extended to all its surveys only if all three key fields pass. The extension uses the frozen model, prompts and normalization. Any change to them after the pass needs a fresh hand-checked sample of 60 before more records are added. The extension's records get the machine and right-document checks, and a hand check of any record whose agents disagree.
+- **The bound.** One-sided 95% exact, on the planted-error miss rate per program, over 60 planted errors. No second round at a stricter bound, and no finite-population correction.
+- **A miss.** If a planted error is missed, fix the checker's prompt or the comparison and rerun once with 60 fresh plants. Then report the bound as it comes out, whatever it is, and say so on the pages.
+- **Agreement.** If the first-read agreement rate on a key field is below 80% in the pilot, stop and fix the extractor before going on. That many disagreements would mean the extraction, not the check, is the problem.
+- **Unassessed.** If more than a fifth of the pilot's key fields end unassessed, report it and ask Allen whether the record is worth extending as it is.
+- **Extension.** A program's record is extended to all its surveys if the planted-error bound is below 5% and the agreement rule holds. The extension uses the frozen models, prompts and normalization. Any change to them after the pilot means a fresh planted-error run before more records are added.
 
 ## 7. Options and recommendations
 
 | # | Choice | Options | Decision or recommendation |
 |---|---|---|---|
 | 7.1 | Frame | (a) the 55 countries' surveys, less the known-answer set; (b) every IVS survey with F118 | (a): it matches the estimates and the pages |
-| 7.2 | Sampling unit | (a) one sample of surveys, with all key fields checked in each; (b) a separate sample per field | (a): the same 60 serve all three fields and the right-document gate |
-| 7.3 | Allocation | (a) proportional to script within each program, with a non-Latin supplement that isn't counted; (b) oversampled | Decided (a): (b) weakens the frame-weighted bound to about 7% (finding 1) |
-| 7.4 | Bound | (a) one-sided 95% exact, unweighted, no correction: 59; (b) finite-population correction: 51 at N = 323; (c) two-sided: 72 | Decided (a); round 2 at one-sided 97.5% (72) |
-| 7.5 | After a failure | (a) fix, rebuild, draw 72 fresh, at most two rounds; (b) extend the same sample to 93 or 124 | Decided (a): an error found should change the process, and a sample built before the change doesn't measure the new one |
-| 7.6 | Archived copies | (a) local only, publish hashes; (b) ask the WVS whether copies may be deposited | (a) now; (b) is judgment call 3 |
+| 7.2 | Who checks | (a) independent agent reads, with Allen settling a short list; (b) a person checking a sample by hand | Decided (a), by Allen, 2026-12-14 |
+| 7.3 | What the bound measures | (a) the checker's miss rate on planted errors; (b) the error rate, against a person's check | (a): it is what agents can measure honestly. The pages state its limits (3.3) |
+| 7.4 | Sample | (a) 60 WVS surveys, proportional by script, with both reads on every record; (b) a supplement for non-Latin scripts | (a): the agents read every script, so (b) is moot |
+| 7.5 | After a miss | (a) fix, rerun once, report what comes out; (b) further rounds at a stricter bound | Decided (a) |
+| 7.6 | Archived copies | (a) local only, publish hashes; (b) deposit with the record, if the WVS agrees | Ask the WVS (Allen, 2026-12-14); (a) until they answer |
 | 7.7 | Neighbouring items | (a) by number and master code, quoted only where they differ from the master; (b) quoted in full | (a): it keeps the quotes short |
 | 7.8 | Where | (a) `measurement/` in this repo; (b) a table in `estimates/`; (c) the dataset repos | (a): its own version and notice; (c) isn't ours to change |
 | 7.9 | Format | (a) JSONL tables, with a derived CSV; (b) one YAML file per survey | (a): it matches the toolkit's metadata, and checks run row by row |
-| 7.10 | Key fields | (a) wording, scale and mode, with the right document as a gate; (b) add show card and DK | (a): as acceptance_report.md sets; the others are machine-checked and reported |
+| 7.10 | Key fields | (a) wording, scale and mode, with the right document as a gate; (b) add show card and DK | (a): as acceptance_report.md sets; the others get the same reads |
 | 7.11 | Other hosts | (a) publisher sources only in the pilot; (b) per-host terms, then use | (a): a survey whose publisher posts no questionnaire is recorded as not_found |
-| 7.12 | Programs | (a) a WVS sample now and an EVS sample when cleared, each with its own bound; (b) one sample across both | Decided (a): the terms gate falls by program (finding 14) |
-| 7.13 | Public quotes | (a) none on public pages or the public remote until the pilot passes; (b) show checked quotes during the pilot | Decided (a) (finding 18) |
+| 7.12 | Programs | (a) the WVS now, the EVS when cleared, each reported apart; (b) together | Decided (a) |
+| 7.13 | Public quotes | (a) none on public pages or the public remote until the pilot passes; (b) show them during the pilot | Decided (a) |
 
 ## 8. Risks
 
 | Risk | What could happen | Handling |
 |---|---|---|
-| Silent re-issue | The publisher replaces a document under the same name, so a published hash no longer matches what users download | Hash comparisons with pdt-wvs at fetch; the check script reports a mismatch as a re-issue, not a quote error; depositing copies would remove it (judgment call 3) |
-| A checker who isn't blind | Knowing which process made a record, or the agent's verdict, makes errors easier to miss | Neutral ids and hidden build metadata; the checker finds the document first, alone (3.3) |
+| Correlated agent errors | Two models make the same mistake, so they agree and the error passes as agent-checked | Different prompt authors and models; reads from page images; a gate built on the data's dates; stated on every page; not measured (3.3) |
+| Planted errors unlike real ones | The catch rate overstates how well real errors are caught | Plants modelled on the error kinds seen in the known-answer set and in issues.md; the limit is stated |
+| Silent re-issue | The publisher replaces a document under the same name, so a published hash no longer matches what users download | Hash comparisons with pdt-wvs at fetch; the check script reports a mismatch as a re-issue, not a quote error; the deposit request to the WVS |
+| A checker that isn't blind | The checker sees the extractor's answer and copies it | Separate sessions; the checker gets the documents and field definitions only; the script, not an agent, compares |
 | Master wording from memory | An agent "knows" the master's wording and writes it in place of the national text, or compares against a remembered master | The master is quoted from the wave's master questionnaire like any document; the check script rejects a comparison without the master's quote ids |
-| Quotes public too early | Quotes on the pages or the public remote before the pilot passes would spread unverified text | No quotes on public pages, and the quote tables kept out of the committed tree, until a pass (5.1, 4.1) |
-| Wrong-language documents | A back-translation or a translation for another country passes for the national questionnaire | The language gate in 3.4 |
-| Correlated agent errors | Two agents share a blind spot | Different prompt authors and models; only the hand check counts |
+| Quotes public too early | Quotes on the pages or the public remote before the pilot passes would spread unchecked text | No quotes on public pages, and the quote tables kept out of the committed tree, until a pass (5.1, 4.1) |
+| Wrong-language documents | A back-translation or a translation for another country passes for the national questionnaire | The language gate in 3.2 |
+| Agent checks read as human checks | A reader takes "checked" to mean a person checked it | The label is always "agent-checked"; the note on every page (5.1) |
 
 ## 9. Judgment calls for Allen
 
-1. **GESIS's terms.** GESIS blocks our scripts, so its terms can only be read by you. Would you open its Terms of Use page and its 2023 usage regulations in your browser and save both to `~/pdt-private/gesis_terms/`? We'll record them and say whether they allow agents to read the EVS questionnaires. We also need to know whether they allow us to quote from documents in GESIS's category A ("released for academic research and teaching") in a public record. If they do, the EVS documents also have to be listed and downloaded by you while logged in: about 8–14 hours, once.
-2. **Who checks by hand.** Someone has to compare each sampled record with the original document. The WVS sample of 60, with its supplement and queue, is about 30–55 hours. The EVS sample, later, is about the same. A second round, if needed, is about as much again. These are estimates, and a timed trial on ten surveys will firm them up first. Will you do it, or name someone? And should we find bilingual readers, about an hour each? If so, which languages? The ones with the most surveys we can't read are Russian, Japanese, Korean, Chinese and Hindi. Which languages do you or your checker read?
-3. **Asking the WVS about copies.** Should we ask the WVS whether we may deposit our archived copies of their questionnaires alongside the record? That would protect the record if they quietly replace a file. The alternative is to keep copies local and publish only hashes, which is the plan now.
+Calls 2 and 3 were decided on 2026-12-14 (section 10, addendum). One remains open:
+
+1. **GESIS's terms.** GESIS blocks our scripts, so its terms can only be read by you. Would you open its Terms of Use page and its 2023 usage regulations in your browser and save both to `~/pdt-private/gesis_terms/`? Main will read them and decide whether agents may read the EVS questionnaires. Main will also decide whether we may quote from documents in GESIS's category A ("released for academic research and teaching") in a public record. If both are allowed, the EVS documents have to be listed and downloaded by you while logged in: about 8–14 hours, once.
 
 ## 10. Review and triage (2026-12-14)
 
@@ -410,3 +388,13 @@ A cold review returned 18 findings; the coordinator accepted all of them.
 | 18 | Unnamed risks | Silent re-issue; a checker who isn't blind (now blind to the build process); master wording from memory; quotes public before a pass. Decision: no quotes on public pages until the pilot passes | 8, 5.1, 4.1 |
 
 Earlier, a13be6d (main, 2026-12-14) marked the EVS and GESIS as blocked until GESIS's terms are read. Section 1 keeps that decision.
+
+### Addendum: Allen's decisions on the judgment calls (via main, 2026-12-14)
+
+| Call | Decision | Effect on this plan |
+|---|---|---|
+| 1. GESIS's terms | Allen saves the two pages; main reads them and decides | Still open (section 9). EVS and GESIS stay blocked until then |
+| 2. Who checks | "let's do what we can using agents that understand other languages, and let's keep this check reasonable -- let's not overdo it" | The checking is done by agents: an extractor and an independent checker that reads the source in its own language without seeing the extractor's answer, with a blind tie-break. Two agreeing reads make a value "agent-checked", never presented as checked by a person. Allen's only hand work is the short list of disagreements a person can settle from the page. "unassessed" is kept for disagreements and unreadable scripts or scans. The second round at 97.5%, the non-Latin supplement and the bilingual readers are dropped. The bound now covers the checker's miss rate on planted errors, with its limits stated (3.2, 3.3, 6) |
+| 3. Copies | Ask the WVS whether we may deposit our archived copies alongside the public record | A draft request for Allen to send is in his private folder, outside the repo. Copies stay local until the WVS answers (4.4) |
+
+The triage table above records the plan as it stood before this addendum. Where they differ (findings 1, 4, 14 and 15 on the hand-checked samples, rounds and effort, and finding 9's gloss_assisted basis), this addendum and the body govern. The findings on anchors, scans, the right-document gate, the schema split, the licence, terms and risks stand as fixed.
