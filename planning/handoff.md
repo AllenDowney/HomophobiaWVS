@@ -116,7 +116,8 @@ Written 2026-12-13 by Claude (blue), the worker thread that did most of Tasks 95
   - The acceptance bar: R-hat ≤ 1.01, bulk ESS ≥ 400, divergences < 0.5% of draws.
 - **Local jobs.** Run them under `systemd-run --user --scope -p MemoryMax=6G -p MemorySwapMax=0 --quiet`, with `env PYTENSOR_FLAGS="cxx="` and `.venv/bin/python`. An uncapped job once crashed every session.
 - **Git.**
-  - Commits are local; the repo has no remote.
+  - The repo has a public remote, github.com/AllenDowney/HomophobiaWVS (2026-12-13). Push only when Allen asks.
+  - Unity paths are local configuration: copy slurm/site.env.example to slurm/site.env (gitignored). The Slurm account is the default, so the job scripts carry no -A.
   - Stage by path, never `git add -A`.
   - Don't push, tag or deploy unless Allen asks.
 - **Writing.**
