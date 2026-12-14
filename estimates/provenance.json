@@ -1,6 +1,6 @@
 {
  "dataset": "ivs-acceptance-estimates",
- "version": "0.2.1",
+ "version": "0.2.2",
  "code_commit": "b5d36ec3dcee80f95571a4a8a72b5ada4c0a6d83",
  "code_modified_since_commit": false,
  "toolkit": {
