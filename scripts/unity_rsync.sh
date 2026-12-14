@@ -5,10 +5,13 @@
 #   scripts/unity_rsync.sh push [--dry-run]   # code + aggregated cells (no microdata)
 #   scripts/unity_rsync.sh pull [--dry-run]   # compact idata, diagnostics, logs from data/models/
 #
-# Requires Host unity in ~/.ssh/config.
+# Requires Host unity in ~/.ssh/config, and UNITY_REMOTE (slurm/site.env).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-REMOTE="${UNITY_REMOTE:-unity:/work/pi_adowney_olin_edu/HomophobiaWVS}"
+# The sandbox path is local configuration, kept out of git: slurm/site.env sets UNITY_REMOTE
+# (see slurm/site.env.example).
+[[ -f "${ROOT}/slurm/site.env" ]] && source "${ROOT}/slurm/site.env"
+REMOTE="${UNITY_REMOTE:?set UNITY_REMOTE, e.g. in slurm/site.env}"
 EXCLUDE="${ROOT}/unity_rsync.exclude"
 STAMP="${ROOT}/UNITY_SYNC_STAMP"
 cmd="${1:-}"; shift || true

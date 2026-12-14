@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH -A pi_adowney_olin_edu
 #SBATCH -p cpu,cpu-preempt
 #SBATCH --requeue
 #SBATCH -q normal
@@ -16,7 +15,7 @@
 #   sbatch --array=0-$((N-1)) slurm/fit_array.sh slurm/synthetic.txt
 # Env overrides: HW_TUNE HW_DRAWS HW_SEED
 set -euo pipefail
-HW_ROOT="${HW_ROOT:-/work/pi_adowney_olin_edu/HomophobiaWVS}"
+HW_ROOT="${HW_ROOT:-${SLURM_SUBMIT_DIR:?submit from the sandbox root}}"   # the account is the Slurm default
 # shellcheck source=/dev/null
 source "${HW_ROOT}/slurm/hwvs_env.sh"
 hw_activate

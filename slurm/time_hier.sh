@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH -A pi_adowney_olin_edu
 #SBATCH -p cpu,cpu-preempt
 #SBATCH --requeue
 #SBATCH -q normal
@@ -12,7 +11,7 @@
 # The hierarchical time model for the review figures (ivs/models/time_hier.py). One fit; arguments pass through:
 #   sbatch slurm/time_hier.sh --tune 6000 --draws 6000 --target-accept 0.97   (35 minutes)
 set -euo pipefail
-HW_ROOT="${HW_ROOT:-/work/pi_adowney_olin_edu/HomophobiaWVS}"
+HW_ROOT="${HW_ROOT:-${SLURM_SUBMIT_DIR:?submit from the sandbox root}}"   # the account is the Slurm default
 # shellcheck source=/dev/null
 source "${HW_ROOT}/slurm/hwvs_env.sh"
 hw_activate

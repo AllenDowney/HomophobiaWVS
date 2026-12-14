@@ -1,7 +1,7 @@
 # Shared Unity / Slurm paths for HomophobiaWVS (sourced by job scripts).
 # Adapted from CultureWar 408bb44 slurm/cw_env.sh. Own conda env (HomophobiaWVS), not CultureWar's.
-: "${HW_ROOT:=/work/pi_adowney_olin_edu/HomophobiaWVS}"
-: "${HW_WORK:=/work/pi_adowney_olin_edu}"
+: "${HW_ROOT:=${SLURM_SUBMIT_DIR:?submit from the sandbox root}}"
+: "${HW_WORK:=$(dirname "${HW_ROOT}")}"   # the sandbox sits in the work folder
 : "${HW_CONDA:=${HW_WORK}/miniforge3}"
 # Production sampling defaults (CultureWar Task 156: adaptation is the lever).
 : "${HW_TUNE:=4000}"

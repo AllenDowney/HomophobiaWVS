@@ -1,5 +1,4 @@
 #!/bin/bash
-#SBATCH -A pi_adowney_olin_edu
 #SBATCH -p cpu,cpu-preempt
 #SBATCH --requeue
 #SBATCH -q normal
@@ -15,7 +14,7 @@
 #   N=$(grep -cvE '^\s*(#|$)' slurm/time.txt)
 #   sbatch --array=0-$((N-1)) slurm/time_array.sh slurm/time.txt
 set -euo pipefail
-HW_ROOT="${HW_ROOT:-/work/pi_adowney_olin_edu/HomophobiaWVS}"
+HW_ROOT="${HW_ROOT:-${SLURM_SUBMIT_DIR:?submit from the sandbox root}}"   # the account is the Slurm default
 # shellcheck source=/dev/null
 source "${HW_ROOT}/slurm/hwvs_env.sh"
 hw_activate

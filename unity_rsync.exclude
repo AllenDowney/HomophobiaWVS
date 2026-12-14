@@ -20,3 +20,4 @@
 # job output folders on Unity: a push never deletes them (data/* above covers data/models)
 - logs/
 - UNITY_SYNC_STAMP
+- slurm/site.env
