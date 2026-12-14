@@ -131,7 +131,7 @@ Where the cover doesn't state one of these, the sub-field is not_found with reas
 
 Rules for choosing:
 - A document of another country or another wave is set aside, even when the survey's listing posts it, and logged in set_aside with the reason.
-- A document whose language isn't a fieldwork language of the survey is set aside as a possible back-translation. So is any document that renders the national questionnaire into English for the publisher, whatever its title.
+- A document whose language isn't a fieldwork language of the survey is set aside as a possible back-translation. So is any document that renders the national questionnaire into English for the publisher, whatever its title. A document whose title, cover or header calls it a translation or an English version stays a back-translation unless the method report states that interviews were done in English with it.
 - A document in a fieldwork language counts as national even where its text matches the master's word for word.
 - Every national document listed and not used goes in set_aside, as `{doc_id, reason}`.
 
@@ -195,7 +195,7 @@ One key per survey.
 | face_to_face_unspecified | Interviewer present, medium not stated |
 | telephone | Interviewer by telephone |
 | self_completion | The respondent completes the questionnaire alone: by mail, on the web, or on paper left with them |
-| mixed | The documents state that, by design, different respondents were interviewed in different modes, such as a face-to-face sample and a web sample, or a choice of mode offered to respondents. A few interviews completed another way and given as exceptions don't make a survey mixed |
+| mixed | The documents state that, by design, different respondents were interviewed in different modes, such as a face-to-face sample and a web sample, or a choice of mode offered to respondents. A few interviews completed another way and given as exceptions don't make a survey mixed. Nor does self-completion of a section within an interview; that is recorded in item_mode |
 
 **Evidence.** Only an explicit statement of the mode counts. A questionnaire's layout or format (interviewer instructions, routing, a card) is not evidence of the mode.
 
