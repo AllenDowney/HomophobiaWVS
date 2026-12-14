@@ -265,9 +265,9 @@ def test_compare():
           result([read('e', 'extractor', mode=nf('absent_from_documents')), read('c', 'checker', mode=nf('no_national_document'))], 'mode')['result'] == 'needs_tiebreak')
     check('not_found without documents searched is invalid',
           'invalid' in result([read('e', 'extractor', mode=dict(status='not_found', reason='absent_from_documents')), c], 'mode')['disputed'])
-    cr_ok = dict(status='cannot_read', doc_id='2311', page=3, reason='text layer garbled')
+    cr_ok = dict(status='cannot_read', doc_id='2311', page=3, reason='text_layer_garbled')
     r = result([e, read('c', 'checker', mode=cr_ok)], 'mode')
-    check('cannot_read makes the field unassessed, with its reason', r['result'] == 'unassessed' and 'text layer garbled' in r['reason'])
+    check('cannot_read makes the field unassessed, with its reason', r['result'] == 'unassessed' and 'text_layer_garbled' in r['reason'])
 
     # Page basis is binding.
     basis = {('2310', 12): 'transcription'}
@@ -376,8 +376,8 @@ def test_compare():
     check('1.3: a per-version key of an unasked ballot with another reason is invalid', 'invalid' in result([rbad, rb], 'dk@2310')['disputed'])
     stray = read('e', 'extractor', dk__2310=na)
     check('1.3: not_asked_in_this_ballot where wording is asked is invalid', cr.validate_read(stray).get('dk@2310'))
-    cr_scale = dict(status='cannot_read', doc_id='2310', page=12, reason='scan quality')
-    dsrc = dict(scale__2310=cr_scale, difference_scale__2310=dict(status='not_found', reason='scan quality', docs_searched=['2310']))
+    cr_scale = dict(status='cannot_read', doc_id='2310', page=12, reason='scan_quality')
+    dsrc = dict(scale__2310=cr_scale, difference_scale__2310=dict(status='not_found', reason='scan_quality', docs_searched=['2310']))
     check('1.3: difference with a cannot_read source takes its reason', not cr.validate_read(read('e', 'extractor', **dsrc)))
     check('1.3: that read is valid against the schema', not list(V.iter_errors(read('e', 'extractor', **dsrc))))
     dwrong = dict(dsrc, difference_scale__2310=nf())
@@ -414,6 +414,41 @@ def test_compare():
     gate_other = dict(status='found', doc_id='2310', quotes=[q('Method report', role='doc_kind', kind='transcribed', anchor='')],
                       derived=dict(doc_country=None, doc_year=None, doc_language=None, doc_kind='other'))
     check('1.3: doc_kind other is valid', not list(V.iter_errors(read('e', 'extractor', gate__2310=gate_other))))
+
+
+    # Version 1.4 rules.
+    pos = lambda n, b, bef, aft: dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza')],  # noqa: E731
+                                      derived=dict(item_number=n, battery=b, place_in_battery=5, before=bef, after=aft))
+    pa, pb = read('e', 'extractor', position__2310=pos('5.', 'Q71.', '4.', '6.')), read('c', 'checker', position__2310=pos('5', 'Q71', '4', '6'))
+    check('1.4: position item numbers agree without punctuation', result([pa, pb], 'position@2310')['result'] == 'agent-checked')
+    pc = read('t', 'tie-break', position__2310=pos('5', 'Q72', '4', '6'))
+    pb2 = read('c', 'checker', position__2310=pos('5', None, '4', '6'))
+    r = result([pa, pb2, pc], 'position@2310')
+    check('1.4: a three-way split on battery is unassessed', r['result'] == 'unassessed')
+    pa2 = read('e', 'extractor', position__2310=dict(pos('5', 'Q71', '4', '6'), quotes=[q('Q12. समलैंगिकता')]))
+    check('1.4: item-number disputes route to Allen whatever the script', cr._routable('derived:battery', [pa2['fields']['position@2310']]))
+    check('1.4: cannot_read reason outside the list is invalid', any('list' in x for x in cr.validate(dict(status='cannot_read', doc_id='2310', page=3, reason='text layer garbled'))))
+    check('1.4: the schema rejects it too', list(V.iter_errors(read('e', 'extractor', mode=dict(status='cannot_read', doc_id='2311', page=3, reason='garbled')))))
+    for reason in sorted(cr.CANNOT_READ_REASONS):
+        check(f'1.4: cannot_read reason {reason} is valid', not cr.validate(dict(status='cannot_read', doc_id='2310', page=3, reason=reason))
+              and not list(V.iter_errors(read('e', 'extractor', mode=dict(status='cannot_read', doc_id='2311', page=3, reason=reason)))))
+    dk_cp = dict(status='found', doc_id='2310', quotes=[q('Q12', role='dk')], derived=dict(dk_handling='code_printed', dk_code=99))
+    check('1.4: dk_handling code_printed is valid', not list(V.iter_errors(read('e', 'extractor', dk__2310=dk_cp))))
+    g_range = dict(status='found', doc_id='2310', quotes=[q('1995-96', role='cover_year', kind='transcribed', anchor='')],
+                   derived=dict(doc_country=None, doc_year=[1995, 1996], doc_language=None, doc_kind=None))
+    check('1.4: a year range is a valid doc_year', not list(V.iter_errors(read('e', 'extractor', gate__2310=g_range))) and not cr.validate(g_range, key='gate@2310'))
+    lv_cont = dict(status='found', doc_id='2311', derived=dict(languages=['A', 'B'], versions=['2310']),
+                   quotes=[dict(role='languages', doc_id='2311', page=4, kind='transcribed', anchor='', text='in two languages, A'),
+                           dict(role='languages_cont', doc_id='2311', page=5, kind='transcribed', anchor='', text='and B.')])
+    check('1.4: a quote continued across a page break (role_cont) is valid', not list(V.iter_errors(read('e', 'extractor', language_versions=lv_cont)))
+          and not cr.validate(lv_cont, key='language_versions'))
+    check('1.4: _cont takes its role\'s k', cr.tolerance('languages_cont', 'x' * 100, 'x' * 100) == cr.tolerance('languages', 'x' * 100, 'x' * 100))
+    ra = read('e', 'extractor')
+    ra['basis_appeals'] = [dict(doc_id='2311', page=3, reason='values in form boxes are missing from the text layer')]
+    check('1.4: basis_appeals are valid in a read', not list(V.iter_errors(ra)))
+    check('1.4: an upheld appeal sets the page basis', tl.page_basis('2311', 3, 'text', {('2311', 3): 'transcription'}) == ('transcription', True)
+          and tl.page_basis('2311', 4, 'text', {('2311', 3): 'transcription'}) == ('text_layer', False))
+    check('1.4: the recorded appeal is loaded', tl.load_appeals().get(('11798', 11)) == 'transcription')
 
     # cannot_read rates by script.
     res = cr.compare([e, read('c', 'checker', mode=cr_ok)])

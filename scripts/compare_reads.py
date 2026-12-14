@@ -44,7 +44,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E402
 
-COMPARE_VERSION = '1.3.0'
+COMPARE_VERSION = '1.4.0'
 MIN_OVERLAP = 0.80
 MIN_CHARS = 2
 # k per role: FROZEN 2026-12-14 on the known-answer set (10 surveys, extractor and checker reads).
@@ -66,6 +66,9 @@ K_STATUS = 'frozen 2026-12-14'
 K_DISTANCES = {'same_text_pairs': 119, 'identical': 115, 'excluded_boundary': 8, 'excluded_script': 4,
                'nonzero': [('stem', 4, 171), ('national', 1, 56), ('stem', 2, 163), ('stem', 1, 126)]}
 NOT_FOUND_REASONS = {'no_national_document', 'absent_from_documents', 'not_asked_in_this_ballot'}
+CANNOT_READ_REASONS = {'text_layer_garbled', 'quote_not_unique', 'scan_quality', 'font_unreadable'}
+# position's sub-fields that are item numbers: compared and routed as anchors are (1.4).
+NUMBER_FIELDS = ('item_number', 'battery', 'before', 'after')
 # Each difference key derives from one field (field_definitions.md, section 6).
 DIFF_SOURCE = {'wording': 'wording', 'scale': 'scale', 'labels': 'scale', 'card': 'show_card',
                'order': 'position', 'instructions': 'wording'}
@@ -92,8 +95,9 @@ GATE_ROLE = {'doc_country': 'doc_country', 'doc_year': 'cover_year', 'doc_langua
 
 
 def base_role(role):
-    """master_item@1317 -> master_item."""
-    return (role or '').split('@')[0]
+    """master_item@1317 -> master_item; languages_cont -> languages."""
+    r = (role or '').split('@')[0]
+    return r[:-5] if r.endswith('_cont') else r
 
 
 def tolerance(role, a, b):
@@ -160,13 +164,16 @@ def validate(field, basis=None, key=''):
             if all(d.get(sub) is None for sub in GATE_ROLE):
                 out.append('gate found with no sub-field stated')
     if st == 'not_found':
-        if not name.startswith('difference_') and field.get('reason') not in NOT_FOUND_REASONS:
+        allowed = NOT_FOUND_REASONS | CANNOT_READ_REASONS if name.startswith('difference_') else NOT_FOUND_REASONS
+        if field.get('reason') not in allowed:
             out.append('not_found without a valid reason')
         if not field.get('docs_searched'):
             out.append('not_found without the documents searched')
     if st == 'cannot_read':
         if not (field.get('doc_id') and field.get('page') and field.get('reason')):
             out.append('cannot_read without doc_id, page and reason')
+        elif field.get('reason') not in CANNOT_READ_REASONS:
+            out.append('cannot_read reason not in the list')
     roles = [q.get('role') for q in field.get('quotes', [])]
     for r in set(roles):
         if roles.count(r) > 1:
@@ -234,6 +241,16 @@ def quote_agrees(qa, qb):
     return edit_distance(qa['text'], qb['text']) <= tolerance(qa.get('role'), qa['text'], qb['text'])
 
 
+def _derived(f, key):
+    """Derived values as compared: position's item numbers without punctuation or spaces."""
+    d = dict(f.get('derived', {}))
+    if key.startswith('position@'):
+        for k in NUMBER_FIELDS:
+            if d.get(k) is not None:
+                d[k] = norm_item(d[k])
+    return d
+
+
 def _canon(v):
     if isinstance(v, list) and v and isinstance(v[0], dict) and 'master_doc_id' in v[0]:
         v = sorted(v, key=lambda x: x['master_doc_id'])
@@ -270,14 +287,14 @@ def components(a, b, basis=None, key='', cross=False):
             out.append(f'quote:{role}')
     if a.get('master_doc_id') != b.get('master_doc_id'):
         out.append('master_doc_id')
-    da, db = a.get('derived', {}), b.get('derived', {})
+    da, db = _derived(a, key), _derived(b, key)
     for k in sorted(set(da) | set(db)):
         if _canon(da.get(k)) != _canon(db.get(k)):
             out.append(f'derived:{k}')
     return out
 
 
-def _value(f, comp):
+def _value(f, comp, key=''):
     if f is None:
         return None
     if comp == 'status':
@@ -292,13 +309,15 @@ def _value(f, comp):
         q = next((q for q in f.get('quotes', []) if q.get('role') == comp[6:]), None)
         return None if q is None else (q.get('doc_id'), q.get('page'), normalize(q.get('text', '')))
     if comp.startswith('derived:'):
-        return _canon(f.get('derived', {}).get(comp[8:]))
+        return _canon(_derived(f, key).get(comp[8:]))
     return comp
 
 
 def _routable(comp, fields):
     if comp in ('document', 'master_doc_id', 'item_number', 'not_found_reason', 'key_missing'):
         return True
+    if comp.startswith('derived:') and comp[8:] in NUMBER_FIELDS:
+        return True   # an item number, whatever the script of the quotes
     if comp == 'status':
         return all(f is not None and f.get('status') in ('found', 'not_found') for f in fields)
     if comp == 'invalid':
@@ -333,7 +352,7 @@ def compare_key(reads, key, basis=None):
     disputed = sorted(set(itertools.chain.from_iterable(pairs.values())))
     fields = [f for _, f in fs]
     for comp in disputed:
-        if len({_value(f, comp) for f in fields}) >= 3:
+        if len({_value(f, comp, key) for f in fields}) >= 3:
             return dict(key=key, result='unassessed', reason=f'three-way split on {comp}', disputed=disputed)
     if all(_routable(c, fields) for c in disputed):
         return dict(key=key, result='allen', disputed=disputed)

@@ -201,6 +201,24 @@ SCRIPT_OF_LANGUAGE = {'Russian': 'Cyrillic', 'Ukrainian': 'Cyrillic', 'Bulgarian
                       'Malayalam': 'Malayalam', 'Belarusian': 'Cyrillic', 'Macedonian': 'Cyrillic', 'Serbian': None}
 
 
+APPEALS = os.path.join(ROOT, 'measurement', 'basis_appeals.csv')
+
+
+def load_appeals(path=APPEALS):
+    """Upheld basis appeals (field_definitions.md, 3.3): {(doc_id, page): basis}."""
+    import csv
+    if not os.path.exists(path):
+        return {}
+    return {(r['doc_id'], int(r['page'])): r['basis'] for r in csv.DictReader(open(path))}
+
+
+def page_basis(doc_id, page, page_class, appeals):
+    """The binding basis of one page, and whether an appeal set it."""
+    if (doc_id, page) in appeals:
+        return appeals[(doc_id, page)], True
+    return ('text_layer' if page_class == 'text' else 'transcription'), False
+
+
 def run_sources():
     """Detect every PDF in sources.jsonl; expected script from the calibration sample's stratum
     where the inventory names no language. Writes measurement/work/textlayer.jsonl."""
@@ -211,6 +229,7 @@ def run_sources():
     # The page basis both reads receive and can't override: text_layer where the page's text
     # layer is good, transcription otherwise (field_definitions.md, section 2.3).
     basis = open(os.path.join(work, 'page_basis.jsonl'), 'w')
+    appeals = load_appeals()
     for line in open(os.path.join(work, 'sources.jsonl')):
         s = json.loads(line)
         if not s['file'].lower().endswith('.pdf'):
@@ -229,9 +248,12 @@ def run_sources():
         d.update(doc_id=s['doc_id'], sha256=s['sha256'], kind_of_document=s['kind'])
         out.write(json.dumps(d, ensure_ascii=False) + '\n')
         for p in d['page_detail']:
-            basis.write(json.dumps(dict(doc_id=s['doc_id'], sha256=s['sha256'], page=p['page'],
-                                        basis='text_layer' if p['class'] == 'text' else 'transcription',
-                                        page_class=p['class'], detector=DETECTOR_VERSION)) + '\n')
+            b, appealed = page_basis(s['doc_id'], p['page'], p['class'], appeals)
+            row = dict(doc_id=s['doc_id'], sha256=s['sha256'], page=p['page'], basis=b,
+                       page_class=p['class'], detector=DETECTOR_VERSION)
+            if appealed:
+                row['appeal'] = 'measurement/basis_appeals.csv'
+            basis.write(json.dumps(row) + '\n')
         print(s['doc_id'], s['kind'], d['kind'], d['text_share'], d['classes'], script, flush=True)
 
 
