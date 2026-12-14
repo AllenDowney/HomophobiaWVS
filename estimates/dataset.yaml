@@ -17,7 +17,7 @@ description: >-
 scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md); one item, F118"
 citation: >-
   Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and
-  EVS trend files. Version 0.2.1. Cite also the EVS and WVS trend files (README.md, NOTICE).
+  EVS trend files. Version 0.2.2. Cite also the EVS and WVS trend files (README.md, NOTICE).
 built_from: [ivs-wvs-trend, ivs-evs-trend, wpp-2024, owid-ivs]
 terms:
   url: "LICENSE"
@@ -57,10 +57,16 @@ releases:
     note: "The five sequential-program countries refitted with the wider offset prior (CHANGELOG.md)."
   - id: "0.2.1"
     kind: compiled
-    status: current
+    status: superseded
     released_on: "2026-12-14"
     supersedes: "0.2.0"
     note: "Text fixes only: Albania's note and the offset prior of the sequential countries in the codebook and README (CHANGELOG.md)."
+  - id: "0.2.2"
+    kind: compiled
+    status: current
+    released_on: "2026-12-14"
+    supersedes: "0.2.1"
+    note: "Text fix only: NOTICE gave the version as 0.1 (CHANGELOG.md)."
     tables:
       - {id: trend, label: "country x year trend", key: [iso3, year]}
       - {id: countries, label: "country summaries", key: [iso3]}

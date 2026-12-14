@@ -2,6 +2,12 @@
 
 Versions follow the policy in the README: patch for fixes that change no published value beyond rounding, minor for new rows, columns or tables or updated fits, major for a change of definition, scale or key.
 
+## 0.2.2 (2026-12-14)
+
+Text only; no values change.
+
+- The first line of `NOTICE` gave the version as 0.1; it now gives the current version.
+
 ## 0.2.1 (2026-12-14)
 
 Text only; no values change.

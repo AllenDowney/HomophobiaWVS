@@ -316,6 +316,28 @@ def check_rebuild(skip):
            f"ignored {ign}; untracked {untracked}; modified since commit: {changed.splitlines()}" if ign or untracked or changed else f"{len(files)} files")
 
 
+def check_version(prov):
+    """Every hand-written file that names the version names the one in VERSION (NOTICE said 0.1 until 0.2.2)."""
+    v = (E / "VERSION").read_text().strip()
+    probs = []
+    if not (E / "NOTICE").read_text().splitlines()[0].endswith(f"version {v}"):
+        probs.append("NOTICE's first line")
+    readme = (E / "README.md").read_text()
+    if f"estimates v{v}," not in readme or f"Version {v}." not in readme:
+        probs.append("README's credit line or citation")
+    ds = yaml.safe_load((E / "dataset.yaml").read_text())
+    if f"Version {v}." not in " ".join(ds["citation"].split()):
+        probs.append("dataset.yaml citation")
+    cur = [r["id"] for r in ds["releases"] if r.get("status") == "current"]
+    if cur != [v]:
+        probs.append(f"dataset.yaml current release {cur}")
+    if not (E / "CHANGELOG.md").read_text().split("\n## ", 1)[1].startswith(f"{v} "):
+        probs.append("CHANGELOG's first entry")
+    if prov.get("version") != v:
+        probs.append(f"provenance.json version {prov.get('version')}")
+    report(10, f"every file names version {v}", "FAIL" if probs else "PASS", "; ".join(probs))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-rebuild", action="store_true")
@@ -331,6 +353,7 @@ def main():
     check_new(tabs)
     check_codebook(tabs, cb)
     check_rebuild(a.skip_rebuild)
+    check_version(prov)
     st = [r[2] for r in results]
     print(f"\n{st.count('PASS')} pass, {st.count('FAIL')} fail, {st.count('PENDING')} pending, {st.count('SANITY')} sanity")
     sys.exit(1 if "FAIL" in st else 0)
