@@ -1,0 +1,176 @@
+survey,iso3,country,year,wave,region,era,stratum,stratum_basis,questionnaire_status,order
+WVS:5661990,NGA,Nigeria,1990,2,Asia and Africa,1981-1999,"Latin, English",proxy,national,0
+WVS:5661995,NGA,Nigeria,1995,3,Asia and Africa,1981-1999,"Latin, English",proxy,national,1
+WVS:6081996,PHL,Philippines,1996,3,Asia and Africa,1981-1999,"Latin, English",proxy,national,2
+WVS:7101982,ZAF,South Africa,1982,1,Asia and Africa,1981-1999,"Latin, English",proxy,master_only,3
+WVS:7101990,ZAF,South Africa,1990,2,Asia and Africa,1981-1999,"Latin, English",proxy,national,4
+WVS:7101996,ZAF,South Africa,1996,3,Asia and Africa,1981-1999,"Latin, English",title,national,5
+WVS:5662000,NGA,Nigeria,2000,4,Asia and Africa,2000-2009,"Latin, English",proxy,national,6
+WVS:6082001,PHL,Philippines,2001,4,Asia and Africa,2000-2009,"Latin, English",proxy,national,7
+WVS:7102001,ZAF,South Africa,2001,4,Asia and Africa,2000-2009,"Latin, English",proxy,national,8
+WVS:5662012,NGA,Nigeria,2012,6,Asia and Africa,2010-2023,"Latin, English",title+proxy,national,9
+WVS:7102013,ZAF,South Africa,2013,6,Asia and Africa,2010-2023,"Latin, English",title,national,10
+WVS:8401995,USA,United States,1995,3,The Americas,1981-1999,"Latin, English",proxy,national,11
+WVS:8401999,USA,United States,1999,4,The Americas,1981-1999,"Latin, English",proxy,national,12
+WVS:1242000,CAN,Canada,2000,4,The Americas,2000-2009,"Latin, English",title,national,13
+WVS:1242006,CAN,Canada,2006,5,The Americas,2000-2009,"Latin, English",proxy,national,14
+WVS:8402006,USA,United States,2006,5,The Americas,2000-2009,"Latin, English",proxy,national,15
+WVS:1242020,CAN,Canada,2020,7,The Americas,2010-2023,"Latin, English",title,national,16
+WVS:8402011,USA,United States,2011,6,The Americas,2010-2023,"Latin, English",title,national,17
+WVS:8402017,USA,United States,2017,7,The Americas,2010-2023,"Latin, English",title,national,18
+WVS:361981,AUS,Australia,1981,1,Western Europe and Oceania,1981-1999,"Latin, English",proxy,master_only,19
+WVS:361995,AUS,Australia,1995,3,Western Europe and Oceania,1981-1999,"Latin, English",proxy,national,20
+WVS:5541998,NZL,New Zealand,1998,3,Western Europe and Oceania,1981-1999,"Latin, English",proxy,national,21
+WVS:8261998,GBR,United Kingdom,1998,3,Western Europe and Oceania,1981-1999,"Latin, English",proxy,master_only,22
+WVS:362005,AUS,Australia,2005,5,Western Europe and Oceania,2000-2009,"Latin, English",proxy,national,23
+WVS:5542004,NZL,New Zealand,2004,5,Western Europe and Oceania,2000-2009,"Latin, English",proxy,national,24
+WVS:8262005,GBR,United Kingdom,2005,5,Western Europe and Oceania,2000-2009,"Latin, English",proxy,national,25
+WVS:362012,AUS,Australia,2012,6,Western Europe and Oceania,2010-2023,"Latin, English",proxy,national,26
+WVS:362018,AUS,Australia,2018,7,Western Europe and Oceania,2010-2023,"Latin, English",title,national,27
+WVS:5542011,NZL,New Zealand,2011,6,Western Europe and Oceania,2010-2023,"Latin, English",proxy,national,28
+WVS:5542020,NZL,New Zealand,2020,7,Western Europe and Oceania,2010-2023,"Latin, English",title,national,29
+WVS:8262022,GBR,United Kingdom,2022,7,Western Europe and Oceania,2010-2023,"Latin, English",title,national,30
+WVS:7921990,TUR,Turkey,1990,2,Asia and Africa,1981-1999,"Latin, other languages",proxy,master_only,31
+WVS:7102006,ZAF,South Africa,2006,5,Asia and Africa,2000-2009,"Latin, other languages",title,national,32
+WVS:7922007,TUR,Turkey,2007,5,Asia and Africa,2000-2009,"Latin, other languages",proxy,national,33
+WVS:5662018,NGA,Nigeria,2018,7,Asia and Africa,2010-2023,"Latin, other languages",title,national,34
+WVS:6082012,PHL,Philippines,2012,6,Asia and Africa,2010-2023,"Latin, other languages",title,national,35
+WVS:6082019,PHL,Philippines,2019,7,Asia and Africa,2010-2023,"Latin, other languages",title,national,36
+WVS:7922011,TUR,Turkey,2011,6,Asia and Africa,2010-2023,"Latin, other languages",proxy,national,37
+WVS:7922018,TUR,Turkey,2018,7,Asia and Africa,2010-2023,"Latin, other languages",title,national,38
+WVS:2031991,CZE,Czechia,1991,2,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,master_only,39
+WVS:2031998,CZE,Czechia,1998,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",title,national,40
+WVS:2331996,EST,Estonia,1996,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",title,national,41
+WVS:3481982,HUN,Hungary,1982,1,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,master_only,42
+WVS:4281996,LVA,Latvia,1996,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",title,national,43
+WVS:4401997,LTU,Lithuania,1997,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,44
+WVS:6161989,POL,Poland,1989,2,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,45
+WVS:6161997,POL,Poland,1997,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,46
+WVS:6421998,ROU,Romania,1998,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,47
+WVS:7031990,SVK,Slovakia,1990,2,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,48
+WVS:7031998,SVK,Slovakia,1998,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",title,national,49
+WVS:7051995,SVN,Slovenia,1995,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,50
+WVS:81998,ALB,Albania,1998,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,51
+WVS:3482009,HUN,Hungary,2009,5,Post-communist Europe and the Caucasus,2000-2009,"Latin, other languages",proxy,national,52
+WVS:6162005,POL,Poland,2005,5,Post-communist Europe and the Caucasus,2000-2009,"Latin, other languages",proxy,national,53
+WVS:6422005,ROU,Romania,2005,5,Post-communist Europe and the Caucasus,2000-2009,"Latin, other languages",proxy,national,54
+WVS:7052005,SVN,Slovenia,2005,5,Post-communist Europe and the Caucasus,2000-2009,"Latin, other languages",proxy,national,55
+WVS:82002,ALB,Albania,2002,4,Post-communist Europe and the Caucasus,2000-2009,"Latin, other languages",proxy,national,56
+WVS:2032022,CZE,Czechia,2022,7,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",title,national,57
+WVS:2332011,EST,Estonia,2011,6,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",proxy,national,58
+WVS:6162012,POL,Poland,2012,6,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",proxy,national,59
+WVS:6422012,ROU,Romania,2012,6,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",proxy,national,60
+WVS:6422018,ROU,Romania,2018,7,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",title,national,61
+WVS:7032022,SVK,Slovakia,2022,7,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",proxy,national,62
+WVS:7052011,SVN,Slovenia,2011,6,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",proxy,national,63
+WVS:1521990,CHL,Chile,1990,2,The Americas,1981-1999,"Latin, other languages",proxy,national,64
+WVS:1701997,COL,Colombia,1997,3,The Americas,1981-1999,"Latin, other languages",proxy,national,65
+WVS:1701998,COL,Colombia,1998,3,The Americas,1981-1999,"Latin, other languages",proxy,national,66
+WVS:321984,ARG,Argentina,1984,1,The Americas,1981-1999,"Latin, other languages",proxy,master_only,67
+WVS:321991,ARG,Argentina,1991,2,The Americas,1981-1999,"Latin, other languages",proxy,national,68
+WVS:321995,ARG,Argentina,1995,3,The Americas,1981-1999,"Latin, other languages",proxy,national,69
+WVS:321999,ARG,Argentina,1999,4,The Americas,1981-1999,"Latin, other languages",proxy,national,70
+WVS:4841981,MEX,Mexico,1981,1,The Americas,1981-1999,"Latin, other languages",proxy,national,71
+WVS:4841990,MEX,Mexico,1990,2,The Americas,1981-1999,"Latin, other languages",title,national,72
+WVS:4841996,MEX,Mexico,1996,3,The Americas,1981-1999,"Latin, other languages",proxy,national,73
+WVS:6041996,PER,Peru,1996,3,The Americas,1981-1999,"Latin, other languages",proxy,national,74
+WVS:761991,BRA,Brazil,1991,2,The Americas,1981-1999,"Latin, other languages",proxy,national,75
+WVS:761997,BRA,Brazil,1997,3,The Americas,1981-1999,"Latin, other languages",proxy,national,76
+WVS:8581996,URY,Uruguay,1996,3,The Americas,1981-1999,"Latin, other languages",proxy,national,77
+WVS:1522000,CHL,Chile,2000,4,The Americas,2000-2009,"Latin, other languages",proxy,national,78
+WVS:1522006,CHL,Chile,2006,5,The Americas,2000-2009,"Latin, other languages",proxy,national,79
+WVS:1702005,COL,Colombia,2005,5,The Americas,2000-2009,"Latin, other languages",proxy,national,80
+WVS:322006,ARG,Argentina,2006,5,The Americas,2000-2009,"Latin, other languages",proxy,national,81
+WVS:4842000,MEX,Mexico,2000,4,The Americas,2000-2009,"Latin, other languages",proxy,national,82
+WVS:4842005,MEX,Mexico,2005,5,The Americas,2000-2009,"Latin, other languages",proxy,national,83
+WVS:6042001,PER,Peru,2001,4,The Americas,2000-2009,"Latin, other languages",proxy,national,84
+WVS:762006,BRA,Brazil,2006,5,The Americas,2000-2009,"Latin, other languages",proxy,national,85
+WVS:8582006,URY,Uruguay,2006,5,The Americas,2000-2009,"Latin, other languages",proxy,national,86
+WVS:1522012,CHL,Chile,2012,6,The Americas,2010-2023,"Latin, other languages",proxy,national,87
+WVS:1522018,CHL,Chile,2018,7,The Americas,2010-2023,"Latin, other languages",title,national,88
+WVS:1702012,COL,Colombia,2012,6,The Americas,2010-2023,"Latin, other languages",proxy,national,89
+WVS:1702018,COL,Colombia,2018,7,The Americas,2010-2023,"Latin, other languages",title,national,90
+WVS:322013,ARG,Argentina,2013,6,The Americas,2010-2023,"Latin, other languages",proxy,national,91
+WVS:322017,ARG,Argentina,2017,7,The Americas,2010-2023,"Latin, other languages",title,national,92
+WVS:4842012,MEX,Mexico,2012,6,The Americas,2010-2023,"Latin, other languages",proxy,national,93
+WVS:4842018,MEX,Mexico,2018,7,The Americas,2010-2023,"Latin, other languages",title,national,94
+WVS:6042012,PER,Peru,2012,6,The Americas,2010-2023,"Latin, other languages",proxy,national,95
+WVS:6042018,PER,Peru,2018,7,The Americas,2010-2023,"Latin, other languages",title,national,96
+WVS:762014,BRA,Brazil,2014,6,The Americas,2010-2023,"Latin, other languages",proxy,national,97
+WVS:762018,BRA,Brazil,2018,7,The Americas,2010-2023,"Latin, other languages",title,national,98
+WVS:8582011,URY,Uruguay,2011,6,The Americas,2010-2023,"Latin, other languages",proxy,national,99
+WVS:8582022,URY,Uruguay,2022,7,The Americas,2010-2023,"Latin, other languages",title,national,100
+WVS:2461981,FIN,Finland,1981,1,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,master_only,101
+WVS:2461996,FIN,Finland,1996,3,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,master_only,102
+WVS:2761997,DEU,Germany,1997,3,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,national,103
+WVS:5781996,NOR,Norway,1996,3,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,national,104
+WVS:7241990,ESP,Spain,1990,2,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,master_only,105
+WVS:7241995,ESP,Spain,1995,3,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,national,106
+WVS:7561989,CHE,Switzerland,1989,2,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,master_only,107
+WVS:7561996,CHE,Switzerland,1996,3,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,national,108
+WVS:2462005,FIN,Finland,2005,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,109
+WVS:2502006,FRA,France,2006,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,110
+WVS:2762006,DEU,Germany,2006,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,111
+WVS:3802005,ITA,Italy,2005,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,112
+WVS:5282006,NLD,Netherlands,2006,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,113
+WVS:5782007,NOR,Norway,2007,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,114
+WVS:7242000,ESP,Spain,2000,4,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,115
+WVS:7242007,ESP,Spain,2007,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,116
+WVS:7522006,SWE,Sweden,2006,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,117
+WVS:7562007,CHE,Switzerland,2007,5,Western Europe and Oceania,2000-2009,"Latin, other languages",title,national,118
+WVS:2762013,DEU,Germany,2013,6,Western Europe and Oceania,2010-2023,"Latin, other languages",proxy,national,119
+WVS:2762018,DEU,Germany,2018,7,Western Europe and Oceania,2010-2023,"Latin, other languages",title,national,120
+WVS:5282012,NLD,Netherlands,2012,6,Western Europe and Oceania,2010-2023,"Latin, other languages",proxy,national,121
+WVS:5282022,NLD,Netherlands,2022,7,Western Europe and Oceania,2010-2023,"Latin, other languages",title,national,122
+WVS:7242011,ESP,Spain,2011,6,Western Europe and Oceania,2010-2023,"Latin, other languages",proxy,national,123
+WVS:7522011,SWE,Sweden,2011,6,Western Europe and Oceania,2010-2023,"Latin, other languages",proxy,national,124
+WVS:1001997,BGR,Bulgaria,1997,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,125
+WVS:1121990,BLR,Belarus,1990,2,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,master_only,126
+WVS:1121996,BLR,Belarus,1996,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,127
+WVS:6431990,RUS,Russia,1990,2,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,master_only,128
+WVS:6431995,RUS,Russia,1995,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,129
+WVS:6881996,SRB,Serbia,1996,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,130
+WVS:701998,BIH,Bosnia and Herzegovina,1998,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,131
+WVS:8041996,UKR,Ukraine,1996,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,132
+WVS:8071998,MKD,North Macedonia,1998,3,Post-communist Europe and the Caucasus,1981-1999,Cyrillic,proxy,national,133
+WVS:1002006,BGR,Bulgaria,2006,5,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,134
+WVS:6432006,RUS,Russia,2006,5,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,135
+WVS:6882001,SRB,Serbia,2001,4,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,136
+WVS:6882006,SRB,Serbia,2006,5,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,137
+WVS:702001,BIH,Bosnia and Herzegovina,2001,4,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,138
+WVS:8042006,UKR,Ukraine,2006,5,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,title,national,139
+WVS:8072001,MKD,North Macedonia,2001,4,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,140
+WVS:1122011,BLR,Belarus,2011,6,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,proxy,national,141
+WVS:6432011,RUS,Russia,2011,6,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,proxy,national,142
+WVS:6432017,RUS,Russia,2017,7,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,proxy,national,143
+WVS:6882017,SRB,Serbia,2017,7,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,title,national,144
+WVS:8042011,UKR,Ukraine,2011,6,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,proxy,national,145
+WVS:8042020,UKR,Ukraine,2020,7,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,title,national,146
+WVS:1561990,CHN,China,1990,2,Asia and Africa,1981-1999,Other scripts,proxy,national,147
+WVS:1561995,CHN,China,1995,3,Asia and Africa,1981-1999,Other scripts,proxy,national,148
+WVS:1581995,TWN,Taiwan,1995,3,Asia and Africa,1981-1999,Other scripts,proxy,national,149
+WVS:3921981,JPN,Japan,1981,1,Asia and Africa,1981-1999,Other scripts,proxy,master_only,150
+WVS:3921990,JPN,Japan,1990,2,Asia and Africa,1981-1999,Other scripts,proxy,national,151
+WVS:3921995,JPN,Japan,1995,3,Asia and Africa,1981-1999,Other scripts,proxy,national,152
+WVS:4101982,KOR,South Korea,1982,1,Asia and Africa,1981-1999,Other scripts,proxy,national,153
+WVS:4101996,KOR,South Korea,1996,3,Asia and Africa,1981-1999,Other scripts,proxy,national,154
+WVS:1562001,CHN,China,2001,4,Asia and Africa,2000-2009,Other scripts,title,national,155
+WVS:1562007,CHN,China,2007,5,Asia and Africa,2000-2009,Other scripts,proxy,national,156
+WVS:1582006,TWN,Taiwan,2006,5,Asia and Africa,2000-2009,Other scripts,proxy,national,157
+WVS:3922000,JPN,Japan,2000,4,Asia and Africa,2000-2009,Other scripts,proxy,national,158
+WVS:3922005,JPN,Japan,2005,5,Asia and Africa,2000-2009,Other scripts,proxy,national,159
+WVS:4102001,KOR,South Korea,2001,4,Asia and Africa,2000-2009,Other scripts,proxy,master_only,160
+WVS:4102005,KOR,South Korea,2005,5,Asia and Africa,2000-2009,Other scripts,proxy,national,161
+WVS:1562013,CHN,China,2013,6,Asia and Africa,2010-2023,Other scripts,proxy,national,162
+WVS:1562018,CHN,China,2018,7,Asia and Africa,2010-2023,Other scripts,title,national,163
+WVS:1582012,TWN,Taiwan,2012,6,Asia and Africa,2010-2023,Other scripts,proxy,national,164
+WVS:1582019,TWN,Taiwan,2019,7,Asia and Africa,2010-2023,Other scripts,title,national,165
+WVS:3922010,JPN,Japan,2010,6,Asia and Africa,2010-2023,Other scripts,proxy,national,166
+WVS:3922019,JPN,Japan,2019,7,Asia and Africa,2010-2023,Other scripts,title,national,167
+WVS:4102010,KOR,South Korea,2010,6,Asia and Africa,2010-2023,Other scripts,proxy,national,168
+WVS:4102018,KOR,South Korea,2018,7,Asia and Africa,2010-2023,Other scripts,title,national,169
+WVS:511997,ARM,Armenia,1997,3,Post-communist Europe and the Caucasus,1981-1999,Other scripts,title,national,170
+WVS:2682009,GEO,Georgia,2009,5,Post-communist Europe and the Caucasus,2000-2009,Other scripts,title,national,171
+WVS:2682014,GEO,Georgia,2014,6,Post-communist Europe and the Caucasus,2010-2023,Other scripts,proxy,national,172
+WVS:512011,ARM,Armenia,2011,6,Post-communist Europe and the Caucasus,2010-2023,Other scripts,proxy,national,173
+WVS:512021,ARM,Armenia,2021,7,Post-communist Europe and the Caucasus,2010-2023,Other scripts,proxy,national,174

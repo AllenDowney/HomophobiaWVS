@@ -1,0 +1,21 @@
+survey,iso3,country,year,wave,region,era,stratum,stratum_basis,questionnaire_status,order,set,seed,stratum_size,stratum_n,step,start
+WVS:5661990,NGA,Nigeria,1990,2,Asia and Africa,1981-1999,"Latin, English",proxy,national,0,calibration,20261214,31,4,7.75,0.7132
+WVS:7102001,ZAF,South Africa,2001,4,Asia and Africa,2000-2009,"Latin, English",proxy,national,8,calibration,20261214,31,4,7.75,0.7132
+WVS:1242020,CAN,Canada,2020,7,The Americas,2010-2023,"Latin, English",title,national,16,calibration,20261214,31,4,7.75,0.7132
+WVS:362005,AUS,Australia,2005,5,Western Europe and Oceania,2000-2009,"Latin, English",proxy,national,23,calibration,20261214,31,4,7.75,0.7132
+WVS:7922007,TUR,Turkey,2007,5,Asia and Africa,2000-2009,"Latin, other languages",proxy,national,33,calibration,20261214,94,11,8.5455,2.9239
+WVS:3481982,HUN,Hungary,1982,1,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,master_only,42,calibration,20261214,94,11,8.5455,2.9239
+WVS:81998,ALB,Albania,1998,3,Post-communist Europe and the Caucasus,1981-1999,"Latin, other languages",proxy,national,51,calibration,20261214,94,11,8.5455,2.9239
+WVS:6162012,POL,Poland,2012,6,Post-communist Europe and the Caucasus,2010-2023,"Latin, other languages",proxy,national,59,calibration,20261214,94,11,8.5455,2.9239
+WVS:321991,ARG,Argentina,1991,2,The Americas,1981-1999,"Latin, other languages",proxy,national,68,calibration,20261214,94,11,8.5455,2.9239
+WVS:761997,BRA,Brazil,1997,3,The Americas,1981-1999,"Latin, other languages",proxy,national,76,calibration,20261214,94,11,8.5455,2.9239
+WVS:762006,BRA,Brazil,2006,5,The Americas,2000-2009,"Latin, other languages",proxy,national,85,calibration,20261214,94,11,8.5455,2.9239
+WVS:4842012,MEX,Mexico,2012,6,The Americas,2010-2023,"Latin, other languages",proxy,national,93,calibration,20261214,94,11,8.5455,2.9239
+WVS:2461996,FIN,Finland,1996,3,Western Europe and Oceania,1981-1999,"Latin, other languages",proxy,master_only,102,calibration,20261214,94,11,8.5455,2.9239
+WVS:2502006,FRA,France,2006,5,Western Europe and Oceania,2000-2009,"Latin, other languages",proxy,national,110,calibration,20261214,94,11,8.5455,2.9239
+WVS:2762013,DEU,Germany,2013,6,Western Europe and Oceania,2010-2023,"Latin, other languages",proxy,national,119,calibration,20261214,94,11,8.5455,2.9239
+WVS:1002006,BGR,Bulgaria,2006,5,Post-communist Europe and the Caucasus,2000-2009,Cyrillic,proxy,national,134,calibration,20261214,22,2,11.0,9.6964
+WVS:8042011,UKR,Ukraine,2011,6,Post-communist Europe and the Caucasus,2010-2023,Cyrillic,proxy,national,145,calibration,20261214,22,2,11.0,9.6964
+WVS:1581995,TWN,Taiwan,1995,3,Asia and Africa,1981-1999,Other scripts,proxy,national,149,calibration,20261214,28,3,9.3333,2.2266
+WVS:3922000,JPN,Japan,2000,4,Asia and Africa,2000-2009,Other scripts,proxy,national,158,calibration,20261214,28,3,9.3333,2.2266
+WVS:3922019,JPN,Japan,2019,7,Asia and Africa,2010-2023,Other scripts,title,national,167,calibration,20261214,28,3,9.3333,2.2266
