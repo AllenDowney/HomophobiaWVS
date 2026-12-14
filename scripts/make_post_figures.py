@@ -109,7 +109,7 @@ def curves():
     for f in sorted(M.glob("time_*.nc")):
         k = f.stem[len("time_"):]
         name = k.replace("_", " ")
-        if k.startswith("Synthetic") or "_sT" in k or k.endswith("last") or "_mode" in k:
+        if k.startswith("Synthetic") or "_sT" in k or k.endswith("last") or "_mode" in k or k.endswith("_wide"):
             continue
         c = pd.read_parquet(M / f"{f.stem}_cells.parquet")
         A = accept_draws(xr.open_dataset(f), c)

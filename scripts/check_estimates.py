@@ -63,21 +63,45 @@ def check_fits(prov):
            f"{n} diag files; failing {bad}; fits without a diag {missing}" if bad or missing else f"{n} diag files")
 
 
+def post1_numbers(countries):
+    """Post 1's numbers recomputed from post 1's own fits (time_<Country>.nc, never the _wide refits), as
+    scripts/time_summary.py does."""
+    import xarray as xr
+    from ivs.models.time import accept_draws
+    M = ROOT / "data" / "models"
+    out = {}
+    for k in countries:
+        n = k.replace(" ", "_")
+        c = pd.read_parquet(M / f"time_{n}_cells.parquet")
+        A = accept_draws(xr.open_dataset(M / f"time_{n}.nc"), c)
+        pdc = 10 * (A[:, -1] - A[:, 0]) / int(c.year.max() - c.year.min())
+        out[k] = {"lo": round(float(np.percentile(pdc, 5)), 2), "med": round(float(np.median(pdc)), 2),
+                  "first": float(np.median(A[:, 0])), "last": float(np.median(A[:, -1]))}
+    return out
+
+
 def check_published(tabs):
     c, t = tabs["countries"], tabs["trend"]
-    up = int((c.change_per_decade_surveyed_lo90 > 0).sum())
-    med = float(np.median(c.change_per_decade_surveyed_med))
-    def ends(k):
-        r = t[t.country == k].sort_values("year")
-        return int(np.floor(r.accept_surveyed_med.iloc[0] + 0.5)), int(np.floor(r.accept_surveyed_med.iloc[-1] + 0.5))
-    us, jp = ends("United States"), ends("Japan")
+    p1 = post1_numbers(c.country)
+    up = sum(v["lo"] > 0 for v in p1.values())
+    med = float(np.median([v["med"] for v in p1.values()]))
+    r5 = lambda x: int(np.floor(x + 0.5))
+    us = (r5(p1["United States"]["first"]), r5(p1["United States"]["last"]))
+    jp = (r5(p1["Japan"]["first"]), r5(p1["Japan"]["last"]))
     ok = up == 46 and round(med, 1) == 10.1 and us == (26, 68) and jp == (20, 79)
+    report(2, "post 1's numbers, from post 1's fits", "PASS" if ok else "FAIL",
+           f"rising {up} (46), median {med:.2f}/decade (10.1), US {us} (26, 68), Japan {jp} (20, 79)")
+    # the published numbers beside them; for trend_fit == time they must equal post 1's
+    same = c[c.trend_fit == "time"]
+    diff = [k for k in same.country if abs(same.set_index("country").change_per_decade_surveyed_med[k] - p1[k]["med"]) > 0.011]
+    sup = int((c.change_per_decade_surveyed_lo90 > 0).sum())
     nup = int((c.change_pts_lo90 > 0).sum())
-    nmed = float(np.median(c.change_per_decade_med))
-    tn = lambda k: tuple(round(v, 1) for v in t[t.country == k].sort_values("year").accept_med.iloc[[0, -1]])
-    report(2, "post 1's numbers at its program level", "PASS" if ok else "FAIL",
-           f"rising {up} (46), median {med:.2f}/decade (10.1), US {us} (26, 68), Japan {jp} (20, 79); "
-           f"program-neutral beside them: rising {nup}, median {nmed:.2f}, US {tn('United States')}, Japan {tn('Japan')}")
+    wide = "; ".join(f"{r.country} {r.change_per_decade_med:+.1f} [{r.change_per_decade_lo90:+.1f}, {r.change_per_decade_hi90:+.1f}]/decade "
+                     f"{r.change_direction} (post 1: {p1[r.country]['med']:+.1f}, lo {p1[r.country]['lo']:+.1f})"
+                     for r in c[c.trend_fit == "time_wide"].itertuples())
+    report(2, "published numbers beside post 1's (countries on post 1's fits must match)", "FAIL" if diff else "PASS",
+           f"mismatches {diff}; at the surveyed level rising {sup}, median {np.median(c.change_per_decade_surveyed_med):.2f}; "
+           f"program-neutral rising {nup}, median {np.median(c.change_per_decade_med):.2f}; wide-prior countries: {wide}")
     if "who_changed" not in tabs:
         report(2, "who_changed reproduces 50.8% at f = 0", "PENDING", "who_changed.csv not built (ivs/drift.py)")
         return

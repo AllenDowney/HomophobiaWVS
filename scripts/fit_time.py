@@ -5,6 +5,7 @@
     python scripts/fit_time.py --country Slovakia --last drop     # without the latest survey (name suffix _droplast)
     python scripts/fit_time.py --country Slovakia --last repeat   # with a made-up second survey a year after the
                                                                   # latest, same program, n and result (_repeatlast)
+    python scripts/fit_time.py --country Albania --h-sd 0.34       # wider prior on the program offset (_wide)
     python scripts/fit_time.py --country Japan --mode-prior=-0.10,0.07 --mode-tag exp   # with a mode term
                                                                   # (name suffix _modeexp; planning/mode_note.md)
 The --last fits measure how much the curve's end follows one survey (post 1, "The latest surveys").
@@ -53,6 +54,7 @@ def main():
     ap.add_argument("--last", choices=["drop", "repeat"], default=None)
     ap.add_argument("--mode-prior", default=None, help="MU,SD of the self-administered term m")
     ap.add_argument("--mode-tag", default="")
+    ap.add_argument("--h-sd", type=float, default=None, help="SD of the prior on h (default 0.15); name suffix _wide")
     a, _ = ap.parse_known_args()       # the array script passes --tune/--draws/--sampler-seed too
     truth = None
     if a.synthetic:
@@ -77,7 +79,9 @@ def main():
     if mp:
         name += f"_mode{a.mode_tag}"
         KEY.append("m_selfadm")
-    m = build_time(c, sigma_T_mean=a.sigma_T_mean, m_prior=mp)
+    if a.h_sd is not None:                         # the estimates' wide-offset refits (estimates_v01.md section 11)
+        name += "_wide"
+    m = build_time(c, sigma_T_mean=a.sigma_T_mean, m_prior=mp, **({"h_sd": a.h_sd} if a.h_sd is not None else {}))
     t0 = time.time()
     cm = nutpie.compile_pymc_model(m, backend="numba", var_names=KEY + ["T", "accept", "eps"])
     idata = nutpie.sample(cm, draws=a.draws, tune=a.tune, chains=a.chains, seed=a.seed, progress_bar=False,
@@ -89,7 +93,7 @@ def main():
     nd = int(idata.sample_stats.diverging.sum())
     diag = {"name": name, "country": a.country or name, "surveys": len(c), "years": [int(c.year.min()), int(c.year.max())],
             "draws": a.draws, "tune": a.tune, "chains": a.chains, "seconds": round(secs), "divergences": nd,
-            "div_frac": nd / (a.draws * a.chains), "target_accept": a.target_accept, "sigma_T_mean": a.sigma_T_mean,
+            "div_frac": nd / (a.draws * a.chains), "target_accept": a.target_accept, "sigma_T_mean": a.sigma_T_mean, "h_sd": a.h_sd if a.h_sd is not None else 0.15, "seed": a.seed,
             "max_rhat": float(max(summ.r_hat.max(), big.r_hat.max())), "min_ess_bulk": float(min(summ.ess_bulk.min(), big.ess_bulk.min())),
             "key": summ[["mean", "sd", "r_hat", "ess_bulk"]].round(4).to_dict("index")}
     if truth:

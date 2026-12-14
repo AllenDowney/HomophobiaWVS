@@ -35,7 +35,7 @@ GAI_PERIOD = (2017, 2020)
 DIPS_NOTE = "the curve's end rests on a single survey that dips (post 1, 'The latest surveys')"
 NOTES = {
     "Albania": "Its WVS surveys (1998, 2002) and EVS surveys (2008, 2018) never overlap, so its rise coincides "
-               "with the switch of program; the program-neutral level rests on the offset's prior.",
+               "with the switch of program; its fit uses the wider offset prior (trend_fit time_wide), so its change carries that uncertainty.",
     "India": "The 2001 and 2006 surveys asked the item differently, on fewer points, and are excluded (issue 4).",
     "South Korea": "The 1990 survey used only some of the ten codes and is excluded (issue 4).",
 }
@@ -81,8 +81,12 @@ KEYS = ["iso3", "owid_entity", "country"]
 
 
 # ---------------------------------------------------------------- per-country time fits
-def time_fit(country):
-    k = country.replace(" ", "_")
+H_SD_WIDE = 0.34    # the refits of the sequential-program countries (time_<Country>_wide.nc; estimates_v01.md section 11)
+
+
+def time_fit(country, wide=False):
+    """Post 1's per-country fit, or for the sequential-program countries the refit with h ~ N(0.35, 0.34)."""
+    k = country.replace(" ", "_") + ("_wide" if wide else "")
     c = pd.read_parquet(M / f"time_{k}_cells.parquet")
     s = xr.open_dataset(M / f"time_{k}.nc").stack(s=("chain", "draw"))
     return c, s, M / f"time_{k}.nc"
@@ -138,7 +142,8 @@ def trend_tables(keys, cells_time, report):
                             "threshold_logit_per_year": round(thr, 5), "synthetic_years": syn_flagged}
     trend, ctry, draws, fits, counts = [], [], {}, [], {0.25: 0, 0.5: 0, 0.75: 0}
     for _, kr in keys.iterrows():
-        c, s, path = time_fit(kr.country)
+        wide = overlap(cells_time[cells_time.country == kr.country]) == "sequential"
+        c, s, path = time_fit(kr.country, wide)
         fits.append(path)
         yrs = np.arange(int(c.year.min()), int(c.year.max()) + 1)
         eta_n, eta_s, h_used = neutral_eta(c, s, int(kr.S003))
@@ -175,6 +180,7 @@ def trend_tables(keys, cells_time, report):
         r["latest_selfadm"] = int(cells_time.set_index("survey").selfadm[latest.survey])
         r["sharp_turn"] = pd.NA if np.isnan(st).all() else int(np.nanmax(st) >= thr)
         r["_h_used"] = h_used
+        r["trend_fit"] = "time_wide" if wide else "time"
         ctry.append(r)
     report["sharp_turn"]["countries_flagged_at_factor"] = {str(k): v for k, v in counts.items()}
     return pd.DataFrame(trend), ctry, draws, fits
@@ -284,7 +290,10 @@ def offsets(keys, ctry_h, report):
     for _, kr in keys.iterrows():
         k = kr.country
         if both[k]:
-            add(P, kr.iso3, "per-country time fit", -ctry_h[k], note="posterior; prior N(0.35, 0.15) on the 1-4 side")
+            seq = overlap(hc[hc.country == k]) == "sequential"
+            add(P, kr.iso3, "per-country time fit" + (", wide prior" if seq else ""), -ctry_h[k],
+                note=f"posterior; prior N(0.35, {H_SD_WIDE if seq else H_SD_FIT}) on the 1-4 side"
+                     + ("; the programs are sequential, so it is close to its prior" if seq else ""))
             add(P, kr.iso3, "hierarchical time fit, h + u_c", -(hs.h.values + u[:, hci[k]]))
         else:
             add(P, kr.iso3, "prior, not estimated", x=-ctry_h[k],
@@ -605,7 +614,7 @@ def main():
         r["region"] = region4(k, REGION_OWID[k])
         r["programs_overlap"] = overlap(cells_time[cells_time.country == k])
     countries_t = pd.DataFrame(ctry)
-    order = KEYS + ["region", "first_year", "last_year", "surveys", "surveys_wvs", "surveys_evs", "program_level", "programs_overlap",
+    order = KEYS + ["region", "first_year", "last_year", "surveys", "surveys_wvs", "surveys_evs", "program_level", "programs_overlap", "trend_fit",
                     *[f"{n}_{s}" for n in ("change_pts", "change_per_decade", "change_per_decade_surveyed") for s in ("med", "lo90", "hi90")],
                     "change_direction", "gap_young_old_med", "gap_young_old_lo90", "gap_young_old_hi90", "gap_survey", "gap_note",
                     "age_gradient_med", "age_gradient_lo90", "age_gradient_hi90", "who_changed_level", "drift_level",
