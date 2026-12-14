@@ -1,0 +1,9 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+NLD,Netherlands,Netherlands,EVS:5281981,EVS,1981,1,,6,0,1124,62.99,60.41,65.49,977.9,8.42
+NLD,Netherlands,Netherlands,EVS:5281990,EVS,1990,1,,6,0,995,78.73,76.46,80.84,941.1,2.18
+NLD,Netherlands,Netherlands,EVS:5281999,EVS,1999,1,,6,0,999,87.08,85.09,88.84,869.2,0.37
+NLD,Netherlands,Netherlands,WVS:5282006,WVS,2006,1,,6,0,1016,79.36,76.96,81.57,830.3,3.33
+NLD,Netherlands,Netherlands,EVS:5282008,EVS,2008,1,,1,0,1521,86.31,84.62,87.84,1233.5,1.8
+NLD,Netherlands,Netherlands,WVS:5282012,WVS,2012,1,,6,0,1779,83.75,82.27,85.14,1779,6.47
+NLD,Netherlands,Netherlands,EVS:5282017,EVS,2017,1,,3,1,2318,92.2,91.14,93.15,1941.2,4.13
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,1,,3,1,1882,95.06,94.17,95.82,1882,6.83

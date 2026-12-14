@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,18-29,84.2,78.8,88.4,314,157.5
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,30-39,81.2,76.4,85.2,421,213.9
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,40-49,89.9,85.9,92.9,366,203.6
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,50-59,92.9,89.4,95.3,408,207.3
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,60-69,92.1,88.5,94.6,407,217.3
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,70+,84.8,80.6,88.2,470,241.3

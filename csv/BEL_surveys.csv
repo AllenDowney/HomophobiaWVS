@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+BEL,Belgium,Belgium,EVS:561981,EVS,1981,1,,6,0,1037,32.56,30.16,35.07,984.2,9.57
+BEL,Belgium,Belgium,EVS:561990,EVS,1990,1,,6,0,2593,43.8,41.86,45.76,1749.5,7.11
+BEL,Belgium,Belgium,EVS:561999,EVS,1999,1,,6,0,1858,64.19,62.16,66.18,1534.5,2.27
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,1,,1,0,1490,70.27,68.19,72.26,1364.9,1.05

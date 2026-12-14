@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+PRT,Portugal,Portugal,EVS:6201990,EVS,1990,1,,6,0,1151,18.99,16.81,21.38,798.4,3.04
+PRT,Portugal,Portugal,EVS:6201999,EVS,1999,1,,6,0,942,32.67,29.44,36.07,540.1,6.7
+PRT,Portugal,Portugal,EVS:6202008,EVS,2008,1,,1,0,1391,51.07,48.2,53.92,824.3,10.27
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,1,,1,0,1155,57.71,54.85,60.52,816.8,4.22

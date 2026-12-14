@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+ITA,Italy,Italy,1984,EVS:3801981,1981,75.11,24.89,21.85,21.85,25.06,27.85,17.1,46.96
+ITA,Italy,Italy,1993,EVS:3801990,1990,57.77,42.23,39.33,39.33,35.87,39.02,27.92,51.23
+ITA,Italy,Italy,2004,EVS:3801999,1999,41.8,58.2,56.21,56.21,45.91,49.52,36.21,61.21
+ITA,Italy,Italy,2010,WVS:3802005,2005,59.39,40.61,35.45,35.45,58.63,55.4,35.21,68.19
+ITA,Italy,Italy,2022,EVS:3802018,2018,27.06,72.94,71.26,71.26,69.06,71.84,47.76,84.03

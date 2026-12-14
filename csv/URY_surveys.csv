@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+URY,Uruguay,Uruguay,WVS:8581996,WVS,1996,1,,6,0,965,43.4,40.45,46.4,747.8,3.46
+URY,Uruguay,Uruguay,WVS:8582006,WVS,2006,1,,6,0,970,73.51,71.11,75.77,970,3
+URY,Uruguay,Uruguay,WVS:8582011,WVS,2011,1,,6,0,916,72.71,70.22,75.06,916,8.4
+URY,Uruguay,Uruguay,WVS:8582022,WVS,2022,1,,1,0,918,72,68.77,75.02,556.7,7.37

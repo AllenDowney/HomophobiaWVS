@@ -1,0 +1,2 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+GEO,Georgia,Georgia,EVS:2682018,EVS,2018,model,survey_shock,reads off its country's curve: P(|eps| > 2 sigma_surv) = 0.91 in the hierarchical time fit (2 sigma_surv ~ 0.46 logits),time_hier.nc,1,1.64,0.215,2.583,0.909,0.709,-0.231,2.346

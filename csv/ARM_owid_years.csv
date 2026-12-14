@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+ARM,Armenia,Armenia,1998,WVS:511997,1997,80.8,19.2,13.35,13.35,10.78,9.28,2.55,16.35
+ARM,Armenia,Armenia,2010,EVS:512008,2008,96.92,3.08,1.74,1.74,2.68,3.09,1.67,8.24
+ARM,Armenia,Armenia,2014,WVS:512011,2011,97.7,2.3,1.61,1.61,3.51,3,1.47,7.52
+ARM,Armenia,Armenia,2022,EVS:512018 WVS:512021,2018 2021,94.06,5.94,5.03,5.03,4.52,4.47,2.4,7.37

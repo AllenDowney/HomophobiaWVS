@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+ITA,Italy,Italy,EVS:3801981,EVS,1981,1,,6,0,1298,21.85,19.79,24.06,1015.3,3.89
+ITA,Italy,Italy,EVS:3801990,EVS,1990,1,,6,0,1925,39.33,37.27,41.42,1497.6,4.79
+ITA,Italy,Italy,EVS:3801999,EVS,1999,1,,6,0,1909,56.21,54.33,58.07,1909,4.55
+ITA,Italy,Italy,WVS:3802005,WVS,2005,1,,6,0,931,35.45,32.91,38.06,931,8
+ITA,Italy,Italy,EVS:3802009,EVS,2009,0,not_asked,2,0,0,,,,,
+ITA,Italy,Italy,EVS:3802018,EVS,2018,1,,1,0,2150,71.26,69.51,72.94,1872.8,5.86

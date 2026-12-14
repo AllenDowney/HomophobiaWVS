@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,18-29,58.6,54.6,62.5,436,418.9
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,30-39,55.9,51.4,60.3,347,336.3
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,40-49,47.8,43.1,52.6,303,295.6
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,50-59,49.4,44.4,54.4,276,270.9
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,60-69,37.1,31.6,42.9,197,194.2
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,70+,32.8,26.3,39.9,128,126.7

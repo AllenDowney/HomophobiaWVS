@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+FIN,Finland,Finland,1984,WVS:2461981,1981,64.41,35.59,34.62,34.62,35.1,33.3,26.64,40.7
+FIN,Finland,Finland,1993,EVS:2461990,1990,49.83,50.17,47.68,47.68,42.25,44.1,38.24,50.17
+FIN,Finland,Finland,1998,WVS:2461996,1996,49.34,50.66,47.97,47.97,52.93,50.88,45.96,56.05
+FIN,Finland,Finland,2004,EVS:2462000,2000,44.66,55.34,53.2,53.2,54.57,56.59,52.03,61.21
+FIN,Finland,Finland,2010,EVS:2462009 WVS:2462005,2009 2005,29.73,70.27,68.81,68.81,67.92,67.97,64.09,71.38
+FIN,Finland,Finland,2022,EVS:2462017,2017,20.4,79.6,78.86,78.86,78.8,80.17,75.5,84.61

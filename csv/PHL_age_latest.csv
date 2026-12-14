@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,18-29,56.5,51,61.9,273,222.5
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,30-39,56.6,51,62.1,259,211.8
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,40-49,44.5,38.7,50.5,228,186.7
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,50-59,54.3,48.1,60.4,212,173.3
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,60-69,53.9,46.5,61.3,145,119.8
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,70+,36,27.2,45.9,83,69.1

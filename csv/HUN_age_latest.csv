@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,18-29,57.1,52,62.1,286,258.2
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,30-39,45.9,40.1,51.9,206,191.4
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,40-49,39,33.7,44.6,241,215.3
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,50-59,38.3,32.6,44.3,211,186.5
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,60-69,31.6,26.8,36.8,256,230.8
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,70+,23.3,19.1,28.2,261,231.7

@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+CZE,Czechia,Czechia,1993,EVS:2031991 WVS:2031991,1991 1991,51.83,48.17,47.62,47.62,53.07,55.11,45.9,66.21
+CZE,Czechia,Czechia,1998,WVS:2031998,1998,18.48,81.52,79.6,79.6,67.33,62.16,53.92,70.54
+CZE,Czechia,Czechia,2004,EVS:2031999,1999,38.83,61.17,59.44,59.44,57.6,62.89,54.6,71.52
+CZE,Czechia,Czechia,2010,EVS:2032008,2008,43.25,56.75,53.53,53.53,62.32,67.51,58.69,74.83
+CZE,Czechia,Czechia,2022,EVS:2032017 WVS:2032022,2017 2022,23.81,76.19,74.84,74.84,73.42,74.69,66.03,81.11

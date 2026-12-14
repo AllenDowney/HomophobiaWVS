@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+LTU,Lithuania,Lithuania,EVS:4401990,EVS,1990,1,,6,0,961,4.06,3.13,5.24,961,3.9
+LTU,Lithuania,Lithuania,WVS:4401997,WVS,1997,1,,6,0,917,14.07,12.28,16.06,917,9.12
+LTU,Lithuania,Lithuania,EVS:4401999,EVS,1999,1,,6,0,939,13.64,11.35,16.29,522.5,9.23
+LTU,Lithuania,Lithuania,EVS:4402008,EVS,2008,1,,2,0,1356,12.59,11.14,14.19,1282.6,9.99
+LTU,Lithuania,Lithuania,EVS:4402018,EVS,2018,1,,2,0,1324,24.19,22.24,26.26,1228.1,8.36

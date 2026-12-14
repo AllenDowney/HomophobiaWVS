@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+SVK,Slovakia,Slovakia,1993,EVS:7031991 WVS:7031990,1991 1990,63.3,36.7,32.49,32.49,33.55,34.92,31.03,44.65
+SVK,Slovakia,Slovakia,1998,WVS:7031998,1998,37.63,62.37,59.09,59.09,57.94,54.5,46.93,58.44
+SVK,Slovakia,Slovakia,2004,EVS:7031999,1999,40.04,59.96,55.01,55.01,52.84,56.45,48.51,60.62
+SVK,Slovakia,Slovakia,2010,EVS:7032008,2008,37.86,62.14,57.33,57.33,58.72,62.13,54.84,69.45
+SVK,Slovakia,Slovakia,2022,EVS:7032017 WVS:7032022,2017 2022,36.38,63.62,61.21,61.21,60.75,60.93,53.64,68.38

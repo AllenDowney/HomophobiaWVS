@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+NOR,Norway,Norway,1984,EVS:5781982,1982,60.51,39.49,35.56,35.56,34.42,39.09,30.36,44.94
+NOR,Norway,Norway,1993,EVS:5781990,1990,54.56,45.44,43.19,43.19,44.25,49.42,44.22,54.84
+NOR,Norway,Norway,1998,WVS:5781996,1996,36.29,63.71,62.75,62.75,64.76,60.06,55.54,66.13
+NOR,Norway,Norway,2010,EVS:5782008 WVS:5782007,2008 2007,16.96,83.04,82.7,82.7,81.97,82.15,78.77,84.55
+NOR,Norway,Norway,2022,EVS:5782018,2018,10.5,89.5,89.32,89.32,89.67,91.48,88.8,93.61

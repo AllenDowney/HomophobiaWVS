@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+FRA,France,France,1984,EVS:2501981,1981,63.19,36.81,34.01,34.01,34.54,37.91,33.03,45.53
+FRA,France,France,1993,EVS:2501990,1990,49.2,50.8,48.54,48.54,49.26,53.06,48.34,57.55
+FRA,France,France,2004,EVS:2501999,1999,31.39,68.61,66.29,66.29,63.8,66.94,62.45,70.64
+FRA,France,France,2010,EVS:2502008 WVS:2502006,2008 2006,26.5,73.5,73.06,73.06,73.32,73.97,71.1,76.54
+FRA,France,France,2022,EVS:2502018,2018,20.23,79.77,78.07,78.07,78.51,80.85,77.32,84.59

@@ -1,0 +1,8 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+SWE,Sweden,Sweden,1984,EVS:7521982,1982,48.01,51.99,45.99,45.99,44.93,49.51,36.27,61.58
+SWE,Sweden,Sweden,1993,EVS:7521990,1990,50.05,49.95,47.49,47.49,56.55,61.28,50.33,70.83
+SWE,Sweden,Sweden,1998,WVS:7521996,1996,20.61,79.39,41.38,77.87,77.55,74.2,66.17,79.63
+SWE,Sweden,Sweden,2004,EVS:7521999,1999,16.13,83.87,83.25,83.25,75.96,79.06,71.27,85.75
+SWE,Sweden,Sweden,2010,EVS:7522009 WVS:7522006,2009 2006,12.41,87.59,86.67,86.67,86.1,86.36,82.17,89.41
+SWE,Sweden,Sweden,2014,WVS:7522011,2011,12.48,87.52,86.85,86.85,89.7,87.88,83.72,90.98
+SWE,Sweden,Sweden,2022,EVS:7522017,2017,8.71,91.29,91.08,91.08,90.46,91.89,86.72,94.46

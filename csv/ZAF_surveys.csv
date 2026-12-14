@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+ZAF,South Africa,South Africa,WVS:7101982,WVS,1982,1,,6,0,1476,17.62,16.04,19.31,1476,7.52
+ZAF,South Africa,South Africa,WVS:7101990,WVS,1990,1,,6,0,2566,17.33,15.96,18.78,1938.4,7.57
+ZAF,South Africa,South Africa,WVS:7101996,WVS,1996,1,,6,0,2778,23.29,21.72,24.93,1877.3,6.31
+ZAF,South Africa,South Africa,WVS:7102001,WVS,2001,1,,6,0,2919,33.02,29.61,36.62,484.5,3.05
+ZAF,South Africa,South Africa,WVS:7102006,WVS,2006,1,,6,0,2896,28.37,26.48,30.34,1472.5,2.88
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,1,,6,0,3427,45.73,44.08,47.38,2465.6,2.79

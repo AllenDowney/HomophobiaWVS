@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+JPN,Japan,Japan,WVS:3921981,WVS,1981,1,,6,0,1021,22.48,20.38,24.74,990.5,15.78
+JPN,Japan,Japan,WVS:3921990,WVS,1990,1,,6,0,915,20.66,18.54,22.94,915,9.5
+JPN,Japan,Japan,WVS:3921995,WVS,1995,1,,6,0,970,38.25,35.72,40.84,970,7.97
+JPN,Japan,Japan,WVS:3922000,WVS,2000,1,,6,0,1200,50,47.63,52.37,1200,11.89
+JPN,Japan,Japan,WVS:3922005,WVS,2005,1,,6,0,976,57.38,54.76,59.96,976,10.95
+JPN,Japan,Japan,WVS:3922010,WVS,2010,1,,6,0,2000,61.1,59.29,62.88,2000,18.13
+JPN,Japan,Japan,WVS:3922019,WVS,2019,1,,4,1,1218,80.13,78.18,81.94,1218,9.98

@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,18-29,11.2,7.6,16.1,185,153.2
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,30-39,6,3.8,9.4,234,201.3
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,40-49,3.8,2,7,194,166.6
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,50-59,5.2,3.2,8.4,217,203.8
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,60-69,2,1,4.3,231,221
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,70+,1.5,0.5,4.3,151,143.2

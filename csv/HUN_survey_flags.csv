@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+HUN,Hungary,Hungary,EVS:3481991,EVS,1991,documented,distribution_unusual,"answers bunched at 1 (73%) and 10 (13%), with almost no age gradient; kept",planning/issues.md #6,1,0.469,0.001,1.121,0.506,0.539,-0.153,1.259
+HUN,Hungary,Hungary,EVS:3481999,EVS,1999,documented,battery_reads_low,"the whole justifiability battery reads far less accepting than WVS Hungary 1998, cause unknown; kept",planning/issues.md #6; pdt-evs 6e57dc1 (F118 repo_note),1,-1.783,-2.271,-1.262,1,-1.503,-2.125,-0.895
+HUN,Hungary,Hungary,EVS:3481999,EVS,1999,model,survey_shock,reads off its country's curve: P(|eps| > 2 sigma_surv) = 1.00 in the hierarchical time fit (2 sigma_surv ~ 0.46 logits),time_hier.nc,1,-1.783,-2.271,-1.262,1,-1.503,-2.125,-0.895
+HUN,Hungary,Hungary,EVS:3482008,EVS,2008,documented,date_conflict,"interview dates spread over all of 2008, possibly with days and months swapped",planning/issues.md #8; pdt-evs 0a1cc7f,1,-0.028,-0.307,0.282,0.019,0.057,-0.44,0.573

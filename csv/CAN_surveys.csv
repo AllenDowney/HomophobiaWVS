@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+CAN,Canada,Canada,EVS:1241982,EVS,1982,1,,6,0,1212,33.05,30.82,35.35,1165.3,3.59
+CAN,Canada,Canada,EVS:1241990,EVS,1990,1,,6,0,1670,45.8,43.78,47.84,1626.2,3.44
+CAN,Canada,Canada,WVS:1242000,WVS,2000,1,,6,0,1832,63.67,61.53,65.76,1398.1,4.75
+CAN,Canada,Canada,WVS:1242006,WVS,2006,1,,6,0,1994,69.55,67.3,71.7,1181.8,7.08
+CAN,Canada,Canada,WVS:1242020,WVS,2020,1,,3,1,4018,88.59,87.55,89.55,2746.5,0

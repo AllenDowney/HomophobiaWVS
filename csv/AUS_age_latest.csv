@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+AUS,Australia,Australia,WVS:362018,WVS,2018,18-29,88.6,82.9,92.7,175,114.8
+AUS,Australia,Australia,WVS:362018,WVS,2018,30-39,86.8,82,90.5,242,170.8
+AUS,Australia,Australia,WVS:362018,WVS,2018,40-49,84.9,80,88.8,262,181
+AUS,Australia,Australia,WVS:362018,WVS,2018,50-59,83.1,78.6,86.8,334,226.1
+AUS,Australia,Australia,WVS:362018,WVS,2018,60-69,80.3,76,84,389,268.2
+AUS,Australia,Australia,WVS:362018,WVS,2018,70+,66.3,61.1,71.2,347,234.4

@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,18-29,62,57.9,65.9,400,394.1
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,30-39,64.1,59.4,68.6,295,289.9
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,40-49,58.5,53.4,63.4,257,256.9
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,50-59,57.1,51.7,62.4,232,231.9
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,60-69,49.5,43.9,55.2,211,210.3
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,70+,39.3,32,47.1,110,109.6

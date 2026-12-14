@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+TWN,Taiwan,Taiwan,WVS:1581995,WVS,1995,1,,6,0,762,14.83,12.84,17.07,762,2.31
+TWN,Taiwan,Taiwan,WVS:1582006,WVS,2006,1,,6,0,1221,45.31,42.68,47.97,954,0.48
+TWN,Taiwan,Taiwan,WVS:1582012,WVS,2012,1,,6,0,1152,58.19,55.59,60.75,988.2,6.49
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,1,,1,0,1223,55.33,52.47,58.15,828.4,0

@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+ARM,Armenia,Armenia,WVS:511997,WVS,1997,1,,6,0,1865,13.35,12.11,14.7,1865,6.75
+ARM,Armenia,Armenia,EVS:512008,EVS,2008,1,,2,0,1479,1.74,1.26,2.41,1418.3,1.36
+ARM,Armenia,Armenia,WVS:512011,WVS,2011,1,,6,0,1093,1.61,1.06,2.44,932.4,0.7
+ARM,Armenia,Armenia,EVS:512018,EVS,2018,1,,2,0,1486,4.56,3.51,5.92,821.9,1.16
+ARM,Armenia,Armenia,WVS:512021,WVS,2021,1,,1,0,1212,5.59,4.52,6.9,1017.3,0.71

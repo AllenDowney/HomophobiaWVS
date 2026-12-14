@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+NOR,Norway,Norway,EVS:5781982,EVS,1982,1,,6,0,987,35.56,33.1,38.11,987,6.09
+NOR,Norway,Norway,EVS:5781990,EVS,1990,1,,6,0,1190,43.19,40.85,45.57,1190,3.95
+NOR,Norway,Norway,WVS:5781996,WVS,1996,1,,6,0,1098,62.75,60.32,65.12,1098,2.57
+NOR,Norway,Norway,WVS:5782007,WVS,2007,1,,6,0,1000,86.5,84.62,88.18,1000,2.44
+NOR,Norway,Norway,EVS:5782008,EVS,2008,1,,1,0,1071,79.17,76.95,81.23,971.5,1.5
+NOR,Norway,Norway,EVS:5782018,EVS,2018,1,,1,0,1106,89.32,87.63,90.81,1025.6,1.63

@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+AUT,Austria,Austria,EVS:402018,EVS,2018,18-29,86.1,81.3,89.9,226,175.1
+AUT,Austria,Austria,EVS:402018,EVS,2018,30-39,86.9,82.5,90.4,244,200.5
+AUT,Austria,Austria,EVS:402018,EVS,2018,40-49,84.2,80.1,87.6,310,258.1
+AUT,Austria,Austria,EVS:402018,EVS,2018,50-59,78.5,73.7,82.6,275,227.8
+AUT,Austria,Austria,EVS:402018,EVS,2018,60-69,72.4,66.9,77.2,246,201.8
+AUT,Austria,Austria,EVS:402018,EVS,2018,70+,54.7,49.4,59.9,275,238

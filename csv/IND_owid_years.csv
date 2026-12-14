@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+IND,India,India,1993,WVS:3561990,1990,92.52,7.48,2.36,2.36,3.5,2.99,1.46,6.9
+IND,India,India,1998,WVS:3561995,1995,83.33,16.67,7.61,7.61,4.87,4.15,2.1,7.96
+IND,India,India,2004,WVS:3562001,2001,52.5,47.5,24.93,24.93,6.56,5.55,2.79,10.88
+IND,India,India,2010,WVS:3562006,2006,57.42,42.58,23.5,23.5,8.12,6.95,3.46,13.8
+IND,India,India,2014,WVS:3562012,2012,82.3,17.7,6.98,6.98,10.57,9.01,4.8,18.22
+IND,India,India,2022,WVS:3562023,2023,65.23,34.77,22.7,22.7,20.99,18.05,7.65,34.72

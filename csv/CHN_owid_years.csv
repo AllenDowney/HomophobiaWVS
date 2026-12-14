@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+CHN,China,China,1993,WVS:1561990,1990,95,5,2.36,2.36,2.52,2.12,1.02,4.04
+CHN,China,China,1998,WVS:1561995,1995,88.13,11.87,4.27,4.27,3.28,2.76,1.46,4.72
+CHN,China,China,2004,WVS:1562001,2001,87.3,12.7,1.13,1.13,4.72,3.97,1.97,6.65
+CHN,China,China,2010,WVS:1562007,2007,77.49,22.51,6.67,6.67,7.31,6.19,3.66,9.61
+CHN,China,China,2014,WVS:1562013,2013,70.94,29.06,12.8,12.8,11.76,9.98,6.3,15.53
+CHN,China,China,2022,WVS:1562018,2018,82.76,17.24,16.98,16.98,16.91,14.53,8.27,24.11

@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,18-29,53.3,49.8,56.8,559,559
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,30-39,49,44.3,53.7,302,302
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,40-49,40.6,35.5,46,234,234
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,50-59,33.8,28.9,39,234,234
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,60-69,35.8,29.4,42.7,137,137
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,70+,31.5,22.2,42.5,54,54

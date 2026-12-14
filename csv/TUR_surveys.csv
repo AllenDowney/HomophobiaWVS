@@ -1,0 +1,9 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+TUR,Turkey,Turkey,WVS:7921990,WVS,1990,1,,6,0,1000,7.4,6.15,8.88,1000,2.91
+TUR,Turkey,Turkey,WVS:7921996,WVS,1996,0,not_asked,6,0,0,,,,,
+TUR,Turkey,Turkey,EVS:7922001,EVS,2001,1,,6,0,1192,8.56,7.32,9.99,1192,1.16
+TUR,Turkey,Turkey,WVS:7922001,WVS,2001,0,not_asked,6,0,0,,,,,
+TUR,Turkey,Turkey,WVS:7922007,WVS,2007,1,,6,0,1310,8.14,6.95,9.52,1235.1,2.27
+TUR,Turkey,Turkey,EVS:7922009,EVS,2009,1,,2,0,2300,6.45,5.63,7.37,2141.8,3.58
+TUR,Turkey,Turkey,WVS:7922011,WVS,2011,1,,6,0,1591,8.31,7.18,9.59,1414.2,0.73
+TUR,Turkey,Turkey,WVS:7922018,WVS,2018,1,,2,0,2363,14.13,13,15.35,2363,2.11

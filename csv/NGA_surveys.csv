@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+NGA,Nigeria,Nigeria,WVS:5661990,WVS,1990,1,,6,0,993,5.34,4.28,6.64,993,0.8
+NGA,Nigeria,Nigeria,WVS:5661995,WVS,1995,1,,6,0,1978,5.51,4.7,6.45,1839.2,0.9
+NGA,Nigeria,Nigeria,WVS:5662000,WVS,2000,1,,6,0,2022,4.01,3.35,4.79,2022,0
+NGA,Nigeria,Nigeria,WVS:5662012,WVS,2012,1,,6,0,1759,7.32,6.18,8.65,1214.8,0
+NGA,Nigeria,Nigeria,WVS:5662018,WVS,2018,1,,1,0,1236,3.98,3.15,5.02,1197.5,0.07

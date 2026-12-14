@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+IND,India,India,WVS:3562023,WVS,2023,18-29,28.5,25.1,32.1,602,439.6
+IND,India,India,WVS:3562023,WVS,2023,30-39,24.9,20.6,29.7,255,247.3
+IND,India,India,WVS:3562023,WVS,2023,40-49,15.8,12.3,20.1,239,236.7
+IND,India,India,WVS:3562023,WVS,2023,50-59,16.4,12.4,21.4,184,183.2
+IND,India,India,WVS:3562023,WVS,2023,60-69,16,10.4,23.9,88,78.8
+IND,India,India,WVS:3562023,WVS,2023,70+,12.2,6,23.3,40,39.4

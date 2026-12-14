@@ -1,0 +1,10 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+DEU,Germany,Germany,EVS:2761981,EVS,1981,1,,6,0,1296,34.32,31.9,36.83,1000.1,0.72
+DEU,Germany,Germany,EVS:2761990,EVS,1990,1,,6,0,3123,46.3,44.71,47.91,2636.4,9.64
+DEU,Germany,Germany,WVS:2761997,WVS,1997,1,,6,0,1989,72.1,70.41,73.72,1989,1.83
+DEU,Germany,Germany,EVS:2761999,EVS,1999,1,,6,0,1886,65.41,63.05,67.7,1133.3,4.86
+DEU,Germany,Germany,WVS:2762006,WVS,2006,1,,6,0,1957,74.95,73.04,76.77,1462,5.02
+DEU,Germany,Germany,EVS:2762008,EVS,2008,1,,1,0,1999,64.44,62.26,66.56,1338.4,2.73
+DEU,Germany,Germany,WVS:2762013,WVS,2013,1,,6,0,1978,66.58,63.93,69.14,885,2.56
+DEU,Germany,Germany,EVS:2762017,EVS,2017,1,,1,1,2102,84.11,82.67,85.45,1878.5,3.34
+DEU,Germany,Germany,WVS:2762018,WVS,2018,1,,1,0,1486,85.53,83.97,86.97,1486,2.75

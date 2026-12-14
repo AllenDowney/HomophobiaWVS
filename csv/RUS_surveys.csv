@@ -1,0 +1,9 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+RUS,Russia,Russia,WVS:6431990,WVS,1990,1,,6,0,1836,5.94,5.09,6.91,1836,6.37
+RUS,Russia,Russia,WVS:6431995,WVS,1995,1,,6,0,1767,11.38,10.19,12.68,1767,13.38
+RUS,Russia,Russia,EVS:6431999,EVS,1999,1,,6,0,2168,18.63,17.28,20.07,2097.7,12.78
+RUS,Russia,Russia,WVS:6432006,WVS,2006,1,,6,0,1829,21.34,19.71,23.07,1611.1,9.97
+RUS,Russia,Russia,EVS:6432008,EVS,2008,1,,2,0,1391,17.59,15.91,19.42,1276.5,7.25
+RUS,Russia,Russia,WVS:6432011,WVS,2011,1,,6,0,2244,21.59,20.11,23.15,1985.8,9.53
+RUS,Russia,Russia,EVS:6432017,EVS,2017,1,,1,0,1737,18.4,16.33,20.67,862.5,4.7
+RUS,Russia,Russia,WVS:6432017,WVS,2017,1,,2,0,1684,21.55,19.9,23.3,1587.3,6.77

@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+TUR,Turkey,Turkey,1993,WVS:7921990,1990,89.9,10.1,7.4,7.4,7.67,6.78,4.88,9.79
+TUR,Turkey,Turkey,2004,EVS:7922001,2001,90.38,9.62,8.56,8.56,7.14,8.09,6.3,10.33
+TUR,Turkey,Turkey,2010,EVS:7922009 WVS:7922007,2009 2007,90.05,9.95,7.07,7.07,7.52,7.72,6.65,9.62
+TUR,Turkey,Turkey,2014,WVS:7922011,2011,91.02,8.98,8.31,8.31,9.2,8.12,6.73,10.09
+TUR,Turkey,Turkey,2022,WVS:7922018,2018,84.05,15.95,14.13,14.13,13.17,11.56,7.44,14.41

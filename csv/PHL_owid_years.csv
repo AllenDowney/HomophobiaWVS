@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+PHL,Philippines,Philippines,1998,WVS:6081996,1996,58.58,41.42,40.87,40.87,41.39,37.22,30.17,44.91
+PHL,Philippines,Philippines,2004,WVS:6082001,2001,54.84,45.16,44.74,44.74,44.45,40.16,33.53,48.08
+PHL,Philippines,Philippines,2014,WVS:6082012,2012,48.91,51.09,51.05,51.05,50.29,45.68,37.93,53.55
+PHL,Philippines,Philippines,2022,WVS:6082019,2019,48.04,51.96,51.96,51.96,52.55,48.11,40.12,56.43

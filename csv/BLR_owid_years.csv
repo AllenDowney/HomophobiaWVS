@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+BLR,Belarus,Belarus,1993,WVS:1121990,1990,83.74,16.26,12.37,12.37,13.89,13.2,9.44,21.48
+BLR,Belarus,Belarus,1998,WVS:1121996,1996,70.89,29.11,18.02,18.02,18.75,17.79,13.1,22.72
+BLR,Belarus,Belarus,2004,EVS:1122000,2000,66.8,33.2,25.7,25.7,19.85,21.18,14.97,27.16
+BLR,Belarus,Belarus,2010,EVS:1122008,2008,73.26,26.74,22.74,22.74,20.83,22.05,17.41,27.35
+BLR,Belarus,Belarus,2014,WVS:1122011,2011,79.86,20.14,19.29,19.29,22.15,21.01,17.13,26.59
+BLR,Belarus,Belarus,2022,EVS:1122018,2018,76.97,23.03,19.48,19.48,19.68,20.77,15.68,30.81

@@ -1,0 +1,3 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+SWE,Sweden,Sweden,WVS:7521996,WVS,1996,documented,reversed_coding,the justifiability battery is reverse-coded in the 2026-02-14 re-issue; corrected here (11 - x),planning/issues.md #1; pdt-wvs 9b1d150 (F118 repo_note); reported to the WVS 2026-12-09,1,0.026,-0.254,0.308,0.017,0.015,-0.274,0.422
+SWE,Sweden,Sweden,EVS:7522009,EVS,2009,documented,self_administered,20% or more of respondents answered by web or mail; no mode adjustment (planning/mode_note.md),the survey's mode variable; planning/mode_note.md,1,-0.445,-0.879,-0.085,0.462,-0.12,-0.486,0.143

@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+EST,Estonia,Estonia,EVS:2331990,EVS,1990,1,,6,0,989,13.25,11.57,15.12,989,1.88
+EST,Estonia,Estonia,WVS:2331996,WVS,1996,1,,6,0,932,22,19.85,24.31,932,8.72
+EST,Estonia,Estonia,EVS:2331999,EVS,1999,1,,6,0,879,29.5,27.02,32.11,868.2,12.78
+EST,Estonia,Estonia,EVS:2332008,EVS,2008,1,,2,0,1453,20.81,19.04,22.7,1334.1,4.12
+EST,Estonia,Estonia,WVS:2332011,WVS,2011,1,,6,0,1368,32.76,30.7,34.9,1346.2,10.79
+EST,Estonia,Estonia,EVS:2332018,EVS,2018,1,,1,0,1200,42.36,39.91,44.85,1081.2,7.24

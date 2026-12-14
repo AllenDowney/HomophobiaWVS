@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+MKD,North Macedonia,North Macedonia,WVS:8071998,WVS,1998,1,,6,0,939,8.95,7.53,10.6,939,5.63
+MKD,North Macedonia,North Macedonia,WVS:8072001,WVS,2001,1,,6,0,1020,12.73,11.1,14.55,1015.2,3.4
+MKD,North Macedonia,North Macedonia,EVS:8072008,EVS,2008,1,,2,0,1424,15.2,13.66,16.88,1344.9,4.93
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,1,,2,0,1077,15.72,13.78,17.88,856.5,3.84

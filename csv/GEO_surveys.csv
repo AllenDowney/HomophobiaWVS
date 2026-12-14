@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+GEO,Georgia,Georgia,WVS:2681996,WVS,1996,1,,6,0,1947,7.55,6.62,8.6,1947,3.04
+GEO,Georgia,Georgia,EVS:2682008,EVS,2008,1,,2,0,1451,1.08,0.7,1.65,1348.9,3.42
+GEO,Georgia,Georgia,WVS:2682009,WVS,2009,1,,6,0,1478,1.01,0.67,1.54,1478,1.47
+GEO,Georgia,Georgia,WVS:2682014,WVS,2014,1,,6,0,1188,1.26,0.83,1.92,1188,1.16
+GEO,Georgia,Georgia,EVS:2682018,EVS,2018,1,,1,0,2159,5.53,4.65,6.56,1551.3,1.46

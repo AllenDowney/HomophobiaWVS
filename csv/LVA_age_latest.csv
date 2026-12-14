@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,18-29,53.2,46.2,60.1,145,136.5
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,30-39,45.1,39.5,50.9,216,202.1
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,40-49,34.6,29.3,40.3,210,197.2
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,50-59,28,23,33.7,202,187.9
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,60-69,20.7,16.8,25.2,259,244.7
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,70+,17.1,12.9,22.3,195,173.3

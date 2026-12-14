@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,18-29,71.8,64.5,78,141,118.4
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,30-39,70.1,62.6,76.6,133,113.3
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,40-49,61.8,54.8,68.4,161,135.2
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,50-59,58.4,51.2,65.2,177,131.3
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,60-69,45.1,39.4,50.9,221,202.3
+PRT,Portugal,Portugal,EVS:6202020,EVS,2020,70+,29.1,24.9,33.6,319,294.4

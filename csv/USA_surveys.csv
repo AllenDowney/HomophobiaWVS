@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+USA,United States,United States,EVS:8401982,EVS,1982,1,,6,0,1731,22.08,20.36,23.9,1483.1,3.6
+USA,United States,United States,EVS:8401990,EVS,1990,1,,6,0,1783,31.68,29.57,33.88,1255.5,2.87
+USA,United States,United States,WVS:8401995,WVS,1995,1,,6,0,1426,41.24,38.82,43.71,1097.4,7.34
+USA,United States,United States,WVS:8401999,WVS,1999,1,,6,0,1178,55.9,53.46,58.31,1131.7,1.93
+USA,United States,United States,WVS:8402006,WVS,2006,1,,6,0,1175,55.26,52.32,58.17,778.7,3.28
+USA,United States,United States,WVS:8402011,WVS,2011,1,,6,0,2159,64.94,62.92,66.91,1542,3.31
+USA,United States,United States,WVS:8402017,WVS,2017,1,,3,1,2552,71.41,69.49,73.26,1554.7,1.74

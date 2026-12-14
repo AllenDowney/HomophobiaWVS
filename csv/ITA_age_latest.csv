@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ITA,Italy,Italy,EVS:3802018,EVS,2018,18-29,79.9,75.8,83.5,333,288.9
+ITA,Italy,Italy,EVS:3802018,EVS,2018,30-39,80.9,76.5,84.6,291,258.7
+ITA,Italy,Italy,EVS:3802018,EVS,2018,40-49,78.3,74.3,81.9,363,316
+ITA,Italy,Italy,EVS:3802018,EVS,2018,50-59,72.1,67.9,75.9,396,338.4
+ITA,Italy,Italy,EVS:3802018,EVS,2018,60-69,69.3,65,73.3,383,336.9
+ITA,Italy,Italy,EVS:3802018,EVS,2018,70+,51.9,47.5,56.3,384,344.9

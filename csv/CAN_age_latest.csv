@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+CAN,Canada,Canada,WVS:1242020,WVS,2020,18-29,90.2,87.8,92.1,780,524.6
+CAN,Canada,Canada,WVS:1242020,WVS,2020,30-39,90.1,87.9,92,800,569.2
+CAN,Canada,Canada,WVS:1242020,WVS,2020,40-49,88.1,85.4,90.3,695,477.9
+CAN,Canada,Canada,WVS:1242020,WVS,2020,50-59,88.6,85.9,90.9,661,440.6
+CAN,Canada,Canada,WVS:1242020,WVS,2020,60-69,89.4,86.9,91.5,671,480.5
+CAN,Canada,Canada,WVS:1242020,WVS,2020,70+,82.8,78.9,86.2,411,287.5

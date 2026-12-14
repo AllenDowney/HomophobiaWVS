@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+HUN,Hungary,Hungary,1984,WVS:3481982,1982,86.55,13.45,5.78,5.78,10.12,8.57,3.69,21.74
+HUN,Hungary,Hungary,1993,EVS:3481991,1991,75.78,24.22,21.72,21.72,13.85,16.21,8.52,27.21
+HUN,Hungary,Hungary,1998,WVS:3481998,1998,57.23,42.77,36.52,36.52,27.35,23.66,14.73,34.13
+HUN,Hungary,Hungary,2004,EVS:3481999,1999,88.69,11.31,5.55,5.55,21.46,24.81,15.81,35.45
+HUN,Hungary,Hungary,2010,EVS:3482008 WVS:3482009,2008 2009,59.41,40.59,38.2,38.2,36.28,36.96,26.01,48.43
+HUN,Hungary,Hungary,2022,EVS:3482018,2018,57.95,42.05,39.77,39.77,44.61,49.35,32.23,68.64

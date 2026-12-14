@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+PER,Peru,Peru,WVS:6041996,WVS,1996,1,,6,0,1150,34.09,31.83,36.42,1150,5.04
+PER,Peru,Peru,WVS:6042001,WVS,2001,1,,6,0,1475,24.54,22.75,26.43,1475,1.73
+PER,Peru,Peru,WVS:6042006,WVS,2006,0,not_asked,6,0,0,,,,,
+PER,Peru,Peru,WVS:6042012,WVS,2012,1,,6,0,1128,38.59,36.23,41.02,1117,6.78
+PER,Peru,Peru,WVS:6042018,WVS,2018,1,,2,0,1330,26.61,24.51,28.82,1131.6,4.36

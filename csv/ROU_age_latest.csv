@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ROU,Romania,Romania,EVS:6422018,EVS,2018,18-29,32.2,27.3,37.7,269,216.3
+ROU,Romania,Romania,EVS:6422018,EVS,2018,30-39,19.4,15.1,24.6,210,184.1
+ROU,Romania,Romania,EVS:6422018,EVS,2018,40-49,18,14.1,22.5,262,227.5
+ROU,Romania,Romania,EVS:6422018,EVS,2018,50-59,10.1,7.1,14.1,234,201.6
+ROU,Romania,Romania,EVS:6422018,EVS,2018,60-69,14.9,11.7,18.9,312,266.8
+ROU,Romania,Romania,EVS:6422018,EVS,2018,70+,10.4,7.2,14.8,211,174

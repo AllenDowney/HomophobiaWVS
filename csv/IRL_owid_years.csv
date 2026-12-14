@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+IRL,Ireland,Ireland,1984,EVS:3721981,1981,64.74,35.26,26.86,26.86,26.05,29.64,21.54,38.19
+IRL,Ireland,Ireland,1993,EVS:3721990,1990,66.6,33.4,31.27,31.27,33.98,38.13,30.16,47.25
+IRL,Ireland,Ireland,2004,EVS:3721999,1999,46.49,53.51,49.44,49.44,47.54,51.8,43.21,60.53
+IRL,Ireland,Ireland,2010,EVS:3722008,2008,37.53,62.47,59.67,59.67,59.98,64.35,54.44,73.31

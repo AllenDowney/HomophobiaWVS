@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+BEL,Belgium,Belgium,1984,EVS:561981,1981,60.98,39.02,32.56,32.56,32.44,36.48,26.8,47.44
+BEL,Belgium,Belgium,1993,EVS:561990,1990,52.14,47.86,43.87,43.87,45.28,49.6,40.99,59.14
+BEL,Belgium,Belgium,2004,EVS:561999,1999,34.99,65.01,64.19,64.19,61.06,65.13,55.31,73.29
+BEL,Belgium,Belgium,2010,EVS:562009,2009,29.42,70.58,70.27,70.27,71.47,75.2,66.22,83.32

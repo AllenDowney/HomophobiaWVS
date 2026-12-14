@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+RUS,Russia,Russia,WVS:6432017,WVS,2017,18-29,27.6,23.8,31.7,364,342.2
+RUS,Russia,Russia,WVS:6432017,WVS,2017,30-39,23.9,20.3,27.9,361,343.8
+RUS,Russia,Russia,WVS:6432017,WVS,2017,40-49,23,19,27.6,276,257.4
+RUS,Russia,Russia,WVS:6432017,WVS,2017,50-59,19,15.4,23.2,280,269.3
+RUS,Russia,Russia,WVS:6432017,WVS,2017,60-69,12.8,9.6,16.9,236,227.8
+RUS,Russia,Russia,WVS:6432017,WVS,2017,70+,17.1,12.8,22.5,167,161.3

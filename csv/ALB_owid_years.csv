@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+ALB,Albania,Albania,1998,WVS:81998,1998,83.08,16.92,6.53,6.53,6.1,5.98,3.05,11.78
+ALB,Albania,Albania,2004,WVS:82002,2002,91.4,8.6,4.29,4.29,7.44,7.32,4.3,12.74
+ALB,Albania,Albania,2010,EVS:82008,2008,76.77,23.23,15.25,15.25,10.23,10.37,6.44,16.98
+ALB,Albania,Albania,2022,EVS:82018,2018,83.66,16.34,13.87,13.87,15.4,16.04,8.7,34.44

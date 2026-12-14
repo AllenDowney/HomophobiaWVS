@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+NGA,Nigeria,Nigeria,WVS:5662018,WVS,2018,18-29,4.2,3.1,5.8,615,601.3
+NGA,Nigeria,Nigeria,WVS:5662018,WVS,2018,30-39,3.7,2.4,5.9,329,321.3
+NGA,Nigeria,Nigeria,WVS:5662018,WVS,2018,40-49,4.1,2.2,7.4,171,171
+NGA,Nigeria,Nigeria,WVS:5662018,WVS,2018,50-59,2.8,0.8,8.6,63,61.8
+NGA,Nigeria,Nigeria,WVS:5662018,WVS,2018,60-69,2.3,0.5,9.8,43,43

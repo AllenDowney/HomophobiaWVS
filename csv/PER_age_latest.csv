@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+PER,Peru,Peru,WVS:6042018,WVS,2018,18-29,31.5,27.5,35.7,416,348.6
+PER,Peru,Peru,WVS:6042018,WVS,2018,30-39,29.6,25,34.6,279,241.6
+PER,Peru,Peru,WVS:6042018,WVS,2018,40-49,22,17.8,26.9,261,220.5
+PER,Peru,Peru,WVS:6042018,WVS,2018,50-59,28.3,23,34.3,199,169.6
+PER,Peru,Peru,WVS:6042018,WVS,2018,60-69,15.6,10.7,22.3,121,104.7
+PER,Peru,Peru,WVS:6042018,WVS,2018,70+,17.4,10.3,27.9,54,48.9

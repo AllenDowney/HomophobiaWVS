@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+NZL,New Zealand,New Zealand,1998,WVS:5541998,1998,39.55,60.45,54.37,54.37,54.51,50.07,41.4,58.33
+NZL,New Zealand,New Zealand,2010,WVS:5542004,2004,32.18,67.82,62.88,62.88,61.86,57.58,49.36,64.7
+NZL,New Zealand,New Zealand,2014,WVS:5542011,2011,28.3,71.7,68.14,68.14,69.52,65.74,57.86,72.26
+NZL,New Zealand,New Zealand,2022,WVS:5542020,2020,18.37,81.63,79.55,79.55,79.01,75.83,68.97,81.64

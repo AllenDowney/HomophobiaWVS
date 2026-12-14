@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+IRL,Ireland,Ireland,EVS:3721981,EVS,1981,1,,6,0,1077,26.86,24.65,29.2,1022.9,11.48
+IRL,Ireland,Ireland,EVS:3721990,EVS,1990,1,,6,0,969,31.27,28.87,33.77,969,3.1
+IRL,Ireland,Ireland,EVS:3721999,EVS,1999,1,,6,0,933,49.44,46.51,52.39,779.6,8.04
+IRL,Ireland,Ireland,EVS:3722008,EVS,2008,1,,2,0,930,59.67,56.83,62.45,820,6.94

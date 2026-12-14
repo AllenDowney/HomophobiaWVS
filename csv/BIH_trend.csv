@@ -1,0 +1,23 @@
+iso3,owid_entity,country,year,accept_med,accept_lo90,accept_hi90,accept_surveyed_med,accept_surveyed_lo90,accept_surveyed_hi90,program_level,slope_med,slope_lo90,slope_hi90,nearest_survey_years,surveys_in_year,near_turn
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,1998,10.6,7.9,14.3,10.6,7.9,14.3,both,1.3,-4.5,7.6,0,1,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,1999,10.8,8.3,13.9,10.8,8.3,13.9,both,1.3,-4,7.6,1,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2000,11,8.8,13.8,11,8.8,13.8,both,1.5,-3.8,7.7,1,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2001,11.2,9,13.7,11.2,9,13.7,both,1.3,-4,7.8,0,1,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2002,11.3,9.3,13.7,11.3,9.3,13.7,both,1.2,-4.2,7.2,1,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2003,11.5,9.4,14,11.5,9.4,14,both,1,-4.1,7,2,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2004,11.6,9.6,14,11.6,9.6,14,both,0.8,-4.1,6.9,3,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2005,11.7,9.7,14.3,11.7,9.7,14.3,both,0.8,-4.2,6.6,3,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2006,11.8,9.8,14.3,11.8,9.8,14.3,both,0.5,-4.3,6.2,2,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2007,11.8,9.7,14.6,11.8,9.7,14.6,both,0.4,-4.7,6.3,1,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2008,11.8,9.7,14.9,11.8,9.7,14.9,both,0.3,-4.3,6.4,0,1,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2009,11.8,9.6,15.2,11.8,9.6,15.2,both,0.2,-4.7,6.4,1,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2010,11.8,9.3,15.5,11.8,9.3,15.5,both,-0,-4.7,6.2,2,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2011,11.8,9.2,15.9,11.8,9.2,15.9,both,-0.1,-4.6,6,3,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2012,11.8,8.9,16.2,11.8,8.9,16.2,both,-0.2,-4.4,5.4,4,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2013,11.8,8.7,16.5,11.8,8.7,16.5,both,-0.2,-4.6,5.3,5,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2014,11.7,8.6,16.6,11.7,8.6,16.6,both,-0.3,-4.8,5.3,5,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2015,11.7,8.5,16.7,11.7,8.5,16.7,both,-0.3,-5.2,5.3,4,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2016,11.7,8.5,17,11.7,8.5,17,both,-0.4,-6,6.2,3,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2017,11.6,8.4,16.9,11.6,8.4,16.9,both,-0.3,-6.7,6.6,2,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2018,11.6,8.4,17.1,11.6,8.4,17.1,both,-0.3,-7,7.4,1,0,0
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2019,11.5,8.2,17.4,11.5,8.2,17.4,both,-0.4,-7.5,8.1,0,1,0

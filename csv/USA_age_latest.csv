@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+USA,United States,United States,WVS:8402017,WVS,2017,18-29,75.2,71.5,78.6,621,395.8
+USA,United States,United States,WVS:8402017,WVS,2017,30-39,80.8,77.3,83.8,604,406.1
+USA,United States,United States,WVS:8402017,WVS,2017,40-49,70.6,66.3,74.6,448,322.5
+USA,United States,United States,WVS:8402017,WVS,2017,50-59,70.8,65.6,75.5,349,226.2
+USA,United States,United States,WVS:8402017,WVS,2017,60-69,65,59.4,70.2,344,207.1
+USA,United States,United States,WVS:8402017,WVS,2017,70+,61.2,53.7,68.3,186,117.4

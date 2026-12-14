@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+COL,Colombia,Colombia,WVS:1701997,WVS,1997,1,,6,0,2979,24.24,22.97,25.55,2979,1.65
+COL,Colombia,Colombia,WVS:1701998,WVS,1998,1,,6,0,2990,23.01,21.77,24.3,2990,0.2
+COL,Colombia,Colombia,WVS:1702005,WVS,2005,1,,6,0,3002,39.94,38.48,41.42,3002,0.76
+COL,Colombia,Colombia,WVS:1702012,WVS,2012,1,,6,0,1473,35.37,33.35,37.44,1473,2.58
+COL,Colombia,Colombia,WVS:1702018,WVS,2018,1,,1,0,1520,45.13,43.04,47.24,1520,0

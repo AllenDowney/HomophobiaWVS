@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+PHL,Philippines,Philippines,WVS:6081996,WVS,1996,1,,6,0,1189,40.87,38.55,43.24,1189,0.92
+PHL,Philippines,Philippines,WVS:6082001,WVS,2001,1,,6,0,1190,44.74,42.19,47.31,1016.5,0.76
+PHL,Philippines,Philippines,WVS:6082012,WVS,2012,1,,6,0,1199,51.05,48.45,53.64,1001.5,0.08
+PHL,Philippines,Philippines,WVS:6082019,WVS,2019,1,,2,0,1200,51.96,49.33,54.57,982,0

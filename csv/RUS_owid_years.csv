@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+RUS,Russia,Russia,1993,WVS:6431990,1990,88.07,11.93,5.94,5.94,6.45,5.87,4.66,9.74
+RUS,Russia,Russia,1998,WVS:6431995,1995,76.76,23.24,11.38,11.38,11.89,10.86,8.85,12.91
+RUS,Russia,Russia,2004,EVS:6431999,1999,70.97,29.03,18.63,18.63,15.82,17.02,12.05,20.75
+RUS,Russia,Russia,2010,EVS:6432008 WVS:6432006,2008 2006,73.2,26.8,19.73,19.73,19.97,19.64,16.87,22.17
+RUS,Russia,Russia,2014,WVS:6432011,2011,70.93,29.07,21.59,21.59,21.65,19.9,17.44,22.51
+RUS,Russia,Russia,2022,EVS:6432017 WVS:6432017,2017 2017,75.47,24.53,19.95,19.95,20.19,20.15,17.7,24.19

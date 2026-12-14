@@ -1,0 +1,3 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+SRB,Serbia,Serbia,WVS:6882006,WVS,2006,model,survey_shock,reads off its country's curve: P(|eps| > 2 sigma_surv) = 0.99 in the hierarchical time fit (2 sigma_surv ~ 0.46 logits),time_hier.nc,1,1.101,0.69,1.497,0.995,1.13,0.522,1.703
+SRB,Serbia,Serbia,EVS:6882018,EVS,2018,documented,date_conflict,interview dates fall outside S022-S023; the dates agree with the Method Overview,planning/issues.md #8; pdt-evs 0a1cc7f,1,-0.252,-0.775,0.105,0.224,-0.495,-1.345,0.167

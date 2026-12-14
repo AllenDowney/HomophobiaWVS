@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+AUT,Austria,Austria,1993,EVS:401990,1990,64.09,35.91,34.04,34.04,36.1,40.16,29.93,54.71
+AUT,Austria,Austria,2004,EVS:401999,1999,40.62,59.38,57.87,57.87,52.62,57.07,46.18,66.4
+AUT,Austria,Austria,2010,EVS:402008,2008,35.15,64.85,62.87,62.87,64.75,68.66,59.47,76.45
+AUT,Austria,Austria,2022,EVS:402018,2018,21.02,78.98,78.07,78.07,77.96,80.56,71.86,87.55

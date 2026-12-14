@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+JPN,Japan,Japan,WVS:3922019,WVS,2019,18-29,94.7,90.4,97.1,131,131
+JPN,Japan,Japan,WVS:3922019,WVS,2019,30-39,92,87.9,94.7,174,174
+JPN,Japan,Japan,WVS:3922019,WVS,2019,40-49,91.9,88.3,94.4,221,221
+JPN,Japan,Japan,WVS:3922019,WVS,2019,50-59,87.5,82.9,91,184,184
+JPN,Japan,Japan,WVS:3922019,WVS,2019,60-69,79.8,74.9,83.9,213,213
+JPN,Japan,Japan,WVS:3922019,WVS,2019,70+,53.6,48.8,58.3,295,295

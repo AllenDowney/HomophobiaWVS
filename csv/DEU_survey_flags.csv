@@ -1,0 +1,3 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+DEU,Germany,Germany,EVS:2762008,EVS,2008,documented,date_conflict,some interview dates fall outside S022-S023,planning/issues.md #8; pdt-evs 0a1cc7f,1,-0.21,-0.476,0.04,0.063,-0.213,-0.52,0.069
+DEU,Germany,Germany,EVS:2762017,EVS,2017,documented,self_administered,20% or more of respondents answered by web or mail; no mode adjustment (planning/mode_note.md),the survey's mode variable; planning/mode_note.md,1,0.113,-0.187,0.467,0.053,0.296,-0.008,0.701

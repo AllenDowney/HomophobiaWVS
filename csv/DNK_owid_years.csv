@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+DNK,Denmark,Denmark,1984,EVS:2081981,1981,43.87,56.13,55.42,55.42,53.53,57.39,43.98,67.17
+DNK,Denmark,Denmark,1993,EVS:2081990,1990,42.43,57.57,56.04,56.04,58.41,63.16,54.57,71.78
+DNK,Denmark,Denmark,2004,EVS:2081999,1999,25.42,74.58,73.03,73.03,71.79,75.31,68.02,81.39
+DNK,Denmark,Denmark,2010,EVS:2082008,2008,17.61,82.39,82.02,82.02,82.96,85.41,80.6,89.58
+DNK,Denmark,Denmark,2022,EVS:2082017,2017,6.83,93.17,93.13,93.13,92.63,93.6,89.8,95.77

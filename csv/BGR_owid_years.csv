@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+BGR,Bulgaria,Bulgaria,1993,EVS:1001991,1991,84.91,15.09,10.86,10.86,12.58,16.12,12.67,26.92
+BGR,Bulgaria,Bulgaria,1998,WVS:1001997,1997,51.87,48.13,34.36,34.36,31.88,25.88,20.98,30.48
+BGR,Bulgaria,Bulgaria,2004,EVS:1001999,1999,68.25,31.75,22.49,22.49,23.05,28.76,23.1,32.57
+BGR,Bulgaria,Bulgaria,2010,EVS:1002008 WVS:1002006,2008 2006,57.62,42.38,34.6,34.6,33.93,35,28.22,38.9
+BGR,Bulgaria,Bulgaria,2022,EVS:1002017,2017,70.54,29.46,24.28,24.28,25.42,31.63,25.01,44.02

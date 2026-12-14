@@ -1,0 +1,8 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+USA,United States,United States,1984,EVS:8401982,1982,75.13,24.87,21.49,21.49,22.66,25.37,20.45,32.2
+USA,United States,United States,1993,EVS:8401990,1990,66.36,33.64,31.68,31.68,30.93,34.19,30.43,38.67
+USA,United States,United States,1998,WVS:8401995,1995,54.44,45.56,41.24,41.24,44.07,40.52,36.72,45.04
+USA,United States,United States,2004,WVS:8401999,1999,43.24,56.76,55.9,55.9,49.74,45.71,41.25,51.54
+USA,United States,United States,2010,WVS:8402006,2006,43.27,56.73,55.26,55.26,58.14,54.49,48.92,60.13
+USA,United States,United States,2014,WVS:8402011,2011,33.9,66.1,64.94,64.94,64.31,60.86,54.54,66.57
+USA,United States,United States,2022,WVS:8402017,2017,28.09,71.91,71.41,71.41,71.27,68.03,60.73,74.52

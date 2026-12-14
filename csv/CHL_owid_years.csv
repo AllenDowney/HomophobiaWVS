@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+CHL,Chile,Chile,1993,WVS:1521990,1990,86.6,13.4,12.05,12.05,14.86,12.93,8.47,27.73
+CHL,Chile,Chile,1998,WVS:1521996,1996,64.58,35.42,33.63,33.63,31.6,27.58,20.17,37.4
+CHL,Chile,Chile,2004,WVS:1522000,2000,52.35,47.65,44.83,44.83,43.78,38.92,28.99,48.29
+CHL,Chile,Chile,2010,WVS:1522006,2006,39.18,60.82,57.7,57.7,57.77,52.81,40.45,62.99
+CHL,Chile,Chile,2014,WVS:1522012,2012,28,72,69.76,69.76,66.3,61.65,48.22,71.41
+CHL,Chile,Chile,2022,WVS:1522018,2018,40.11,59.89,56.88,56.88,61.6,57.9,45.83,80.35

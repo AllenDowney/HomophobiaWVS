@@ -1,0 +1,3 @@
+offset,scope,method,estimate,lo90,hi90,se,unit,note
+program_evs_minus_wvs,EST,"hierarchical time fit, h + u_c",-0.132,-0.462,0.204,,logit_accepting,
+program_evs_minus_wvs,EST,per-country time fit,-0.304,-0.538,-0.099,,logit_accepting,"posterior; prior N(0.35, 0.15) on the 1-4 side"

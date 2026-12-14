@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+HUN,Hungary,Hungary,WVS:3481982,WVS,1982,1,,6,0,1350,5.78,4.81,6.93,1330.1,8.14
+HUN,Hungary,Hungary,EVS:3481991,EVS,1991,1,,6,0,967,21.72,19.62,23.98,967,3.2
+HUN,Hungary,Hungary,WVS:3481998,WVS,1998,1,,6,0,586,36.52,33.32,39.85,586,9.85
+HUN,Hungary,Hungary,EVS:3481999,EVS,1999,1,,6,0,941,5.55,4.31,7.1,737.1,6.11
+HUN,Hungary,Hungary,EVS:3482008,EVS,2008,1,,1,0,1471,33.48,31.47,35.55,1445,2.8
+HUN,Hungary,Hungary,WVS:3482009,WVS,2009,1,,6,0,956,45.5,42.75,48.28,875.8,5.44
+HUN,Hungary,Hungary,EVS:3482018,EVS,2018,1,,1,0,1461,39.77,37.56,42.02,1304.7,3.78

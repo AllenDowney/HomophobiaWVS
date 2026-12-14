@@ -1,0 +1,2 @@
+offset,scope,method,estimate,lo90,hi90,se,unit,note
+program_evs_minus_wvs,CHL,"prior, not estimated",-0.367,-0.914,0.194,,logit_accepting,"one program surveyed this country, so the offset can't be estimated from its data; the program-neutral level uses N(0.35, 0.34) on the 1-4 side"

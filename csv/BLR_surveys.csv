@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+BLR,Belarus,Belarus,WVS:1121990,WVS,1990,1,,6,0,970,12.37,10.74,14.22,970,4.43
+BLR,Belarus,Belarus,WVS:1121996,WVS,1996,1,,6,0,1809,18.02,16.58,19.56,1809,13.53
+BLR,Belarus,Belarus,EVS:1122000,EVS,2000,1,,6,0,899,25.7,23.37,28.16,899,10.1
+BLR,Belarus,Belarus,EVS:1122008,EVS,2008,1,,2,0,1421,22.74,20.9,24.69,1320.4,5.18
+BLR,Belarus,Belarus,WVS:1122011,WVS,2011,1,,6,0,1519,19.29,17.67,21.02,1501.7,1.06
+BLR,Belarus,Belarus,EVS:1122018,EVS,2018,1,,2,0,1476,19.48,17.82,21.25,1442.5,4.41

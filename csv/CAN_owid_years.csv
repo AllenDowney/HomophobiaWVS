@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+CAN,Canada,Canada,1984,EVS:1241982,1982,64.55,35.45,33.05,33.05,33.2,35.04,29.13,42.73
+CAN,Canada,Canada,1993,EVS:1241990,1990,52.33,47.67,45.8,45.8,45.16,46.84,42.39,52.77
+CAN,Canada,Canada,2004,WVS:1242000,2000,34.61,65.39,63.67,63.67,63.25,61.48,56.05,65.31
+CAN,Canada,Canada,2010,WVS:1242006,2006,28.3,71.7,69.55,69.55,71.37,70.01,63.23,74.37
+CAN,Canada,Canada,2022,WVS:1242020,2020,11.41,88.59,88.59,88.59,88.15,87.21,82.2,89.92

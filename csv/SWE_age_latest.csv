@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,18-29,94.3,90.4,96.6,172,155.7
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,30-39,92.7,88.4,95.4,168,154.9
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,40-49,94.7,91.1,96.9,183,165.6
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,50-59,89.2,84.3,92.7,172,150.8
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,60-69,88.3,83.8,91.6,230,185.2
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,70+,82.1,77.2,86.1,233,199.4

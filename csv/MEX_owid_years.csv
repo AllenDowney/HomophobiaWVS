@@ -1,0 +1,8 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+MEX,Mexico,Mexico,1984,WVS:4841981,1981,84.27,15.73,15.73,15.73,16.06,13.77,9.57,19.46
+MEX,Mexico,Mexico,1993,WVS:4841990,1990,74.79,25.21,23.87,23.87,23.56,20.43,15.38,26.77
+MEX,Mexico,Mexico,1998,WVS:4841996,1996,70.33,29.67,27.76,27.76,30.16,26.76,20.64,33.84
+MEX,Mexico,Mexico,2004,WVS:4842000,2000,56.62,43.38,37.77,37.77,36.95,32.8,25.57,40.48
+MEX,Mexico,Mexico,2010,WVS:4842005,2005,44.29,55.71,52.28,52.28,44.51,40.16,31.33,50.27
+MEX,Mexico,Mexico,2014,WVS:4842012,2012,50,50,48.95,48.95,49.54,45.09,36.95,53.92
+MEX,Mexico,Mexico,2022,WVS:4842018,2018,47.78,52.22,50.79,50.79,52.08,47.81,38.33,59.14

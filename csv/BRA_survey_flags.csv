@@ -1,0 +1,2 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+BRA,Brazil,Brazil,WVS:762014,WVS,2014,documented,date_conflict,a few interview dates (20111231) fall outside the fieldwork months (201405),planning/issues.md #7; pdt-wvs 66b0bdd,1,-0.007,-0.241,0.265,0.005,-0.011,-0.205,0.149

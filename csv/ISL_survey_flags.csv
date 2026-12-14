@@ -1,0 +1,2 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,documented,self_administered,20% or more of respondents answered by web or mail; no mode adjustment (planning/mode_note.md),the survey's mode variable; planning/mode_note.md,1,-0.02,-0.424,0.326,0.053,-0.002,-0.375,0.401

@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,1998,WVS:701998,1998,84.92,15.08,11.24,11.24,12.24,10.63,7.89,14.31
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2004,WVS:702001,2001,85.5,14.5,13.78,13.78,12.87,11.15,9.05,13.72
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2010,EVS:702008,2008,87.76,12.24,10.55,10.55,10.3,11.81,9.66,14.9
+BIH,Bosnia and Herzegovina,Bosnia and Herzegovina,2022,EVS:702019,2019,89.12,10.88,9.61,9.61,9.91,11.52,8.19,17.43

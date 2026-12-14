@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+SRB,Serbia,Serbia,WVS:6881996,WVS,1996,1,,6,0,1184,19.26,17.44,21.21,1184,7.5
+SRB,Serbia,Serbia,WVS:6882001,WVS,2001,1,,6,0,1107,15.63,13.92,17.51,1107,7.75
+SRB,Serbia,Serbia,WVS:6882006,WVS,2006,1,,6,0,1096,49.36,46.88,51.84,1096,10.16
+SRB,Serbia,Serbia,EVS:6882008,EVS,2008,1,,2,0,1475,11.82,10.46,13.33,1367.2,2.52
+SRB,Serbia,Serbia,WVS:6882017,WVS,2017,1,,2,0,983,41.4,38.85,44.01,983,6.02
+SRB,Serbia,Serbia,EVS:6882018,EVS,2018,1,,2,0,1421,14.8,12.54,17.39,579.6,4.55

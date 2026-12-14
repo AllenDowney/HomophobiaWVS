@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+BRA,Brazil,Brazil,1993,WVS:761991,1991,77.5,22.5,21.78,21.78,22.35,19.77,14.65,26.76
+BRA,Brazil,Brazil,1998,WVS:761997,1997,67.1,32.9,31.94,31.94,32.16,28.5,22.03,35.62
+BRA,Brazil,Brazil,2010,WVS:762006,2006,47.49,52.51,50.74,50.74,48.36,43.78,34.28,52.22
+BRA,Brazil,Brazil,2014,WVS:762014,2014,43.09,56.91,54.39,54.39,55.23,50.98,43.01,59.01
+BRA,Brazil,Brazil,2022,WVS:762018,2018,35.87,64.13,58.03,58.03,58.38,54.25,45.7,62.62

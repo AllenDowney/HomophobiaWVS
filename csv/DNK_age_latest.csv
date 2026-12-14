@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+DNK,Denmark,Denmark,EVS:2082017,EVS,2017,18-29,95.6,93.4,97.1,483,338.8
+DNK,Denmark,Denmark,EVS:2082017,EVS,2017,30-39,94.3,91.5,96.2,401,263.4
+DNK,Denmark,Denmark,EVS:2082017,EVS,2017,40-49,94.8,92.6,96.4,571,383.1
+DNK,Denmark,Denmark,EVS:2082017,EVS,2017,50-59,92.5,90.1,94.3,629,421.7
+DNK,Denmark,Denmark,EVS:2082017,EVS,2017,60-69,90.5,87.3,92.9,636,304
+DNK,Denmark,Denmark,EVS:2082017,EVS,2017,70+,79.5,76.2,82.5,624,436.7

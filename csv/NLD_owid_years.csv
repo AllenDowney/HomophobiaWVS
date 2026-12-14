@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+NLD,Netherlands,Netherlands,1984,EVS:5281981,1981,33.9,66.1,62.99,62.99,66.37,68.51,57.2,80.35
+NLD,Netherlands,Netherlands,1993,EVS:5281990,1990,20.81,79.19,78.73,78.73,75.3,77.07,68.26,84.23
+NLD,Netherlands,Netherlands,2004,EVS:5281999,1999,12.87,87.13,87.08,87.08,81.34,82.83,75.58,87.87
+NLD,Netherlands,Netherlands,2010,EVS:5282008 WVS:5282006,2008 2006,16.07,83.93,83.53,83.53,85.88,86.17,81.35,89.82
+NLD,Netherlands,Netherlands,2014,WVS:5282012,2012,15.19,84.81,83.75,83.75,89.54,88.59,84.3,91.69
+NLD,Netherlands,Netherlands,2022,EVS:5282017 WVS:5282022,2017 2022,6.17,93.83,93.48,93.48,92.3,92.48,88.3,94.74

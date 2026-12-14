@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+AUT,Austria,Austria,EVS:401990,EVS,1990,1,,6,0,1416,34.04,31.75,36.41,1119.4,2.83
+AUT,Austria,Austria,EVS:401999,EVS,1999,1,,6,0,1457,57.87,55.38,60.32,1082.4,3.6
+AUT,Austria,Austria,EVS:402008,EVS,2008,1,,1,0,1430,62.87,60.71,64.98,1379.8,5.34
+AUT,Austria,Austria,EVS:402018,EVS,2018,1,,1,0,1576,78.07,76.06,79.95,1221.6,4.16

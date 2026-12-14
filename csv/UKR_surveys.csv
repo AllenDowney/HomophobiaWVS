@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+UKR,Ukraine,Ukraine,WVS:8041996,WVS,1996,1,,6,0,2402,15.11,13.95,16.35,2402,14.55
+UKR,Ukraine,Ukraine,EVS:8041999,EVS,1999,1,,6,0,1090,21,19,23.16,1037.1,8.58
+UKR,Ukraine,Ukraine,WVS:8042006,WVS,2006,1,,6,0,887,22.53,20.03,25.25,692,13.38
+UKR,Ukraine,Ukraine,EVS:8042008,EVS,2008,1,,2,0,1343,9.27,8.03,10.69,1284.6,10.59
+UKR,Ukraine,Ukraine,WVS:8042011,WVS,2011,1,,6,0,1500,20.57,18.83,22.43,1366.4,0
+UKR,Ukraine,Ukraine,EVS:8042020,EVS,2020,1,,2,0,1505,22.09,17.95,26.87,232.6,6.01
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,1,,1,0,1042,24.77,22.61,27.07,1013.6,19.13

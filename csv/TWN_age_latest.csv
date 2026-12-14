@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,18-29,90.5,85.9,93.6,205,160.2
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,30-39,71.4,64.7,77.3,196,138.3
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,40-49,58.3,52.2,64.2,244,179.9
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,50-59,39.7,33,46.7,221,135
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,60-69,29.7,23.7,36.4,217,138.6
+TWN,Taiwan,Taiwan,WVS:1582019,WVS,2019,70+,14.9,9.7,22.2,139,88.1

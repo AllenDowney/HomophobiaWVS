@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+ARG,Argentina,Argentina,WVS:321984,WVS,1984,1,,6,0,849,18.09,16,20.4,827.4,15.44
+ARG,Argentina,Argentina,WVS:321991,WVS,1991,1,,6,0,953,29.8,27.42,32.29,953,4.89
+ARG,Argentina,Argentina,WVS:321995,WVS,1995,1,,6,0,969,53.85,51.12,56.57,902,10.92
+ARG,Argentina,Argentina,WVS:321999,WVS,1999,1,,6,0,1152,51.52,49.07,53.96,1129.8,9.86
+ARG,Argentina,Argentina,WVS:322006,WVS,2006,1,,6,0,849,60.98,58.02,63.87,751.4,14.43
+ARG,Argentina,Argentina,WVS:322013,WVS,2013,1,,6,0,921,65.26,62.39,68.03,767.1,9.49
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,1,,2,0,897,71.79,68.83,74.58,661.1,11.37

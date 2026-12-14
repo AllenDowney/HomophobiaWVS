@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+URY,Uruguay,Uruguay,1998,WVS:8581996,1996,54.64,45.36,43.4,43.4,46.66,43.15,31.86,63.84
+URY,Uruguay,Uruguay,2010,WVS:8582006,2006,25.7,74.3,73.51,73.51,68.79,64.37,51.37,74.06
+URY,Uruguay,Uruguay,2014,WVS:8582011,2011,25,75,72.71,72.71,71.95,68.08,56.5,76.38
+URY,Uruguay,Uruguay,2022,WVS:8582022,2022,25.94,74.06,72,72,73.27,69.99,57.83,83.58

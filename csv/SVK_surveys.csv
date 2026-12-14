@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+SVK,Slovakia,Slovakia,WVS:7031990,WVS,1990,1,,6,0,465,35.91,32.35,39.65,465,0.21
+SVK,Slovakia,Slovakia,EVS:7031991,EVS,1991,1,,6,0,1037,30.95,28.65,33.36,1037,8.71
+SVK,Slovakia,Slovakia,WVS:7031998,WVS,1998,1,,6,0,1007,59.09,56.52,61.61,1007,8.04
+SVK,Slovakia,Slovakia,EVS:7031999,EVS,1999,1,,6,0,1185,55.01,52.61,57.38,1175.8,11
+SVK,Slovakia,Slovakia,EVS:7032008,EVS,2008,1,,2,0,1317,57.33,54.63,59.98,925.2,11.27
+SVK,Slovakia,Slovakia,EVS:7032017,EVS,2017,1,,1,0,1348,65.26,62.91,67.54,1145.5,5.46
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,1,,1,0,1116,56.26,53.5,58.99,879.6,7.15

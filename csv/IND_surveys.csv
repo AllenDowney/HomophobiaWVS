@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+IND,India,India,WVS:3561990,WVS,1990,1,,6,0,2369,2.36,1.9,2.93,2369,5.24
+IND,India,India,WVS:3561995,WVS,1995,1,,6,0,1840,7.61,6.65,8.69,1840,9.8
+IND,India,India,WVS:3562001,WVS,2001,0,odd_scale,6,0,1400,,,,,30.07
+IND,India,India,WVS:3562006,WVS,2006,0,odd_scale,6,0,1502,,,,,24.94
+IND,India,India,WVS:3562012,WVS,2012,1,,6,0,3608,6.98,6.32,7.72,3608,11.53
+IND,India,India,WVS:3562023,WVS,2023,1,,2,0,1408,22.7,20.77,24.76,1190.6,15.61

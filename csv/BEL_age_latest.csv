@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,18-29,83.2,79,86.8,265,246.7
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,30-39,81,76.4,84.9,249,229.1
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,40-49,81.5,77.3,85,291,276
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,50-59,75.4,70.9,79.5,275,267
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,60-69,61.6,55.9,66.9,216,209.9
+BEL,Belgium,Belgium,EVS:562009,EVS,2009,70+,37.5,31.7,43.6,194,176.9

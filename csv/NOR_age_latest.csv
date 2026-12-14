@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+NOR,Norway,Norway,EVS:5782018,EVS,2018,18-29,94.3,90.7,96.5,190,180.2
+NOR,Norway,Norway,EVS:5782018,EVS,2018,30-39,89.2,84.7,92.5,190,176.1
+NOR,Norway,Norway,EVS:5782018,EVS,2018,40-49,92.6,88.9,95.1,209,194.7
+NOR,Norway,Norway,EVS:5782018,EVS,2018,50-59,90.8,86.7,93.7,205,190.2
+NOR,Norway,Norway,EVS:5782018,EVS,2018,60-69,86.8,81.6,90.7,159,149.2
+NOR,Norway,Norway,EVS:5782018,EVS,2018,70+,79.2,73,84.3,151,139.7

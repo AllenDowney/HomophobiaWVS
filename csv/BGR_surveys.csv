@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+BGR,Bulgaria,Bulgaria,EVS:1001991,EVS,1991,1,,6,0,985,10.86,9.34,12.6,985,4.74
+BGR,Bulgaria,Bulgaria,WVS:1001997,WVS,1997,1,,6,0,847,34.36,31.73,37.09,847,20.99
+BGR,Bulgaria,Bulgaria,EVS:1001999,EVS,1999,1,,6,0,896,22.49,20.07,25.11,741.7,11.94
+BGR,Bulgaria,Bulgaria,WVS:1002006,WVS,2006,1,,6,0,888,44.59,41.83,47.37,867.6,10.74
+BGR,Bulgaria,Bulgaria,EVS:1002008,EVS,2008,1,,2,0,1311,27.83,25.78,29.97,1237.9,12.67
+BGR,Bulgaria,Bulgaria,EVS:1002017,EVS,2017,1,,2,0,1443,24.28,22.12,26.57,1006.1,6.85

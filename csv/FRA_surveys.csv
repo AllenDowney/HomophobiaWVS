@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+FRA,France,France,EVS:2501981,EVS,1981,1,,6,0,1152,34.01,31.62,36.48,1025.1,4.25
+FRA,France,France,EVS:2501990,EVS,1990,1,,6,0,958,48.54,45.89,51.2,958,4.39
+FRA,France,France,EVS:2501999,EVS,1999,1,,6,0,1506,66.29,64.17,68.34,1384.4,6.9
+FRA,France,France,WVS:2502006,WVS,2006,1,,6,0,995,75.44,73.07,77.66,947.4,0.6
+FRA,France,France,EVS:2502008,EVS,2008,1,,1,0,1465,71.45,69.44,73.38,1419.5,2.29
+FRA,France,France,EVS:2502018,EVS,2018,1,,1,0,1724,78.07,76.03,79.98,1188.1,7.77

@@ -1,0 +1,3 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+IND,India,India,WVS:3562001,WVS,2001,documented,odd_scale,the item was asked or coded on fewer than ten points; excluded,planning/issues.md #4; pdt-wvs ca40234 (F118 note),0,,,,,,,
+IND,India,India,WVS:3562006,WVS,2006,documented,odd_scale,the item was asked or coded on fewer than ten points; excluded,planning/issues.md #4; pdt-wvs ca40234 (F118 note),0,,,,,,,

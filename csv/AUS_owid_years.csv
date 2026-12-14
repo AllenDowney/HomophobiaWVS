@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+AUS,Australia,Australia,1984,WVS:361981,1981,54.96,45.04,42.46,42.46,41.94,37.48,29.84,46.19
+AUS,Australia,Australia,1998,WVS:361995,1995,43.01,56.99,55.4,55.4,55.91,51.55,43.83,59.68
+AUS,Australia,Australia,2010,WVS:362005,2005,32.79,67.21,66.21,66.21,68.14,64.23,56.94,71.34
+AUS,Australia,Australia,2014,WVS:362012,2012,20.43,79.57,79.18,79.18,77.2,74.02,67.17,79.71
+AUS,Australia,Australia,2022,WVS:362018,2018,16.7,83.3,82.71,82.71,82.91,80.28,73.57,85.44

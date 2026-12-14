@@ -1,0 +1,2 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+FRA,France,France,EVS:2501990,EVS,1990,documented,date_conflict,"S022 reads 199906, after S023; the Method Overview gives June 1990",planning/issues.md #8; pdt-evs 0a1cc7f,1,0.086,-0.162,0.343,0.01,-0.006,-0.188,0.13

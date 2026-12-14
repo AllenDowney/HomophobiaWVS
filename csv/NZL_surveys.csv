@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+NZL,New Zealand,New Zealand,WVS:5541998,WVS,1998,1,,6,0,1041,54.37,51.82,56.9,1041,13.32
+NZL,New Zealand,New Zealand,WVS:5542004,WVS,2004,1,,6,0,827,62.88,60.08,65.6,827,13.31
+NZL,New Zealand,New Zealand,WVS:5542011,WVS,2011,1,,6,0,747,68.14,65.27,70.87,747,11.18
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,1,,4,1,924,79.55,77.28,81.64,924,10.2

@@ -1,0 +1,289 @@
+entity,year,accept_pct_trend
+Albania,1998,5.98
+Albania,2004,7.32
+Albania,2010,10.37
+Albania,2022,16.04
+Argentina,1984,17.32
+Argentina,1993,29.39
+Argentina,1998,38.45
+Argentina,2004,45.87
+Argentina,2010,55.71
+Argentina,2014,63.43
+Argentina,2022,67.82
+Armenia,1998,9.28
+Armenia,2010,3.09
+Armenia,2014,3
+Armenia,2022,4.47
+Australia,1984,37.48
+Australia,1998,51.55
+Australia,2010,64.23
+Australia,2014,74.02
+Australia,2022,80.28
+Austria,1993,40.16
+Austria,2004,57.07
+Austria,2010,68.66
+Austria,2022,80.56
+Belarus,1993,13.2
+Belarus,1998,17.79
+Belarus,2004,21.18
+Belarus,2010,22.05
+Belarus,2014,21.01
+Belarus,2022,20.77
+Belgium,1984,36.48
+Belgium,1993,49.6
+Belgium,2004,65.13
+Belgium,2010,75.2
+Bosnia and Herzegovina,1998,10.63
+Bosnia and Herzegovina,2004,11.15
+Bosnia and Herzegovina,2010,11.81
+Bosnia and Herzegovina,2022,11.52
+Brazil,1993,19.77
+Brazil,1998,28.5
+Brazil,2010,43.78
+Brazil,2014,50.98
+Brazil,2022,54.25
+Bulgaria,1993,16.12
+Bulgaria,1998,25.88
+Bulgaria,2004,28.76
+Bulgaria,2010,35
+Bulgaria,2022,31.63
+Canada,1984,35.04
+Canada,1993,46.84
+Canada,2004,61.48
+Canada,2010,70.01
+Canada,2022,87.21
+Chile,1993,12.93
+Chile,1998,27.58
+Chile,2004,38.92
+Chile,2010,52.81
+Chile,2014,61.65
+Chile,2022,57.9
+China,1993,2.12
+China,1998,2.76
+China,2004,3.97
+China,2010,6.19
+China,2014,9.98
+China,2022,14.53
+Colombia,1998,21.81
+Colombia,2010,29.56
+Colombia,2014,34.55
+Colombia,2022,40.44
+Czechia,1993,55.11
+Czechia,1998,62.16
+Czechia,2004,62.89
+Czechia,2010,67.51
+Czechia,2022,74.69
+Denmark,1984,57.39
+Denmark,1993,63.16
+Denmark,2004,75.31
+Denmark,2010,85.41
+Denmark,2022,93.6
+Estonia,1993,16.2
+Estonia,1998,20.51
+Estonia,2004,22.62
+Estonia,2010,28.43
+Estonia,2014,31.3
+Estonia,2022,41.95
+Finland,1984,33.3
+Finland,1993,44.1
+Finland,1998,50.88
+Finland,2004,56.59
+Finland,2010,67.97
+Finland,2022,80.17
+France,1984,37.91
+France,1993,53.06
+France,2004,66.94
+France,2010,73.97
+France,2022,80.85
+Georgia,1998,5.47
+Georgia,2010,1.67
+Georgia,2014,1.77
+Georgia,2022,3.21
+Germany,1984,39.58
+Germany,1993,52.39
+Germany,1998,62.69
+Germany,2004,65.03
+Germany,2010,72.06
+Germany,2014,77.6
+Germany,2022,82.36
+Hungary,1984,8.57
+Hungary,1993,16.21
+Hungary,1998,23.66
+Hungary,2004,24.81
+Hungary,2010,36.96
+Hungary,2022,49.35
+Iceland,1984,43.8
+Iceland,1993,62.46
+Iceland,2004,81.95
+Iceland,2010,92.44
+Iceland,2022,96.54
+India,1993,2.99
+India,1998,4.15
+India,2004,5.55
+India,2010,6.95
+India,2014,9.01
+India,2022,18.05
+Ireland,1984,29.64
+Ireland,1993,38.13
+Ireland,2004,51.8
+Ireland,2010,64.35
+Italy,1984,27.85
+Italy,1993,39.02
+Italy,2004,49.52
+Italy,2010,55.4
+Italy,2022,71.84
+Japan,1984,17.58
+Japan,1993,25.18
+Japan,1998,33.55
+Japan,2004,43.07
+Japan,2010,51.9
+Japan,2014,60.02
+Japan,2022,75.77
+Latvia,1993,14.56
+Latvia,1998,17.83
+Latvia,2004,19.43
+Latvia,2010,25.65
+Latvia,2022,37.99
+Lithuania,1993,6.66
+Lithuania,1998,11.15
+Lithuania,2004,12.49
+Lithuania,2010,17.47
+Lithuania,2022,27.62
+Mexico,1984,13.77
+Mexico,1993,20.43
+Mexico,1998,26.76
+Mexico,2004,32.8
+Mexico,2010,40.16
+Mexico,2014,45.09
+Mexico,2022,47.81
+Netherlands,1984,68.51
+Netherlands,1993,77.07
+Netherlands,2004,82.83
+Netherlands,2010,86.17
+Netherlands,2014,88.59
+Netherlands,2022,92.48
+New Zealand,1998,50.07
+New Zealand,2010,57.58
+New Zealand,2014,65.74
+New Zealand,2022,75.83
+Nigeria,1993,4.53
+Nigeria,1998,4.41
+Nigeria,2004,4.34
+Nigeria,2014,4.77
+Nigeria,2022,4.09
+North Macedonia,1998,9.5
+North Macedonia,2004,11.15
+North Macedonia,2010,14.94
+North Macedonia,2022,17.79
+Norway,1984,39.09
+Norway,1993,49.42
+Norway,1998,60.06
+Norway,2010,82.15
+Norway,2022,91.48
+Peru,1998,27.7
+Peru,2004,26.84
+Peru,2014,28.76
+Peru,2022,26.44
+Philippines,1998,37.22
+Philippines,2004,40.16
+Philippines,2014,45.68
+Philippines,2022,48.11
+Poland,1993,12
+Poland,1998,22.81
+Poland,2004,25.34
+Poland,2010,29.06
+Poland,2014,34.43
+Poland,2022,42.96
+Portugal,1993,23.01
+Portugal,2004,37.06
+Portugal,2010,52.92
+Portugal,2022,63.83
+Romania,1993,11.2
+Romania,1998,13.42
+Romania,2004,13.79
+Romania,2010,15.94
+Romania,2014,17.26
+Romania,2022,18.21
+Russia,1993,5.87
+Russia,1998,10.86
+Russia,2004,17.02
+Russia,2010,19.64
+Russia,2014,19.9
+Russia,2022,20.15
+Serbia,1998,15.77
+Serbia,2004,17.54
+Serbia,2010,20.84
+Serbia,2022,26.51
+Slovakia,1993,34.92
+Slovakia,1998,54.5
+Slovakia,2004,56.45
+Slovakia,2010,62.13
+Slovakia,2022,60.93
+Slovenia,1993,33.81
+Slovenia,1998,37.48
+Slovenia,2004,43.21
+Slovenia,2010,50.33
+Slovenia,2014,54.48
+Slovenia,2022,63.25
+South Africa,1984,13.99
+South Africa,1993,16.99
+South Africa,1998,20.99
+South Africa,2004,25.35
+South Africa,2010,29.81
+South Africa,2014,38.94
+South Korea,1984,11.78
+South Korea,1993,13.69
+South Korea,1998,16.46
+South Korea,2004,20.35
+South Korea,2010,23.37
+South Korea,2014,26.85
+South Korea,2022,26.9
+Spain,1984,30.38
+Spain,1993,44.09
+Spain,1998,57.2
+Spain,2004,66.65
+Spain,2010,76.93
+Spain,2014,80.27
+Spain,2022,84.43
+Sweden,1984,49.51
+Sweden,1993,61.28
+Sweden,1998,74.2
+Sweden,2004,79.06
+Sweden,2010,86.36
+Sweden,2014,87.88
+Sweden,2022,91.89
+Switzerland,1993,46.69
+Switzerland,1998,62.28
+Switzerland,2010,78.43
+Switzerland,2022,87.76
+Taiwan,1998,14.27
+Taiwan,2010,39.32
+Taiwan,2014,50.76
+Taiwan,2022,54.12
+Turkey,1993,6.78
+Turkey,2004,8.09
+Turkey,2010,7.72
+Turkey,2014,8.12
+Turkey,2022,11.56
+Ukraine,1998,15.8
+Ukraine,2004,16.64
+Ukraine,2010,17.99
+Ukraine,2014,18.82
+Ukraine,2022,22.27
+United Kingdom,1984,37.31
+United Kingdom,1993,45.19
+United Kingdom,1998,57.05
+United Kingdom,2004,58.39
+United Kingdom,2010,68.26
+United Kingdom,2022,84.29
+United States,1984,25.37
+United States,1993,34.19
+United States,1998,40.52
+United States,2004,45.71
+United States,2010,54.49
+United States,2014,60.86
+United States,2022,68.03
+Uruguay,1998,43.15
+Uruguay,2010,64.37
+Uruguay,2014,68.08
+Uruguay,2022,69.99

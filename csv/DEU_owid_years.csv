@@ -1,0 +1,8 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+DEU,Germany,Germany,1984,EVS:2761981,1981,65.2,34.8,34.32,34.32,35.52,39.58,30.01,51.31
+DEU,Germany,Germany,1993,EVS:2761990,1990,48.48,51.52,46.35,46.35,48.26,52.39,45.22,59.55
+DEU,Germany,Germany,1998,WVS:2761997,1997,27.39,72.61,72.1,72.1,66.52,62.69,56.37,69.64
+DEU,Germany,Germany,2004,EVS:2761999,1999,32.91,67.09,65.41,65.41,61.24,65.03,58.81,71.29
+DEU,Germany,Germany,2010,EVS:2762008 WVS:2762006,2008 2006,29.16,70.84,69.66,69.66,72.03,72.06,66.87,76.88
+DEU,Germany,Germany,2014,WVS:2762013,2013,32.56,67.44,66.58,66.58,80.36,77.6,70.17,82.21
+DEU,Germany,Germany,2022,EVS:2762017 WVS:2762018,2017 2018,14.83,85.17,84.7,84.7,81.8,82.36,76.31,86.21

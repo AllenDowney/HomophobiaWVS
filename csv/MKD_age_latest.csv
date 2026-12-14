@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,18-29,31,26.3,36.2,281,233.2
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,30-39,16.2,11.6,22,181,136.5
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,40-49,11.4,7.8,16.3,194,154.5
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,50-59,12.1,8.4,17.2,187,152.4
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,60-69,10,6.1,15.9,121,103.6
+MKD,North Macedonia,North Macedonia,EVS:8072019,EVS,2019,70+,2.7,0.9,7.8,87,75.6

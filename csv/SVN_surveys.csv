@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+SVN,Slovenia,Slovenia,EVS:7051992,EVS,1992,1,,6,0,938,29.21,26.83,31.71,938,9.37
+SVN,Slovenia,Slovenia,WVS:7051995,WVS,1995,1,,6,0,993,38.37,35.86,40.94,993,1.39
+SVN,Slovenia,Slovenia,EVS:7051999,EVS,1999,1,,6,0,968,47.52,44.89,50.16,968,3.78
+SVN,Slovenia,Slovenia,WVS:7052005,WVS,2005,1,,6,0,939,59.21,56.55,61.82,939,9.45
+SVN,Slovenia,Slovenia,EVS:7052008,EVS,2008,1,,2,0,1325,40.98,38.77,43.23,1308.9,2.92
+SVN,Slovenia,Slovenia,WVS:7052011,WVS,2011,1,,6,0,976,54.71,52.08,57.32,976,8.7
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,1,,1,0,1030,62.72,60.08,65.29,927.2,4.44

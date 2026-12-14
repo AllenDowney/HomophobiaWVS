@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ALB,Albania,Albania,EVS:82018,EVS,2018,18-29,22.1,18.2,26.6,302,260.4
+ALB,Albania,Albania,EVS:82018,EVS,2018,30-39,19.4,15.2,24.4,229,196.5
+ALB,Albania,Albania,EVS:82018,EVS,2018,40-49,11.9,8.7,16.1,238,206.9
+ALB,Albania,Albania,EVS:82018,EVS,2018,50-59,10.5,7.7,14.2,292,247.9
+ALB,Albania,Albania,EVS:82018,EVS,2018,60-69,6,3.8,9.3,230,201.1
+ALB,Albania,Albania,EVS:82018,EVS,2018,70+,2.3,0.7,7,96,79.5

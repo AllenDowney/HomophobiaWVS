@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,18-29,98.4,96.5,99.3,280,261.7
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,30-39,97.9,95.7,98.9,262,236.9
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,40-49,97,94.4,98.4,274,208.9
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,50-59,96.8,94.5,98.1,308,271
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,60-69,94.9,91.6,97,252,191.3
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,70+,84.4,79.5,88.3,194,181.8

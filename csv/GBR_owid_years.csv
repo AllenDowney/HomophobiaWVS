@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+GBR,United Kingdom,United Kingdom,1984,EVS:8261981,1981,60.52,39.48,35.89,35.89,34.26,37.31,29.45,43.61
+GBR,United Kingdom,United Kingdom,1993,EVS:8261990,1990,59.5,40.5,38.6,38.6,41.56,45.19,39.77,51.16
+GBR,United Kingdom,United Kingdom,1998,WVS:8261998,1998,36.51,63.49,61.75,61.75,60.42,57.05,52.38,60.81
+GBR,United Kingdom,United Kingdom,2004,EVS:8261999,1999,41.66,58.34,57.45,57.45,54.94,58.39,54.03,62.14
+GBR,United Kingdom,United Kingdom,2010,EVS:8262009 WVS:8262005,2009 2005,33.1,66.9,64.95,64.95,67.64,68.26,64.62,71.95
+GBR,United Kingdom,United Kingdom,2022,EVS:8262018 WVS:8262022,2018 2022,14.55,85.45,85.14,85.14,84.39,84.29,80.61,87.03

@@ -1,0 +1,9 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+SWE,Sweden,Sweden,EVS:7521982,EVS,1982,1,,6,0,848,45.99,43.19,48.81,848,11.11
+SWE,Sweden,Sweden,EVS:7521990,EVS,1990,1,,6,0,998,47.49,44.9,50.1,998,4.68
+SWE,Sweden,Sweden,WVS:7521996,WVS,1996,1,,6,0,940,77.87,75.57,80.02,940,6.84
+SWE,Sweden,Sweden,EVS:7521999,EVS,1999,1,,6,0,978,83.25,81.14,85.17,929.2,3.68
+SWE,Sweden,Sweden,WVS:7522006,WVS,2006,1,,6,0,977,91.18,89.49,92.62,890,2.51
+SWE,Sweden,Sweden,EVS:7522009,EVS,2009,1,,4,1,1047,82.48,80.38,84.4,967.1,10.57
+SWE,Sweden,Sweden,WVS:7522011,WVS,2011,1,,6,0,1148,86.85,84.87,88.61,882.3,5.08
+SWE,Sweden,Sweden,EVS:7522017,EVS,2017,1,,1,0,1164,91.08,89.41,92.5,925.2,2.43

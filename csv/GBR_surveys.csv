@@ -1,0 +1,9 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+GBR,United Kingdom,United Kingdom,EVS:8261981,EVS,1981,1,,6,0,1108,35.89,33.34,38.52,926.1,5.6
+GBR,United Kingdom,United Kingdom,EVS:8261990,EVS,1990,1,,6,0,1433,38.6,36.25,41.01,1126.5,3.08
+GBR,United Kingdom,United Kingdom,WVS:8261998,WVS,1998,1,,6,0,1046,61.75,59.14,64.3,959.6,4.55
+GBR,United Kingdom,United Kingdom,EVS:8261999,EVS,1999,1,,6,0,980,57.45,54.5,60.34,774.2,2.09
+GBR,United Kingdom,United Kingdom,WVS:8262005,WVS,2005,1,,6,0,927,66.16,63.38,68.83,815.2,9.42
+GBR,United Kingdom,United Kingdom,EVS:8262009,EVS,2009,1,,2,0,1511,64.21,62.08,66.28,1405.1,2.98
+GBR,United Kingdom,United Kingdom,EVS:8262018,EVS,2018,1,,1,0,1749,82.93,81.26,84.49,1465.5,1.96
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,1,,1,1,2522,86.67,85.03,88.16,1278.8,2.23

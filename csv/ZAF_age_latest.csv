@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,18-29,48.1,45.4,50.7,1276,946.2
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,30-39,48.5,45.4,51.6,927,695.4
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,40-49,41.7,37.7,45.7,574,410
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,50-59,44.9,40.2,49.8,384,288.2
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,60-69,41.8,34.9,48.9,180,131.4
+ZAF,South Africa,South Africa,WVS:7102013,WVS,2013,70+,32.1,23.4,42.2,86,64.9

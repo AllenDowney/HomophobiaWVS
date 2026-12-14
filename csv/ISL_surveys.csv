@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+ISL,Iceland,Iceland,EVS:3521984,EVS,1984,1,,6,0,889,34.06,31.41,36.82,828.3,4.55
+ISL,Iceland,Iceland,EVS:3521990,EVS,1990,1,,6,0,665,63.76,60.64,66.76,665,5.27
+ISL,Iceland,Iceland,EVS:3521999,EVS,1999,1,,6,0,906,80.57,78.32,82.64,906,6.21
+ISL,Iceland,Iceland,EVS:3522009,EVS,2009,1,,1,0,785,90.5,88.59,92.12,746.1,2.95
+ISL,Iceland,Iceland,EVS:3522017,EVS,2017,1,,1,1,1580,95.91,94.83,96.77,1139.5,2.47

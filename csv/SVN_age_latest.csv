@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,18-29,72.3,65.7,78.1,165,139
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,30-39,77.9,72,82.8,168,156
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,40-49,64,57.4,70.1,165,152.4
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,50-59,60.5,54,66.7,175,158.6
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,60-69,53.2,46.9,59.3,183,172.8
+SVN,Slovenia,Slovenia,EVS:7052017,EVS,2017,70+,43.9,37.7,50.3,174,164.7

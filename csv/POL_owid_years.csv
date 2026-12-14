@@ -1,0 +1,7 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+POL,Poland,Poland,1993,EVS:6161990 WVS:6161989,1990 1989,85.36,14.64,11.36,11.36,11.98,12,10.05,15.87
+POL,Poland,Poland,1998,WVS:6161997,1997,72.42,27.58,25.98,25.98,24.98,22.81,17.54,25.94
+POL,Poland,Poland,2004,EVS:6161999,1999,69.08,30.92,26.36,26.36,23.11,25.34,19.45,28.93
+POL,Poland,Poland,2010,EVS:6162008 WVS:6162005,2008 2005,67.03,32.97,27.26,27.26,28.61,29.06,26.26,33.14
+POL,Poland,Poland,2014,WVS:6162012,2012,56.76,43.24,36.74,36.74,37.12,34.43,30.9,39.7
+POL,Poland,Poland,2022,EVS:6162017,2017,56.1,43.9,40.87,40.87,40.04,42.96,37.08,49.1

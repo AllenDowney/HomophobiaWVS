@@ -1,0 +1,5 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+ALB,Albania,Albania,WVS:81998,WVS,1998,1,,6,0,888,6.53,5.3,8.03,888,11.11
+ALB,Albania,Albania,WVS:82002,WVS,2002,1,,6,0,955,4.29,3.34,5.51,955,4.5
+ALB,Albania,Albania,EVS:82008,EVS,2008,1,,2,0,1414,15.25,13.52,17.16,1056,9.41
+ALB,Albania,Albania,EVS:82018,EVS,2018,1,,2,0,1391,13.87,12.29,15.62,1170.6,2.86

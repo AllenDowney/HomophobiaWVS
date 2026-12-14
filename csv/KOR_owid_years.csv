@@ -1,0 +1,8 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+KOR,South Korea,South Korea,1984,WVS:4101982,1982,79.48,20.52,13.95,13.95,13.59,11.78,7.15,17.86
+KOR,South Korea,South Korea,1993,WVS:4101990,1990,89.29,10.71,10.14,10.14,15.88,13.69,8.46,20.71
+KOR,South Korea,South Korea,1998,WVS:4101996,1996,84.47,15.53,15.33,15.33,18.86,16.46,11.2,23.74
+KOR,South Korea,South Korea,2004,WVS:4102001,2001,74.33,25.67,25.6,25.6,23.42,20.35,15.18,27.27
+KOR,South Korea,South Korea,2010,WVS:4102005,2005,73.45,26.55,26.55,26.55,27.01,23.37,17.45,31.29
+KOR,South Korea,South Korea,2014,WVS:4102010,2010,64.78,35.22,34.79,34.79,30.56,26.85,19.48,34.97
+KOR,South Korea,South Korea,2022,WVS:4102018,2018,72.77,27.23,27.23,27.23,29.74,26.9,18.63,40.67

@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+TWN,Taiwan,Taiwan,1998,WVS:1581995,1995,83.21,16.79,14.83,14.83,16.1,14.27,9.58,30.41
+TWN,Taiwan,Taiwan,2010,WVS:1582006,2006,54.43,45.57,45.31,45.31,44.1,39.32,29.16,49.58
+TWN,Taiwan,Taiwan,2014,WVS:1582012,2012,39.09,60.91,58.19,58.19,55.93,50.76,38.96,60.69
+TWN,Taiwan,Taiwan,2022,WVS:1582019,2019,44.67,55.33,55.33,55.33,57.62,54.12,42.07,72.26

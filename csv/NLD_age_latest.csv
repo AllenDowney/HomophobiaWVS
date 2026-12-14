@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,18-29,95.2,91.6,97.2,165,165
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,30-39,93.5,90.4,95.6,245,245
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,40-49,94,91.4,95.9,301,301
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,50-59,96.2,94.2,97.5,390,390
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,60-69,95.3,93.4,96.7,429,429
+NLD,Netherlands,Netherlands,WVS:5282022,WVS,2022,70+,95.5,93.3,97,352,352

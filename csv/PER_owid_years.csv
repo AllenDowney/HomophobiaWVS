@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+PER,Peru,Peru,1998,WVS:6041996,1996,62.59,37.41,34.09,34.09,31.48,27.7,17.53,39.79
+PER,Peru,Peru,2004,WVS:6042001,2001,74.15,25.85,24.54,24.54,30.01,26.84,18.33,37.5
+PER,Peru,Peru,2014,WVS:6042012,2012,57.25,42.75,38.59,38.59,32.29,28.76,19,40.03
+PER,Peru,Peru,2022,WVS:6042018,2018,70.19,29.81,26.61,26.61,29.6,26.44,16.77,41.48

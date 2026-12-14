@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+UKR,Ukraine,Ukraine,1998,WVS:8041996,1996,72.54,27.46,15.11,15.11,18.02,15.8,10.5,24.07
+UKR,Ukraine,Ukraine,2004,EVS:8041999,1999,72.22,27.78,21,21,14.51,16.64,11.75,23.48
+UKR,Ukraine,Ukraine,2010,EVS:8042008 WVS:8042006,2008 2006,75.53,24.47,14.46,14.46,17.6,17.99,13.85,22.66
+UKR,Ukraine,Ukraine,2014,WVS:8042011,2011,79.43,20.57,20.57,20.57,21.43,18.82,14.58,23.58
+UKR,Ukraine,Ukraine,2022,EVS:8042020 WVS:8042020,2020 2020,67.79,32.21,23.17,23.17,22.1,22.27,15.65,29.56

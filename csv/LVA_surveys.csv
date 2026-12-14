@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+LVA,Latvia,Latvia,EVS:4281990,EVS,1990,1,,6,0,894,10.74,9.15,12.56,894,1
+LVA,Latvia,Latvia,WVS:4281996,WVS,1996,1,,6,0,1122,28.34,26.18,30.61,1122,6.5
+LVA,Latvia,Latvia,EVS:4281999,EVS,1999,1,,6,0,949,13.17,11.47,15.08,949,6.32
+LVA,Latvia,Latvia,EVS:4282008,EVS,2008,1,,2,0,1375,20.51,18.73,22.4,1310,6.13
+LVA,Latvia,Latvia,EVS:4282021,EVS,2021,1,,1,0,1227,32.61,30.36,34.96,1120.2,7.98

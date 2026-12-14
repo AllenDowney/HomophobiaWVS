@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,18-29,34.4,28.5,40.9,162,157
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,30-39,29.2,24.3,34.5,217,211.9
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,40-49,27.1,22.3,32.6,207,200.4
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,50-59,25.9,20.6,31.9,166,161.9
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,60-69,15.7,11.6,20.8,173,169
+UKR,Ukraine,Ukraine,WVS:8042020,WVS,2020,70+,11.1,7.1,16.9,117,113.7

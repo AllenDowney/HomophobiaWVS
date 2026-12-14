@@ -1,0 +1,5 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+PRT,Portugal,Portugal,1993,EVS:6201990,1990,78.54,21.46,18.99,18.99,19.77,23.01,16.71,32.79
+PRT,Portugal,Portugal,2004,EVS:6201999,1999,62.82,37.18,32.67,32.67,32.92,37.06,28.76,45.55
+PRT,Portugal,Portugal,2010,EVS:6202008,2008,43.91,56.09,51.07,51.07,48.41,52.92,41.93,61.33
+PRT,Portugal,Portugal,2022,EVS:6202020,2020,40.51,59.49,57.71,57.71,58.93,63.83,53.61,73.58

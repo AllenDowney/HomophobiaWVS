@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,18-29,65.8,57.3,73.3,102,92.4
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,30-39,63.2,56.2,69.7,164,136.7
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,40-49,57.7,51.4,63.8,195,168.8
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,50-59,52.8,46.8,58.7,228,189
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,60-69,50.5,45.1,56,250,225.9
+SVK,Slovakia,Slovakia,WVS:7032022,WVS,2022,70+,43.6,37.3,50.1,177,159.8

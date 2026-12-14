@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,18-29,78.7,73.9,82.8,267,228.2
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,30-39,74.8,68.2,80.4,170,135.1
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,40-49,71.9,64.6,78.3,148,113.7
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,50-59,71.2,62.4,78.7,101,81.5
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,60-69,64.5,56.6,71.7,140,106.6
+ARG,Argentina,Argentina,WVS:322017,WVS,2017,70+,60,48,70.8,71,47.4

@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+BRA,Brazil,Brazil,WVS:761991,WVS,1991,1,,6,0,1764,21.78,20.1,23.55,1549.4,0.92
+BRA,Brazil,Brazil,WVS:761997,WVS,1997,1,,6,0,1127,31.94,29.7,34.27,1127,1.4
+BRA,Brazil,Brazil,WVS:762006,WVS,2006,1,,6,0,1445,50.74,48.56,52.92,1423.7,3.59
+BRA,Brazil,Brazil,WVS:762014,WVS,2014,1,,6,0,1403,54.39,52.15,56.62,1344.5,5.52
+BRA,Brazil,Brazil,WVS:762018,WVS,2018,1,,1,0,1506,58.03,55.92,60.12,1487.8,14.53

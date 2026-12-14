@@ -1,0 +1,4 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+GBR,United Kingdom,United Kingdom,EVS:8261990,EVS,1990,documented,date_conflict,"S022 reads 199906, after S023; the Method Overview gives June 1990",planning/issues.md #8; pdt-evs 0a1cc7f,1,-0.059,-0.303,0.184,0.01,-0.099,-0.376,0.081
+GBR,United Kingdom,United Kingdom,EVS:8262009,EVS,2009,documented,date_conflict,some interview dates fall outside S022-S023,planning/issues.md #8; pdt-evs 0a1cc7f,1,-0.157,-0.424,0.087,0.034,-0.112,-0.332,0.064
+GBR,United Kingdom,United Kingdom,WVS:8262022,WVS,2022,documented,self_administered,20% or more of respondents answered by web or mail; no mode adjustment (planning/mode_note.md),the survey's mode variable; planning/mode_note.md,1,-0.019,-0.361,0.321,0.041,-0.019,-0.311,0.218

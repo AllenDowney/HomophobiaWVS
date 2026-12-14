@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+TUR,Turkey,Turkey,WVS:7922018,WVS,2018,18-29,14.9,12.9,17.3,689,689
+TUR,Turkey,Turkey,WVS:7922018,WVS,2018,30-39,15.8,13.5,18.4,608,608
+TUR,Turkey,Turkey,WVS:7922018,WVS,2018,40-49,13.1,10.7,15.9,458,458
+TUR,Turkey,Turkey,WVS:7922018,WVS,2018,50-59,12.1,10,14.6,537,537
+TUR,Turkey,Turkey,WVS:7922018,WVS,2018,60-69,12.1,6.7,20.8,58,58

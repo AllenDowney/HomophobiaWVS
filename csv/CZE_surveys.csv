@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+CZE,Czechia,Czechia,EVS:2031991,EVS,1991,1,,6,0,2077,41.12,39.35,42.9,2077,1.52
+CZE,Czechia,Czechia,WVS:2031991,WVS,1991,1,,6,0,924,62.23,59.57,64.81,924,0
+CZE,Czechia,Czechia,WVS:2031998,WVS,1998,1,,6,0,1039,79.6,77.46,81.57,1039,9.42
+CZE,Czechia,Czechia,EVS:2031999,EVS,1999,1,,6,0,1829,59.44,57.38,61.48,1550.4,4.24
+CZE,Czechia,Czechia,EVS:2032008,EVS,2008,1,,1,0,1694,53.53,51.48,55.57,1604.9,6.94
+CZE,Czechia,Czechia,EVS:2032017,EVS,2017,1,,2,0,1658,71.26,69.15,73.29,1290.1,7.68
+CZE,Czechia,Czechia,WVS:2032022,WVS,2022,1,,1,0,1177,79.96,77.87,81.9,1071.4,1.86

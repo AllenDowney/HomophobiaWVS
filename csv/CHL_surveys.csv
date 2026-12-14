@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+CHL,Chile,Chile,WVS:1521990,WVS,1990,1,,6,0,1477,12.05,10.73,13.51,1477,1.53
+CHL,Chile,Chile,WVS:1521996,WVS,1996,1,,6,0,974,33.63,31.17,36.17,963.2,2.71
+CHL,Chile,Chile,WVS:1522000,WVS,2000,1,,6,0,1140,44.83,42.41,47.28,1127.1,5.11
+CHL,Chile,Chile,WVS:1522006,WVS,2006,1,,6,0,937,57.7,54.58,60.77,687.4,7.36
+CHL,Chile,Chile,WVS:1522012,WVS,2012,1,,6,0,926,69.76,67.22,72.18,926,7.4
+CHL,Chile,Chile,WVS:1522018,WVS,2018,1,,1,0,933,56.88,52.76,60.91,397.4,6.97

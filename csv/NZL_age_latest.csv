@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,18-29,89.8,81.5,94.6,59,59
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,30-39,94.9,89.2,97.7,79,79
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,40-49,89.8,84.7,93.3,137,137
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,50-59,83.9,78.7,88,168,168
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,60-69,81,76.3,84.9,226,226
+NZL,New Zealand,New Zealand,WVS:5542020,WVS,2020,70+,61.5,56.1,66.6,231,231

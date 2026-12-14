@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+LVA,Latvia,Latvia,1993,EVS:4281990,1990,88.37,11.63,10.74,10.74,11.48,14.56,9.69,20.37
+LVA,Latvia,Latvia,1998,WVS:4281996,1996,67,33,28.34,28.34,21.96,17.83,13.59,22.09
+LVA,Latvia,Latvia,2004,EVS:4281999,1999,81.34,18.66,13.17,13.17,15.68,19.43,15.01,23.96
+LVA,Latvia,Latvia,2010,EVS:4282008,2008,74.43,25.57,20.71,20.71,20.94,25.65,19.79,32.08
+LVA,Latvia,Latvia,2022,EVS:4282021,2021,62.01,37.99,32.61,32.61,32.01,37.99,27.15,49.75

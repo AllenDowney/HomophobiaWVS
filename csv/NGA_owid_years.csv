@@ -1,0 +1,6 @@
+iso3,owid_entity,country,year,surveys,fieldwork_years,owid_reject_pct,owid_complement_pct,raw_published_pct,raw_corrected_pct,trend_surveyed_pct,trend_pct_med,trend_pct_lo90,trend_pct_hi90
+NGA,Nigeria,Nigeria,1993,WVS:5661990,1990,93.91,6.09,5.34,5.34,5.27,4.53,2.86,7.08
+NGA,Nigeria,Nigeria,1998,WVS:5661995,1995,93.64,6.36,5.51,5.51,5.15,4.41,2.96,6.53
+NGA,Nigeria,Nigeria,2004,WVS:5662000,2000,95.99,4.01,4.01,4.01,5.03,4.34,2.84,6.65
+NGA,Nigeria,Nigeria,2014,WVS:5662012,2012,92.68,7.32,7.32,7.32,5.52,4.77,2.94,7.8
+NGA,Nigeria,Nigeria,2022,WVS:5662018,2018,95.95,4.05,3.98,3.98,4.76,4.09,2.51,7.32

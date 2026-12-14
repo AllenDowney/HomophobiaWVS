@@ -1,0 +1,7 @@
+iso3,owid_entity,country,survey,program,year,age_band,accept_pct,accept_lo90,accept_hi90,respondents,n_eff
+POL,Poland,Poland,EVS:6162017,EVS,2017,18-29,50.8,44.8,56.8,209,186.6
+POL,Poland,Poland,EVS:6162017,EVS,2017,30-39,52.6,46.8,58.4,222,198.4
+POL,Poland,Poland,EVS:6162017,EVS,2017,40-49,46.3,39.6,53.1,168,145.2
+POL,Poland,Poland,EVS:6162017,EVS,2017,50-59,31.9,26.6,37.6,225,189.5
+POL,Poland,Poland,EVS:6162017,EVS,2017,60-69,32.4,27.7,37.5,285,245.2
+POL,Poland,Poland,EVS:6162017,EVS,2017,70+,20.6,15.4,26.8,162,134.8

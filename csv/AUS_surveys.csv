@@ -1,0 +1,6 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+AUS,Australia,Australia,WVS:361981,WVS,1981,1,,6,0,1173,42.46,40.1,44.86,1166.5,4.47
+AUS,Australia,Australia,WVS:361995,WVS,1995,1,,6,0,1976,55.4,53.48,57.31,1821.9,3.55
+AUS,Australia,Australia,WVS:362005,WVS,2005,1,,6,0,1381,66.21,64.02,68.34,1296.5,2.96
+AUS,Australia,Australia,WVS:362012,WVS,2012,1,,6,0,1446,79.18,76.96,81.23,975.8,1.91
+AUS,Australia,Australia,WVS:362018,WVS,2018,1,,4,1,1759,82.71,80.64,84.6,985.2,3.43

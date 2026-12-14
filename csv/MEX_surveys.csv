@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+MEX,Mexico,Mexico,WVS:4841981,WVS,1981,1,,6,0,1837,15.73,14.36,17.2,1786.9,0
+MEX,Mexico,Mexico,WVS:4841990,WVS,1990,1,,6,0,1504,23.87,22.11,25.72,1504,1.76
+MEX,Mexico,Mexico,WVS:4841996,WVS,1996,1,,6,0,1470,27.76,25.88,29.72,1470,2.65
+MEX,Mexico,Mexico,WVS:4842000,WVS,2000,1,,6,0,1410,37.77,35.61,39.98,1328.7,9
+MEX,Mexico,Mexico,WVS:4842005,WVS,2005,1,,6,0,1448,52.28,50.12,54.43,1448,7.18
+MEX,Mexico,Mexico,WVS:4842012,WVS,2012,1,,6,0,1959,48.95,47.1,50.81,1959,2.05
+MEX,Mexico,Mexico,WVS:4842018,WVS,2018,1,,2,0,1689,50.79,48.75,52.82,1624.8,2.91

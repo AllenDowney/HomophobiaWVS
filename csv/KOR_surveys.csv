@@ -1,0 +1,8 @@
+iso3,owid_entity,country,survey,program,year,used,not_used_reason,mode_code,selfadm,respondents,accept_pct,accept_lo90,accept_hi90,n_eff,dk_pct
+KOR,South Korea,South Korea,WVS:4101982,WVS,1982,1,,6,0,896,13.95,12.16,15.96,896,7.63
+KOR,South Korea,South Korea,WVS:4101990,WVS,1990,0,odd_scale,6,0,1243,,,,,0.64
+KOR,South Korea,South Korea,WVS:4101996,WVS,1996,1,,6,0,1246,15.33,13.73,17.08,1246,0.24
+KOR,South Korea,South Korea,WVS:4102001,WVS,2001,1,,6,0,1199,25.6,23.59,27.73,1199,0.08
+KOR,South Korea,South Korea,WVS:4102005,WVS,2005,1,,6,0,1200,26.55,23.74,29.57,619.2,0
+KOR,South Korea,South Korea,WVS:4102010,WVS,2010,1,,6,0,1192,34.79,31.81,37.89,660.4,0.67
+KOR,South Korea,South Korea,WVS:4102018,WVS,2018,1,,1,0,1245,27.23,25.2,29.35,1245,0

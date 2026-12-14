@@ -1,0 +1,2 @@
+iso3,owid_entity,country,survey,program,year,flag_kind,flag,description,source,used,eps_hier_med,eps_hier_lo90,eps_hier_hi90,p_exceed,eps_country_med,eps_country_lo90,eps_country_hi90
+CZE,Czechia,Czechia,WVS:2031991,WVS,1991,documented,date_conflict,"fieldwork months (S022 = S023 = 199009) are in 1990, not S020's 1991",planning/issues.md #7,1,0.077,-0.248,0.469,0.049,0.061,-0.395,0.487
