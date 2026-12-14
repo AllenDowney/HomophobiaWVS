@@ -11,6 +11,8 @@ key. Key fields for the bound are wording@*, scale@* and mode.
 Agreement on a field key (all must hold):
 - valid reads: each role at most once in the key; quote kinds as the page basis sets them;
   cannot_read and not_found carry what the definitions require;
+  the rules across one read's keys hold (validate_read: ballots that don't ask the item,
+  differences whose source field is missing, the item in no posted master);
 - the same status; for not_found, the same reason;
 - the same document (doc_id) where both give one;
 - the same set of quote roles, and for each role:
@@ -42,7 +44,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E402
 
-COMPARE_VERSION = '1.2.0'
+COMPARE_VERSION = '1.3.0'
 MIN_OVERLAP = 0.80
 MIN_CHARS = 2
 # k per role: PROVISIONAL. Set on the known-answer set's transcriptions and frozen before the
@@ -55,6 +57,14 @@ K = {'stem': 0.03, 'item': 0.03, 'publisher_english': 0.03, 'scale': 0.03, 'scal
 DEFAULT_K = 0.03
 K_STATUS = 'provisional'
 NOT_FOUND_REASONS = {'no_national_document', 'absent_from_documents', 'not_asked_in_this_ballot'}
+# Each difference key derives from one field (field_definitions.md, section 6).
+DIFF_SOURCE = {'wording': 'wording', 'scale': 'scale', 'labels': 'scale', 'card': 'show_card',
+               'order': 'position', 'instructions': 'wording'}
+PER_VERSION = ('scale', 'position', 'dk', 'show_card') + tuple(f'difference_{d}' for d in DIFF_SOURCE)
+MASTER_CLASSES = ('item_class', 'stem_class', 'wording_class', 'scale_direction', 'scale_labels_match_master')
+MAX_ILLEGIBLE = 0.20
+REQUIRED_ROLE = {'show_card': 'card_label', 'dk': 'dk'}
+FROM_POSTED = 'from posted documents'
 KEY_PREFIXES = ('wording@', 'scale@')
 KEY_FIELDS = ('mode',)
 
@@ -82,10 +92,30 @@ def tolerance(role, a, b):
     return max(MIN_CHARS, K.get(base_role(role), DEFAULT_K) * n)
 
 
+def illegible_share(text):
+    """Share of a transcribed quote's characters written [?], each [?] counting as one."""
+    n = text.count('[?]')
+    total = len(text) - 2 * n
+    return n / total if total else 0.0
+
+
+def not_in_master(field):
+    """Masters whose comparison value is not_in_master: {'*'} for a single value, else master ids."""
+    out = set()
+    for k in MASTER_CLASSES:
+        v = field.get('derived', {}).get(k)
+        if v == 'not_in_master':
+            out.add('*')
+        elif isinstance(v, list):
+            out |= {e.get('master_doc_id') for e in v if isinstance(e, dict) and e.get('value') == 'not_in_master'}
+    return out
+
+
 def validate(field, basis=None, key=''):
     """Problems with one read of one field key (empty list: valid)."""
     out = []
     st = field.get('status')
+    name = key.split('@')[0]
     if st == 'found':
         if not field.get('doc_id'):
             out.append('found without a doc_id')
@@ -93,6 +123,23 @@ def validate(field, basis=None, key=''):
         mq = [q for q in field.get('quotes', []) if q.get('role') == main] if main else []
         if mq and mq[0].get('doc_id') != field.get('doc_id'):
             out.append(f'doc_id is not the {main} quote\'s document')
+        roles_found = {q.get('role') for q in field.get('quotes', [])}
+        if name in REQUIRED_ROLE and REQUIRED_ROLE[name] not in roles_found:
+            out.append(f'{name} found without its {REQUIRED_ROLE[name]} quote')
+        if name.startswith('difference_') and not ('national' in roles_found and any(r.startswith('master@') for r in roles_found)):
+            out.append('difference found without both its national and master quotes')
+        if key == 'language_versions' and not field.get('quotes'):
+            versions = field.get('derived', {}).get('versions') or []
+            if field.get('note') != FROM_POSTED:
+                out.append(f'language_versions without quotes needs the note "{FROM_POSTED}"')
+            if not versions or field.get('doc_id') != min(versions, key=int):
+                out.append('language_versions without quotes: doc_id is not the first of versions')
+        nim = not_in_master(field)
+        for r in roles_found:
+            if r.startswith('master') and '@' in r and ('*' in nim or r.split('@')[1] in nim):
+                out.append(f'{r}: a master quote for a master whose class is not_in_master')
+        if '*' in nim and not field.get('docs_searched'):
+            out.append('not_in_master without the masters searched')
         if '@' in key and not key.endswith('@none') and field.get('doc_id') != key.split('@')[1]:
             out.append('doc_id is not the key\'s document')
         if key.startswith('gate@'):
@@ -104,7 +151,7 @@ def validate(field, basis=None, key=''):
             if all(d.get(sub) is None for sub in GATE_ROLE):
                 out.append('gate found with no sub-field stated')
     if st == 'not_found':
-        if field.get('reason') not in NOT_FOUND_REASONS:
+        if not name.startswith('difference_') and field.get('reason') not in NOT_FOUND_REASONS:
             out.append('not_found without a valid reason')
         if not field.get('docs_searched'):
             out.append('not_found without the documents searched')
@@ -122,8 +169,42 @@ def validate(field, basis=None, key=''):
                 out.append(f"{q.get('role')}: transcribed on a text-layer page")
             if want == 'transcription' and q.get('kind') != 'transcribed':
                 out.append(f"{q.get('role')}: text_layer on a page set for transcription")
+        if q.get('kind') == 'transcribed' and illegible_share(q.get('text', '')) > MAX_ILLEGIBLE:
+            out.append(f"{q.get('role')}: over 20% [?]; the field is cannot_read, reason scan quality")
         if q.get('kind') == 'text_layer' and len(normalize(q.get('text', ''))) != q.get('end', 0) - q.get('start', 0):
             out.append(f"{q.get('role')}: text length doesn't match its span")
+    return out
+
+
+def validate_read(read):
+    """Rules across the keys of one read: {key: [problems]} (field_definitions.md, section 6)."""
+    fields = read.get('fields', {})
+    out = {}
+
+    def need(key, reason, why):
+        f = fields.get(key)
+        if f is not None and not (f.get('status') == 'not_found' and f.get('reason') == reason):
+            out.setdefault(key, []).append(why)
+
+    docs = {k.split('@')[1] for k in fields if '@' in k and not k.endswith('@none')}
+    for d in sorted(docs):
+        w = fields.get(f'wording@{d}')
+        if w and w.get('status') == 'not_found' and w.get('reason') == 'not_asked_in_this_ballot':
+            for name in PER_VERSION:
+                need(f'{name}@{d}', 'not_asked_in_this_ballot', 'the item is not asked in this ballot')
+            continue
+        for k in PER_VERSION:
+            f = fields.get(f'{k}@{d}')
+            if f and f.get('reason') == 'not_asked_in_this_ballot':
+                out.setdefault(f'{k}@{d}', []).append('not_asked_in_this_ballot where wording is asked')
+        if w and w.get('status') == 'found' and '*' in not_in_master(w):
+            for diff in DIFF_SOURCE:
+                need(f'difference_{diff}@{d}', 'absent_from_documents', 'the item is in no posted master')
+            continue
+        for diff, src in DIFF_SOURCE.items():
+            s = fields.get(f'{src}@{d}')
+            if s and s.get('status') in ('not_found', 'cannot_read'):
+                need(f'difference_{diff}@{d}', s.get('reason'), f'{src} is {s.get("status")}')
     return out
 
 
@@ -150,12 +231,13 @@ def _canon(v):
     return json.dumps(v, sort_keys=True, ensure_ascii=False)
 
 
-def components(a, b, basis=None, key=''):
-    """Components on which two reads of one field key disagree (empty list: they agree)."""
+def components(a, b, basis=None, key='', cross=False):
+    """Components on which two reads of one field key disagree (empty list: they agree).
+    cross: either read breaks a rule across its keys (validate_read) on this key."""
     if a is None or b is None:
         return ['key_missing']
     out = []
-    if validate(a, basis, key) or validate(b, basis, key):
+    if cross or validate(a, basis, key) or validate(b, basis, key):
         out.append('invalid')
     if a.get('status') != b.get('status'):
         return out + ['status']
@@ -230,7 +312,9 @@ def compare_key(reads, key, basis=None):
         f = next(f for _, f in fs[:2] if f is not None and f.get('status') == 'cannot_read')
         return dict(key=key, result='unassessed', reason=f"cannot_read: {f.get('reason')}",
                     cannot_read=dict(doc_id=f.get('doc_id'), page=f.get('page')))
-    pairs = {(i, j): components(fs[i][1], fs[j][1], basis, key) for i, j in itertools.combinations(range(len(fs)), 2)}
+    bad = [bool(validate_read(r).get(key)) for r in reads]
+    pairs = {(i, j): components(fs[i][1], fs[j][1], basis, key, bad[i] or bad[j])
+             for i, j in itertools.combinations(range(len(fs)), 2)}
     agreeing = [(i, j) for (i, j), c in pairs.items() if not c]
     if agreeing:
         i, j = agreeing[0]

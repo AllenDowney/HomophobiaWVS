@@ -329,9 +329,9 @@ def test_compare():
                 position__2310=dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza')], derived=dict(item_number='Q12', battery=None, place_in_battery=1, before=None, after='Q13')),
                 dk__2310=dict(status='not_found', reason='absent_from_documents', docs_searched=['2310']),
                 difference_order__2310=dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza', role='national'), q('Q12. Pineapple on pizza', role='master@1317', doc='1317', page=40)], derived=dict(value='same')),
-                difference_wording__2310=dict(status='found', doc_id='2310', quotes=[], derived=dict(value='same')),
+                difference_wording__2310=dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza', role='national'), q('Q12. Pineapple on pizza', role='master@1317', doc='1317', page=40)], derived=dict(value='same')),
                 dates=dict(status='found', doc_id='2311', quotes=[dict(role='dates', doc_id='2311', page=2, kind='transcribed', anchor='', text='x')], derived=dict(start='1998-12', end='1998-12')),
-                language_versions=dict(status='found', doc_id='2311', quotes=[], derived=dict(languages=['Albanian'], versions=['2310']), note='from the posted questionnaire'))
+                language_versions=dict(status='found', doc_id='2310', quotes=[], derived=dict(languages=['Albanian'], versions=['2310']), note='from posted documents'))
     errs = list(jsonschema.Draft202012Validator(schema).iter_errors(full))
     check('a read with every field kind is valid against the schema', not errs)
     with _tf.TemporaryDirectory() as d:
@@ -339,6 +339,59 @@ def test_compare():
             os.makedirs(os.path.join(d, r['role']), exist_ok=True)
             json.dump(r, open(os.path.join(d, r['role'], '81998.json'), 'w'))
         check('reads load from measurement/work/reads/<role>/<S025>.json', len(cr.load_reads(d)) == 2)
+
+
+    # Version 1.3 rules.
+    V = jsonschema.Draft202012Validator(schema)
+    nf = lambda reason='absent_from_documents', docs=('2310',): dict(status='not_found', reason=reason, docs_searched=list(docs))  # noqa: E731
+    na = nf('not_asked_in_this_ballot')
+    ballot = dict(wording__2310=na, scale__2310=na, position__2310=na, dk__2310=na, show_card__2310=na,
+                  **{f'difference_{d}__2310': na for d in cr.DIFF_SOURCE})
+    ra, rb = read('e', 'extractor', **ballot), read('c', 'checker', **copy.deepcopy(ballot))
+    check('1.3: a ballot that does not ask the item: every per-version key agrees', all(x['result'] == 'agent-checked' for x in cr.compare([ra, rb])))
+    check('1.3: the ballot read is valid against the schema', not list(V.iter_errors(ra)))
+    rbad = read('e', 'extractor', **dict(ballot, dk__2310=nf()))
+    check('1.3: a per-version key of an unasked ballot with another reason is invalid', 'invalid' in result([rbad, rb], 'dk@2310')['disputed'])
+    stray = read('e', 'extractor', dk__2310=na)
+    check('1.3: not_asked_in_this_ballot where wording is asked is invalid', cr.validate_read(stray).get('dk@2310'))
+    cr_scale = dict(status='cannot_read', doc_id='2310', page=12, reason='scan quality')
+    dsrc = dict(scale__2310=cr_scale, difference_scale__2310=dict(status='not_found', reason='scan quality', docs_searched=['2310']))
+    check('1.3: difference with a cannot_read source takes its reason', not cr.validate_read(read('e', 'extractor', **dsrc)))
+    check('1.3: that read is valid against the schema', not list(V.iter_errors(read('e', 'extractor', **dsrc))))
+    dwrong = dict(dsrc, difference_scale__2310=nf())
+    check('1.3: difference with another reason than its source is invalid', cr.validate_read(read('e', 'extractor', **dwrong)).get('difference_scale@2310'))
+    diff_noq = dict(status='found', doc_id='2310', quotes=[q('Q12. Pineapple on pizza', role='national')], derived=dict(value='same'))
+    check('1.3: a found difference needs a master quote', any('master quotes' in x for x in cr.validate(diff_noq, key='difference_card@2310')))
+    check('1.3: the schema rejects it too', list(V.iter_errors(read('e', 'extractor', difference_card__2310=diff_noq))))
+    sc_noq = dict(status='found', doc_id='2310', quotes=[], derived=dict(show_card='yes', card_text_given=False))
+    check('1.3: show_card found without card_label is invalid', cr.validate(sc_noq, key='show_card@2310') and list(V.iter_errors(read('e', 'extractor', show_card__2310=sc_noq))))
+    dk_ns = dict(status='found', doc_id='2310', quotes=[q('Q12', role='dk')], derived=dict(dk_handling='not_stated', dk_code=None))
+    check('1.3: dk_handling not_stated is gone from the schema', list(V.iter_errors(read('e', 'extractor', dk__2310=dk_ns))))
+    lv = dict(status='found', doc_id='2311', quotes=[], derived=dict(languages=['Albanian'], versions=['2310', '2311']), note='from posted documents')
+    check('1.3: language_versions without quotes: doc_id is the first version', any('first of versions' in x for x in cr.validate(lv, key='language_versions')))
+    lv2 = dict(lv, doc_id='2310', note='posted')
+    check('1.3: language_versions without quotes needs the exact note', cr.validate(lv2, key='language_versions') and list(V.iter_errors(read('e', 'extractor', language_versions=lv2))))
+    nim_w = wording(quotes=wording()['quotes'][:2], docs_searched=['1317'],
+                    derived=dict(item_class='not_in_master', stem_class='not_in_master', wording_class='not_in_master'))
+    nim_s = scale(docs_searched=['1317'], derived=dict(scale_points=10, scale_codes=list(range(1, 11)), scale_direction='not_in_master',
+                                                       scale_labels_match_master='not_in_master', scale_conflict=False))
+    nim = dict(wording__2310=nim_w, scale__2310=nim_s, **{f'difference_{d}__2310': nf(docs=('2310', '1317')) for d in cr.DIFF_SOURCE})
+    rn = read('e', 'extractor', **nim)
+    check('1.3: item in no posted master: valid, and the comparison agrees', not cr.validate_read(rn) and not cr.validate(nim_w, key='wording@2310')
+          and result([rn, read('c', 'checker', **copy.deepcopy(nim))], 'wording@2310')['result'] == 'agent-checked')
+    check('1.3: not_in_master read is valid against the schema', not list(V.iter_errors(rn)))
+    nim_q = copy.deepcopy(nim_w)
+    nim_q['quotes'] = wording()['quotes']
+    check('1.3: a master quote with not_in_master is invalid', any('not_in_master' in x for x in cr.validate(nim_q, key='wording@2310')))
+    rnd = read('e', 'extractor', wording__2310=nim_w, difference_wording__2310=dict(diff_noq, quotes=diff_noq['quotes'] + [q('Q12. Pineapple on pizza', role='master@1317', doc='1317', page=40)]))
+    check('1.3: with the item in no master, a found difference is invalid', cr.validate_read(rnd).get('difference_wording@2310'))
+    tq = q('Q12. P[?][?]e[?]pple', kind='transcribed')
+    check('1.3: illegible share counts [?] as one character', abs(cr.illegible_share(tq['text']) - 3 / 14) < 1e-9)
+    check('1.3: over 20% [?] is invalid (cannot_read, scan quality)', any('[?]' in x for x in cr.validate(wording(quotes=[tq]), key='wording@2310')))
+    check('1.3: 20% or less [?] is fine', not any('[?]' in x for x in cr.validate(wording(quotes=[q('Q12. Pineapple [?]n pizza', kind='transcribed')]), key='wording@2310')))
+    gate_other = dict(status='found', doc_id='2310', quotes=[q('Method report', role='doc_kind', kind='transcribed', anchor='')],
+                      derived=dict(doc_country=None, doc_year=None, doc_language=None, doc_kind='other'))
+    check('1.3: doc_kind other is valid', not list(V.iter_errors(read('e', 'extractor', gate__2310=gate_other))))
 
     # cannot_read rates by script.
     res = cr.compare([e, read('c', 'checker', mode=cr_ok)])

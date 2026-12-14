@@ -1,8 +1,8 @@
 # Field definitions for the measurement record
 
-Task 11, phase 1. Version 1.2, 2026-12-14, by purple:
+Task 11, phase 1. Version 1.3, 2026-12-14, by purple:
 - the first draft was revised after a cold review, with all 12 findings accepted (section 12);
-- version 1.2 settles the open questions the two prompt authors raised (section 11).
+- versions 1.2 and 1.3 settle the open questions the two prompt authors raised (section 11). Questions that arise after 1.3 are noted in the reads and settled later.
 
 The extractor's and the checker's prompts are written from this document by different authors, and both reads work to it ([plan](../planning/measurement_record.md), section 3.2). It says what each field is, where it is looked for, what values it takes and what counts as an error. It doesn't say how a reader should go about the work, which is for the prompts.
 
@@ -46,7 +46,7 @@ The set of keys a read records is part of its answer. A version that one read re
 
 Every key has a doc_id at field level when its status is found:
 - for a per-version key, the national document's id (the one in the key);
-- for a survey-level key, the document of its main quote: the mode quote for mode and item_mode, the dates quote for dates, and the languages quote for language_versions.
+- for a survey-level key, the document of its main quote: the mode quote for mode and item_mode, the dates quote for dates, and the languages quote for language_versions. Where language_versions has no quote (section 6), its doc_id is the first of its versions.
 
 ### 2.2 Notes
 
@@ -62,7 +62,7 @@ Every field may carry a note: free text, kept with the read and ignored by the c
 | master | A master questionnaire posted on the wave's own listing | The master roles only | The master roles |
 | method report | A document in the listing's "Sampling & Methodology" section: methodology questionnaire, study description, technical report or technical sheet, sample design, field report, country report | Mode, item_mode, dates, language versions | Mode, item_mode, dates, language versions |
 | show cards | Cards printed in the questionnaire or posted as their own document | Scale, show card | Scale, show card |
-| cover sheet, notes | Listed with the questionnaire | The gate; mode, dates and language versions where they state them explicitly | Mode, dates, language versions |
+| cover sheet, notes | Listed with the questionnaire, or for the wave | The gate; mode, dates and language versions where they state them explicitly. A cover sheet listed for the wave is a source for mode only if it names this survey's country | Mode, dates, language versions |
 | country-specific codes | Code lists for national variables | Nothing | Nothing |
 | codebook, results | The publisher's documentation of the data | Nothing | Nothing |
 | back-translation | A rendering of the national questionnaire into English, made for the publisher | Nothing | Nothing |
@@ -99,12 +99,14 @@ Each quote has a role, a document id, a page (1-based, as the PDF numbers it), a
 | dates | dates | The sentence that states the fieldwork dates | Its end | "" | As mode |
 | languages | language_versions | The sentence that states the languages of the interviews | Its end | "" | As mode |
 | cover_year, doc_country, doc_language, doc_kind | gate | The words on the cover or first page that give the year, name the country, the language, and what the document is | Their end | "" | Cut at the last word boundary before 300 |
-| card_label | show_card | The card's label or number as printed where the questionnaire names it for the item | Its end | The item's number | As item |
+| card_label | show_card | For yes, the card's label or number as printed where a document names it for the item or its battery; for no, the statement that no card was used | Its end | The item's number | As item |
 | dk | dk | The instruction or code for don't know printed with the item or its battery | Its end | The item's number | As item |
-| national | difference_card, difference_order, difference_instructions | The national text that shows the card, order or instruction compared | Its end | The item's number | As item |
-| master@<m> | difference_card, difference_order, difference_instructions | The corresponding text in master m | Its end | The master item's number | As item |
+| national | difference_* (all six) | The national text compared: the item for difference_wording and difference_order, the scale for difference_scale and difference_labels, the card's label for difference_card, the battery's interviewer instruction for difference_instructions | Its end | The item's number | As item |
+| master@<m> | difference_* (all six) | The corresponding text in master m | Its end | The master item's number | As item |
 
-**Text.** Quotes copy what the page shows, in its own script, without correcting spelling, expanding abbreviations or translating. A quote starts and ends on a character that isn't a space. In a transcription, a character that can't be read is written `[?]`. Neighbouring items are recorded by number, never quoted.
+Any role or case the last column doesn't settle is cut at the last word boundary before 300 characters.
+
+**Text.** Quotes copy what the page shows, in its own script, without correcting spelling, expanding abbreviations or translating. A quote starts and ends on a character that isn't a space. In a transcription, a character that can't be read is written `[?]`, one `[?]` per character. If more than 20% of a role's characters are `[?]` (each `[?]` counting as one character), the field is cannot_read with the reason "scan quality". Neighbouring items are recorded by number, never quoted.
 
 **Text-layer quotes.**
 - The page's text is extracted with `pdftotext -raw` and normalized with `scripts/measurement_text.py` (version 1.0.0): NFKC, a line-end hyphen becomes the marker U+00AD, and whitespace is collapsed.
@@ -127,7 +129,9 @@ Each quote has a role, a document id, a page (1-based, as the PDF numbers it), a
 |---|---|---|
 | found | The value was found, with its quotes | doc_id; the quotes |
 | not_found | Searched for by the rule in 3.6 and absent | A reason: no_national_document, absent_from_documents or not_asked_in_this_ballot; the ids of the documents searched |
-| cannot_read | The item was located, but the reader can't reliably read the script, the scan or the text layer there, or the item quote isn't unique on its page | The document id, the page and the reason |
+| cannot_read | The item was located, but the reader can't reliably read the script, the scan or the text layer there, or the item quote isn't unique on its page | The document id, the page and the reason, for example "text layer garbled", "quote not unique on page" or "scan quality" |
+
+A difference_* key whose source field is not_found or cannot_read takes that field's reason instead (section 6).
 
 cannot_read is used only after the item is located: a reader who can't find the item searches by 3.6 and reports not_found. A guess presented as found is an error; cannot_read is not. unassessed is never a read's status: it is what the comparison assigns to a field it can't settle (section 9). The calibration report gives the rate of cannot_read by script.
 
@@ -160,6 +164,8 @@ For each national document a read uses, it records what the document says about 
 | doc_year | Integer: the year printed | cover_year | S020, and S022 to S023 |
 | doc_language | The language, by its English name | doc_language | The fieldwork languages (section 4.1) |
 | doc_kind | national_questionnaire, master, back_translation or other | doc_kind | National questionnaire |
+
+doc_kind is other for anything that isn't a national questionnaire, a master or a back-translation, including cover sheets and method reports.
 
 A sub-field the cover doesn't state is null and has no quote. Every sub-field that has a value has its quote, and every quote has its value. The gate is found if at least one sub-field is stated. It is not_found, with reason absent_from_documents, only if none is. `scripts/data_checks.py` applies the data side: a cover year from two years before the start of fieldwork to its end, and documented fieldwork dates within a month of S022 to S023.
 
@@ -201,6 +207,7 @@ item_class and stem_class take these values, from least to most severe:
 | same_as_master | A direct rendering of the master's text |
 | same_concept_different_words | Different words for the same concept |
 | different_concept | The national text names a different concept from the master's |
+| not_in_master | Not a severity: the item is in no posted master (section 8). All three classes take it together |
 
 The judgment is made in the fieldwork language, reading the national text against the master's. The English renderings are aids, and are not compared between reads.
 
@@ -213,8 +220,8 @@ The judgment is made in the fieldwork language, reading the national text agains
 | master_scale@<m> (quote) | quoted or transcribed | The scale in each master m the read compares with |
 | scale_points | derived | Integer: the number of substantive response points |
 | scale_codes | derived | Integers: the substantive codes, in printed order |
-| scale_direction | derived | as_master: the lowest code carries the meaning the master gives its lowest code. reversed_from_master: it carries the meaning of the master's highest code. other: the labels don't tie the lowest and highest codes to the two ends of the master's scale, for example labels only in the middle, no labels, or labels that don't run from one end to the other |
-| scale_labels_match_master | derived | Boolean: the labels and their codes mean the same as the master's |
+| scale_direction | derived | not_in_master where the item is in no posted master. as_master: the lowest code carries the meaning the master gives its lowest code. reversed_from_master: it carries the meaning of the master's highest code. other: the labels don't tie the lowest and highest codes to the two ends of the master's scale, for example labels only in the middle, no labels, or labels that don't run from one end to the other |
+| scale_labels_match_master | derived | Boolean: the labels and their codes mean the same as the master's; not_in_master where the item is in no posted master |
 | scale_conflict | derived | Boolean: the card and the precodes differ. false where there is no card |
 
 The scale's points are later compared with the F118 codes observed in the survey (`scripts/data_checks.py`). That comparison is the script's, not the reads'.
@@ -242,7 +249,7 @@ One key per survey.
 
 **Evidence.** Only an explicit statement of the mode counts. A questionnaire's layout or format (interviewer instructions, routing, a card) is not evidence of the mode.
 
-**Sources.** A method report of the same survey, including a technical sheet, then a cover sheet or note, then the national questionnaire's header or instructions. A document of another survey or wave is never a source. Where two sources state different modes, the method report's is taken as mode, the other is quoted as mode_conflicting, mode_conflict is true, and the conflict is logged.
+**Sources.** A method report of the same survey, including a technical sheet, then a cover sheet or note (one listed for the wave only if it names this survey's country), then the national questionnaire's header or instructions. A document of another survey or wave is never a source. Where two sources state different modes, the method report's is taken as mode, the other is quoted as mode_conflicting, mode_conflict is true, and the conflict is logged.
 
 **item_mode** (not a key field): where the documents state that the item's battery was asked in a different mode from the rest of the interview (for example a self-completion section), its class (item_mode_class, same values), with the statement quoted in role mode. Otherwise not_found with reason absent_from_documents.
 
@@ -252,13 +259,17 @@ These get the same two reads and comparison, but aren't part of the reported bou
 
 | Key | Values | Quote roles | Notes |
 |---|---|---|---|
-| show_card@<doc_id> | show_card: yes, no or not_stated; card_text_given: boolean (the card's text is printed in the documents) | card_label | yes only if the questionnaire names a card for this item or its battery |
+| show_card@<doc_id> | show_card: yes or no; card_text_given: boolean (the card's text is printed in the documents) | card_label, required when found | Found only when a document states it. yes when a card is named for the item or its battery; no only when a document states that no card was used. Otherwise not_found, reason absent_from_documents |
 | position@<doc_id> | item_number: string, as printed; battery: string, the battery's number or label as printed, or null; place_in_battery: integer, 1-based; before, after: strings, the item numbers printed for the neighbouring items, or null at a battery's end | item | Neighbours by number, not quoted |
 | dates | start, end: dates (formats in 3.5) | dates | Compared with S022 to S023; a disagreement goes to issues.md |
-| language_versions | languages: the fieldwork languages (section 4.1), English names, sorted; versions: the ids of the national documents the publisher posts, sorted | languages (where a document states them) | Where the languages come from the posted questionnaires alone (rule 3 of 4.1), there is no quote, and the note says so |
-| dk@<doc_id> | dk_handling: on_card, read_out, volunteered_only or not_stated; dk_code: integer as printed, or null | dk | Compared with dk_pct in surveys.csv |
-| difference_wording@<doc_id>, difference_scale@<doc_id>, difference_labels@<doc_id> | value: same, differs or not_assessed | None: derived from the quotes of wording@ and scale@ | differs where item_class or stem_class isn't same_as_master (wording), scale_points or scale_codes differ from the master's (scale), or scale_labels_match_master is false (labels) |
-| difference_card@<doc_id>, difference_order@<doc_id>, difference_instructions@<doc_id> | value: same, differs or not_assessed | national, master@<m> | Card: whether the item uses a card where the master does, or not. Order: the item's place in its battery. Instructions: the interviewer instruction printed for the battery |
+| language_versions | languages: the fieldwork languages (section 4.1), English names, sorted; versions: the ids of the posted national documents not set aside, in numeric order | languages (where a document states them) | Where the languages come from the posted national questionnaires alone (rule 3 of 4.1), quotes may be empty, doc_id is the first id in versions, and the note is exactly "from posted documents" |
+| dk@<doc_id> | dk_handling: on_card, read_out or volunteered_only; dk_code: integer as printed, or null | dk, required when found | Found only when a document states it; otherwise not_found, reason absent_from_documents. Compared with dk_pct in surveys.csv |
+| difference_wording@<doc_id>, difference_scale@<doc_id>, difference_labels@<doc_id> | value: same, differs or not_assessed | national and master@<m>, both required when found | differs where item_class or stem_class isn't same_as_master (wording), scale_points or scale_codes differ from the master's (scale), or scale_labels_match_master is false (labels) |
+| difference_card@<doc_id>, difference_order@<doc_id>, difference_instructions@<doc_id> | value: same, differs or not_assessed | national and master@<m>, both required when found | Card: whether the item uses a card where the master does, or not. Order: the item's place in its battery; the national quote is the item quote, and the value comes from position's before and after against the master's neighbours. Instructions: the interviewer instruction printed for the battery |
+
+**A ballot or version that doesn't ask the item.** wording@<doc_id> is not_found with reason not_asked_in_this_ballot, and so is every other per-version key of that document: scale, position, dk, show_card and the six difference keys. The gate is still recorded.
+
+**Differences that can't be made.** Each difference key derives from one field: difference_wording and difference_instructions from wording, difference_scale and difference_labels from scale, difference_card from show_card, difference_order from position. Where that field is not_found or cannot_read, the difference key is not_found with the same reason, and docs_searched lists that field's documents (for cannot_read, its document). Where the item is in no posted master, every difference key is not_found with reason absent_from_documents, since there is no master text to quote.
 
 ## 7. Formats summary
 
@@ -270,17 +281,20 @@ A read records master_doc_id at field level, in every key that compares with a m
 - Where it names one master, the master roles carry that master's id, and each comparison with the master is a single value.
 - Where it is "undetermined", the read quotes the master roles from every master posted for the wave, each under its own role name (`master_item@1310`, `master_item@1311`, ...). Every comparison with the master (item_class, stem_class, wording_class, scale_direction, scale_labels_match_master, and the difference values) is then a list with one entry per master, each giving the master's document id and the value.
 
+Where the item is in none of the masters posted for the wave, the master roles are not_found with reason absent_from_documents: wording and scale carry no master quotes, their docs_searched lists the masters searched, and item_class, stem_class, wording_class, scale_direction and scale_labels_match_master are not_in_master. With master "undetermined", a per-master entry is not_in_master where the item is missing from that master only, and that master has no quotes.
+
 The master's text is always quoted from a master document, never supplied from memory.
 
 ## 9. How two reads are compared
 
-`scripts/compare_reads.py`, version 1.2.0:
+`scripts/compare_reads.py`, version 1.3.0:
 - The set of field keys is compared; a key one read lacks is a disagreement on it.
 - Within a key: the status, and for not_found the reason; the field-level doc_id; master_doc_id; the set of quote roles; each quote; the derived values.
 - Text-layer quotes agree when they are on the same document and page, their spans overlap by at least 80% of the shorter span, and their text on the overlap is the same.
 - Transcribed quotes agree when they are on the same document and page with the same anchor, and differ by at most max(2 characters, k × length) edits, with k set per role.
 - Notes, English renderings and mode shares are kept, never compared.
-- A read that breaks a rule here disagrees with every other read on that key. The rules: a role twice; a quote kind against the page basis; a text-layer quote whose text isn't its slice; a not_found without its reason or documents; a cannot_read without its document, page and reason; a found field without a doc_id; a survey-level doc_id that isn't its main quote's document; a gate sub-field without its quote, or a quote without its value.
+- A read that breaks a rule here disagrees with every other read on that key. The rules: a role twice; a quote kind against the page basis; a text-layer quote whose text isn't its slice; a not_found without its reason or documents; a cannot_read without its document, page and reason; a found field without a doc_id; a survey-level doc_id that isn't its main quote's document; a gate sub-field without its quote, or a quote without its value; show_card or dk found without its quote; a found difference key without both its national and master quotes; language_versions without quotes whose doc_id or note breaks section 6; a transcribed quote more than 20% `[?]`; a master quote for a master whose class is not_in_master.
+- Rules across the keys of one read, which make the offending key invalid: the per-version keys of a document whose wording is not_asked_in_this_ballot are not_found with that reason; a difference key whose source field is not_found or cannot_read is not_found with that field's reason; with the item in no posted master, every difference key is not_found with reason absent_from_documents.
 
 k is set per role on the known-answer set's transcriptions and frozen before the calibration reads. Until then the script marks its values provisional.
 
@@ -292,8 +306,11 @@ k is set per role on the known-answer set's transcriptions and frozen before the
 | 1.1 | 2026-12-14 | After the cold review (section 12) |
 | 1.1.1 | 2026-12-14 | Two clauses from the review restored by the coordinator (2fe37ac): a self-completed section isn't mixed mode; an English version stays a back-translation unless the method report says interviews used it |
 | 1.2 | 2026-12-14 | The prompt authors' open questions settled (section 11): the item description; master_stem and master roles keyed per master; the gate's sub-field rule; fieldwork languages; field-level doc_id; notes; every value of the other fields named; anchors and length cuts per role; repeated passages; the quote as a slice of the normalized page; output path and read_id; set_aside and masters |
+| 1.3 | 2026-12-14 | The authors' remaining questions after 1.2, decided by the coordinator (section 11.2): ballots that don't ask the item; differences that can't be made; show_card and dk found only when stated; language_versions from posted documents; not_in_master; quotes for all six difference keys; doc_kind other; wave cover sheets as mode sources; the default cut; illegible transcription |
 
-## 11. Questions settled in version 1.2 (2026-12-14)
+## 11. The prompt authors' questions
+
+### 11.1 Settled in version 1.2 (2026-12-14)
 
 Raised by the authors of the extractor's and the checker's prompts, merged by the coordinator, and settled from the specification without reading either prompt.
 
@@ -314,6 +331,23 @@ Raised by the authors of the extractor's and the checker's prompts, merged by th
 | 13 | What the quote text is | The slice of the normalized page from start to end, including any U+00AD marker | 3.3 |
 | 14 | Output path and read_id | measurement/work/reads/<role>/<S025>.json; read_id <role>-<S025> | 2 |
 | 15 | set_aside when a wave has several masters | set_aside lists national documents only; the master followed is master_doc_id | 4.2, 8 |
+
+### 11.2 Decided for version 1.3 (2026-12-14)
+
+The questions both authors still had after updating their prompts to 1.2 (extractor b9dd476, checker 85e6971), decided by the coordinator. Questions that arise after this are noted in the reads and settled later.
+
+| # | Question | Decided | Where |
+|---|---|---|---|
+| 16 | A ballot or version that doesn't ask the item | All its per-version keys (scale, position, dk, show_card, difference_*) are not_found with reason not_asked_in_this_ballot | 6 |
+| 17 | difference_* when its source field is not_found or cannot_read | not_found with that field's reason | 3.4, 6 |
+| 18 | show_card and dk with nothing stated | Found only when a document states it, with a quote; otherwise not_found, reason absent_from_documents. show_card is yes when a card is named for the item or its battery, no only when a document states that no card was used; not_stated is gone from both | 6 |
+| 19 | language_versions from the posted national questionnaires alone | Quotes may be empty; doc_id is the first national doc_id in numeric order; the note is "from posted documents"; versions lists the posted national documents not set aside | 2.1, 6 |
+| 20 | The item in no posted master | Master roles not_found (absent_from_documents); item_class, stem_class and wording_class take the new value not_in_master (so do scale_direction and scale_labels_match_master); the difference keys are then not_found, absent_from_documents | 5.1, 5.2, 6, 8 |
+| 21 | Quotes for the difference keys | All six carry national and master@<m>, both required when found. For difference_order the national quote is the item quote, and the value comes from position's before and after | 3.3, 6 |
+| 22 | What doc_kind other covers | Anything that isn't a national questionnaire, master or back-translation, including cover sheets and method reports | 4 |
+| 23 | A cover sheet listed for the wave | A source for mode only if it names this survey's country | 3.1, 5.3 |
+| 24 | Cut for a role the table doesn't cover | The last word boundary before 300 characters | 3.3 |
+| 25 | Partly legible transcription | `[?]` per unreadable character; more than 20% `[?]` in a role makes the field cannot_read, reason "scan quality" | 3.3 |
 
 ## 12. Review and triage (2026-12-14)
 
