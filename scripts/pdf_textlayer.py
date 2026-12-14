@@ -29,13 +29,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import script_of  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DETECTOR_VERSION = '1.2.0'
+DETECTOR_VERSION = '1.3.0'
 MIN_CHARS = 40
 MAX_BAD = 0.05          # private-use, U+FFFD and control characters, share of non-space characters
 MIN_LETTERS = 0.60      # letters, share of non-space characters other than digits and punctuation
 MIN_SCRIPT = 0.10       # letters in the expected script, share of letters (bilingual pages are normal)
 MIN_VOWEL_WORDS = 0.60  # Latin: words of 3+ letters that contain a vowel
 DIGITAL_SHARE = 0.80
+# Indic scripts (1.3.0). A text layer made from shaped Indic glyphs often maps glyphs back to the
+# wrong characters: vowel signs after a space or line break, a vowel sign doubled, two vowel
+# signs or a virama and a vowel sign in a row. Correct Unicode text has none of these.
+MIN_INDIC_MARKS = 20     # marks on a page before its own rate is judged
+MAX_INDIC_BAD = 0.02     # a page whose marks are out of order at more than this rate is broken
+MIN_DOC_INDIC_MARKS = 100
+MAX_DOC_INDIC_BAD = 0.01  # a document over this rate has every page of Indic text broken: the fault is in its fonts
 NEUTRAL = set('.,:;!?-–—_()[]{}/\\%+=*…·"\'«»“”‘’„#&|<>~^')
 VOWELS = set('aeiouyAEIOUYáéíóúàèìòùâêîôûäëïöüãõåæøœąęėįųūıəÁÉÍÓÚÄÖÜ')
 
@@ -71,6 +78,41 @@ def page_text(path, page):
     the hyphen and the line break, so measurement_text's rule decides (tested)."""
     return subprocess.run(['pdftotext', PDFTOTEXT_MODE, '-f', str(page), '-l', str(page), '-enc', 'UTF-8', path, '-'],
                           capture_output=True, text=True, errors='replace').stdout
+
+
+def _indic_block(c):
+    o = ord(c)
+    return o // 0x80 if 0x0900 <= o < 0x0E00 else None
+
+
+def _indic_kind(c):
+    name = unicodedata.name(c, '')
+    if 'NUKTA' in name:
+        return 'letter'      # part of its consonant
+    if 'VIRAMA' in name:
+        return 'virama'
+    if 'VOWEL SIGN' in name:
+        return 'vowel'
+    cat = unicodedata.category(c)
+    if cat in ('Mn', 'Mc'):
+        return 'mod'         # anusvara, candrabindu, visarga and the like
+    return 'letter' if cat.startswith('L') else 'other'
+
+
+def indic_marks(text):
+    """(marks, marks out of order) for the Indic dependent signs in a text."""
+    n = bad = 0
+    prev = ' '
+    for c in text:
+        b = _indic_block(c)
+        k = _indic_kind(c) if b is not None else None
+        if k in ('vowel', 'virama', 'mod'):
+            n += 1
+            kp = _indic_kind(prev) if _indic_block(prev) == b else 'other'
+            ok = kp == 'letter' or (kp in ('vowel', 'virama') and k == 'mod') or (kp == 'mod' and k == 'mod' and prev != c)
+            bad += not ok
+        prev = c
+    return n, bad
 
 
 def classify_text(text, script=None, has_image=True):
@@ -111,6 +153,11 @@ def classify_text(text, script=None, has_image=True):
             m['vowel_words'] = round(share, 4)
             if share < MIN_VOWEL_WORDS:
                 reasons.append('Latin words without vowels')
+    n_marks, n_bad = indic_marks(text)
+    if n_marks:
+        m.update(indic_marks=n_marks, indic_bad=n_bad)
+        if n_marks >= MIN_INDIC_MARKS and n_bad / n_marks > MAX_INDIC_BAD:
+            reasons.append('Indic signs out of order')
     m['class'] = 'broken' if reasons else 'text'
     if reasons:
         m['reasons'] = reasons
@@ -124,6 +171,13 @@ def detect(path, script=None):
         m = classify_text(page_text(path, p), script, has_image=p in imgs)
         m['page'] = p
         pages.append(m)
+    marks = sum(p.get('indic_marks', 0) for p in pages)
+    bad_marks = sum(p.get('indic_bad', 0) for p in pages)
+    if marks >= MIN_DOC_INDIC_MARKS and bad_marks / marks > MAX_DOC_INDIC_BAD:
+        for p in pages:
+            if p['class'] == 'text' and p.get('indic_marks', 0):
+                p['class'] = 'broken'
+                p['reasons'] = p.get('reasons', []) + ['the document\'s Indic text layer is garbled']
     counted = [p for p in pages if p['class'] != 'blank']
     share = sum(p['class'] == 'text' for p in counted) / len(counted) if counted else 0.0
     kind = 'digital' if share >= DIGITAL_SHARE else 'scan' if share <= 1 - DIGITAL_SHARE else 'mixed'
@@ -135,6 +189,7 @@ def detect(path, script=None):
     return dict(file=os.path.relpath(path, ROOT) if path.startswith(ROOT) else path, pages=len(pages),
                 text_share=round(share, 4), kind=kind, expected_script=script,
                 classes={c: sum(p['class'] == c for p in pages) for c in ('text', 'broken', 'no_text', 'blank')},
+                indic_bad=round(bad_marks / marks, 4) if marks else None,
                 note=note, digits=sum(p.get('digits', 0) for p in pages), detector=DETECTOR_VERSION, poppler=poppler_version(), pdftotext_mode=PDFTOTEXT_MODE,
                 page_detail=pages)
 

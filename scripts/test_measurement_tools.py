@@ -119,6 +119,28 @@ def test_detector():
           tl.classify_text(TEXTS['Latin'] * 3 + TEXTS['Devanagari'], 'Devanagari')['class'] == 'text')
     check('Latin glyphs from a legacy font where Devanagari is expected are broken',
           tl.classify_text(TEXTS['Latin'] * 3, 'Devanagari')['class'] == 'broken')
+    # Indic text layers from shaped glyphs (detector 1.3.0). The texts are invented test sentences.
+    indic = {'Marathi': 'आजकाल कोणते नैतिक नियम पाळायचे आहेत हे ठरवण्यात अनेकदा अडचणी येतात. तुम्ही किती सहमत किंवा असहमत आहात? ',
+             'Bengali': 'আপনি বলুন এখন যে বিষয়ে আমি বলছি সে গুলির কোনটা কতটা ঠিক বা ঠিক নয়। ',
+             'Telugu': 'ఈ క్రింది అంశాలపై మీ అభిప్రాయాలను చెప్పండి. వాటిని మీరు పూర్తిగా సమర్ధిస్తారా? ',
+             'Gujarati': 'નીચેની બાબતો વિશે જણાવો કે શું તમે માનો છો કે તે હંમેશા યોગ્ય છે. '}
+    script = {'Marathi': 'Devanagari', 'Bengali': 'Bengali', 'Telugu': 'Telugu', 'Gujarati': 'Gujarati'}
+    for lang, text in indic.items():
+        check(f'correct {lang} text has no Indic signs out of order', tl.indic_marks(text * 4)[1] == 0
+              and tl.classify_text(text * 4, script[lang])['class'] == 'text')
+    garbled = 'जहाां उत्तर नह ां मिला, वहााँ क\nे मलए सािान्य कोडडांग इस प्रकार है क\nे वल तभी कोड करें। ' * 4
+    check('Devanagari with vowel signs after a break and doubled is broken', tl.classify_text(garbled, 'Devanagari')['class'] == 'broken')
+    check('a virama followed by a vowel sign counts as out of order', tl.indic_marks('స్ేలింగ')[1] == 1)
+    with tempfile.TemporaryDirectory() as tmp:
+        for lang, text in indic.items():
+            d = tl.detect(make_pdf(tmp, lang, ('<p>' + text * 4 + '</p>') * 3), script[lang])
+            check(f'digital {lang} PDF is digital', d['kind'] == 'digital' and d['indic_bad'] == 0)
+        light = indic['Marathi'] * 10 + 'क े'
+        pdf = make_pdf(tmp, 'mixed', '<p>' + garbled * 2 + '</p><p style="page-break-before:always">' + light + '</p>')
+        d = tl.detect(pdf, 'Devanagari')
+        p2 = d['page_detail'][1]
+        check('a page under the page threshold is broken when its document is garbled',
+              p2['indic_bad'] / p2['indic_marks'] <= tl.MAX_INDIC_BAD and p2['class'] == 'broken')
     check('a short page with an image is no_text', tl.classify_text('12', has_image=True)['class'] == 'no_text')
     check('a short page without an image is blank', tl.classify_text('12', has_image=False)['class'] == 'blank')
 

@@ -47,15 +47,24 @@ from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E4
 COMPARE_VERSION = '1.3.0'
 MIN_OVERLAP = 0.80
 MIN_CHARS = 2
-# k per role: PROVISIONAL. Set on the known-answer set's transcriptions and frozen before the
-# calibration reads (field_definitions.md, section 7). Roles not listed use DEFAULT_K.
+# k per role: FROZEN 2026-12-14 on the known-answer set (10 surveys, extractor and checker reads).
+# Transcribed pairs at the same document, page and anchor: 131. Excluded as not the same text: 8 pairs
+# that differ in where the quote starts or ends (a row label or enclosing brackets kept by one read and
+# not the other) and 4 pairs of one item transcribed in two different scripts. Of the 119 same-text
+# pairs, 115 are identical; the other four differ by 4 of 171 characters (0.023, stem, Devanagari),
+# 1 of 56 (0.018, national, a line-end hyphen), 2 of 163 (0.012, stem, Devanagari) and 1 of 126
+# (0.008, stem, Gurmukhi). k = 0.03 covers the largest with a little room; dates and cover_year are
+# numerals and stay at 0, so only the floor of MIN_CHARS edits applies. Roles not listed use DEFAULT_K.
+# Changing these values after the freeze needs a new version of the field definitions.
 K = {'stem': 0.03, 'item': 0.03, 'publisher_english': 0.03, 'scale': 0.03, 'scale_end': 0.03,
      'scale_precodes': 0.03, 'master_stem': 0.03, 'master_item': 0.03, 'master_scale': 0.03,
      'master_scale_end': 0.03, 'mode': 0.03, 'mode_conflicting': 0.03, 'dates': 0.0, 'languages': 0.03,
      'cover_year': 0.0, 'doc_country': 0.03, 'doc_language': 0.03, 'doc_kind': 0.03, 'card_label': 0.03,
      'dk': 0.03, 'national': 0.03, 'master': 0.03}
 DEFAULT_K = 0.03
-K_STATUS = 'provisional'
+K_STATUS = 'frozen 2026-12-14'
+K_DISTANCES = {'same_text_pairs': 119, 'identical': 115, 'excluded_boundary': 8, 'excluded_script': 4,
+               'nonzero': [('stem', 4, 171), ('national', 1, 56), ('stem', 2, 163), ('stem', 1, 126)]}
 NOT_FOUND_REASONS = {'no_national_document', 'absent_from_documents', 'not_asked_in_this_ballot'}
 # Each difference key derives from one field (field_definitions.md, section 6).
 DIFF_SOURCE = {'wording': 'wording', 'scale': 'scale', 'labels': 'scale', 'card': 'show_card',
