@@ -201,7 +201,8 @@ countries:
       close in time, meaning their S020 years differ by 0 or 1 (the rule of the close-overlap offset estimate);
       interleaved: both programs, none close in time, but their surveys alternate in time; sequential: both programs,
       none close in time, and every survey of one program precedes every survey of the other, so the program offset
-      can''t be told from the trend and rests on its prior (the per-country fit''s N(0.35, 0.15) on the 1-4 side)'
+      can''t be told from the trend and rests on its prior; since 0.2 these countries are refitted with N(0.35,
+      0.34) on the 1-4 side (trend_fit time_wide)'
     source: survey cells, data/cells_time.parquet (scripts/make_time_cells.py)
     values:
     - one_program

@@ -2,6 +2,13 @@
 
 Versions follow the policy in the README: patch for fixes that change no published value beyond rounding, minor for new rows, columns or tables or updated fits, major for a change of definition, scale or key.
 
+## 0.2.1 (2026-12-14)
+
+Text only; no values change.
+
+- Albania's note in `countries.csv` no longer says its rise coincides with the switch of program: since 0.2.0 its direction is unclear, because the change across the switch can't be separated from the program offset.
+- The codebook's `programs_overlap` and the README's description of the trend fits say that the five sequential countries use the prior N(0.35, 0.34), not N(0.35, 0.15).
+
 ## 0.2.0 (2026-12-13)
 
 The five countries whose two programs are sequential (one program's surveys all before the other's: Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States) now use refits of the per-country time model with the program offset's prior widened from N(0.35, 0.15) to N(0.35, 0.34), the spread single-program countries get (plan finding 9). Their offset can't be told apart from their trend, so the narrower prior made their change look surer than the data allow (Allen, 2026-12-13; [../planning/estimates_v01.md](../planning/estimates_v01.md), section 11).
