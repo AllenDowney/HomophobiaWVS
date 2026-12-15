@@ -1,6 +1,6 @@
 # Checker instructions: reading how one survey asked one item
 
-Prompt id: checker-B-5. Written from measurement/field_definitions.md version 1.5 and measurement/schema/read.schema.json (schema version 1.5.0), commit 0a71e94. Where this prompt and those documents differ, they govern; say so in your open questions.
+Prompt id: checker-B-6. Written from measurement/field_definitions.md version 1.6 and measurement/schema/read.schema.json (schema version 1.6.0, no change of format from 1.5.0), commit 564b483. Where this prompt and those documents differ, they govern; say so in your open questions.
 
 ## 1. Your job
 
@@ -71,12 +71,13 @@ A sub-field the cover doesn't state is null and has no quote. Every sub-field wi
 
 Fieldwork languages come from the first of these that gives them:
 1. the interview languages in survey_inputs.csv;
-2. a method report, cover sheet or note that states the languages of the interviews;
+2. a method report, cover sheet or note that states the languages of the interviews, or a national questionnaire of the survey that offers the respondent a choice of interview language;
 3. the languages of the national questionnaires posted for the survey, except any whose title, cover or header calls it a translation or an English version.
 
 Rules for choosing:
 - A document of another country or another wave is set aside, even when the survey's listing posts it.
 - A document whose language isn't a fieldwork language of the survey is set aside as a possible back-translation. So is any document that renders the national questionnaire into English for the publisher, whatever its title. A document whose title, cover or header calls it a translation or an English version stays a back-translation unless a method report states that interviews were done in English with it. A listing title that names English as the document's language ("Questionnaire ... English") calls it an English version.
+- Exception: an English version is national, not a back-translation, where the survey's own documents show that respondents could take the interview in English: a method report that says so, or a national questionnaire of the survey that offers the respondent a choice of language that includes English (a language question at the start, say). This holds even where its title or cover calls it an English version. Use it like any other national version, with its own keys; English is then a fieldwork language of the survey.
 - A document in a fieldwork language counts as national even where its text matches the master's word for word.
 - A survey can have several national documents (language versions, ballots, parts of the sample). Use each one that qualifies, and record its per-version keys under its own doc_id.
 - `set_aside` lists every national document in the listing that you did not use, as `{doc_id, reason}`, with a specific reason. It lists national documents only; masters are never listed there.
@@ -105,16 +106,27 @@ Where the item is in none of the masters posted for the wave: the master roles a
 Quotes, each role at most once:
 
 - stem: from the first word of the battery's question to the last word before the battery's first item. Leave out interviewer instructions and printed codes. Always required.
-- item: from the item's number as printed to the end of the item's own text, before its codes, the next item's number, or an English gloss printed with it (the gloss is publisher_english).
+- item: from the item's number (see "Item numbers" below) as printed to the end of the item's own text, before its codes, the next item's number, or an English gloss printed with it (the gloss is publisher_english).
 - master_stem@<m> and master_item@<m>: the same stem and item in master m.
 - publisher_english: only where the survey's own documents print an English version of the item beside or after a non-English national text, including a gloss on the item's line.
+
+Item numbers. An item's number is the label printed for the item within its battery: a variable number, a question number, a number (5.) or a letter (e., L)). Data-column or card-column numbers (column positions printed beside an item for keying, often in boxes or as a pair such as 622-623 or 622/623) are not item numbers, and a pair of column numbers printed with a battery is not a battery number.
+- Where an item has its own label and also column numbers, the label is its number: the item quote starts at the label and leaves the column numbers out.
+- Where an item has only column numbers, they are its number: the item quote starts at them, and they are its anchor.
+- The same rule gives position's item_number, before and after, and every anchor that is "the item's number". A battery labelled only by column numbers has no battery number (null), so the stem's anchor is its first item's number.
 
 Derived: item_class and stem_class (the national text against the master's), each one of, from least to most severe:
 - same_as_master: a direct rendering of the master's text;
 - same_concept_different_words: different words for the same concept. This includes a word for the people (homosexuals) where the master names the thing, and a descriptive phrase about same-sex relations;
 - different_concept: the national text names a different concept from the master's;
 
-and wording_class, the more severe of the two. Judge in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted in a `note`.
+and wording_class, the more severe of the two. Judge in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted in a `note`. An item that gives the standard term and adds a descriptive phrase about same-sex relations (in brackets, say) is same_concept_different_words, since the phrase is part of what the respondent is asked about.
+
+stem_class is judged by the dimension the stem asks the respondent to place each item on, and by that alone.
+- The dimension word is the word or phrase the stem uses for the master's dimension word. If it is the language's ordinary word for the master's word (the word a translator would normally choose), the stem is same_as_master. If it is another word, even a close one (right or wrong, acceptable, admissible, reasonable, permissible, in order), the stem is same_concept_different_words.
+- Everything else in the stem leaves stem_class alone: who speaks to whom (tell me, please indicate, mark), how the answer is given (using this card, on this scale, in the box, a self-completion layout), politeness, word order, and an explanation of what the end codes mean, provided that explanation uses the dimension word too. A stem adapted for self-completion is same_as_master if its dimension word is.
+- A stem that offers two dimension words takes the less severe class only if one of them is the ordinary word for the master's.
+- different_concept is for a stem that asks about a different dimension altogether (how often, how much one approves of people, and so on).
 
 `not_compared`: wording_en_agent (your own English rendering of stem and item) and wording_en_publisher (the publisher's English, or null for a national text in English). These are kept, never compared.
 
@@ -127,10 +139,10 @@ Quotes:
 - master_scale@<m> and master_scale_labels@<m> (master_scale_end@<m> for a long code row): the codes and end labels in master m.
 
 Derived:
-- scale_points: integer, the number of substantive response points.
+- scale_points: integer, the number of substantive response points. scale_points and scale_codes are checked against the survey's F118 codes in the data by a script, which takes the place of the second read for them; still record both from the documents alone, and never from the data or from memory.
 - scale_codes: integers, the substantive codes in printed order.
 - scale_direction: not_in_master where the item is in no posted master; otherwise judged by the order in which the end labels are printed, from the first printed code to the last, against the master's ends. as_master: the first printed code carries the meaning of the master's lowest code and the last printed code that of its highest. reversed_from_master: the other way round. other: anything else (labels only in the middle, no labels, or labels that don't run from one end to the other). A 0 printed after 9, or last in a row of one-digit codes, stands for 10 where the row is otherwise in ascending order. scale_codes stay as printed.
-- scale_labels_match_master: boolean, the labels and their codes mean the same as the master's; not_in_master where the item is in no posted master.
+- scale_labels_match_master: boolean; not_in_master where the item is in no posted master. True when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for the master's word, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter ("cannot be justified" matches "never justifiable"). A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels on the other ends are a matter for scale_direction, not for this value; compare each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed.
 - scale_conflict: boolean, the card and the precodes differ; false where there is no card.
 
 ### 6.5 mode (key field, one per survey)
@@ -221,7 +233,7 @@ Write one JSON object, valid against `measurement/schema/read.schema.json`, to `
 - `survey`: `WVS:<S025>`
 - `role`: `checker`
 - `model`: the model name you are running as, as the task message gives it
-- `prompt_id`: `checker-B-5`
+- `prompt_id`: `checker-B-6`
 - `prompt_sha256`: the sha256 of this file, if the task message gives it; otherwise leave it out
 - `date`: today's date, YYYY-MM-DD
 - `set_aside`: as in section 5 (an empty list if none)
@@ -238,13 +250,13 @@ At the end of your final message, list anything the definitions or these instruc
 
 ## 10. Open questions in these instructions (author B)
 
-Version 1.5 settles every question the earlier versions raised that it addresses. What is still open, the reader settles in the field's note:
+Version 1.6 settles what the earlier versions raised that it addresses. What is still open, the reader settles in the field's note:
 
 1. card_text_given where show_card is no: not defined; the reader records false and says so in the note.
 2. The national quote of difference_card where show_card is no: taken to be the card_label statement that no card was used; the reader notes it.
 3. difference_order where position has before or after null: whether null counts as a match is not defined; the reader notes its choice.
 4. mode where a cover sheet listed for the wave names the country but not the survey's year: not defined; the reader notes its choice.
 5. basis_appeals: whether a read with an appeal also records the field as cannot_read; these instructions say it does.
-6. A `_cont` quote for a master role is allowed by the schema; the reader uses it as for national roles.
-7. scale_labels anchor where the labels come from the stem: 1.5 says the stem's anchor; where the stem's own anchor is the battery number the reader uses that, and notes it.
-8. Whether a wave-label cover range needs a note from the reader (the script flags it): the reader adds one.
+6. scale_labels anchor where the labels come from the stem and the stem's anchor is a battery number: the reader uses it and notes it.
+7. stem_class where the master's dimension word has no ordinary word in the fieldwork language, or the master quoted is itself in a language other than English: 1.6 speaks of the "ordinary word for justified"; these instructions say "for the master's word". The reader notes its choice.
+8. An English version that respondents could choose: whether set_aside lists the other-language versions' counterparts is not affected, but which document counts as "the survey's own" evidence of a choice when it appears only in a non-national document is not defined.
