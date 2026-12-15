@@ -1,9 +1,10 @@
 # Field definitions for the measurement record
 
-Task 11, phase 1. Version 1.5, 2026-12-14, by purple:
+Task 11, phase 1. Version 1.6, 2026-12-15, by purple:
 - the first draft was revised after a cold review, with all 12 findings accepted (section 12);
 - versions 1.2 and 1.3 settle the open questions the two prompt authors raised (section 11);
-- versions 1.4 and 1.5 follow the known-answer reads and the check round (sections 11.3 and 11.4). 1.5 is the last version before calibration; questions that arise after it are noted in the reads and settled later.
+- versions 1.4 and 1.5 follow the known-answer reads and the check round (sections 11.3 and 11.4);
+- version 1.6 closes the gaps the calibration found, and is the version for the full WVS run (section 11.5). Allen decided on 2026-12-15 to skip the pilot and run every WVS survey under it.
 
 The extractor's and the checker's prompts are written from this document by different authors, and both reads work to it ([plan](../planning/measurement_record.md), section 3.2). It says what each field is, where it is looked for, what values it takes and what counts as an error. It doesn't say how a reader should go about the work, which is for the prompts.
 
@@ -87,8 +88,8 @@ Each quote has a role, a document id, a page (1-based, as the PDF numbers it), a
 
 | Role | Key | Starts | Ends | Anchor when transcribed | If over 300 characters |
 |---|---|---|---|---|---|
-| stem | wording | The first word of the battery's question | The last word before the battery's first item. Interviewer instructions and printed codes are left out | The battery's number where one is printed, otherwise its first item's number | Keep the last 300 characters, starting at a word boundary |
-| item | wording | The item's number as printed | The end of the item's own text, before its codes, the next item's number, or an English gloss printed with it (the gloss is publisher_english) | The item's number | Cut at the last word boundary before 300 |
+| stem | wording | The first word of the battery's question | The last word before the battery's first item. Interviewer instructions and printed codes are left out | The battery's number where one is printed, otherwise its first item's number (both as defined under "Item numbers" below) | Keep the last 300 characters, starting at a word boundary |
+| item | wording | The item's number as printed (see "Item numbers" below) | The end of the item's own text, before its codes, the next item's number, or an English gloss printed with it (the gloss is publisher_english) | The item's number | Cut at the last word boundary before 300 |
 | master_stem@<m>, master_item@<m> | wording | As stem and item, in master m | As stem and item | As stem and item, in master m | As stem and item |
 | publisher_english | wording | The publisher's English for the item, where the survey's own documents print one beside or after a non-English national text, including a gloss on the item's line | As item | The item's number | As item |
 | scale | scale | The first substantive code of the item's own row of codes, or of the card's row where the scale comes from a card and the card prints codes | The last substantive code. Codes for don't know, refusal and no answer are left out | The item's number ("" on a card) | Cut at the last word boundary before 300, and quote the rest as scale_end |
@@ -126,6 +127,11 @@ Any role or case the last column doesn't settle is cut at the last word boundary
 - A page whose basis is transcription is transcribed, master pages included, with kind transcribed.
 - Its anchor is given in the table above: an item number, or "" for roles that sit outside the battery.
 - An item number is recorded as printed, then compared without punctuation or spaces, keeping any letter prefix. "V 197." and "V197" are the same anchor.
+
+**Item numbers.** An item's number is the label printed for the item within its battery: a variable number (V197), a question number, a number (5.) or a letter (e., L)). Data-column or card-column numbers (the column positions printed beside an item for keying, often in boxes or as a pair such as 622-623 or 622/623) are not item numbers, and a pair of column numbers printed with a battery is not a battery number.
+- Where an item has its own label and also column numbers, the label is its number: the item quote starts at the label, and the column numbers are left out of it.
+- Where an item has only column numbers, they are its number: the item quote starts at them, and they are its anchor.
+- The same rule gives position's item_number, before and after, and every anchor that is "the item's number". A battery labelled only by column numbers has no battery number (null), so the stem's anchor is its first item's number.
 
 **Where the scale sits.** The scale quote may sit on the item's page, on the page that heads the item's battery, or on the show card the item names.
 
@@ -185,13 +191,14 @@ A sub-field the cover doesn't state is null and has no quote. Every sub-field th
 
 The fieldwork languages are taken from the first of these that gives them:
 1. the interview languages in survey_inputs.csv;
-2. a method report, cover sheet or note that states the languages of the interviews;
+2. a method report, cover sheet or note that states the languages of the interviews, or a national questionnaire of the survey that offers the respondent a choice of interview language;
 3. the languages of the national questionnaires posted for the survey, except any whose title, cover or header calls it a translation or an English version.
 
 ### 4.2 Rules for choosing
 
 - A document of another country or another wave is set aside, even when the survey's listing posts it, and logged in set_aside with the reason.
 - A document whose language isn't a fieldwork language of the survey is set aside as a possible back-translation. So is any document that renders the national questionnaire into English for the publisher, whatever its title. A document whose title, cover or header calls it a translation or an English version stays a back-translation unless a method report states that interviews were done in English with it. A listing title that names English as the document's language ("Questionnaire ... English") calls it an English version.
+- An English version is national, not a back-translation, where the survey's own documents show that respondents could take the interview in English: a method report that says so, or a national questionnaire of the survey that offers the respondent a choice of language that includes English (a language question at the start, say). This holds even where its title or cover calls it an English version. It is then used like any other national version, with its own keys, and English is a fieldwork language of the survey (section 4.1).
 - A document in a fieldwork language counts as national even where its text matches the master's word for word.
 - Every national document listed and not used goes in set_aside, as `{doc_id, reason}`. set_aside lists national documents only. Masters are never listed there: the master a read follows is recorded as master_doc_id (section 8).
 
@@ -221,7 +228,13 @@ item_class and stem_class take these values, from least to most severe:
 | different_concept | The national text names a different concept from the master's |
 | not_in_master | Not a severity: the item is in no posted master (section 8). All three classes take it together |
 
-The judgment is made in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted. The English renderings are aids, and are not compared between reads.
+The judgment is made in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted. An item that gives the standard term and adds a descriptive phrase about same-sex relations (in brackets, say) is same_concept_different_words, since the phrase is part of what the respondent is asked about. The English renderings are aids, and are not compared between reads.
+
+**stem_class.** The stem is judged by the dimension it asks the respondent to place each item on, and by that alone.
+- The dimension word is the word or phrase the stem uses for the master's "justified". If it is the language's ordinary word for justified (the word a translator would normally choose for "can be justified"), the stem is same_as_master. If it is another word, even a close one (right or wrong, acceptable, admissible, reasonable, permissible, in order), the stem is same_concept_different_words.
+- Everything else in the stem leaves stem_class alone: who speaks to whom (tell me, please indicate, mark), how the answer is given (using this card, on this scale, in the box, a self-completion layout), politeness, word order, and an explanation of what the end codes mean, provided that explanation uses the dimension word too. A stem adapted for self-completion is same_as_master if its dimension word is.
+- A stem that offers two dimension words (justified or acceptable, say) takes the less severe class only if one of them is the ordinary word for justified.
+- different_concept stays for a stem that asks about a different dimension altogether (how often, how much one approves of people, and so on).
 
 ### 5.2 Scale (scale@<doc_id>)
 
@@ -234,10 +247,12 @@ The judgment is made in the fieldwork language, reading the national text agains
 | scale_points | derived | Integer: the number of substantive response points |
 | scale_codes | derived | Integers: the substantive codes, in printed order |
 | scale_direction | derived | not_in_master where the item is in no posted master. Otherwise judged by the order in which the end labels are printed, from the first printed code to the last, against the master's ends. as_master: the first printed code carries the meaning of the master's lowest code and the last printed code that of its highest. reversed_from_master: the other way round. other: anything else, for example labels only in the middle, no labels, or labels that don't run from one end to the other. A 0 printed after 9, or last in a row of one-digit codes, stands for 10, where the row is otherwise in ascending order. scale_codes stay as printed |
-| scale_labels_match_master | derived | Boolean: the labels and their codes mean the same as the master's; not_in_master where the item is in no posted master |
+| scale_labels_match_master | derived | Boolean: the labels and their codes mean the same as the master's (rule below); not_in_master where the item is in no posted master |
 | scale_conflict | derived | Boolean: the card and the precodes differ. false where there is no card |
 
-The scale's points are later compared with the F118 codes observed in the survey (`scripts/data_checks.py`). That comparison is the script's, not the reads'.
+**scale_labels_match_master.** true when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for justified, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter: "cannot be justified" matches "never justifiable", and "can be justified" matches "always justifiable". A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels that sit on the other ends are a matter for scale_direction, not for this value; scale_labels_match_master then compares each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed.
+
+**scale_points and scale_codes against the data.** The scale's points and codes are checked against the F118 codes observed in the survey (`scripts/data_checks.py`), and that check takes the place of the second read for them (section 9). Each read still records both values from the documents.
 
 ### 5.3 Mode (mode)
 
@@ -300,7 +315,7 @@ The master's text is always quoted from a master document, never supplied from m
 
 ## 9. How two reads are compared
 
-`scripts/compare_reads.py`, version 1.5.0. Agreement rests on values, documents and anchors, not on where a quote starts or stops.
+`scripts/compare_reads.py`, version 1.6.0. Agreement rests on values, documents and anchors, not on where a quote starts or stops.
 - The set of field keys is compared; a key one read lacks is a disagreement on it.
 - Within a key: the status, and for not_found the reason; the field-level doc_id; master_doc_id; the derived values; and, for each quote role both reads give, where the quote is.
 - Where a quote is: the same document and page; for a transcribed quote, the same anchor; for a text-layer quote of a role tied to the item (item, scale, scale_precodes, card_label, national, master_item, master_scale, master), spans that overlap, so that the same occurrence is meant. Roles outside the battery (mode, mode_conflicting, dates, languages, the gate roles, scale_labels, dk, stem) need only the same document, page and anchor.
@@ -310,6 +325,7 @@ The master's text is always quoted from a master document, never supplied from m
   - Stem: only the part both quotes cover is compared, and a difference in where either starts or ends doesn't count. Text-layer: the same text on the overlap of the spans. Transcribed: the best overlap of the two texts, covering at least half of the shorter, within max(2, k × overlap length) edits.
 - Every other quote is checked by the machine checks of each read on its own (a text-layer quote is the slice of its page at its offsets; kinds follow the page basis), not against the other read's quote.
 - Notes, English renderings and mode shares are kept, never compared.
+- scale_points and scale_codes are not compared between the reads where the survey's F118 codes are known; the check against the data replaces that comparison. If both reads give the same values, they agree on them. If they differ and exactly one read's values pass the check (`data_checks.check_scale`: the observed codes lie within the read's codes and points), the passing values stand and the reads agree on them. If both pass, or neither does, they disagree as before. Values that both reads give and the data rejects are logged in [issues.md](../planning/issues.md) by the data check, not routed as a disagreement between the reads.
 - A read that breaks a rule here disagrees with every other read on that key. The rules: a role twice; a quote kind against the page basis; a text-layer quote whose text isn't its slice; a not_found without its reason or documents; a cannot_read without its document, page and reason; a found field without a doc_id; a survey-level doc_id that isn't its main quote's document; a gate sub-field without its quote, or a quote without its value; show_card or dk found without its quote; a found difference key without both its national and master quotes; language_versions without quotes whose doc_id or note breaks section 6; a transcribed quote more than 20% `[?]`; a master quote for a master whose class is not_in_master; a cannot_read reason not in the list of 3.4.
 - Rules across the keys of one read, which make the offending key invalid: the per-version keys of a document whose wording is not_asked_in_this_ballot are not_found with that reason; a difference key whose source field is not_found or cannot_read is not_found with that field's reason; with the item in no posted master, every difference key is not_found with reason absent_from_documents.
 
@@ -328,6 +344,7 @@ position's item_number, battery, before and after are compared without punctuati
 | 1.3 | 2026-12-14 | The authors' remaining questions after 1.2, decided by the coordinator (section 11.2): ballots that don't ask the item; differences that can't be made; show_card and dk found only when stated; language_versions from posted documents; not_in_master; quotes for all six difference keys; doc_kind other; wave cover sheets as mode sources; the default cut; illegible transcription |
 | 1.4 | 2026-12-14 | After the known-answer reads (section 11.3): the final item description; quote rules for scales, stems, table rows, page breaks, repeated and several passages; the gate's questionnaire page, year ranges and doc_kind; item_class for words for people; scale_direction by printed order; dk code_printed; card_text_given and battery; a fixed list of cannot_read reasons; basis appeals; position compared without punctuation; k frozen |
 | 1.5 | 2026-12-14 | After the check round (section 11.4), the last version before calibration: scale_labels split from scale; the stem to the first item; the item without an English gloss; item_class by ordinary meaning; doc_kind as stated; cover-year wave labels; doc_country from the first page; listing titles naming English; agreement by values, documents and anchors, with quote text compared only for the item and the stem |
+| 1.6 | 2026-12-15 | After calibration (section 11.5), for the full WVS run: stem_class by the dimension word; scale_labels_match_master by the same test; item numbers and column numbers; an item with a descriptive phrase; English versions respondents could choose; scale_points and scale_codes checked against the data in place of the second read |
 
 ## 11. The prompt authors' questions
 
@@ -411,6 +428,19 @@ The check round re-read the known-answer set under 1.4. Most remaining disagreem
 | 51 | doc_country from an introduction | Any words on the first page that name the country | 4 |
 | 52 | A listing title naming English | It calls the document an English version | 4.2 |
 | 53 | Quote extent counted as disagreement | Agreement by values, documents and anchors; text compared only for item and stem, the stem on its overlap | 9 |
+
+### 11.5 Version 1.6: after calibration (2026-12-15)
+
+In the calibration, wording and scale agreed on 14 of 21 keys each, mostly because of three judgments these definitions left open ([plan](../planning/measurement_record.md), "Calibration results"). Allen decided, through main, to close the gaps, skip the pilot and run every WVS survey under 1.6.
+
+| # | Disagreement | Rule | Where |
+|---|---|---|---|
+| 54 | stem_class for a stem adapted for self-completion, or naming the dimension by a near word | Judged by the dimension word alone: the ordinary word for justified is same_as_master, any other word same_concept_different_words; address, medium and layout don't count | 5.1 |
+| 55 | scale_labels_match_master for labels that name the same ends in other words | The same dimension-word test on both end labels; intensifiers don't matter | 5.2 |
+| 56 | The number of an item printed with only a letter or with data-column numbers | The item's own label is its number; column numbers only where nothing else is printed; column numbers are never a battery number | 3.3 |
+| 57 | The standard term with a descriptive phrase | same_concept_different_words | 5.1 |
+| 58 | An English version that respondents could choose (Canada 2020) | National, not set aside, where a method report or a national questionnaire of the survey shows the respondent could take the interview in English | 4.1, 4.2 |
+| 59 | scale_points against a truncated printed row (Germany 2013) | scale_points and scale_codes checked against the data's F118 codes in place of the second read | 5.2, 9 |
 
 ## 12. Review and triage (2026-12-14)
 

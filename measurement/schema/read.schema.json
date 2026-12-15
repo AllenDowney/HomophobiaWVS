@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "measurement/schema/read.schema.json",
   "title": "One read of one survey (measurement record, Task 11)",
-  "description": "Written to measurement/work/reads/<role>/<S025>.json. Field definitions: measurement/field_definitions.md, version 1.5. Schema version 1.5.0.",
+  "description": "Written to measurement/work/reads/<role>/<S025>.json. Field definitions: measurement/field_definitions.md, version 1.6. Schema version 1.6.0 (no change of format from 1.5.0).",
   "type": "object",
   "required": [
     "read_id",

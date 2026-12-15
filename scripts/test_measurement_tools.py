@@ -539,11 +539,39 @@ def test_data_checks():
     check('gate passes a wave label and flags it', ok and any(w.startswith('flag:') for w in why))
 
 
+def test_scale_against_data():
+    """1.6: scale_points and scale_codes settled by the data in place of the second read."""
+    import copy
+    agg10 = dict(codes=';'.join(f'{c}:{50}' for c in range(1, 11)))
+    aggs = {'WVS:81998': agg10}
+    e, c = read('e', 'extractor'), read('c', 'checker')
+    c9 = copy.deepcopy(c)
+    c9['fields']['scale@2310']['derived'].update(scale_points=9, scale_codes=list(range(1, 10)))
+    r = next(x for x in cr.compare([e, c9], None, aggs) if x['key'] == 'scale@2310')
+    check('points differ, only one passes the data: agree', r['result'] == 'agent-checked')
+    r = next(x for x in cr.compare([e, c9], None) if x['key'] == 'scale@2310')
+    check('points differ, no aggregates: disagree', r['result'] == 'needs_tiebreak')
+    c11 = copy.deepcopy(c)
+    c11['fields']['scale@2310']['derived'].update(scale_codes=list(range(10, 0, -1)))
+    r = next(x for x in cr.compare([e, c11], None, aggs) if x['key'] == 'scale@2310')
+    check('codes differ, both pass the data: disagree', r['result'] == 'needs_tiebreak')
+    e5 = copy.deepcopy(e)
+    e5['fields']['scale@2310']['derived'].update(scale_points=5, scale_codes=[1, 2, 3, 4, 5])
+    c5 = copy.deepcopy(c)
+    c5['fields']['scale@2310']['derived'].update(scale_points=5, scale_codes=[1, 2, 3, 4, 5])
+    r = next(x for x in cr.compare([e5, c5], None, aggs) if x['key'] == 'scale@2310')
+    check('equal points that the data rejects: agree (logged by the data check)', r['result'] == 'agent-checked')
+    c9['fields']['scale@2310']['derived']['scale_direction'] = 'reversed_from_master'
+    r = next(x for x in cr.compare([e, c9], None, aggs) if x['key'] == 'scale@2310')
+    check('the data settles points only, not direction', r['result'] == 'needs_tiebreak' and r['disputed'] == ['derived:scale_direction'])
+
+
 if __name__ == '__main__':
     test_normalization()
     test_detector()
     test_compare()
     test_data_checks()
+    test_scale_against_data()
     bad = [n for n, ok in RESULTS if not ok]
     print(f'{len(RESULTS) - len(bad)}/{len(RESULTS)} passed')
     sys.exit(1 if bad else 0)

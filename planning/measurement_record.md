@@ -132,7 +132,7 @@ Decided by Allen on 2026-12-14 (section 10, addendum): the checking is done by a
 3. **A script compares** the two reads. They agree on a field when:
    - **Quotes:** both name the same source, page and item anchor, and their spans overlap.
    - **Transcriptions:** both meet the quote rule, and the strings are within an edit-distance tolerance. The tolerance is tested on the known-answer set before the freeze.
-   - **Derived values** (scale_points, labels match, mode_class, wording_class, differs_from_master): they are equal.
+   - **Derived values** (labels match, mode_class, wording_class, differs_from_master): they are equal. Since field definitions 1.6, scale_points and scale_codes are settled by the check against the data's F118 codes (3.1) in place of the second read.
 
    Both English readings are kept in `reads.jsonl`, but they aren't compared: only the derived classifications are.
 4. **Agreement** on a key field makes it agent-checked.
@@ -182,7 +182,7 @@ Every WVS survey in the frame has S022 and S023. Six EVS surveys don't: Canada 1
 
 **The bound statement** (method decision, 2026-12-14; it goes in the README, never on country pages):
 
-> With no planted error missed, the upper bound (one-sided 95%) on the checker's miss rate is 4.9% if the 60 planted survey-fields are counted as independent trials, and 14% if each of the 20 calibration surveys is counted as one trial, since a survey's three fields share one checker read. The true figure lies between the two, nearer the second if a checker's misses cluster by survey. Either way it is a bound on missing errors like the ones we planted, not on how many records are wrong. Errors that two models make in common aren't measured at all.
+> With no planted error missed, the upper bound (one-sided 95%) on the checker's miss rate is 5.5% if the 53 planted survey-fields are counted as independent trials, and 14% if each of the 20 calibration surveys is counted as one trial, since a survey's three fields share one checker read. The true figure lies between the two, nearer the second if a checker's misses cluster by survey. Either way it is a bound on missing errors like the ones we planted, not on how many records are wrong. Errors that two models make in common aren't measured at all.
 
 **The page note** (written once here, and reused in 5.1):
 
@@ -481,7 +481,7 @@ The two subtle plants on transcribed text that change the text differ by 4 and 1
 | Per survey | 20 | 13.9% |
 | Per survey-field, the four uninformative catches left out | 49 | 5.9% |
 
-The statement in 3.3 used 60 survey-fields (4.9%). With 53 made, it should read 5.5%.
+The statement in 3.3 used 60 survey-fields (4.9%). With 53 made, it reads 5.5% (restated in 3.3 on 2026-12-15).
 
 ### First-read agreement, without plants
 
@@ -542,3 +542,7 @@ That is a small fraction of 6.2's estimate of 10–20 agent-hours for the calibr
 | Fix the gaps, no pilot | Cheapest; the bound doesn't need a pilot | The fixes are untested, and two key fields failed the agreement rule here |
 
 **Recommendation.** Fix the three definitions gaps first: a rule for stem_class when a stem is adapted for self-completion or uses a near-equivalent verb; a rule for scale_labels_match_master when labels name the same ends in other words; and a rule for the number and anchor of an item printed with only a letter or a data-column number. Then run a pilot of 30, in proportion to script, to check that wording and scale reach 80%. Let the data check stand in for a second read of scale_points. These rule changes don't touch how a plant is caught (documents, anchors, quotes and values), so the planted-error result should still hold. The fix comes before the freeze, which 6.3 allows.
+
+### Decision after calibration (Allen, via main, 2026-12-15)
+
+Fix the rules, skip the pilot, and run every WVS survey. Field definitions 1.6 close the three gaps the calibration found, add the rule for an English version that respondents could choose (Canada 2020), and let the check against the data's F118 codes replace the second read for scale_points and scale_codes. The bound in 3.3 is restated as 5.5% from 53 survey-fields. Every WVS survey outside the calibration 20 and the known-answer set gets both reads, tie-breaks and the routing of 3.2. First-read agreement on wording and scale no longer gates the run; it is reported as the measure of whether 1.6 worked, and the run pauses for the coordinator if it is clearly under 80% after the first few dozen surveys.

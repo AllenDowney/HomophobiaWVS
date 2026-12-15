@@ -22,6 +22,9 @@ Agreement on a field key (all must hold):
     max(MIN_CHARS, k[role] x length) edits;
 - equal derived values. Values under "not_compared" (English renderings, mode shares) are not
   compared. Notes are never compared.
+- scale_points and scale_codes (1.6): where the survey's F118 codes are known (--aggregates), they
+  are settled by the data instead of by the second read. Equal values agree; differing values agree
+  if exactly one read's values pass data_checks.check_scale; otherwise they disagree.
 
 Routing (confirmed by the coordinator, 2026-12-14). Two agreeing reads make a field
 agent-checked. If they disagree, a tie-break read is made; two of three agreeing settle it.
@@ -32,7 +35,7 @@ A field still open is routed by a fixed rule:
   or Latin-script text (quotes, or a class resting on Latin-script quotes): Allen's list;
 - otherwise unassessed.
 
-    python scripts/compare_reads.py READS(.jsonl or measurement/work/reads/) [--basis PAGE_BASIS.jsonl] [OUT.jsonl]
+    python scripts/compare_reads.py READS(.jsonl or measurement/work/reads/) [--basis PAGE_BASIS.jsonl] [--aggregates measurement/work/survey_aggregates.csv] [OUT.jsonl]
     python scripts/compare_reads.py distances READS.jsonl   # per-role distances, to set k
 """
 import itertools
@@ -44,7 +47,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from measurement_text import edit_distance, is_latin_text, normalize  # noqa: E402
 
-COMPARE_VERSION = '1.5.0'
+COMPARE_VERSION = '1.6.0'
 MIN_OVERLAP = 0.80
 MIN_CHARS = 2
 # k per role: FROZEN 2026-12-14 on the known-answer set (10 surveys, extractor and checker reads).
@@ -312,9 +315,29 @@ def _canon(v):
     return json.dumps(v, sort_keys=True, ensure_ascii=False)
 
 
-def components(a, b, basis=None, key='', cross=False):
+SCALE_VALUES = ('scale_points', 'scale_codes')
+
+
+def scale_passes(f, agg):
+    """A read's scale_points and scale_codes against the survey's observed F118 codes."""
+    from data_checks import check_scale
+    d = f.get('derived', {})
+    if not isinstance(d.get('scale_points'), int):
+        return False
+    if check_scale(agg, d['scale_points'])[0] != 'agree':
+        return False
+    codes = d.get('scale_codes')
+    if codes is None:
+        return True
+    seen = {int(c.split(':')[0]) for c in agg['codes'].split(';')} if agg.get('codes') else set()
+    return seen <= set(codes)
+
+
+def components(a, b, basis=None, key='', cross=False, agg=None):
     """Components on which two reads of one field key disagree (empty list: they agree).
-    cross: either read breaks a rule across its keys (validate_read) on this key."""
+    cross: either read breaks a rule across its keys (validate_read) on this key.
+    agg: the survey's row of survey_aggregates.csv; with it, a scale key's points and codes are
+    settled against the data (1.6)."""
     if a is None or b is None:
         return ['key_missing']
     out = []
@@ -344,6 +367,12 @@ def components(a, b, basis=None, key='', cross=False):
     if a.get('master_doc_id') != b.get('master_doc_id'):
         out.append('master_doc_id')
     da, db = _derived(a, key), _derived(b, key)
+    settle = key.startswith('scale@') and agg is not None and agg.get('codes')
+    if settle and any(_canon(da.get(k)) != _canon(db.get(k)) for k in SCALE_VALUES):
+        if scale_passes(a, agg) != scale_passes(b, agg):
+            for k in SCALE_VALUES:
+                da.pop(k, None)
+                db.pop(k, None)
     for k in sorted(set(da) | set(db)):
         if _canon(da.get(k)) != _canon(db.get(k)):
             out.append(f'derived:{k}')
@@ -390,14 +419,14 @@ def _routable(comp, fields):
     return False
 
 
-def compare_key(reads, key, basis=None):
+def compare_key(reads, key, basis=None, agg=None):
     fs = [(r['read_id'], r['fields'].get(key)) for r in reads]
     if any(f is not None and f.get('status') == 'cannot_read' for _, f in fs[:2]):
         f = next(f for _, f in fs[:2] if f is not None and f.get('status') == 'cannot_read')
         return dict(key=key, result='unassessed', reason=f"cannot_read: {f.get('reason')}",
                     cannot_read=dict(doc_id=f.get('doc_id'), page=f.get('page')))
     bad = [bool(validate_read(r).get(key)) for r in reads]
-    pairs = {(i, j): components(fs[i][1], fs[j][1], basis, key, bad[i] or bad[j])
+    pairs = {(i, j): components(fs[i][1], fs[j][1], basis, key, bad[i] or bad[j], agg)
              for i, j in itertools.combinations(range(len(fs)), 2)}
     agreeing = [(i, j) for (i, j), c in pairs.items() if not c]
     if agreeing:
@@ -415,13 +444,14 @@ def compare_key(reads, key, basis=None):
     return dict(key=key, result='unassessed', reason='not settleable from the page by the rule', disputed=disputed)
 
 
-def compare(reads, basis=None):
-    """The reads of one survey: extractor, checker and, if made, the tie-break."""
+def compare(reads, basis=None, aggs=None):
+    """The reads of one survey: extractor, checker and, if made, the tie-break.
+    aggs: {survey: row} from data_checks.aggregates(), to settle scale points and codes (1.6)."""
     order = {'extractor': 0, 'checker': 1, 'tie-break': 2}
     reads = sorted(reads, key=lambda r: order.get(r.get('role'), 9))
     keys = sorted(set().union(*(r['fields'].keys() for r in reads)))
     return [dict(survey=reads[0]['survey'], compare_version=COMPARE_VERSION, k_status=K_STATUS,
-                 key_field=is_key_field(k), **compare_key(reads, k, basis)) for k in keys]
+                 key_field=is_key_field(k), **compare_key(reads, k, basis, (aggs or {}).get(reads[0]['survey']))) for k in keys]
 
 
 def load_basis(path):
@@ -485,10 +515,15 @@ if __name__ == '__main__':
         i = args.index('--basis')
         basis = load_basis(args[i + 1])
         del args[i:i + 2]
+    aggs = None
+    if '--aggregates' in args:
+        i = args.index('--aggregates')
+        aggs = {r['survey']: r for r in __import__('csv').DictReader(open(args[i + 1]))}
+        del args[i:i + 2]
     by = {}
     for r in load_reads(args[0]):
         by.setdefault(r['survey'], []).append(r)
     out = open(args[1], 'w') if len(args) > 1 else sys.stdout
     for s in sorted(by):
-        for row in compare(by[s], basis):
+        for row in compare(by[s], basis, aggs):
             out.write(json.dumps(row, ensure_ascii=False) + '\n')
