@@ -546,3 +546,15 @@ That is a small fraction of 6.2's estimate of 10–20 agent-hours for the calibr
 ### Decision after calibration (Allen, via main, 2026-12-15)
 
 Fix the rules, skip the pilot, and run every WVS survey. Field definitions 1.6 close the three gaps the calibration found, add the rule for an English version that respondents could choose (Canada 2020), and let the check against the data's F118 codes replace the second read for scale_points and scale_codes. The bound in 3.3 is restated as 5.5% from 53 survey-fields. Every WVS survey outside the calibration 20 and the known-answer set gets both reads, tie-breaks and the routing of 3.2. First-read agreement on wording and scale no longer gates the run; it is reported as the measure of whether 1.6 worked, and the run pauses for the coordinator if it is clearly under 80% after the first few dozen surveys.
+
+### Full WVS run: documentation fetch stopped (2026-12-15)
+
+The full run covers 157 WVS surveys: every WVS survey in the frame except the calibration 20 and the known-answer set. Their listings give 443 documentation files to fetch (national questionnaires, method reports, show cards, cover sheets and notes).
+
+On 2026-12-15, around 18:00 UTC, the WVS site began answering every download request with an empty page of 1 byte, served as text/html. It was neither the registration form nor a bot challenge. A document that had downloaded normally the day before (doc 544) got the same empty answer, so we read this as the site refusing or throttling our downloads, not as missing files. We held 23 of the 443 files when it began, and 34 were refused; each refusal is logged in `measurement/work/fetch_stops.jsonl`. Only 7 of the 157 surveys have a national questionnaire on disk.
+
+The fetch was stopped at once, and no attempt was made to get around the refusal: no other client, address, mirror or pace was tried. All fetching, probes included, is on hold until the coordinator says otherwise; the options (wait and resume slowly, Allen downloading in his own browser, or asking the WVS) are with main and Allen. The 11 refusals during the plant fetch the day before may have been the start of the same thing rather than missing files.
+
+Reads go ahead only for surveys whose listed documents are all on disk: Argentina 2006 and Poland 1989.
+
+**Tie-break.** The tie-break read uses the checker's prompt (`measurement/prompts/checker.md`) on opus: a different prompt from the extractor's and a different model from the checker's (sonnet). Approved by the coordinator on 2026-12-15.
