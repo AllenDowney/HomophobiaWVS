@@ -352,8 +352,8 @@ position's item_number, battery, before and after are compared without punctuati
 | 1.4 | 2026-12-14 | After the known-answer reads (section 11.3): the final item description; quote rules for scales, stems, table rows, page breaks, repeated and several passages; the gate's questionnaire page, year ranges and doc_kind; item_class for words for people; scale_direction by printed order; dk code_printed; card_text_given and battery; a fixed list of cannot_read reasons; basis appeals; position compared without punctuation; k frozen |
 | 1.5 | 2026-12-14 | After the check round (section 11.4), the last version before calibration: scale_labels split from scale; the stem to the first item; the item without an English gloss; item_class by ordinary meaning; doc_kind as stated; cover-year wave labels; doc_country from the first page; listing titles naming English; agreement by values, documents and anchors, with quote text compared only for the item and the stem |
 | 1.6 | 2026-12-15 | After calibration (section 11.5), for the full WVS run: stem_class by the dimension word; scale_labels_match_master by the same test; item numbers and column numbers; an item with a descriptive phrase; English versions respondents could choose; scale_points and scale_codes checked against the data in place of the second read |
-| 1.6.2 | 2026-12-15 | scale_labels_match_master where the master's labels carry no dimension word (section 11.7) |
 | 1.6.1 | 2026-12-15 | The prompt authors' questions on 1.6 (section 11.6): the ordinary word for justified; evidence of an English version from any method document of the survey; card_text_given for no card; difference keys with nothing to quote; null neighbours; a wave cover sheet's year; master_doc_id with the item in no master; the anchor of a continuation |
+| 1.6.2 | 2026-12-15 | scale_labels_match_master where the master's labels carry no dimension word (section 11.7) |
 
 ## 11. The prompt authors' questions
 
