@@ -85,4 +85,4 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 16 — Period and cohort results on the site
 
-`PLANNING` (2026-12-14). Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. The proposal: cohort trajectories on country pages (they don't depend on the aging assumption f) if a per-country coverage check passes, and period and cohort components by region at f = 0 beside the sweep. Plan: [planning/period_cohort.md](planning/period_cohort.md), then a cold review. No fits until Unity is back (about 2026-12-18).
+`PLANNED` (2026-12-14; calls decided 2026-12-15). Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. Allen decided: per-country generation lines and statement on country pages if the local checks pass under relaxed bars for the country statement; the group's who-changed figures stay on country pages; no Unity batch for the split. Plan: [planning/period_cohort.md](planning/period_cohort.md).

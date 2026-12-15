@@ -2,14 +2,14 @@
 
 Task 16. Written 2026-12-14 by teal, from the background Allen decided with main on 2026-12-14. Revised the same day after a cold review (section 9). Planning only: nothing is fitted or built. Unity is down until about 2026-12-18, so every step is marked by whether it needs Unity.
 
-**Status:** reviewed and triaged. The judgment calls for Allen are in section 8.
+**Status:** reviewed and triaged. Allen decided the calls in section 8 on 2026-12-15: publish the per-country statement under relaxed bars, keep the group's who-changed figures on country pages, and skip the Unity batch for the split. Nothing is fitted until Unity is back.
 
 ## 1. What is settled, and one equivalence
 
 - **The model.** The production fit, `APC_real_t4000_ss0_dated` ([../ivs/models/binary.py](../ivs/models/binary.py)), is CultureWar's period-cohort structure: model10 pooled across the 55 countries the way model11 pools across sex. It has per-country period deviations D_c and, for the 26 long series, cohort deviations K_c ([model_plan.md](model_plan.md), MA).
 - **What is published.** The equal-country sweep and its rows for the four groups are in `who_changed.csv` (estimates 0.2.2). Within-cohort change and cohort trajectories aren't published anywhere.
 - **What depends on f.** f is the share of the age gap that is aging. The split of change between period and cohort depends on it. At f = 0 the equal-country rates are about 0.27 logits per decade for period and 0.28 for cohort, on the accepting side. At f = 1 they are 0.55 and 0.005. The sweep reallocates g_c after the fit, so the fitted surface is the same at every f. A cohort trajectory read off the surface doesn't depend on f.
-- **What the checks allowed.** Per-country components failed the synthetic support checks: S2's share coverage was 0.78, and S7's period calibration slope was 0.795 ([estimates_v01.md](estimates_v01.md), section 10). Group components passed. The young-cohort bend in the dated S2 fit is consistent with chance ([cohort_bend.md](cohort_bend.md)).
+- **What the checks allowed.** The per-country components missed the synthetic support checks, which are scored across the 55 countries, narrowly: S2's share coverage was 0.78, and S7's period calibration slope was 0.795 against a bar of 0.8 ([estimates_v01.md](estimates_v01.md), section 10). Group components passed. The young-cohort bend in the dated S2 fit is consistent with chance ([cohort_bend.md](cohort_bend.md)).
 
 **The equivalence (review finding 1).** Follow people born in one decade in country c from year t0 to t1. On the logit scale their change is:
 
@@ -17,7 +17,7 @@ Task 16. Written 2026-12-14 by teal, from the background Allen decided with main
 ΔP_c + g_c·(t1 − t0)/10 + Δ(age curvature A_curv + B_curv,c) + Δ(mode term)
 ```
 
-The cohort terms C and K_c don't change, because the birth years are fixed. The per-country period part at f = 0 is ΔP_c + g_c·Δt/10 over the country's span (`ivs/models/sweep.py`). So within-cohort change is, apart from age curvature, mode and the interval it covers, the per-country f = 0 period component. That component failed its per-country check: S7's slope was 0.795.
+The cohort terms C and K_c don't change, because the birth years are fixed. The per-country period part at f = 0 is ΔP_c + g_c·Δt/10 over the country's span (`ivs/models/sweep.py`). So within-cohort change is, apart from age curvature, mode and the interval it covers, the per-country f = 0 period component. That component narrowly missed the check of the per-country estimates (across the 55 countries): S7's slope was 0.795 against a bar of 0.8.
 
 A within-cohort change is f-free as a description: "people born in the 1950s were more accepting in 2018 than in 1990" holds at every f. But estimating it per country is the same problem that failed before, so this plan treats it that way. The methods page states the equivalence (section 5.3).
 
@@ -58,7 +58,7 @@ The f = 0 cohort shares in 0.2.2 are about 45% (Western Europe and Oceania, 18 c
 
 ### 2.4 Per-country components
 
-Off, unchanged. They return only if a per-country check passes (section 4.4).
+Off, unchanged. They return only if the check of the per-country split passes (section 4.4). Allen's relaxed bars (section 4) apply to the country statement, not to the split.
 
 ## 3. Sizing on the existing fits
 
@@ -122,13 +122,15 @@ All of these run locally on existing fits; none needs Unity. They are fixed here
 
 **A limit, stated with the results.** Each scenario has one seed, and all 55 countries share one T and C. So coverage across countries isn't 55 independent trials, and one seed can't tell 0.85 from 0.80 (cohort_bend.md §4).
 
+**Bars for the country statement (Allen, 2026-12-15).** T2c uses relaxed bars: coverage ≥ 0.80, slope in [0.75, 1.2] where the truth varies, and in S2 a rise or fall claimed in at most 20% of countries. The reason is the limit above: with one seed, the sizing's misses (coverage 0.84, slope 0.81, 16% false claims) are within the noise, and the results say the model gets the direction right in about 98% of countries that changed. The bars are set before the check runs, so a result well below them still stops publication. The other checks keep the standing bars. The methods page states the calibration plainly: the intervals may be slightly narrow, and differences between countries may be overstated by about a fifth.
+
 ### 4.1 Trajectories and the country statement: `scripts/check_trajectories.py`
 
 | # | Check | Criterion | If it fails |
 |---|---|---|---|
 | T1 | Levels at survey-year markers, per scenario | Coverage ≥ 0.85, with the SE clustered by country. The slope is reported, not held to the bar: levels vary across countries by α_c, so it is near 1 by construction (finding 13) | No trajectories on any page |
 | T2 | Within-cohort change as a rate (points per decade), per line, per scenario | Coverage ≥ 0.85; slope in [0.8, 1.2] where the truth varies (in S2, where it is 0, coverage alone); RMSE reported | No trajectories on country pages |
-| T2c | The country statement (section 2.2), per scenario | Coverage ≥ 0.85, and slope in [0.8, 1.2] where the truth varies. In S2, rise or fall claimed in at most 15% of countries (new). In S1, S3, S7 and S9n, wrong sign in at most 5% (new) | No stated per-country change. Then Allen's call (a) decides between the chart alone and nothing |
+| T2c | The country statement (section 2.2), per scenario | Coverage ≥ 0.80, and slope in [0.75, 1.2] where the truth varies. In S2, rise or fall claimed in at most 20% of countries. In S1, S3, S7 and S9n, wrong sign in at most 5% (new). Relaxed by Allen, 2026-12-15 (above) | No per-country chart or statement; within-generation change by group only |
 | T4 | Decades, pooled over scenarios | Per-line coverage per decade ≥ 0.85 as a point estimate, with the clustered SE reported (cohort_bend.md §5's rule, chosen here for consistency; finding 6) | That decade is dropped |
 | T5 | Subgroups, pooled over scenarios: countries with 4 surveys, one-program countries, the 26 long series, S9n's step countries | The same rule as T4. The 5 sequential countries are reported only | That subgroup's trajectories stay off |
 | T6 | Code check: invariance to f | On the production fit, trajectories rebuilt from the f = 0 and f = 1 reallocations equal the direct computation to 1e-9. This tests the code, not the model (finding 13) | Fix the code |
@@ -137,7 +139,7 @@ All of these run locally on existing fits; none needs Unity. They are fixed here
 | R3 | Real data, direction | The country statement's direction against `trend.csv`'s change over the same years (finding 4). Every country where they disagree is listed | Each such country gets a sentence saying so, if per-country publication goes ahead |
 | R4 | Countries, diagnostic | The count of countries with level coverage below 0.85, against a calibrated null where a posterior draw stands in for the truth (200 replicates). Reported, with any shared trait (finding 7) | |
 
-On the sizing, T2 would pass and T2c would fail narrowly: coverage 0.84 in S2 and S9n, and 16% false claims in S2.
+On the sizing, T2 would pass. T2c would fail the standing bars narrowly (coverage 0.84 in S2 and S9n, 16% false claims in S2) and pass the relaxed ones.
 
 ### 4.2 Group components
 
@@ -161,7 +163,7 @@ If G1 or G2 fails for a group, its section shows only the 55-country mean and sa
 |---|---|---|
 | U1 | An APC scenario with program offsets, including a sequential pattern (an S4 variant), at production settings: one fit, about 25 minutes | Whether the sequential countries' within-cohort change can be stated |
 | U2 | An APC scenario with a sharp period turn and a late dip (new, finding 4): one fit | How trajectories behave near turns, for the `near_turn` and late-dip countries |
-| U3 | cohort_bend.md's option B: S2, S7 and S9n at seeds 1–9, and S1 and S3 at seeds 0–9 (47 fits, under an hour) | Per-country components and, with T2c rescored per seed, the per-country country statement. Allen's call (c) |
+| U3 | cohort_bend.md's option B: S2, S7 and S9n at seeds 1–9, and S1 and S3 at seeds 0–9 (47 fits, under an hour) | Per-country components and, with T2c rescored per seed, the per-country country statement. Not run: Allen's call (c) |
 
 ## 5. Where it goes on the site
 
@@ -183,9 +185,7 @@ The countries are listed alphabetically, with no values.
 
 ### 5.2 Country pages
 
-Under the recommendation in section 8, call (a), country pages get nothing new from this task beyond a link to their group's section. Whether the group's who-changed figures stay on country pages is call (b).
-
-If Allen chooses per-country publication and T2 and T2c pass, the section is the following. It is anchored `#same-decade`, distinct from the methods anchor `#generations` (finding 8).
+Allen chose per-country publication (section 8, call (a)), and the group's who-changed figures stay on country pages with their callout (call (b)). If T2 and T2c pass, the new section is the following; if they don't, country pages get only a link to their group's section. It is anchored `#same-decade`, distinct from the methods anchor `#generations` (finding 8).
 1. **Question:** "Did people born in the same decade become more accepting over the years?" (finding 2)
 2. **Method:** "We follow people born in the same decade from survey to survey, using a model fitted to all 55 countries together. The lines share one path over time, so their similar shapes come from the model. 90% credible intervals." Then a link to `methods.html#generations`.
 3. **Result:**
@@ -203,7 +203,7 @@ If Allen chooses per-country publication and T2 and T2c pass, the section is the
 
 ### 5.3 Methods sections
 
-- **`#generations`, "Following generations".** What a trajectory is and the definitions in section 2.1. That it doesn't depend on f. The equivalence in section 1: per country, a within-cohort change is the f = 0 period part, which is why it is reported by group. The age cap, migration and mortality. The check results, from `calibration.csv`. The two models, with R2. What the synthetic truths lack.
+- **`#generations`, "Following generations".** What a trajectory is and the definitions in section 2.1. That it doesn't depend on f. The equivalence in section 1: per country, a within-cohort change is the f = 0 period part. The calibration, stated plainly: intervals may be slightly narrow and differences between countries may be overstated by about a fifth; group means are well calibrated. The age cap, migration and mortality. The check results, from `calibration.csv`. The two models, with R2. What the synthetic truths lack.
 - **`#who-changed`, extended.** Why the split depends on f, with the sweep; why it is shown by group; the rates in logits; and the pooled period bend and cohort curvature from model_plan.md §11.3, worded as "period or survey-wide".
 
 ## 6. Risks and how each is handled
@@ -282,16 +282,22 @@ New tables are a minor version under the CHANGELOG policy, and no existing value
 
 ## 8. Judgment calls for Allen
 
-(a) Each country's within-generation change (how much people born in the same decade changed between surveys) is, on the model's scale, the same number as that country's "everyone changing" part at f = 0, which failed its per-country check. In the sizing, the individual lines pass when scored as rates: coverage 0.86–0.90, slope 0.85–0.87. But the one-per-country statement falls just short: coverage 0.84 in two of five scenarios, and a false "rise" or "fall" in 16% of countries where nothing changed. Options:
+(a) Each country's within-generation change (how much people born in the same decade changed between surveys) is, on the model's scale, the same number as that country's "everyone changing" part at f = 0, which narrowly missed the check of the per-country estimates (scored across the 55 countries). In the sizing, the individual lines pass when scored as rates: coverage 0.86–0.90, slope 0.85–0.87. But the one-per-country statement falls just short: coverage 0.84 in two of five scenarios, and a false "rise" or "fall" in 16% of countries where nothing changed. Options:
 1. Publish the per-country chart and statement if the full check passes.
 2. Show the chart with no stated change.
 3. Keep both off country pages, and publish within-generation change by group on `pooled.html`, where it passes easily.
 
 Recommendation: 3 now; 1 if the full local check passes, or later through the Unity batch in (c). Not 2: a chart shows the same unsupported number without saying so.
 
+**Decision (Allen, 2026-12-15):** option 1, under the relaxed T2c bars in section 4. The misses are within one seed's noise, the direction is right in about 98% of countries that changed, and the binary bars shouldn't decide this alone. The methods page gives the calibration numbers.
+
 (b) The group's who-changed figures. You decided on 2026-12-13 to keep them on country pages, with a callout that they aren't the country's. Moving them to `pooled.html#{group}`, with a one-line link from each country page, would reverse that decision. Recommendation: move them. It keeps every figure that depends on the aging assumption off pages headed by one country. Keeping them as they are is also workable.
 
+**Decision (Allen, 2026-12-15):** they stay on country pages, with the callout, as decided on 2026-12-13.
+
 (c) Unity for the per-country split: 47 synthetic fits, about an hour, to learn whether the narrow per-country failures were chance. Recommendation: not now. If you want per-country generation lines (call a, option 1) and the local check fails narrowly, this batch is the way to settle it.
+
+**Decision (Allen, 2026-12-15):** not run.
 
 ## 9. Review and triage (2026-12-14)
 
