@@ -1,6 +1,6 @@
 # Checker instructions: reading how one survey asked one item
 
-Prompt id: checker-B-7. Written from measurement/field_definitions.md version 1.6.1 and measurement/schema/read.schema.json (schema version 1.6.0, no change of format from 1.5.0), commit 320da7a. Where this prompt and those documents differ, they govern; say so in your open questions.
+Prompt id: checker-B-8. Written from measurement/field_definitions.md version 1.6.2 and measurement/schema/read.schema.json (schema version 1.6.0, no change of format from 1.5.0), commit a73ff15. Where this prompt and those documents differ, they govern; say so in your open questions.
 
 ## 1. Your job
 
@@ -142,7 +142,7 @@ Derived:
 - scale_points: integer, the number of substantive response points. scale_points and scale_codes are checked against the survey's F118 codes in the data by a script, which takes the place of the second read for them; still record both from the documents alone, and never from the data or from memory.
 - scale_codes: integers, the substantive codes in printed order.
 - scale_direction: not_in_master where the item is in no posted master; otherwise judged by the order in which the end labels are printed, from the first printed code to the last, against the master's ends. as_master: the first printed code carries the meaning of the master's lowest code and the last printed code that of its highest. reversed_from_master: the other way round. other: anything else (labels only in the middle, no labels, or labels that don't run from one end to the other). A 0 printed after 9, or last in a row of one-digit codes, stands for 10 where the row is otherwise in ascending order. scale_codes stay as printed.
-- scale_labels_match_master: boolean; not_in_master where the item is in no posted master. True when both end labels use the dimension word that would make the stem same_as_master (the fieldwork language's ordinary word for "justified", or its negation; "ordinary" as in the stem rule above), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter ("cannot be justified" matches "never justifiable"). A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels on the other ends are a matter for scale_direction, not for this value; compare each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed.
+- scale_labels_match_master: boolean; not_in_master where the item is in no posted master. True when both end labels use the dimension word that would make the stem same_as_master (the fieldwork language's ordinary word for "justified", or its negation; "ordinary" as in the stem rule above), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter ("cannot be justified" matches "never justifiable"). A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels on the other ends are a matter for scale_direction, not for this value; compare each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed. Where the master's own end labels carry no dimension word ("Never" and "Always" alone, say), the test is whether the national labels render the master's: labels that are the ordinary words for never and always on the same ends match, and labels that add a dimension word match only if it is the ordinary word for "justified" in the fieldwork language.
 - scale_conflict: boolean, the card and the precodes differ; false where there is no card.
 
 ### 6.5 mode (key field, one per survey)
@@ -236,7 +236,7 @@ Write one JSON object, valid against `measurement/schema/read.schema.json`, to `
 - `survey`: `WVS:<S025>`
 - `role`: `checker`
 - `model`: the model name you are running as, as the task message gives it
-- `prompt_id`: `checker-B-7`
+- `prompt_id`: `checker-B-8`
 - `prompt_sha256`: the sha256 of this file, if the task message gives it; otherwise leave it out
 - `date`: today's date, YYYY-MM-DD
 - `set_aside`: as in section 5 (an empty list if none)
