@@ -1,10 +1,10 @@
 # Field definitions for the measurement record
 
-Task 11, phase 1. Version 1.6.1, 2026-12-15, by purple:
+Task 11, phase 1. Version 1.6.2, 2026-12-15, by purple:
 - the first draft was revised after a cold review, with all 12 findings accepted (section 12);
 - versions 1.2 and 1.3 settle the open questions the two prompt authors raised (section 11);
 - versions 1.4 and 1.5 follow the known-answer reads and the check round (sections 11.3 and 11.4);
-- version 1.6 closes the gaps the calibration found, and is the version for the full WVS run (section 11.5); 1.6.1 settles the checker author's questions on it (section 11.6). Allen decided on 2026-12-15 to skip the pilot and run every WVS survey under it.
+- version 1.6 closes the gaps the calibration found, and is the version for the full WVS run (section 11.5); 1.6.1 settles the prompt authors' questions on it (section 11.6), and 1.6.2 the first full-run reads' (section 11.7). Allen decided on 2026-12-15 to skip the pilot and run every WVS survey under it.
 
 The extractor's and the checker's prompts are written from this document by different authors, and both reads work to it ([plan](../planning/measurement_record.md), section 3.2). It says what each field is, where it is looked for, what values it takes and what counts as an error. It doesn't say how a reader should go about the work, which is for the prompts.
 
@@ -252,7 +252,7 @@ The judgment is made in the fieldwork language, reading the national text agains
 | scale_labels_match_master | derived | Boolean: the labels and their codes mean the same as the master's (rule below); not_in_master where the item is in no posted master |
 | scale_conflict | derived | Boolean: the card and the precodes differ. false where there is no card |
 
-**scale_labels_match_master.** true when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for justified, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter: "cannot be justified" matches "never justifiable", and "can be justified" matches "always justifiable". A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels that sit on the other ends are a matter for scale_direction, not for this value; scale_labels_match_master then compares each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed.
+**scale_labels_match_master.** true when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for justified, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter: "cannot be justified" matches "never justifiable", and "can be justified" matches "always justifiable". A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels that sit on the other ends are a matter for scale_direction, not for this value; scale_labels_match_master then compares each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed. Where the master's own end labels carry no dimension word (Never and Always alone, say), the test is whether the national labels render the master's: labels that are the ordinary words for never and always on the same ends match, and labels that add a dimension word match only if it is the ordinary word for justified.
 
 **scale_points and scale_codes against the data.** The scale's points and codes are checked against the F118 codes observed in the survey (`scripts/data_checks.py`), and that check takes the place of the second read for them (section 9). Each read still records both values from the documents.
 
@@ -352,6 +352,7 @@ position's item_number, battery, before and after are compared without punctuati
 | 1.4 | 2026-12-14 | After the known-answer reads (section 11.3): the final item description; quote rules for scales, stems, table rows, page breaks, repeated and several passages; the gate's questionnaire page, year ranges and doc_kind; item_class for words for people; scale_direction by printed order; dk code_printed; card_text_given and battery; a fixed list of cannot_read reasons; basis appeals; position compared without punctuation; k frozen |
 | 1.5 | 2026-12-14 | After the check round (section 11.4), the last version before calibration: scale_labels split from scale; the stem to the first item; the item without an English gloss; item_class by ordinary meaning; doc_kind as stated; cover-year wave labels; doc_country from the first page; listing titles naming English; agreement by values, documents and anchors, with quote text compared only for the item and the stem |
 | 1.6 | 2026-12-15 | After calibration (section 11.5), for the full WVS run: stem_class by the dimension word; scale_labels_match_master by the same test; item numbers and column numbers; an item with a descriptive phrase; English versions respondents could choose; scale_points and scale_codes checked against the data in place of the second read |
+| 1.6.2 | 2026-12-15 | scale_labels_match_master where the master's labels carry no dimension word (section 11.7) |
 | 1.6.1 | 2026-12-15 | The prompt authors' questions on 1.6 (section 11.6): the ordinary word for justified; evidence of an English version from any method document of the survey; card_text_given for no card; difference keys with nothing to quote; null neighbours; a wave cover sheet's year; master_doc_id with the item in no master; the anchor of a continuation |
 
 ## 11. The prompt authors' questions
@@ -466,6 +467,12 @@ The two authors raised 12 questions after updating their prompts to 1.6 (checker
 | 67 | The anchor of a transcribed `<role>_cont` | Its role's anchor | 3.3 |
 | 68 | A read with a basis appeal: is the field also cannot_read? | Already settled: yes, cannot_read with reason text_layer_garbled, and the page listed in basis_appeals | 3.3 |
 | 69 | The scale_labels anchor when the labels come from a stem whose anchor is a battery number | Already settled: "as stem", so the battery's number | 3.3 |
+
+### 11.7 Version 1.6.2: the first full-run reads (2026-12-15)
+
+| # | Disagreement | Rule | Where |
+|---|---|---|---|
+| 70 | scale_labels_match_master where the master's labels are Never and Always with no dimension word, and the national labels render them (Poland 1989) | The national labels match if they render the master's labels on the same ends; an added dimension word must be the ordinary word for justified | 5.2 (key: scale) |
 
 ## 12. Review and triage (2026-12-14)
 
