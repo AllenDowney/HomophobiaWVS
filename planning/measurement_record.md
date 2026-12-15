@@ -1,5 +1,15 @@
 # Measurement record pilot: plan
 
+**Status: shelved (2026-12-15).** Allen decided to shelve the record. On 2026-12-15, around 18:00 UTC, the WVS site began answering every documentation download with an empty 1-byte page, including a document that had downloaded the day before (section "Full WVS run: documentation fetch stopped"). We stopped fetching and made no attempt to get around it. Of the 157 surveys in the full run, 7 have a national questionnaire on disk; 2 were read and compared. What exists is kept: field definitions 1.6.2, both prompts, the tools and their tests, and the calibration results. The fetched documents stay local and uncommitted, as before. The tie-break read (the checker's prompt on opus) is recorded as a method default only.
+
+Options for resuming, none chosen:
+
+1. Ask the WVS whether a bulk documentation download is acceptable; the deposit request in Allen's private notes stays unsent unless he says otherwise.
+2. Allen downloads the documents by hand.
+3. Retry after a delay, one known-good document first, at a slow pace.
+
+The EVS half remains blocked on the GESIS terms.
+
 Task 11 (PublicDataToolkit Task 96, step 3, Output 2). Written 2026-12-14 by green, revised the same day after a cold review (all 18 findings accepted), and revised again after Allen's decisions on the judgment calls (section 10, addendum): the checking is done by agents. This is a plan only. Nothing is built, no questionnaire has been downloaded or read, and nothing here quotes one. The only pages read for it are the terms pages in section 1.
 
 The record says, for each survey that asks F118 ("Justifiable: Homosexuality", 1–10), how that survey asked it, quoted from the publisher's documents. PublicDataToolkit's [acceptance_report.md](../../PublicDataToolkit/planning/acceptance_report.md) ("Output 2: the measurement record") sets its aim and its verification rules. This plan works them out against our survey list.

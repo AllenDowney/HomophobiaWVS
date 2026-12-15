@@ -60,7 +60,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 11 — Measurement record pilot (PDT Task 96, Output 2)
 
-`TODO`, after Task 10. About 60 surveys per key field (wording, scale, mode), with the verification rules in PublicDataToolkit's [acceptance_report.md](../PublicDataToolkit/planning/acceptance_report.md). It needs a planning doc and a review first, and the terms of each questionnaire source.
+`SHELVED` 2026-12-15: the WVS site stopped serving documentation downloads; calibration is done and field definitions are at 1.6.2 ([planning/measurement_record.md](planning/measurement_record.md), status note). Originally: about 60 surveys per key field (wording, scale, mode), with the verification rules in PublicDataToolkit's [acceptance_report.md](../PublicDataToolkit/planning/acceptance_report.md). It needs a planning doc and a review first, and the terms of each questionnaire source.
 
 ### Task 12 — Laws and opinion timing pilot (PDT Task 96, Output 3)
 
