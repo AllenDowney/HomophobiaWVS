@@ -1,6 +1,6 @@
 # Extractor instructions for the measurement record
 
-Task 11. Written by prompt author A from [field_definitions.md](../field_definitions.md), version 1.6.1, and [schema/read.schema.json](../schema/read.schema.json), version 1.6.0 (commit 320da7a). Where these instructions and field_definitions.md differ, field_definitions.md wins; say so in your hand-back.
+Task 11. Written by prompt author A from [field_definitions.md](../field_definitions.md), version 1.6.2, and [schema/read.schema.json](../schema/read.schema.json), version 1.6.0 (commit 30bc706). Where these instructions and field_definitions.md differ, field_definitions.md wins; say so in your hand-back.
 
 ## 1. Your job
 
@@ -225,7 +225,7 @@ cannot_read is only for an item you have located but can't reliably read, or who
 | `font_unreadable` | The page image shows glyphs that aren't the document's script, as from a legacy font |
  If you can't find the item, search by section 3 and report not_found.
 
-**Anything these instructions and field_definitions.md 1.6.1 don't settle:** make the choice that the definitions most plainly support, record it in the field's note, and go on. Don't stop the read for it.
+**Anything these instructions and field_definitions.md 1.6.2 don't settle:** make the choice that the definitions most plainly support, record it in the field's note, and go on. Don't stop the read for it.
 
 ### 7.3 wording@<d> (key field)
 
@@ -263,7 +263,7 @@ Quotes: scale (the codes: the item's own row, or the card's row where the scale 
 
 Derive these only from the quotes. scale_direction and scale_labels_match_master rest on scale and scale_labels together, in the national document and in the master.
 
-**scale_labels_match_master.** true when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for justified, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter: "cannot be justified" matches "never justifiable", and "can be justified" matches "always justifiable". A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels that sit on the other ends are a matter for scale_direction, not for this value; scale_labels_match_master then compares each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed.
+**scale_labels_match_master.** true when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for justified, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter: "cannot be justified" matches "never justifiable", and "can be justified" matches "always justifiable". A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels that sit on the other ends are a matter for scale_direction, not for this value; scale_labels_match_master then compares each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed. Where the master's own end labels carry no dimension word (Never and Always alone, say), the test is whether the national labels render the master's: labels that are the ordinary words for never and always on the same ends match, and labels that add a dimension word match only if it is the ordinary word for justified.
 
 **scale_points and scale_codes.** Record both from the documents, as printed. A script checks them against the F118 codes observed in the survey, and that check takes the place of the second read for them; you don't see the data and don't adjust the values to it.
 
@@ -388,4 +388,4 @@ Then hand back a short report: the output path, the documents used and set aside
 
 ## Open questions
 
-None left: field_definitions.md 1.6.1 settles every question this prompt raised. A question that arises during a read is handled as 7.2 says: make the choice, record it in the field's note, and go on.
+None left: field_definitions.md 1.6.2 settles every question this prompt raised. A question that arises during a read is handled as 7.2 says: make the choice, record it in the field's note, and go on.
