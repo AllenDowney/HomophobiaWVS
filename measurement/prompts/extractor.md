@@ -1,6 +1,6 @@
 # Extractor instructions for the measurement record
 
-Task 11. Written by prompt author A from [field_definitions.md](../field_definitions.md), version 1.5, and [schema/read.schema.json](../schema/read.schema.json), version 1.5.0 (commit 0a71e94). Where these instructions and field_definitions.md differ, field_definitions.md wins; say so in your hand-back.
+Task 11. Written by prompt author A from [field_definitions.md](../field_definitions.md), version 1.6, and [schema/read.schema.json](../schema/read.schema.json), version 1.6.0 (commit 564b483). Where these instructions and field_definitions.md differ, field_definitions.md wins; say so in your hand-back.
 
 ## 1. Your job
 
@@ -109,8 +109,8 @@ Each role occurs at most once in a key. Master roles carry the master's doc_id i
 
 | Role | Key | Starts | Ends | Anchor when transcribed | If over 300 characters |
 |---|---|---|---|---|---|
-| stem | wording | The first word of the battery's question | The last word before the battery's first item. Leave out interviewer instructions and printed codes | The battery's number where one is printed, otherwise its first item's number | Keep the last 300 characters, starting at a word boundary |
-| item | wording, position | The item's number as printed | The end of the item's own text, before its codes, the next item's number, or an English gloss printed with it (the gloss is publisher_english) | The item's number | Cut at the last word boundary before 300 |
+| stem | wording | The first word of the battery's question | The last word before the battery's first item. Leave out interviewer instructions and printed codes | The battery's number where one is printed, otherwise its first item's number (both as defined under "Item numbers" below) | Keep the last 300 characters, starting at a word boundary |
+| item | wording, position | The item's number as printed (see "Item numbers" below) | The end of the item's own text, before its codes, the next item's number, or an English gloss printed with it (the gloss is publisher_english) | The item's number | Cut at the last word boundary before 300 |
 | master_stem@<m>, master_item@<m> | wording | As stem and item, in master m | As stem and item | As stem and item, in master m | As stem and item |
 | publisher_english | wording | The publisher's English for the item, where the survey's own documents print one beside or after a non-English national text, including a gloss on the item's line | As item | The item's number | As item |
 | scale | scale | The first substantive code of the item's own row of codes, or of the card's row where the scale comes from a card and the card prints codes | The last substantive code. Leave out codes for don't know, refusal and no answer | The item's number (`""` on a card) | Cut at the last word boundary before 300, and quote the rest as scale_end |
@@ -136,6 +136,11 @@ Any role or case the last column doesn't settle is cut at the last word boundary
 - Several passages that state the same thing (two sentences that state the mode, say): the first in document order, taking the documents in the order of sources the field gives (for mode, 7.5).
 - A general instruction printed on many pages (a note on missing codes at the top of each page): the occurrence on the item's page, otherwise the first.
 
+**Item numbers.** An item's number is the label printed for the item within its battery: a variable number (V197), a question number, a number (5.) or a letter (e., L)). Data-column or card-column numbers (the column positions printed beside an item for keying, often in boxes or as a pair such as 622-623 or 622/623) are not item numbers, and a pair of column numbers printed with a battery is not a battery number.
+- Where an item has its own label and also column numbers, the label is its number: the item quote starts at the label, and the column numbers are left out of it.
+- Where an item has only column numbers, they are its number: the item quote starts at them, and they are its anchor.
+- The same rule gives position's item_number, before and after, and every anchor that is "the item's number". A battery labelled only by column numbers has no battery number (null), so the stem's anchor is its first item's number.
+
 Further rules:
 - The stem is always required when the wording is found.
 - The scale and scale_labels quotes may sit on the item's page, on the page that heads the item's battery, or on the show card the item names. A card posted as its own document is quoted with that document's doc_id and page.
@@ -149,7 +154,7 @@ Further rules:
 
 Take them from the first of these that gives them:
 1. the interview languages input;
-2. a method report, cover sheet or note that states the languages of the interviews;
+2. a method report, cover sheet or note that states the languages of the interviews, or a national questionnaire of the survey that offers the respondent a choice of interview language;
 3. the languages of the national questionnaires posted for the survey, except any whose title, cover or header calls it a translation or an English version.
 
 Give languages by their English names.
@@ -158,6 +163,7 @@ Give languages by their English names.
 
 - A document of another country or another wave is set aside, even when the survey's listing posts it.
 - A document whose language isn't a fieldwork language of the survey is set aside as a possible back-translation. So is any document that renders the national questionnaire into English for the publisher, whatever its title. A document whose title, cover or header calls it a translation or an English version stays a back-translation unless a method report states that interviews were done in English with it. A listing title that names English as the document's language ("Questionnaire ... English") calls it an English version.
+- An English version is national, not a back-translation, where the survey's own documents show that respondents could take the interview in English: a method report that says so, or a national questionnaire of the survey that offers the respondent a choice of language that includes English (a language question at the start, say). This holds even where its title or cover calls it an English version. It is then used like any other national version, with its own keys, and English is a fieldwork language of the survey (6.1).
 - A document in a fieldwork language counts as national even where its text matches the master's word for word.
 - Every national document listed and not used goes in `set_aside` as `{"doc_id": ..., "reason": ...}` with a short plain reason. set_aside lists national documents only, never masters.
 
@@ -219,7 +225,7 @@ cannot_read is only for an item you have located but can't reliably read, or who
 | `font_unreadable` | The page image shows glyphs that aren't the document's script, as from a legacy font |
  If you can't find the item, search by section 3 and report not_found.
 
-**Anything these instructions and field_definitions.md 1.5 don't settle:** make the choice that the definitions most plainly support, record it in the field's note, and go on. Don't stop the read for it.
+**Anything these instructions and field_definitions.md 1.6 don't settle:** make the choice that the definitions most plainly support, record it in the field's note, and go on. Don't stop the read for it.
 
 ### 7.3 wording@<d> (key field)
 
@@ -228,12 +234,18 @@ Quotes: stem, item, master_stem@<m>, master_item@<m>, and publisher_english wher
 | Value | Rule |
 |---|---|
 | `derived.item_class` | The national item against the master's item: same_as_master (a direct rendering of the master's text), same_concept_different_words (different words for the same concept; this includes a word for the people (homosexuals) where the master names the thing, and a descriptive phrase about same-sex relations), different_concept (names a different concept from the master's). not_in_master where the item is in no posted master (6.3); it is not a severity, and all three classes take it together |
-| `derived.stem_class` | The national stem against the master's stem, same values |
+| `derived.stem_class` | The national stem against the master's stem, same values, judged by its dimension word alone (below) |
 | `derived.wording_class` | The more severe of the two, in the order same_as_master, same_concept_different_words, different_concept; not_in_master with the other two |
 | `not_compared.wording_en_publisher` | The publisher_english text, or null. null for a national text in English. Never the master |
 | `not_compared.wording_en_agent` | Your English rendering of the stem and item, beginning "Agent reading:" |
 
-Judge the classes in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted in the note. The English renderings are aids; don't judge from them.
+Judge the classes in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted in the note. An item that gives the standard term and adds a descriptive phrase about same-sex relations (in brackets, say) is same_concept_different_words, since the phrase is part of what the respondent is asked about. The English renderings are aids; don't judge from them.
+
+**stem_class.** The stem is judged by the dimension it asks the respondent to place each item on, and by that alone.
+- The dimension word is the word or phrase the stem uses for the master's "justified". If it is the language's ordinary word for justified (the word a translator would normally choose for "can be justified"), the stem is same_as_master. If it is another word, even a close one (right or wrong, acceptable, admissible, reasonable, permissible, in order), the stem is same_concept_different_words.
+- Everything else in the stem leaves stem_class alone: who speaks to whom (tell me, please indicate, mark), how the answer is given (using this card, on this scale, in the box, a self-completion layout), politeness, word order, and an explanation of what the end codes mean, provided that explanation uses the dimension word too. A stem adapted for self-completion is same_as_master if its dimension word is.
+- A stem that offers two dimension words (justified or acceptable, say) takes the less severe class only if one of them is the ordinary word for justified.
+- different_concept stays for a stem that asks about a different dimension altogether (how often, how much one approves of people, and so on).
 
 If the document is a ballot or version that doesn't ask the item: not_found, reason not_asked_in_this_ballot (and see 7.1). If the item is absent otherwise: absent_from_documents.
 
@@ -246,10 +258,14 @@ Quotes: scale (the codes: the item's own row, or the card's row where the scale 
 | `derived.scale_points` | Integer: the number of substantive response points |
 | `derived.scale_codes` | Integers: the substantive codes, in printed order |
 | `derived.scale_direction` | not_in_master where the item is in no posted master. Otherwise judged by the order in which the end labels are printed, from the first printed code to the last, against the master's ends. as_master: the first printed code carries the meaning of the master's lowest code and the last printed code that of its highest. reversed_from_master: the other way round. other: anything else, for example labels only in the middle, no labels, or labels that don't run from one end to the other. A 0 printed after 9, or last in a row of one-digit codes, stands for 10, where the row is otherwise in ascending order; scale_codes stay as printed |
-| `derived.scale_labels_match_master` | Boolean: the labels and their codes mean the same as the master's; the string not_in_master where the item is in no posted master |
+| `derived.scale_labels_match_master` | Boolean: the labels and their codes mean the same as the master's, by the rule below; the string not_in_master where the item is in no posted master |
 | `derived.scale_conflict` | Boolean: the card and the precodes differ. false where there is no card |
 
 Derive these only from the quotes. scale_direction and scale_labels_match_master rest on scale and scale_labels together, in the national document and in the master.
+
+**scale_labels_match_master.** true when both end labels use the dimension word that would make the stem same_as_master (the language's ordinary word for justified, or its negation), and they sit on the same ends as the master's. An intensifier dropped or changed doesn't matter: "cannot be justified" matches "never justifiable", and "can be justified" matches "always justifiable". A label that names the dimension by another word (right or wrong, acceptable, reasonable) makes it false, even where the ordinary word is added beside it. Labels that sit on the other ends are a matter for scale_direction, not for this value; scale_labels_match_master then compares each label with the master's label on the same printed end. Where only one end is labelled, or the labels are taken from a stem clause, the same test applies to what is printed.
+
+**scale_points and scale_codes.** Record both from the documents, as printed. A script checks them against the F118 codes observed in the survey, and that check takes the place of the second read for them; you don't see the data and don't adjust the values to it.
 
 ### 7.5 mode (key field, one per survey)
 
@@ -367,7 +383,7 @@ Then hand back a short report: the output path, the documents used and set aside
 
 ## Open questions
 
-What field_definitions.md 1.5 still leaves open. When you meet one, make your choice, record it in the field's note, and go on.
+What field_definitions.md 1.6 still leaves open. When you meet one, make your choice, record it in the field's note, and go on.
 
 1. master_doc_id when the item is in no posted master: a master's id or "undetermined".
 2. difference_card when only one side names a card: a found key needs a master@<m> quote, but the master (or the national document) may have no card text to quote.
