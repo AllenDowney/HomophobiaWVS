@@ -1,6 +1,6 @@
 # Extractor instructions for the measurement record
 
-Task 11. Written by prompt author A from [field_definitions.md](../field_definitions.md), version 1.6, and [schema/read.schema.json](../schema/read.schema.json), version 1.6.0 (commit 564b483). Where these instructions and field_definitions.md differ, field_definitions.md wins; say so in your hand-back.
+Task 11. Written by prompt author A from [field_definitions.md](../field_definitions.md), version 1.6.1, and [schema/read.schema.json](../schema/read.schema.json), version 1.6.0 (commit 320da7a). Where these instructions and field_definitions.md differ, field_definitions.md wins; say so in your hand-back.
 
 ## 1. Your job
 
@@ -132,7 +132,7 @@ Any role or case the last column doesn't settle is cut at the last word boundary
 
 **Choosing among passages.**
 - A row of a table (a label and its value): the quote holds the row label with its value, since the label is what makes the statement explicit.
-- A sentence that runs across a page break: the part before the break is the role's quote, and the part after it is quoted in role `<role>_cont` (for example `languages_cont`; for a master role, `master_item_cont@<m>`), starting at the top of the next page. Give both where the values are split between them.
+- A sentence that runs across a page break: the part before the break is the role's quote, and the part after it is quoted in role `<role>_cont` (for example `languages_cont`; for a master role, `master_item_cont@<m>`), starting at the top of the next page. A `<role>_cont` quote takes the anchor its role would take. Give both where the values are split between them.
 - Several passages that state the same thing (two sentences that state the mode, say): the first in document order, taking the documents in the order of sources the field gives (for mode, 7.5).
 - A general instruction printed on many pages (a note on missing codes at the top of each page): the occurrence on the item's page, otherwise the first.
 
@@ -163,7 +163,7 @@ Give languages by their English names.
 
 - A document of another country or another wave is set aside, even when the survey's listing posts it.
 - A document whose language isn't a fieldwork language of the survey is set aside as a possible back-translation. So is any document that renders the national questionnaire into English for the publisher, whatever its title. A document whose title, cover or header calls it a translation or an English version stays a back-translation unless a method report states that interviews were done in English with it. A listing title that names English as the document's language ("Questionnaire ... English") calls it an English version.
-- An English version is national, not a back-translation, where the survey's own documents show that respondents could take the interview in English: a method report that says so, or a national questionnaire of the survey that offers the respondent a choice of language that includes English (a language question at the start, say). This holds even where its title or cover calls it an English version. It is then used like any other national version, with its own keys, and English is a fieldwork language of the survey (6.1).
+- An English version is national, not a back-translation, where the survey's own documents show that respondents could take the interview in English: a method report, cover sheet or note of the survey that says so, or a national questionnaire of the survey that offers the respondent a choice of language that includes English (a language question at the start, say). A back-translation, codebook or results document is not such evidence. This holds even where its title or cover calls it an English version. It is then used like any other national version, with its own keys, and English is a fieldwork language of the survey (6.1).
 - A document in a fieldwork language counts as national even where its text matches the master's word for word.
 - Every national document listed and not used goes in `set_aside` as `{"doc_id": ..., "reason": ...}` with a short plain reason. set_aside lists national documents only, never masters.
 
@@ -173,7 +173,7 @@ If no national questionnaire is listed, record `wording@none` and `scale@none` a
 
 ### 6.3 The master
 
-In every key that compares with a master (wording, scale and the six difference keys), record `master_doc_id`: the master the national document follows, judged from the order and numbering of the item's battery, or `"undetermined"` where you can't tell.
+In every key that compares with a master (wording, scale and the six difference keys), record `master_doc_id`: the master the national document follows, judged from the order and numbering of the item's battery, or `"undetermined"` where you can't tell. Where the item is in no posted master, master_doc_id is `"undetermined"`.
 - If it names one master, the master roles carry that master's id, and each comparison with the master is a single value.
 - If it is `"undetermined"`, quote the master roles from every master posted for the wave, each under its own role name (`master_item@<m1>`, `master_item@<m2>`, ...). Every comparison with the master (item_class, stem_class, wording_class, scale_direction, scale_labels_match_master, and each difference value) is then a list, one entry per master:
 
@@ -225,7 +225,7 @@ cannot_read is only for an item you have located but can't reliably read, or who
 | `font_unreadable` | The page image shows glyphs that aren't the document's script, as from a legacy font |
  If you can't find the item, search by section 3 and report not_found.
 
-**Anything these instructions and field_definitions.md 1.6 don't settle:** make the choice that the definitions most plainly support, record it in the field's note, and go on. Don't stop the read for it.
+**Anything these instructions and field_definitions.md 1.6.1 don't settle:** make the choice that the definitions most plainly support, record it in the field's note, and go on. Don't stop the read for it.
 
 ### 7.3 wording@<d> (key field)
 
@@ -242,7 +242,7 @@ Quotes: stem, item, master_stem@<m>, master_item@<m>, and publisher_english wher
 Judge the classes in the fieldwork language, reading the national text against the master's, by the ordinary meaning of the national words: the language's standard term for homosexuality is same_as_master, whatever its parts mean literally. Words added to the item that repeat the stem's question ("to what extent can that be justified?") are left out of item_class and noted in the note. An item that gives the standard term and adds a descriptive phrase about same-sex relations (in brackets, say) is same_concept_different_words, since the phrase is part of what the respondent is asked about. The English renderings are aids; don't judge from them.
 
 **stem_class.** The stem is judged by the dimension it asks the respondent to place each item on, and by that alone.
-- The dimension word is the word or phrase the stem uses for the master's "justified". If it is the language's ordinary word for justified (the word a translator would normally choose for "can be justified"), the stem is same_as_master. If it is another word, even a close one (right or wrong, acceptable, admissible, reasonable, permissible, in order), the stem is same_concept_different_words.
+- The dimension word is the word or phrase the stem uses for the master's "justified". If it is the language's ordinary word for justified (the word a translator would normally choose for "can be justified"), the stem is same_as_master. "Ordinary" is a fact about the fieldwork language, not about a master's text: where the language has several common renderings of "justified" in this sense, each of them is ordinary. Where it has no single word for it, a word or phrase whose ordinary meaning is "can be justified, defended or excused" counts as the ordinary word. If it is another word, even a close one (right or wrong, acceptable, admissible, reasonable, permissible, in order), the stem is same_concept_different_words.
 - Everything else in the stem leaves stem_class alone: who speaks to whom (tell me, please indicate, mark), how the answer is given (using this card, on this scale, in the box, a self-completion layout), politeness, word order, and an explanation of what the end codes mean, provided that explanation uses the dimension word too. A stem adapted for self-completion is same_as_master if its dimension word is.
 - A stem that offers two dimension words (justified or acceptable, say) takes the less severe class only if one of them is the ordinary word for justified.
 - different_concept stays for a stem that asks about a different dimension altogether (how often, how much one approves of people, and so on).
@@ -269,7 +269,7 @@ Derive these only from the quotes. scale_direction and scale_labels_match_master
 
 ### 7.5 mode (key field, one per survey)
 
-Sources, in order: a method report of this survey (including a technical sheet), then a cover sheet or note (one listed for the wave only if it names this survey's country), then a national questionnaire's header or instructions. A document of another survey or wave is never a source. Only an explicit statement of how the interviews were done counts; a questionnaire's layout (interviewer instructions, routing, a card) is not evidence.
+Sources, in order: a method report of this survey (including a technical sheet), then a cover sheet or note (one listed for the wave only if it names this survey's country; it need not also name the year), then a national questionnaire's header or instructions. A document of another survey or wave is never a source. Only an explicit statement of how the interviews were done counts; a questionnaire's layout (interviewer instructions, routing, a card) is not evidence.
 
 Quote: mode. Where two sources state different modes, the method report's is the mode quote, the other is quoted as mode_conflicting, and mode_conflict is true.
 
@@ -304,7 +304,7 @@ A cover year or range that equals the range printed on the cover of a master pos
 
 Found only when a document states it, and then the card_label quote is required.
 - `derived.show_card`: yes when a document names a card for the item or its battery (quote the card's label or number); no only when a document states that no card was used (quote that statement).
-- `derived.card_text_given`: boolean, true only where the card itself is printed as a card in the documents. A scale printed at the battery head doesn't count.
+- `derived.card_text_given`: boolean, true only where the card itself is printed as a card in the documents. A scale printed at the battery head doesn't count. Always false where show_card is no.
 
 Otherwise not_found, reason absent_from_documents.
 
@@ -343,6 +343,11 @@ The master@<m> quote is the corresponding text in master m. Quote boundaries are
 - Where the source field is not_found or cannot_read, the difference key is not_found with the same reason, and docs_searched lists that field's documents (for cannot_read, its document).
 - Where the item is in no posted master, every difference key is not_found with reason absent_from_documents.
 - For a ballot that doesn't ask the item, see 7.1.
+
+**Nothing to quote on one side.**
+- difference_card: the national quote is show_card's card_label quote (for show_card no, the statement that no card was used); the master quote is the master's card label for the battery. Where either side prints nothing that can be quoted for the card, difference_card is not_found, reason absent_from_documents.
+- difference_instructions: the same. Where the national document or the master prints no interviewer instruction for the battery, the key is not_found, reason absent_from_documents.
+- difference_order: before and after are compared with the master's after normalizing (without punctuation or spaces). A null (the item at an end of its battery) matches only a null on the same side in the master.
 
 ## 8. Output
 
@@ -383,9 +388,4 @@ Then hand back a short report: the output path, the documents used and set aside
 
 ## Open questions
 
-What field_definitions.md 1.6 still leaves open. When you meet one, make your choice, record it in the field's note, and go on.
-
-1. master_doc_id when the item is in no posted master: a master's id or "undetermined".
-2. difference_card when only one side names a card: a found key needs a master@<m> quote, but the master (or the national document) may have no card text to quote.
-3. difference_instructions when no interviewer instruction is printed for the battery in the national document, the master, or both: its source field (wording) is found, but there may be nothing to quote.
-4. The anchor of a transcribed `<role>_cont` quote, whose text starts at the top of the next page: the spec gives anchors per role but not for the continuation. Use the role's own anchor unless the documents make that impossible.
+None left: field_definitions.md 1.6.1 settles every question this prompt raised. A question that arises during a read is handled as 7.2 says: make the choice, record it in the field's note, and go on.
