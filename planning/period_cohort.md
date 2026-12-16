@@ -2,7 +2,7 @@
 
 Task 16. Written 2026-12-14 by teal, from the background Allen decided with main on 2026-12-14. Revised the same day after a cold review (section 9). Planning only: nothing is fitted or built. Unity is down until about 2026-12-18, so every step is marked by whether it needs Unity.
 
-**Status:** reviewed and triaged. Allen decided the calls in section 8 on 2026-12-15: publish the per-country statement under relaxed bars, keep the group's who-changed figures on country pages, and skip the Unity batch for the split. Nothing is fitted until Unity is back.
+**Status:** checks run (section 10, 2026-12-16): every check passed under the bars set beforehand, so the per-country chart and statement are published under Allen's decisions of 2026-12-15 (section 8). Next is estimates 0.3.0 (section 7.2, step 5). U1–U3 wait for Unity.
 
 ## 1. What is settled, and one equivalence
 
@@ -320,3 +320,109 @@ A cold review of the first version (59619e9) confirmed its core claim: trajector
 | 13 | T6 is a code check; T1's slope is near 1 by construction; G1 has about 10 effective rows; consistent subgroup rules | Accepted, all four |
 | 14 | The two-models note for the 4 late-dip countries; R2's program level | Accepted. The note always for Slovakia, Chile, Peru and Bulgaria; R2 compares program-neutral with program-neutral, and also reports `accept_surveyed_*` |
 | 15 | `survey_year`'s name; markers under 30; the u* sentence | Accepted. Renamed `marker`; the rule in section 2.1; the sentence reworded |
+
+## 10. Check results (2026-12-16)
+
+The checks in section 4 ran locally on 2026-12-16, under a 6 GB memory cap, with the bars as written before the run. No bar was changed after the results. Code: [`ivs/cohorts.py`](../ivs/cohorts.py), [`scripts/check_trajectories.py`](../scripts/check_trajectories.py), the `--groups` mode of [`scripts/check_support.py`](../scripts/check_support.py), and the tests in [`tests/test_cohorts.py`](../tests/test_cohorts.py). Results: `data/models/trajectory_checks.json` and `data/models/group_checks.json`.
+
+### 10.1 Limits
+
+- **One seed per scenario.** All 55 countries share one T and C, so coverage across countries isn't 55 independent trials (section 4). A coverage of 0.84 can't be told from 0.85 or 0.80.
+- **1,000 draws per fit.** The stored posteriors keep 4 chains × 250 draws, and every stored draw was used. The 2026-12-14 sizing used about 125.
+- **Respondent counts are approximate.** The 30-respondent rule counts a band cell's respondents at the cell's mean birth year, because no microdata is read here. The build (section 7.3) counts by single birth year from the analysis frame.
+- **Inputs.** The checks read the existing IVS cell files and the APC_real posterior. Nothing was rebuilt from microdata, and nothing was fitted. Every check in section 4 ran; U1–U3 need Unity and new fits, and didn't.
+
+### 10.2 Trajectories and the country statement
+
+T1, levels at markers (1,541–1,570 points per scenario):
+
+| Scenario | Coverage | Clustered SE | RMSE (points) | Slope (reported) | Verdict |
+|---|---|---|---|---|---|
+| S1 | 0.908 | 0.022 | 2.24 | 0.99 | Pass |
+| S2 | 0.909 | 0.022 | 2.24 | 0.98 | Pass |
+| S3 | 0.923 | 0.018 | 2.20 | 0.99 | Pass |
+| S7 | 0.923 | 0.021 | 2.19 | 0.98 | Pass |
+| S9n | 0.892 | 0.024 | 2.57 | 0.98 | Pass |
+
+T2, per-line rates (345–347 lines per scenario):
+
+| Scenario | Coverage | Slope | RMSE (points per decade) | Verdict |
+|---|---|---|---|---|
+| S1 | 0.899 | 0.868 | 2.06 | Pass |
+| S2 | 0.878 | none (truth 0) | 1.96 | Pass |
+| S3 | 0.885 | 0.848 | 1.99 | Pass |
+| S7 | 0.893 | 0.849 | 2.03 | Pass |
+| S9n | 0.878 | 0.847 | 2.16 | Pass |
+
+T2c, the country statement, under Allen's relaxed bars (55 countries per scenario):
+
+| Scenario | Coverage | Slope | Rise or fall claimed | Wrong sign | Verdict |
+|---|---|---|---|---|---|
+| S1 | 0.927 | 0.856 | 82% | 1.8% | Pass |
+| S2 | 0.855 | none (truth 0) | 14.5% (bar 20%) | none | Pass |
+| S3 | 0.909 | 0.828 | 82% | 3.6% | Pass |
+| S7 | 0.855 | 0.812 | 84% | 1.8% | Pass |
+| S9n | 0.836 | 0.839 | 82% | 1.8% | Pass |
+
+Coverage would also meet the standing 0.85 bar in four of five scenarios; S9n's 0.836 meets only the relaxed one. Slopes of 0.81–0.86 say again that differences between countries are overstated by about a sixth to a fifth.
+
+T4 and T5, pooled over the five scenarios:
+
+| Group | Lines | Coverage | Clustered SE | Verdict |
+|---|---|---|---|---|
+| 1920s | 175 | 0.863 | 0.026 | Pass |
+| 1930s | 265 | 0.868 | 0.021 | Pass |
+| 1940s | 275 | 0.869 | 0.020 | Pass |
+| 1950s | 275 | 0.865 | 0.021 | Pass |
+| 1960s | 272 | 0.875 | 0.020 | Pass |
+| 1970s | 275 | 0.924 | 0.016 | Pass |
+| 1980s | 192 | 0.953 | 0.015 | Pass |
+| Countries with 4 surveys | 380 | 0.932 | 0.029 | Pass |
+| One-program countries | 674 | 0.918 | 0.021 | Pass |
+| The 26 long series | 872 | 0.858 | 0.023 | Pass |
+| S9n's step countries | 28 | 1.00 | | Pass |
+| Sequential countries (reported only) | 145 | 1.00 | | Reported |
+
+No decade is dropped and no subgroup is held back. The sequential countries' 1.00 says nothing about a program switch, since no synthetic truth has one (section 6).
+
+The other checks:
+
+| # | Result | Verdict |
+|---|---|---|
+| T6 | Trajectories from the f = 0 and f = 1 reallocations equal the direct computation; largest difference 1.8e-15 | Pass |
+| R1 | S10, outside the model class: coverage 0.784, mean rate error −0.46, RMSE 2.73 points per decade, over 347 lines | Reported |
+| R2 | 314 surveys: median absolute difference from the trend 1.4 points, 90th percentile 4.3, largest 13.4. Six (1.9%) fall outside the trend's band: Slovakia 2008 (−9.5), United States 1999 (+5.9), United Kingdom 1999 (+4.9), United Kingdom 2018 (−4.3), United States 1990 (−4.3), Spain 2008 (−2.0). Against `accept_surveyed_*` in one-program countries, the median is 1.7 | Those countries get the two-models note |
+| R3 | On the real data, 37 countries rise and 18 are unclear; none falls, and none disagrees with the trend's direction. Unclear: Albania, Armenia, Belarus, Bosnia and Herzegovina, Georgia, Hungary, Latvia, Nigeria, North Macedonia, Peru, Philippines, Romania, Russia, Serbia, South Korea, Turkey, Ukraine, Uruguay. 345 lines: 35, 53, 55, 55, 54, 55 and 38 countries from the 1920s to the 1980s | No disagreement sentences needed |
+| R4 | Countries with level coverage below 0.85, against the null's median (5–95%): S1 11 against 14 (8–20), S2 11 against 14 (9–20), S3 10 against 14 (9–20), S7 9 against 14 (8–20), S9n 17 against 13 (9–21) | Reported; all inside the null range |
+
+In R4, Finland, Georgia, Slovenia and Uruguay are low in all five scenarios; Iceland, Poland and Turkey in four; Latvia, the United Kingdom and the United States in three. S9n's 17 include four of its step countries (Canada, Colombia, Ireland and the Philippines), the trait the scenario adds. No other shared trait stands out.
+
+### 10.3 Group components and group within-cohort change
+
+| # | Group or rows | Coverage | RMSE | Slope | Median 90% width (G3) | Verdict |
+|---|---|---|---|---|---|---|
+| G1 | Western Europe and Oceania, 30 rows | 0.933 ± 0.045 | 0.010 | 0.98 | 0.038 | Pass |
+| G1 | Post-communist Europe and the Caucasus, 30 rows | 0.933 ± 0.045 | 0.014 | 0.94 | 0.042 | Pass |
+| G1 | The Americas, 30 rows | 0.900 ± 0.055 | 0.016 | 1.02 | 0.050 | Pass |
+| G1 | Asia and Africa, 30 rows | 0.933 ± 0.045 | 0.007 | 1.00 | 0.051 | Pass |
+| G2 | Cohort share at f = 0 and 0.5, 40 rows | 0.95 | 0.033 | 0.92 | | Pass |
+| GW | Group mean of the country statement, 4 groups × 5 scenarios | 1.00 | 0.33 points per decade | 0.97 | | Pass |
+
+G1's RMSE and width are in logits per decade. Each group's 30 rows carry about 10 independent pieces, and GW's 20 rows about 20. For S3 and S9n, G1 scores against the identified truth; against the raw truth, coverage is 0.90–0.93 and the slope 0.93–1.00, so the verdicts don't change. G3: the median 90% width is 2.9 to 7 times the RMSE, so the group intervals are conservative.
+
+### 10.4 What gets published
+
+Every check passed under the bars set before the run, so by section 4's rules and Allen's decisions in section 8:
+
+| Where | What |
+|---|---|
+| Country pages, `#same-decade` | The chart and the country statement for all 55 countries, all seven decades from the 1920s to the 1980s. On the real data, 37 say "rise" and 18 "unclear" |
+| Sequential countries (Albania, Bosnia and Herzegovina, Canada, North Macedonia, United States) | The chart with the program-switch caveat and no stated change (`change_stated` = 0) until U1 passes |
+| The two-models note | Always on the 4 late-dip countries (Slovakia, Chile, Peru, Bulgaria), and on the R2 list: United States, United Kingdom and Spain (Slovakia is already on it) |
+| Mode-switch countries | The sentence on the switch to web or mail in the 11 countries of section 2.1 |
+| `pooled.html#{group}` | Within-cohort change and the who-changed components for all four groups; G1, G2 and GW pass, so no group falls back to the 55-country mean |
+| Country pages, who-changed | The group's figures stay, with their callout (call (b)) |
+| Methods, `#generations` | The calibration in plain words: the country intervals may be slightly narrow (coverage 0.84–0.93), differences between countries are overstated by about a sixth to a fifth (slope 0.81–0.86), the direction is wrong in at most 3.6% of countries, and group means are well calibrated. The one-seed limit and R1 |
+| `calibration.csv` | T2, T2c and GW rows from `trajectory_checks.json` |
+
+Next in section 7.2: step 5, estimates 0.3.0.
