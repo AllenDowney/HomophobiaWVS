@@ -216,7 +216,7 @@ Where the last year's interval is wider than 20 points, it adds: "The latest lev
 | Case | Template |
 |---|---|
 | Clear gap (`gap_young_old_lo90` > 0) | "Yes. In the {program} {year} survey, 18–29-year-olds were {gap} points [{lo}, {hi}] more accepting than people 70 and over." |
-| Interval includes zero | "Not clearly, in the {program} {year} survey: the gap is {gap} points, with an interval from {lo} to {hi}." No country in 0.2.2 |
+| Interval includes zero | "Not clearly, in the {program} {year} survey: the gap is {gap} points, with an interval from {lo} to {hi}." Chile, the United Kingdom and the Netherlands in 0.2.2 |
 | No gap (`gap_note`) | "The {program} {year} survey, the latest, had too few people 70 and over to say." China, Nigeria and Turkey in 0.2.2 |
 
 Every case continues: "Across all of {country}'s surveys, older people were less accepting. A gap by age can come from people growing older or from younger generations differing; one survey can't tell which." Then a link to Same decade (`#same-decade`).
