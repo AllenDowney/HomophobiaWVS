@@ -171,7 +171,7 @@ Structure, from the triage (finding 8):
 - There are no group pages.
 - Each group's material goes in its own section of `pooled.html`, at `pooled.html#{group}`, in the slot [site_revision.md](site_revision.md) reserves.
 - The methods sections are `#who-changed` and `#generations`, which red's revision of site_revision.md reserves for this task. That file isn't edited here.
-- The site revision ships first, on estimates 0.2.2. Task 16 then lands as 0.3.0 and moves the revision's "numbers unchanged" baseline to 0.3.0.
+- The site revision and this task ship together as one release, estimates 0.3.0 (Allen, 2026-12-16). The build plan for both is section 5 of [site_revision.md](site_revision.md).
 
 ### 5.1 `pooled.html#{group}`: for each of the four groups and all 55
 
@@ -243,7 +243,7 @@ Allen chose per-country publication (section 8, call (a)), and the group's who-c
 
 | Step | What | Unity |
 |---|---|---|
-| 0 | The site revision (Task 15) ships on 0.2.2 first | No |
+| 0 | Superseded: the site revision and this task ship together as 0.3.0 (Allen, 2026-12-16; site_revision.md 5.10) | No |
 | 1 | Allen's calls (section 8) | No |
 | 2 | `ivs/cohorts.py`: trajectories, country statements, group means and the T6 identity | No |
 | 3 | `scripts/check_trajectories.py` (T1–T6, R1–R4, GW) and G1–G3 in `check_support.py`; results recorded here | No |
@@ -264,6 +264,7 @@ New tables are a minor version under the CHANGELOG policy, and no existing value
 | `cohorts.csv` | Only if call (a) allows: country × birth decade × year | `iso3`, `owid_entity`, `country`, `birth_decade`, `year`, `accept_med/_lo90/_hi90`, `marker` (1 at a survey year with 30 or more of the decade; finding 15), `respondents` (where 30 or more, else NA) |
 | `countries.csv` | New column | `within_cohort_level`: `country` or `region`, like `who_changed_level` |
 | `calibration.csv` | New rows | T2, T2c and GW coverage and RMSE, cited by the methods page |
+| `two_models.csv` | One per survey that gets the two-models note (R2) | `iso3`, `year`, `apc_accept_med`, `trend_accept_med`, `diff_pts`; the note gives each listed year's difference, so the United States names both 1990 and 1999 |
 
 `who_changed.csv` already has the group rows the components need.
 

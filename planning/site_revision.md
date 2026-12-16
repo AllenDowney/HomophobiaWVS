@@ -462,7 +462,7 @@ Mine to recommend; the cold review can challenge them.
 
 ### 5.8 Calls for Allen
 
-1. **Publishing, as one release, 0.3.0.** Publish the revised site and Task 16's pieces together, on estimates 0.3.0, after the sequence in 5.10: the agent reader test passes, the coordinator has the report, and a human reader Allen names has read the pages? Recommendation: yes.
+1. **Publishing, as one release, 0.3.0.** Decided (Allen, 2026-12-16): one release, 0.3.0, after the sequence in 5.10: the agent reader test on the combined pages, a report before publishing, then a human reader. Publishing itself still needs Allen's approval at the end.
 
 The group's who-changed figures stay on country pages (Allen, 2026-12-15); that call is closed. Task 16's open choice on approximate respondent counts is Allen's, in [period_cohort.md](period_cohort.md); it gates step 1 of 5.10.
 
@@ -505,18 +505,16 @@ A cold review read section 5 as committed in f3d0e5b, with the site, the build s
 
 | # | Point | period_cohort.md | This plan |
 |---|---|---|---|
-| 1 | Release order | Sections 5 and 7.2 (step 0): the site revision ships first, on 0.2.2 | One release, 0.3.0 (Allen, 2026-12-16). period_cohort.md's step 0 and the first bullet of its section 5 are out of date |
+| 1 | Release order | Updated: one release, 0.3.0 | One release, 0.3.0 (Allen, 2026-12-16). Resolved |
 | 2 | "Numbers unchanged" baseline | Moves to 0.3.0 at its step 6 | 0.3.0 from the start, plus a check that 0.2.2's cells are unchanged in it (5.6) |
 | 3 | Country anchor | `#same-decade`, with `#generations` for methods | The same. This plan's earlier reservation of `#generations` on country pages is withdrawn |
 | 4 | Which countries get no stated change | The five sequential countries: one program's surveys all came before the other's | The same five. The coordinator's note of 2026-12-16 calls them countries whose surveys "alternate"; they are the reverse, and the `programs_overlap == sequential` rule is used |
 | 5 | The who-changed sentence | Group sections: "if people's views don't change as they age", rounded to 5 points | Country pages now use the same words and rounding, which adds one transform to the site check (5.2, Section 6; 5.6) |
-| 6 | The two-models note's number | "Differ by N points", from R2 | No 0.3.0 table in section 7.3 holds R2's differences, so the site's `data` check has no cell to read. 0.3.0 needs a column for it (for example in `cohorts`, or a small `two_models` table), or the note drops the number. Also open: whether a country with two R2 years (the United States: 1999 and 1990) names both |
+| 6 | The two-models note's number | "Differ by N points", from R2 | No 0.3.0 table in section 7.3 holds R2's differences, so the site's `data` check has no cell to read. Resolved by the coordinator (2026-12-16): 0.3.0 adds a small `two_models.csv` (period_cohort.md 7.3), and the note gives each listed year's difference, so the United States names both 1990 and 1999 |
 | 7 | A pooled anchor for all 55 | Section 5.1 covers "each of the four groups and all 55" | `pooled.html#all-55` |
 | 8 | Jargon on country pages | Its country-section wording has none of the listed terms | "cohort", "trajectory", "sweep" and "within-cohort" join the jargon list, so its wording stays plain |
 | 9 | The web or mail sentence where no change is stated | "This includes the switch …" | "The lines include the switch …" where there is no statement for "this" to refer to (the United States) |
 
 ## Decisions needed from Allen
 
-Audience and structure decided 2026-12-14 (sections 1 and 3). The group's who-changed figures stay on country pages (2026-12-15). One release, 0.3.0 (2026-12-16). One call from the plan of changes ([5.8](#58-calls-for-allen)):
-
-1. Publish the revised site with Task 16's pieces as one release, 0.3.0, after the agent reader test, the report to the coordinator and a human reader? Recommendation: yes.
+Audience and structure decided 2026-12-14 (sections 1 and 3). The group's who-changed figures stay on country pages (2026-12-15). One release, 0.3.0 (2026-12-16). The release plan is decided ([5.8](#58-calls-for-allen)); publishing needs Allen's approval after the human reader.
