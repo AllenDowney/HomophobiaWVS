@@ -263,7 +263,7 @@ New tables are a minor version under the CHANGELOG policy, and no existing value
 | `within_cohort.csv` | One per scope: `equal_country_mean_55`, the four groups, and an `iso3` only if call (a) and T2c allow | `scope`, `level`, `n_countries`, `n_trajectories`, `change_per_decade_pts_med/_lo90/_hi90`, the same `_excl_mode_*`, `change_direction` (country rows), `change_stated` (0 for sequential countries until U1) |
 | `cohorts.csv` | Only if call (a) allows: country × birth decade × year | `iso3`, `owid_entity`, `country`, `birth_decade`, `year`, `accept_med/_lo90/_hi90`, `marker` (1 at a survey year with 30 or more of the decade; finding 15), `respondents` (where 30 or more, else NA) |
 | `countries.csv` | New column | `within_cohort_level`: `country` or `region`, like `who_changed_level` |
-| `calibration.csv` | New rows | T2, T2c and GW coverage and RMSE, cited by the methods page |
+| `calibration.csv` | New rows | T2 and GW coverage and RMSE; for T2c, coverage, RMSE, slope, the wrong-sign rate and S2's false-claim rate (added 2026-12-16 with the coordinator's approval, for the summary post and the methods page). Cited by the methods page |
 | `two_models.csv` | One per survey that gets the two-models note (R2) | `iso3`, `year`, `apc_accept_med`, `trend_accept_med`, `diff_pts`; the note gives each listed year's difference, so the United States names both 1990 and 1999 |
 
 `who_changed.csv` already has the group rows the components need.
