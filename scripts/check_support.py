@@ -20,6 +20,10 @@ S3's drift truth is the identified one (truth_drift, identified=True); the raw t
 
 Writes data/models/support_checks.json (read by ivs.drift.support()) and prints a summary.
     python scripts/check_support.py
+With --groups: only G1-G3 and GW of planning/period_cohort.md sections 4.2-4.3 (group components on S1, S2, S3, S7
+and S9n at f = 0, 0.5 and 1; group within-cohort change from the rows scripts/check_trajectories.py saves), written
+to data/models/group_checks.json.
+    python scripts/check_support.py --groups
 """
 import os
 os.environ.setdefault("PYTENSOR_FLAGS", "cxx=")
@@ -70,8 +74,11 @@ def cohort_extra(truth, name, ci, b):
 
 def step_slope(cells, truth, name, ci):
     """The within-country linear part of S9's step: its n-weighted regression on the cells' cohort, per decade of
-    birth. In a country without K_c it can't be told from g_c and the period (cohort_bend.md, review finding 1)."""
-    if name not in ("S9", "S9n") or ci not in truth["step_countries"]:
+    birth. In a country without K_c it can't be told from g_c and the period (cohort_bend.md, review finding 1).
+    S3's post-1985 departure is treated the same way (period_cohort.md section 4.2, G1), in every country."""
+    if name == "S3":
+        pass
+    elif name not in ("S9", "S9n") or ci not in truth["step_countries"]:
         return 0.0
     c = cells[cells.ci == ci]
     x, w = c.cohort.values / 10, c.n.values
@@ -363,5 +370,62 @@ def main():
     print("\ndecision", json.dumps(out["decision"], indent=1))
 
 
+# ---- group components and group within-cohort change (period_cohort.md sections 4.2 and 4.3) -------------------
+
+GROUP_SCEN = [("S1", OLD["S1"]), ("S2", NEW["S2"]), ("S3", OLD["S3"]), ("S7", NEW["S7"]), ("S9n", NEW["S9n"])]
+GROUP_FS = (0.0, 0.5, 1.0)
+
+
+def group_checks():
+    """G1-G3 and GW. Writes data/models/group_checks.json. GW reads the rows check_trajectories.py saved."""
+    k = dr.keys()
+    rows, shares = [], []
+    for scen, name in GROUP_SCEN:
+        post, cells, diag = dr.load(name)
+        truth = truth_full(cells, diag)
+        sp, cis = dr.split_draws(post, cells, diag, fs=GROUP_FS)
+        reg = np.array([k.loc[cells.loc[cells.ci == c, "country"].iloc[0], "region4"] for c in cis])
+        ident = scen in ("S3", "S9n")
+        for f in GROUP_FS:
+            ts = truth_split(cells, truth, scen, f, identified=ident)
+            tr = truth_split(cells, truth, scen, f, identified=False)
+            per, coh = sp[f]
+            tp = np.array([ts[c][0] for c in cis]); tc = np.array([ts[c][1] for c in cis])
+            rp = np.array([tr[c][0] for c in cis]); rc = np.array([tr[c][1] for c in cis])
+            for R in dr.REGIONS:
+                m = reg == R
+                pd_, cd_ = per[:, m].mean(1), coh[:, m].mean(1)
+                for part, d_, t_, r_ in (("period", pd_, tp[m].mean(), rp[m].mean()), ("cohort", cd_, tc[m].mean(), rc[m].mean())):
+                    rows.append({"scen": scen, "f": f, "group": R, "part": part, "draws": d_, "truth": t_, "truth_raw": r_})
+                if f in (0.0, 0.5) and dr._share_cols(pd_, cd_)["share_published"]:
+                    T_ = tc[m].mean() / (tp[m].mean() + tc[m].mean())
+                    shares.append({"scen": scen, "f": f, "group": R, "draws": cd_ / (pd_ + cd_), "truth": T_})
+        post.close()
+    out = {"G1": {}, "G3": {}}
+    for R in dr.REGIONS:
+        rr = [r for r in rows if r["group"] == R]
+        m = metrics(np.column_stack([r["draws"] for r in rr]), np.array([r["truth"] for r in rr]))
+        mr = metrics(np.column_stack([r["draws"] for r in rr]), np.array([r["truth_raw"] for r in rr]))
+        out["G1"][R] = clean(m) | {"pass": verdict(m, RMSE_SPLIT), "rows": len(rr), "effective_rows_about": 10,
+                                   "raw_truth": {"coverage": mr["coverage"], "rmse": mr["rmse"], "slope": mr["slope"]}}
+        lo, hi = np.percentile(np.column_stack([r["draws"] for r in rr]), [5, 95], axis=0)
+        out["G3"][R] = {"median_width_90": float(np.median(hi - lo)), "rmse": m["rmse"]}
+    m = metrics(np.column_stack([r["draws"] for r in shares]), np.array([r["truth"] for r in shares]))
+    out["G2"] = clean(m) | {"rows": len(shares), "pass": bool(m["coverage"] >= COVER)}
+    z = np.load(M / "trajectory_group_rows.npz")
+    m = metrics(z["draws"], z["truth"])
+    out["GW"] = clean(m) | {"rows": int(len(z["truth"])), "pass": verdict(m, np.inf), "unit": "points per decade"}
+    (M / "group_checks.json").write_text(json.dumps(out, indent=1, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o)))
+    for R in dr.REGIONS:
+        g = out["G1"][R]
+        print(f"G1 {R}: cov {g['coverage']:.3f}±{g['coverage_se']:.3f} rmse {g['rmse']:.4f} slope {g['slope']} -> {g['pass']}; raw truth {g['raw_truth']}; G3 {out['G3'][R]}")
+    print("G2", {kk: out["G2"][kk] for kk in ("rows", "coverage", "rmse", "slope", "pass")})
+    print("GW", {kk: out["GW"][kk] for kk in ("rows", "coverage", "rmse", "slope", "pass")})
+    return out
+
+
 if __name__ == "__main__":
-    main()
+    if "--groups" in sys.argv:
+        group_checks()
+    else:
+        main()
