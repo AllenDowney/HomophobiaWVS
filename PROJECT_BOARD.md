@@ -39,7 +39,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 7 — Post 1: trends by country and the age gap
 
-`ON HOLD (Allen, 2026-12-13)`: results and the country site come first. Brief: [planning/post1_brief.md](planning/post1_brief.md). Draft: [jb/acceptance_wvs.md](jb/acceptance_wvs.md). It's built on per-country time fits, and all 55 pass. Done except Allen's revision of the intro; the draft-notes box at the top of the post lists what's open. Decisions: two posts; Albania stays in, with a note; the late dips get a note around a four-country figure; self-administered surveys get a note (Task 8).
+`SUPERSEDED (Allen, 2026-12-16)` by one summary post (Task 17, [planning/summary_post_brief.md](planning/summary_post_brief.md)); its files stay as source material. Earlier: `ON HOLD (Allen, 2026-12-13)`. Brief: [planning/post1_brief.md](planning/post1_brief.md). Draft: [jb/acceptance_wvs.md](jb/acceptance_wvs.md). It's built on per-country time fits, and all 55 pass. Done except Allen's revision of the intro; the draft-notes box at the top of the post lists what's open. Decisions: two posts; Albania stays in, with a note; the late dips get a note around a four-country figure; self-administered surveys get a note (Task 8).
 
 ### Task 8 — Review figures and self-administered surveys
 
@@ -47,7 +47,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 9 — Post 2: generations and everyone changing
 
-`ON HOLD (Allen, 2026-12-13)`. The brief is written and cold-reviewed: [planning/post2_brief.md](planning/post2_brief.md). It waits for Allen's approval before drafting.
+`SUPERSEDED (Allen, 2026-12-16)` by one summary post (Task 17, [planning/summary_post_brief.md](planning/summary_post_brief.md)); its files stay as source material. Earlier: `ON HOLD (Allen, 2026-12-13)`. The brief is written and cold-reviewed: [planning/post2_brief.md](planning/post2_brief.md). It waits for Allen's approval before drafting.
 
 ### Task 10 — Estimates dataset v0.1 (PDT Task 96, Output 1)
 
@@ -78,7 +78,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 14 — Country pages site
 
-`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: not yet sent for this one.
+`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: sent for 0.2.2 (Allen, 2026-12-16). 0.3.0 gets its own short notice when it is published.
 
 
 ### Task 15 — Country site revision for its audience
@@ -88,3 +88,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 ### Task 16 — Period and cohort results on the site
 
 `PLANNED` (2026-12-14; calls decided 2026-12-15). Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. Allen decided: per-country generation lines and statement on country pages if the local checks pass under relaxed bars for the country statement; the group's who-changed figures stay on country pages; no Unity batch for the split. Plan: [planning/period_cohort.md](planning/period_cohort.md).
+
+### Task 17 — Summary post
+
+`PLANNING` (2026-12-16). One post replaces posts 1 and 2 (Tasks 7 and 9). It summarizes the results (the trend in most countries, the age gap, and generations against everyone changing) and points readers to the country pages, `pooled.html` and the methods page. Numbers come from estimates 0.3.0. Brief: [planning/summary_post_brief.md](planning/summary_post_brief.md), then a cold review. Drafting starts after Allen approves the brief, against the 0.3.0 tables and the combined site build; publishing only after 0.3.0 is live.
