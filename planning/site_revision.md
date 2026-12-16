@@ -2,7 +2,7 @@
 
 Task 15. Started 2026-12-14, at Allen's request. The site is live at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), built from estimates 0.2.2 by `scripts/build_country_pages.py`. The plan it was built from is [country_pages.md](country_pages.md).
 
-**Status:** audience, goal and structure decided (Allen, 2026-12-14). Plan of changes (section 5) drafted, cold-reviewed and revised (5.9), 2026-12-14. Two calls for Allen (below). Nothing is built.
+**Status:** audience, goal and structure decided (Allen, 2026-12-14). Plan of changes (section 5) drafted, cold-reviewed and revised (5.9), 2026-12-14. On 2026-12-16 Allen decided that this revision and Task 16 ship together as estimates 0.3.0, so section 5 is now the one build plan for both (5.5, 5.10, 5.11). One call for Allen (below). Nothing is built.
 
 ## 1. Audience
 
@@ -43,11 +43,15 @@ To be filled in from Allen's list, if there is more than section 3, then sorted 
 
 ## 5. Plan of changes
 
-Drafted 2026-12-14 by red, from sections 1–3, the built site (estimates 0.2.2), [country_pages.md](country_pages.md) and the estimates' [README](../estimates/README.md) and [codebook](../estimates/codebook.yaml). Revised the same day after a cold review; its findings and their triage are in 5.9. It is an outline for the build; nothing is built.
+Drafted 2026-12-14 by red, from sections 1–3, the built site (estimates 0.2.2), [country_pages.md](country_pages.md) and the estimates' [README](../estimates/README.md) and [codebook](../estimates/codebook.yaml). Revised the same day after a cold review; its findings and their triage are in 5.9. Merged with Task 16's site plan ([period_cohort.md](period_cohort.md), sections 5, 8 and 10) on 2026-12-16. It is an outline for the build; nothing is built.
 
-The revision changes presentation only. Every number on a revised page is a cell of an estimates 0.2.2 table, as now. Some numbers leave the country pages; 5.4 lists them. Nothing on any page ranks countries, and the index keeps its order by name and group ([country_pages.md](country_pages.md), sections 1 and 4).
+The release is estimates 0.3.0 (Allen, 2026-12-16). It adds Task 16's tables and changes no existing value ([period_cohort.md](period_cohort.md), section 7.3). So the revision changes the presentation of every number already on the site, and adds Task 16's new ones. Every number on a page is a cell of a 0.3.0 table, as now. Some numbers leave the country pages; 5.4 lists them. Nothing on any page ranks countries, and the index keeps its order by name and group ([country_pages.md](country_pages.md), sections 1 and 4).
 
-Task 16 ([period_cohort.md](period_cohort.md)) follows this revision. The coordinator decided on 2026-12-14, after both plans' reviews: there are no group pages; group results go at `pooled.html#{group}`, where Task 16's group sentences and sweep land later; the revision ships first, on estimates 0.2.2, and Task 16 follows as 0.3.0 with its own country-page section under its own anchor, `#generations`. Whether the group's who-changed figures stay on country pages is being put to Allen; this plan keeps them there, as he decided on 2026-12-13 (5.8).
+Settled for the merged plan:
+- One release, 0.3.0, with this revision and Task 16 together (Allen, 2026-12-16).
+- No group pages. Group results go at `pooled.html#{group}` (coordinator, 2026-12-14).
+- The group's who-changed figures stay on country pages, with the callout (Allen, 2026-12-13, confirmed 2026-12-15 in [period_cohort.md](period_cohort.md), section 8).
+- Task 16's country section is added as [period_cohort.md](period_cohort.md) section 5.2 specifies, at `#same-decade`. The methods page gets `#generations`, and `#who-changed` is extended. pooled.html gets the group sections (coordinator, 2026-12-16).
 
 Anchors are written `page#anchor`, and `methods` means `methods.html`.
 
@@ -58,7 +62,7 @@ Anchors are written `page#anchor`, and `methods` means `methods.html`.
 | Index | `index.html` | Find a country by name or group. The "what this measures" paragraph, and links to the three reference pages. Unchanged otherwise: no values, no map |
 | Country pages (55) | `USA.html`, `ALB.html`, … (unchanged) | Answer the four questions of section 2 for one country, in the four-part form, with no model internals |
 | How the estimates are made | `methods.html` (unchanged URL) | Every method, once, each under a stable anchor that country pages link to. Plain first, with a technical paragraph at the end of a section where a specialist needs one |
-| Figures for groups and all 55 | `pooled.html` (new) | Results that belong to no single country: who changed by group and for all 55, the replacement-only change, and the offsets common to the 55. A section per group, where Task 16's group results also go |
+| Figures for groups and all 55 | `pooled.html` (new) | Results that belong to no single country: a section for each group and for all 55 (within-generation change, who changed, limits), the replacement-only change, and the offsets common to the 55 |
 | Data, comparisons and citation | `data.html` (new) | For Our World in Data, the Williams Institute and other reusers: every table to download, the codebook, country identifiers, how our figures differ from OWID's and from the Global Acceptance Index, the licence and the citations |
 
 No group pages and no regional pages (coordinator, 2026-12-14). Each group has a section on `pooled.html`, with the group's slug as its anchor, for example `pooled.html#the-americas`. A page of a group's countries would invite comparing them by eye, which the index avoids ([country_pages.md](country_pages.md), section 4).
@@ -69,7 +73,7 @@ Live ids keep resolving, because the site is live:
 
 ### 5.2 The country page, section by section
 
-The page opens with a header, then seven sections, then a footer. The place after Age is reserved for Task 16's section in 0.3.0.
+The page opens with a header, then eight sections, then a footer.
 
 | Order | Section | id | Question |
 |---|---|---|---|
@@ -77,10 +81,10 @@ The page opens with a header, then seven sections, then a footer. The place afte
 | 2 | How sure | `#certainty` | How sure are those numbers? |
 | 3 | Surveys | `#surveys` | Which surveys is this built on, and is anything known to be wrong with them? |
 | 4 | Age | `#age` | Are younger people more accepting than older people? |
-| (Task 16) | Generations | `#generations` | Task 16's question (5.5) |
-| 5 | Who changed | `#who-changed` | Did acceptance change because people changed their minds, or because younger generations replaced older ones? |
-| 6 | Limits | `#limits` | What doesn't this tell me? |
-| 7 | Comparisons | `#compare` | Why don't these numbers match Our World in Data's? |
+| 5 | Same decade (Task 16) | `#same-decade` | Did people born in the same decade become more accepting over the years? |
+| 6 | Who changed | `#who-changed` | Did acceptance change because people changed their minds, or because younger generations replaced older ones? |
+| 7 | Limits | `#limits` | What doesn't this tell me? |
+| 8 | Comparisons | `#compare` | Why don't these numbers match Our World in Data's? |
 
 - **Header:** the country's name; "Acceptance of homosexuality, 1982–2017, from the World Values Survey and the European Values Study"; the breadcrumb (all 55 · its group · methods); and one paragraph, the current box shortened: "One survey question: whether homosexuality can be justified, on a scale from 1 to 10. Accepting means answering 5 to 10, among people who answered. It doesn't measure safety, legal rights or how LGBTI people are treated, and calling something justifiable isn't the same as supporting rights. Where homosexuality is criminalized or dangerous, fear may lead people to give the expected answer or not to answer at all." It keeps every risk above the chart, as [country_pages.md](country_pages.md) section 1 requires. The ISO3 code and the OWID entity leave the header (5.4).
 - **Navigation:** the short labels in the table. The headings are the questions.
@@ -90,7 +94,7 @@ Each section gives the four parts of section 3. "Gloss" is the one sentence of m
 
 **Rounding.** Percentages and points are whole numbers, except where a rounded end of an interval would read 0: then that number has one decimal ("−0.1"). The Comparisons section keeps one decimal, as the table does.
 
-**Drafts.** The United States and Albania drafts below are the templates' output, filled by a scratch script from the 0.2.2 tables, not written by hand. The build implements the same templates. On a page, each number is a `<data>` element, as now.
+**Drafts.** The United States and Albania drafts below are the templates' output, filled by a scratch script from the 0.2.2 tables, not written by hand; 0.3.0 changes none of those values. Section 5's drafts wait for 0.3.0's new tables and show their numbers as placeholders. The build implements the same templates. On a page, each number is a `<data>` element, as now.
 
 #### Section 1. Trend (`#trend`)
 
@@ -212,20 +216,52 @@ Where the last year's interval is wider than 20 points, it adds: "The latest lev
 | Case | Template |
 |---|---|
 | Clear gap (`gap_young_old_lo90` > 0) | "Yes. In the {program} {year} survey, 18–29-year-olds were {gap} points [{lo}, {hi}] more accepting than people 70 and over." |
-| Interval includes zero | "Not clearly, in the latest survey: the gap is {gap} points, with an interval from {lo} to {hi}." |
-| No gap (`gap_note`) | "The latest survey had too few people 70 and over to say." |
+| Interval includes zero | "Not clearly, in the {program} {year} survey: the gap is {gap} points, with an interval from {lo} to {hi}." No country in 0.2.2 |
+| No gap (`gap_note`) | "The {program} {year} survey, the latest, had too few people 70 and over to say." China, Nigeria and Turkey in 0.2.2 |
 
-Every case continues: "Across all of {country}'s surveys, older people were less accepting. A gap by age can come from people growing older or from younger generations differing; one survey can't tell which." Then a link to Who changed, or to Generations once Task 16 adds it.
+Every case continues: "Across all of {country}'s surveys, older people were less accepting. A gap by age can come from people growing older or from younger generations differing; one survey can't tell which." Then a link to Same decade (`#same-decade`).
 
 **United States:** "Yes. In the WVS 2017 survey, 18–29-year-olds were 14 points [6, 22] more accepting than people 70 and over. Across all of the United States's surveys, older people were less accepting. A gap by age can come from people growing older or from younger generations differing; one survey can't tell which."
 
 **Albania:** "Yes. In the EVS 2018 survey, 18–29-year-olds were 20 points [14, 25] more accepting than people 70 and over. Across all of Albania's surveys, older people were less accepting. A gap by age can come from people growing older or from younger generations differing; one survey can't tell which."
 
-#### Section 5. Who changed (`#who-changed`)
+**Nigeria** (the no-gap case; the first draft's script mishandled it): "The WVS 2018 survey, the latest, had too few people 70 and over to say. Across all of Nigeria's surveys, older people were less accepting. A gap by age can come from people growing older or from younger generations differing; one survey can't tell which."
+
+#### Section 5. Same decade (`#same-decade`)
+
+Task 16's section, as [period_cohort.md](period_cohort.md) section 5.2 specifies it; this plan adds only the sources, the cases and the drafts. Its numbers come from 0.3.0's new tables, so the drafts have placeholders.
+
+**Question:** "Did people born in the same decade become more accepting over the years?"
+
+**Gloss:** "We follow people born in the same decade from survey to survey, using a model fitted to all 55 countries together. The lines share one path over time, so their similar shapes come from the model. 90% credible intervals." Links: methods#generations.
+
+**Result:**
+- the chart, one line per birth decade, separate from the trend chart and on its year axis, with markers at survey years with 30 or more of the decade;
+- the country statement: "On average over the {k} decades shown, people born in the same decade became {x} points a decade [{lo}, {hi}] more accepting between surveys", or "less accepting" for a negative change;
+- a folded table;
+- in the 11 countries whose latest surveys switched to web or mail: "This includes the switch to web or mail surveys in {year}." Where no change is stated, "The lines include the switch …".
+
+Sources: `cohorts` (0.3.0): `birth_decade`, `year`, `accept_*`, `marker`, `respondents`; `within_cohort` (0.3.0) with `scope` = the country: `change_per_decade_pts_*`, `change_direction`, `change_stated`, `n_trajectories`; `countries`: `within_cohort_level`, `surveys`, `first_year`, `last_year`, `latest_selfadm`, `programs_overlap`.
+
+**Interpretation,** by direction only, with no conclusion about replacement and no sentence per decade:
+
+| Case | Template |
+|---|---|
+| Rise | "People who were already adults became more accepting as the years passed." |
+| Fall | "People who were already adults became less accepting as the years passed." No country in 0.3.0's checks (R3) |
+| Unclear | "No clear change within generations here. With {n} surveys over {span} years, there may be too little data to tell." |
+| Programs one after the other (`change_stated` = 0) | The chart, with no statement and no direction. Instead: "We don't state a change here. {Country}'s surveys switched from the {p1} to the {p2} in {year}, and the model can't yet tell that switch apart from change within generations." Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States |
+| The two-models note | Adds, in Slovakia, Chile, Peru and Bulgaria (late dips) and in the United States, the United Kingdom and Spain (R2): "Near {year}, this chart and the trend above differ by {n} points. The trend follows that survey more closely; this chart comes from a model of all 55 countries." |
+
+**United States:** the chart, then "We don't state a change here. The United States's surveys switched from the EVS to the WVS in 1995, and the model can't yet tell that switch apart from change within generations. The lines include the switch to web or mail surveys in 2017. Near 1999, this chart and the trend above differ by {n} points. The trend follows that survey more closely; this chart comes from a model of all 55 countries." R2 also lists 1990; whether the note names both years or the larger is for the build (5.11).
+
+**Albania:** the chart, then "We don't state a change here. Albania's surveys switched from the WVS to the EVS in 2008, and the model can't yet tell that switch apart from change within generations."
+
+#### Section 6. Who changed (`#who-changed`)
 
 **Question:** "Did acceptance change because people changed their minds, or because younger generations replaced older ones?"
 
-It keeps the group's figures, as Allen decided on 2026-12-13 ([country_pages.md](country_pages.md), section 8). Whether they stay is being put to him (5.8). If they move to pooled.html, this section keeps its question and id, and its result becomes one line: "We can't split this country by country. For {group}, see {link}."
+It keeps the group's figures, with the callout, as Allen decided on 2026-12-13 and confirmed on 2026-12-15. Its sentence uses the same words and the same rounding as the group's section on pooled.html ([period_cohort.md](period_cohort.md), section 2.3), so the two pages say the same thing.
 
 **Gloss:** "We split the change in each group of countries into the part from younger generations replacing older ones and the part from people changing their minds. The split depends on an assumption the surveys can't check, how much of the age gap comes from growing older, and the same assumption is made for every country, so the result is shown over its whole range." Links: methods#who-changed, pooled.html#{group}.
 
@@ -233,13 +269,13 @@ It keeps the group's figures, as Allen decided on 2026-12-13 ([country_pages.md]
 
 **Interpretation:** opens with the callout, then names the assumption.
 - "These figures are for {group}, not for {country}: the model can't split the change country by country, so they are the average of the {n} countries in the group, each weighted equally."
-- "If the age gap is all generation, about {s0}% [{lo}, {hi}] of the change in the group came from younger generations replacing older ones; if it is all from growing older, almost none did ({s1}% [{lo}, {hi}]). The rest came from people changing their minds. The surveys can't tell which is true, and the same assumption is made for every country."
+- "If people's views don't change as they age, about {s0}% of the change in the group came from younger generations replacing older ones, and the rest from people changing their minds. If the whole age gap is aging, almost none of it did. The surveys can't tell which is true, and the same assumption is made for every country." {s0} is the f = 0 share rounded to the nearest 5 points, as on pooled.html; the table gives it exactly, with its interval. "Almost none" is used only where the f = 1 interval lies within ±5 points, as for all four groups in 0.2.2.
 
-**United States:** "These figures are for the Americas, not for the United States: the model can't split the change country by country, so they are the average of the 9 countries in the group, each weighted equally. If the age gap is all generation, about 33% [29, 39] of the change in the group came from younger generations replacing older ones; if it is all from growing older, almost none did (0.5% [−1, 2]). The rest came from people changing their minds. The surveys can't tell which is true, and the same assumption is made for every country."
+**United States:** "These figures are for the Americas, not for the United States: the model can't split the change country by country, so they are the average of the 9 countries in the group, each weighted equally. If people's views don't change as they age, about 35% of the change in the group came from younger generations replacing older ones, and the rest from people changing their minds. If the whole age gap is aging, almost none of it did. The surveys can't tell which is true, and the same assumption is made for every country."
 
-**Albania:** "These figures are for Post-communist Europe and the Caucasus, not for Albania: the model can't split the change country by country, so they are the average of the 19 countries in the group, each weighted equally. If the age gap is all generation, about 70% [58, 86] of the change in the group came from younger generations replacing older ones; if it is all from growing older, almost none did (1% [−1, 4]). The rest came from people changing their minds. The surveys can't tell which is true, and the same assumption is made for every country."
+**Albania:** "These figures are for Post-communist Europe and the Caucasus, not for Albania: the model can't split the change country by country, so they are the average of the 19 countries in the group, each weighted equally. If people's views don't change as they age, about 70% of the change in the group came from younger generations replacing older ones, and the rest from people changing their minds. If the whole age gap is aging, almost none of it did. The surveys can't tell which is true, and the same assumption is made for every country."
 
-#### Section 6. Limits (`#limits`)
+#### Section 7. Limits (`#limits`)
 
 **Question:** "What doesn't this tell me?"
 
@@ -257,7 +293,7 @@ It keeps the group's figures, as Allen decided on 2026-12-13 ([country_pages.md]
 
 **Albania:** the fixed sentence, then "In the WVS 1998 survey, 11.1% said "don't know" or didn't answer. Where many don't answer, the share among those who did is less certain than its interval shows, and where homosexuality is criminalized or dangerous, it may lean toward the expected answer."
 
-#### Section 7. Comparisons (`#compare`)
+#### Section 8. Comparisons (`#compare`)
 
 **Question:** "Why don't these numbers match Our World in Data's?"
 
@@ -292,8 +328,8 @@ The differences only choose the wave and the sentence. They aren't shown, so the
 | `#surveys` | The survey table's columns: raw weighted share, Wilson intervals on the effective sample size, the don't-know share, surveys not used and why |
 | `#flags` | Survey flags: documented and model, what each kind means, which ones bear on a level, why a model flag doesn't make a survey wrong, and the ring on the chart |
 | `#age` | The age gap (18–29 minus 70+, latest survey, Newcombe intervals, the 30-respondent floor) and the age gradient over all surveys, with its unit. Age against generation |
-| `#who-changed` | The split into within-generation change and replacement; f in words and as a number; that f is the same for every country; why it is by group and not by country; shares on the log-odds scale. The figures are on pooled.html |
-| `#generations` | Reserved for Task 16 |
+| `#who-changed` | Extended, as [period_cohort.md](period_cohort.md) section 5.3 says: the split into within-generation change and replacement; f in words and as a number; that f is the same for every country; why the split depends on f, with the sweep; why it is by group and not by country; the rates on the log-odds scale; the pooled period bend and cohort curvature, worded as "period or survey-wide". The figures are on pooled.html |
+| `#generations` | "Following generations", as [period_cohort.md](period_cohort.md) sections 5.3 and 10.4 say: what a line by birth decade is and its definitions; that it doesn't depend on f; that, per country, within-generation change is the f = 0 "everyone changing" part; the calibration in plain words (intervals may be slightly narrow, differences between countries overstated by about a sixth to a fifth, the direction wrong in at most 3.6% of countries, group means well calibrated), from `calibration`; the age cap at 85, migration and mortality; the two models, and why they differ; why the five countries whose programs came one after the other get no stated change; what the simulated truths lack |
 | `#limits` | The limits and risks: one item, not safety or rights, fear and refusal, the 55 aren't the world, intervals too narrow |
 
 Old ids: `#what` on `#measure`, `#risks` on `#limits`, `#reading` on `#intervals`, `#offsets` on `#programs`, `#who-changed` as above, and pointers for `#drift`, `#download` and `#cite`.
@@ -302,11 +338,10 @@ Old ids: `#what` on `#measure`, `#risks` on `#limits`, `#reading` on `#intervals
 
 | Anchor | What it holds |
 |---|---|
-| `#who-changed` | The table by group and for all 55, model and clustered intervals, from `who_changed`; the "don't know" sensitivity table. Method at methods#who-changed |
-| `#western-europe-and-oceania`, `#post-communist-europe-and-the-caucasus`, `#the-americas`, `#asia-and-africa` | Each group's countries (linked, alphabetical, no values) and its who-changed column. Task 16's group sentences and sweep go here in 0.3.0 |
+| `#who-changed` | The table by group and for all 55, model and clustered intervals, from `who_changed`; the "don't know" sensitivity table. Method at methods#who-changed. Kept as the id the live methods page's pointer targets |
+| `#western-europe-and-oceania`, `#post-communist-europe-and-the-caucasus`, `#the-americas`, `#asia-and-africa`, `#all-55` | One section each, in the four-part form, as [period_cohort.md](period_cohort.md) section 5.1 specifies: (1) "Did people born in the same decade become more accepting over the years?", the group's within-generation change from `within_cohort`, "on average across these {n} countries", linking methods#generations; (2) "How much of the change came from generations replacing each other, and how much from everyone changing?", the f = 0 sentence rounded to 5 points with the group's sweep chart beside it and the 55-country line faint, linking methods#who-changed; (3) what this doesn't tell you: the assumption, the "don't know" sensitivity, and that the figures aren't any one country's. Then the group's countries, linked, alphabetical, no values. Country pages link to their group's section |
 | `#drift` | The replacement-only change, as now, with the WPP credit |
 | `#offsets` | The one home of the offsets common to the 55, program and mode, by method, from `offsets` with `scope == all_55`. methods#programs and methods#mode link here |
-| `#periods` | Reserved for Task 16's pooled results, if its plan puts them here (5.5) |
 
 #### `data.html`: Data, comparisons and citation
 
@@ -327,7 +362,7 @@ Old ids: `#what` on `#measure`, `#risks` on `#limits`, `#reading` on `#intervals
 | Header: ISO3 code and OWID entity | data.html#keys. The country's file names in the footer still carry the code |
 | Breadcrumb | Kept |
 | Tab bar | Kept, relabelled (5.2) |
-| "What this measures" box, country pages | The header paragraph, with every clause, shortened; Section 6; methods#measure and methods#limits |
+| "What this measures" box, country pages | The header paragraph, with every clause, shortened; Section 7; methods#measure and methods#limits |
 | "What this measures" box, index | The same paragraph |
 | Trend summary sentence | Section 1, interpretation |
 | Trend chart | Section 1 |
@@ -345,14 +380,14 @@ Old ids: `#what` on `#measure`, `#risks` on `#limits`, `#reading` on `#intervals
 | Age gradient sentence with its value | Section 4 keeps the direction in words; the value stays in `countries.csv` and is explained at methods#age |
 | Surveys table | Section 3, without the survey ID column |
 | Surveys table note | methods#surveys; one line left |
-| Who changed section, id `#who-changed` | Section 5, same id, f in words; method to methods#who-changed; all groups to pooled.html#who-changed. Whether the figures stay is before Allen (5.8) |
+| Who changed section, id `#who-changed` | Section 6, same id, f in words; method to methods#who-changed; all groups to pooled.html#who-changed |
 | Program offset section, id `#offsets`: explanation and formula | methods#programs; the id moves to Section 2's program caveat |
 | Program offset section: this country's offsets by method | Dropped from the page; the country's `offsets` rows in the CSV, linked from the footer |
 | Program offset section: offsets for all 55 | pooled.html#offsets |
 | Program offset hedges ("close to its prior", "rests partly on the assumed program offset") | Section 2, in plain words |
-| Comparisons section, id `#compare` | Section 7, same id, cut to three columns |
+| Comparisons section, id `#compare` | Section 8, same id, cut to three columns |
 | Comparisons columns "Our trend at the surveys' program" and the corrected step | The CSV and data.html#owid |
-| Global Acceptance Index line | Section 7; method at data.html#gai |
+| Global Acceptance Index line | Section 8; method at data.html#gai |
 | Download section, id `#download` | Footer line, same id; data.html#download |
 | Cite and reuse footer, id `#cite` | Kept on every page, same id: licence, credit, both survey citations, IVS notice, version, and the "55 aren't a sample of the world" sentence. Its clustering sentence moves to Section 2 |
 | methods.html `#what` | methods#measure, #countries, #trend |
@@ -366,9 +401,20 @@ Old ids: `#what` on `#measure`, `#risks` on `#limits`, `#reading` on `#intervals
 
 Dropped from the country pages: the ISO3 code and OWID entity (now on data.html#keys), the survey ID, the country's offsets by method, the age gradient's value, the mode estimate's value (now on pooled.html#offsets), the `notes` text, and two of the Comparisons columns. The survey ID, the country's offsets, the gradient's value, the notes and the two columns appear on no page; they stay in the CSV files, which every country page links, and the reference pages explain them.
 
-### 5.5 Slot for Task 16
+### 5.5 Task 16 in this build
 
-Task 16 follows this revision, as estimates 0.3.0. The country page reserves the place after Age, with id `#generations`, for its section; methods reserves `#generations`; its group results go in the group sections of pooled.html, and `pooled.html#periods` is reserved for its pooled ones. [period_cohort.md](period_cohort.md) proposes the question "Have people here changed their views over time, or is the change only younger generations replacing older ones?" Its content (gloss, result, interpretation) comes from that plan after its triage. Until then the page has no Generations section, and Section 4 links to Who changed.
+Task 16's site pieces are part of this plan, as [period_cohort.md](period_cohort.md) sections 5, 8 and 10.4 give them. That plan owns their definitions and checks; this one places them.
+
+| Piece | Where | In this plan |
+|---|---|---|
+| Lines by birth decade and the country statement | Country pages, Section 5, `#same-decade` | 5.2, Section 5 |
+| No stated change for the five countries whose programs came one after the other | Section 5 | 5.2, Section 5 |
+| The two-models note | Section 5, on the 4 late-dip countries and the R2 list (United States, United Kingdom, Spain) | 5.2, Section 5 |
+| The web or mail sentence | Section 5, in the 11 mode-switch countries | 5.2, Section 5 |
+| Group within-generation change, components and sweep | `pooled.html#{group}` and `#all-55` | 5.3 |
+| "Following generations" | methods#generations | 5.3 |
+| who-changed, extended | methods#who-changed | 5.3 |
+| The group's who-changed figures on country pages | Section 6, kept with the callout | 5.2, Section 6 |
 
 ### 5.6 Checks
 
@@ -376,16 +422,17 @@ All in [../scripts/check_country_pages.py](../scripts/check_country_pages.py), e
 
 | Check | How |
 |---|---|
-| Jargon | Terms that may not appear in a country page's visible text, including SVG titles, descriptions and table headers, matched case-insensitively at word boundaries: "program offset", bare "offset", "program-neutral", "neutral level", "logit", "log-odds", "logistic", "RW2", "random walk", "prior", "posterior", "hierarchical", "per-country fit", "synthetic", "age-period-cohort", "APC", "design effect", "effective sample size", "ISO3", "OWID entity", "flagged for its level", "self-administered", "Kish", "Wilson", "Newcombe", "cohort share", "f =", "σ", "h + u". Two patterns: survey IDs (`\b(WVS|EVS):\d+`) and snake_case words (`\b[a-z]+_[a-z_]+\b`), in visible text only, not in link targets. Reference pages are exempt. A mutation test adds one term and expects failure |
+| Jargon | Terms that may not appear in a country page's visible text, including SVG titles, descriptions and table headers, matched case-insensitively at word boundaries: "program offset", bare "offset", "program-neutral", "neutral level", "logit", "log-odds", "logistic", "RW2", "random walk", "prior", "posterior", "hierarchical", "per-country fit", "synthetic", "age-period-cohort", "APC", "design effect", "effective sample size", "ISO3", "OWID entity", "flagged for its level", "self-administered", "Kish", "Wilson", "Newcombe", "cohort", "trajectory", "sweep", "within-cohort", "f =", "σ", "h + u". Two patterns: survey IDs (`\b(WVS|EVS):\d+`) and snake_case words (`\b[a-z]+_[a-z_]+\b`), in visible text only, not in link targets. Reference pages are exempt. A mutation test adds one term and expects failure |
 | Four parts | Each country section has a heading that ends in "?", a gloss paragraph with at least one link to a reference-page anchor that exists, a result (a figure, a table, a list or a `data` element) and an interpretation paragraph, marked by classes, in that order |
-| Numbers unchanged | The existing `data` check against the 0.2.2 tables, read afresh. Plus a one-off comparison of the old and new site: every source cell on the old site is either on the new site or in the dropped list of 5.4. The plan adds no transform |
+| Numbers unchanged | The existing `data` check against the 0.3.0 tables, read afresh. Two more: every cell of the 0.2.2 tables is identical in 0.3.0, as [period_cohort.md](period_cohort.md) section 7.3 promises; and a one-off comparison of the old site with the new: every source cell on the old site is either on the new site or in the dropped list of 5.4. One transform is added, rounding to the nearest 5 points, for the who-changed sentence on country pages and pooled.html |
 | Age gradient's sign | The build asserts `age_gradient_hi90 < 0` for every country (5.2, Section 4) |
+| Same decade | Every country page has `#same-decade`; the five sequential countries have no statement and no direction word in it; the two-models note is on exactly the countries [period_cohort.md](period_cohort.md) section 10.4 lists; the web or mail sentence on exactly the 11 |
 | Byte-reproducible | The existing rebuild check |
-| Links and anchors | The existing check, extended to the new pages. Plus a fixed list of the live ids, checked to resolve: on `methods.html` `#what`, `#risks`, `#reading`, `#who-changed`, `#drift`, `#offsets`, `#download`, `#cite`; on every country page `#trend`, `#change`, `#age`, `#surveys`, `#who-changed`, `#offsets`, `#compare`, `#download`, `#cite` |
+| Links and anchors | The existing check, extended to the new pages. Plus a fixed list of the live ids, checked to resolve: on `methods.html` `#what`, `#risks`, `#reading`, `#who-changed`, `#drift`, `#offsets`, `#download`, `#cite`; on every country page `#trend`, `#change`, `#age`, `#surveys`, `#who-changed`, `#offsets`, `#compare`, `#download`, `#cite`. New ids, `#certainty`, `#same-decade`, `#limits` and the pooled.html group anchors, join the list once published |
 | Terms and credits | `check_terms` stays, with its required text updated: the header paragraph, with the fear-and-refusal clause, on every country page and the index; the footer with the "not a sample of the world" sentence on every page; the OWID credit with each OWID table; the WPP credit on pooled.html and data.html#cite |
 | No ranking | The existing check, applied to the new pages; pooled.html and data.html#keys list countries alphabetically within groups |
 
-**Reader test** (section 2). An agent with no project context, told it has basic statistics vocabulary, answers the four questions from seven pages, read as text without hover:
+**Reader test** (section 2), on the combined pages. An agent with no project context, told it has basic statistics vocabulary, answers the four questions, and Task 16's two ([period_cohort.md](period_cohort.md), section 7.2: "Did people born in the same decade become more accepting here?" and "Does the group's share depend on an assumption? Which?"), from seven country pages and their groups' sections of pooled.html, read as text without hover:
 
 | Page | Why |
 |---|---|
@@ -397,7 +444,7 @@ All in [../scripts/check_country_pages.py](../scripts/check_country_pages.py), e
 | Nigeria | Little or no change; no age gap given |
 | Great Britain | Clear rise; many surveys; documented flags |
 
-It passes if every factual answer (a level, a change, the gap) is within the page's interval, every "is it clear?" answer matches the table's direction, and no answer reads the group's who-changed figure as the country's. Its answers are graded against the tables. Task 16 adds its own two questions ([period_cohort.md](period_cohort.md), section 7.2) when its section is built.
+It passes if every factual answer (a level, a change, the gap, the within-generation change) is within the page's interval, every "is it clear?" answer matches the table's direction, no answer reads the group's who-changed figure as the country's, no answer states a within-generation change for the United States or Albania, and the assumption is named for the group's share. Its answers are graded against the tables.
 
 ### 5.7 Open choices
 
@@ -408,19 +455,20 @@ Mine to recommend; the cold review can challenge them.
 | 1 | How many methods pages | (a) one `methods.html` with everything; (b) one page per method; (c) three pages: methods, pooled figures, data | (c). It separates methods from results, as section 3 asks, keeps the general reader's page free of download and citation detail, and gives OWID and the Williams Institute one page. (b) scatters a short text over many files |
 | 2 | The caveat list in Section 2 | (a) only those that apply; (b) every caveat, with "applies" or "doesn't apply" | (a). It is shorter. The clustering item, on every page, keeps it from ever being empty |
 | 3 | Level words ("about a quarter") in Section 1 | (a) add them; (b) numbers only | (b). Words for fractions add a rounding rule the check can't read, and the numbers are clear |
-| 4 | The Comparisons table on country pages | (a) Section 7, folded, three columns; (b) all five columns; (c) data.html only | (a). The journalist's question is why OWID's chart shows a different number for this country; the interpretation answers it, and the three columns show the two figures and the don't-know step that most often explains them. The other steps are for OWID, in the CSV and on data.html#owid |
+| 4 | The Comparisons table on country pages | (a) Section 8, folded, three columns; (b) all five columns; (c) data.html only | (a). The journalist's question is why OWID's chart shows a different number for this country; the interpretation answers it, and the three columns show the two figures and the don't-know step that most often explains them. The other steps are for OWID, in the CSV and on data.html#owid |
 | 5 | The age gradient's value | (a) drop from the page, keep the direction; (b) keep the value as an odds ratio per decade | (a). An odds ratio needs a new transform and a unit the reader doesn't need to answer "are younger people more accepting?" |
-| 6 | The "don't know" threshold in Section 6 | 10%, 15% or 20% | 10%. It applies to 18 countries in 0.2.2, and the sentence is mild |
-| 7 | Where "justifiable isn't the same as supporting rights" goes | (a) the header paragraph and Section 6; (b) Section 6 only | (a). The header is longer by one clause, and every risk stays above the chart |
+| 6 | The "don't know" threshold in Section 7 | 10%, 15% or 20% | 10%. It applies to 18 countries in 0.2.2, and the sentence is mild |
+| 7 | Where "justifiable isn't the same as supporting rights" goes | (a) the header paragraph and Section 7; (b) Section 7 only | (a). The header is longer by one clause, and every risk stays above the chart |
 
 ### 5.8 Calls for Allen
 
-1. **Publishing.** Publish the revision on estimates 0.2.2 once the agent reader test passes, ahead of Task 16, which follows as 0.3.0? It ships with Section 5, Who changed, as call 2 leaves it, and with no Generations section; Task 16 later adds `#generations` without moving any other id. Recommendation: yes. Allen names a human reader after the agent test passes.
-2. **The group's who-changed figures on country pages.** Do they stay on country pages, as Allen decided on 2026-12-13, or move to `pooled.html#{group}` with a link from each country page? Teal is putting this to Allen. This plan keeps them on country pages, as decided; moving them changes only Section 5's result (5.2).
+1. **Publishing, as one release, 0.3.0.** Publish the revised site and Task 16's pieces together, on estimates 0.3.0, after the sequence in 5.10: the agent reader test passes, the coordinator has the report, and a human reader Allen names has read the pages? Recommendation: yes.
+
+The group's who-changed figures stay on country pages (Allen, 2026-12-15); that call is closed. Task 16's open choice on approximate respondent counts is Allen's, in [period_cohort.md](period_cohort.md); it gates step 1 of 5.10.
 
 ### 5.9 Review and triage (2026-12-14)
 
-A cold review read section 5 as committed in f3d0e5b, with the site, the build script and the tables. It checked every number in the United States and Albania drafts against the tables and found them all correct. It made 15 findings; all are accepted (coordinator, 2026-12-14).
+A cold review read section 5 as committed in f3d0e5b, with the site, the build script and the tables. It checked every number in the United States and Albania drafts against the tables and found them all correct. It made 15 findings; all are accepted (coordinator, 2026-12-14). Section numbers in this table are those of that version: its Sections 5, 6 and 7 are now 6, 7 and 8.
 
 | # | Finding | Decision | Where fixed |
 |---|---|---|---|
@@ -440,9 +488,35 @@ A cold review read section 5 as committed in f3d0e5b, with the site, the build s
 | 14 | The four-part check had no place for a list; "low end" is wrong for a fall; the gradient's sign was assumed; "web or mail" overstated | Accepted. A list counts as a result; "the end nearest zero"; the build asserts the sign; "mostly" or "partly" by web or mail | 5.2, 5.6 |
 | 15 | The Comparisons choice didn't say why the table serves the journalist; the call on who reads the pages was premature | Accepted. The table is cut to three columns, with the reason; the call on who reads the pages is dropped until the agent test passes | 5.7, 5.8 |
 
+### 5.10 Sequence of work
+
+| Step | What | Who decides it's done |
+|---|---|---|
+| 1 | Build estimates 0.3.0 ([period_cohort.md](period_cohort.md), section 7.3), once Allen has chosen on the approximate respondent counts | `check_estimates.py`, extended |
+| 2 | Extend `build_country_pages.py` and `check_country_pages.py` to this plan, and build the pages locally into `site/` (gitignored). Nothing is deployed | `check_country_pages.py` passes, with the checks in 5.6 |
+| 3 | The agent reader test on the combined pages (5.6) | Its pass rule |
+| 4 | Report to the coordinator: the check results, the reader test's answers and grades, and any wording changed after it. No publishing before this | Coordinator |
+| 5 | A human reader, named by Allen, reads the same pages | Allen |
+| 6 | Publish, if Allen approves (call 1), and send a citation of the site to the EVS and WVS ([country_pages.md](country_pages.md), section 5) | Allen |
+
+### 5.11 Where the two plans conflicted, and how this plan resolves them
+
+[period_cohort.md](period_cohort.md) isn't edited here. Where it says something this plan now does differently, the row says so, for its owner to bring into line.
+
+| # | Point | period_cohort.md | This plan |
+|---|---|---|---|
+| 1 | Release order | Sections 5 and 7.2 (step 0): the site revision ships first, on 0.2.2 | One release, 0.3.0 (Allen, 2026-12-16). period_cohort.md's step 0 and the first bullet of its section 5 are out of date |
+| 2 | "Numbers unchanged" baseline | Moves to 0.3.0 at its step 6 | 0.3.0 from the start, plus a check that 0.2.2's cells are unchanged in it (5.6) |
+| 3 | Country anchor | `#same-decade`, with `#generations` for methods | The same. This plan's earlier reservation of `#generations` on country pages is withdrawn |
+| 4 | Which countries get no stated change | The five sequential countries: one program's surveys all came before the other's | The same five. The coordinator's note of 2026-12-16 calls them countries whose surveys "alternate"; they are the reverse, and the `programs_overlap == sequential` rule is used |
+| 5 | The who-changed sentence | Group sections: "if people's views don't change as they age", rounded to 5 points | Country pages now use the same words and rounding, which adds one transform to the site check (5.2, Section 6; 5.6) |
+| 6 | The two-models note's number | "Differ by N points", from R2 | No 0.3.0 table in section 7.3 holds R2's differences, so the site's `data` check has no cell to read. 0.3.0 needs a column for it (for example in `cohorts`, or a small `two_models` table), or the note drops the number. Also open: whether a country with two R2 years (the United States: 1999 and 1990) names both |
+| 7 | A pooled anchor for all 55 | Section 5.1 covers "each of the four groups and all 55" | `pooled.html#all-55` |
+| 8 | Jargon on country pages | Its country-section wording has none of the listed terms | "cohort", "trajectory", "sweep" and "within-cohort" join the jargon list, so its wording stays plain |
+| 9 | The web or mail sentence where no change is stated | "This includes the switch …" | "The lines include the switch …" where there is no statement for "this" to refer to (the United States) |
+
 ## Decisions needed from Allen
 
-Audience and structure decided 2026-12-14 (sections 1 and 3). Two calls from the plan of changes ([5.8](#58-calls-for-allen)):
+Audience and structure decided 2026-12-14 (sections 1 and 3). The group's who-changed figures stay on country pages (2026-12-15). One release, 0.3.0 (2026-12-16). One call from the plan of changes ([5.8](#58-calls-for-allen)):
 
-1. Publish the revision on estimates 0.2.2 once the agent reader test passes, ahead of Task 16 (0.3.0)? Recommendation: yes.
-2. Do the group's who-changed figures stay on country pages, as decided on 2026-12-13, or move to `pooled.html#{group}` with a link? Teal is putting this to Allen; the plan keeps them.
+1. Publish the revised site with Task 16's pieces as one release, 0.3.0, after the agent reader test, the report to the coordinator and a human reader? Recommendation: yes.
