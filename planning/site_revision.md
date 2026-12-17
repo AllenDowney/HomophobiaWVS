@@ -464,7 +464,7 @@ Mine to recommend; the cold review can challenge them.
 
 1. **Publishing, as one release, 0.3.0.** Decided (Allen, 2026-12-16): one release, 0.3.0, after the sequence in 5.10: the agent reader test on the combined pages, a report before publishing, then a human reader. Publishing itself still needs Allen's approval at the end.
 
-The group's who-changed figures stay on country pages (Allen, 2026-12-15); that call is closed. Task 16's open choice on approximate respondent counts is Allen's, in [period_cohort.md](period_cohort.md); it gates step 1 of 5.10.
+The group's who-changed figures stay on country pages (Allen, 2026-12-15); that call is closed. Respondent counts are decided (Allen, 2026-12-17): 0.3.0 uses exact counts by single birth year, so step 1 of 5.10 has no gate.
 
 ### 5.9 Review and triage (2026-12-14)
 
@@ -492,7 +492,7 @@ A cold review read section 5 as committed in f3d0e5b, with the site, the build s
 
 | Step | What | Who decides it's done |
 |---|---|---|
-| 1 | Build estimates 0.3.0 ([period_cohort.md](period_cohort.md), section 7.3), once Allen has chosen on the approximate respondent counts | `check_estimates.py`, extended |
+| 1 | Build estimates 0.3.0 ([period_cohort.md](period_cohort.md), section 7.3), with exact respondent counts by single birth year (Allen, 2026-12-17) | `check_estimates.py`, extended |
 | 2 | Extend `build_country_pages.py` and `check_country_pages.py` to this plan, and build the pages locally into `site/` (gitignored). Nothing is deployed | `check_country_pages.py` passes, with the checks in 5.6 |
 | 3 | The agent reader test on the combined pages (5.6) | Its pass rule |
 | 4 | Report to the coordinator: the check results, the reader test's answers and grades, and any wording changed after it. No publishing before this | Coordinator |
