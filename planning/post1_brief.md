@@ -261,7 +261,7 @@ The DK and population-weight figures come from the fits on survey years, not int
 **Terms basis** (recorded 2026-12-12, under the standing rule):
 - **What the IVS Conditions of Use allow** (pdt-wvs and pdt-evs READMEs, read 2026-12-09): use for non-profit purposes ("scientific publications, research, teaching and similar"), no redistribution of the data files, and correct citations wherever results are published, in the footnotes or references. They also ask for a citation or copy of each publication to be sent to the WVS and the EVS.
 - **Why the posts qualify:** they are non-commercial blog posts that publish aggregate results, not data, and they are research writing of the "similar" kind. So they comply.
-- **GESIS's own ZA7503 terms:** EVS data is used only in ways GESIS's Data Usage Terms allow: the data are processed locally by our own code.
+- **GESIS's own ZA7503 terms:** EVS data is processed locally by our own code, as GESIS's Data Usage Terms allow.
 - **After each post is published:** Allen sends its link to the WVS and the EVS.
 
 ## Out of scope for post 1
