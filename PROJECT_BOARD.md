@@ -87,7 +87,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 16 — Period and cohort results on the site
 
-`PUBLISHED (2026-12-17)` in estimates 0.3.0 and the revised site (with Task 15). Checks: all pass ([planning/period_cohort.md](planning/period_cohort.md), section 10). Earlier: planned 2026-12-14; calls decided 2026-12-15. Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. Allen decided: per-country generation lines and statement on country pages if the local checks pass under relaxed bars for the country statement; the group's who-changed figures stay on country pages; no Unity batch for the split. Plan: [planning/period_cohort.md](planning/period_cohort.md).
+`PUBLISHED (2026-12-17)` in estimates 0.3.0 and the revised site (with Task 15). Checks: all pass ([planning/period_cohort.md](planning/period_cohort.md), section 10). Earlier: planned 2026-12-14; calls decided 2026-12-15. For the next estimates version: estimates/README.md's "Following generations" says "In 37 countries the change is a rise; in 18 it is unclear", which counts the five sequential countries with no stated change; the site and the summary post say 35 and 15 of the 50 stated. Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. Allen decided: per-country generation lines and statement on country pages if the local checks pass under relaxed bars for the country statement; the group's who-changed figures stay on country pages; no Unity batch for the split. Plan: [planning/period_cohort.md](planning/period_cohort.md).
 
 ### Task 17 — Summary post
 
