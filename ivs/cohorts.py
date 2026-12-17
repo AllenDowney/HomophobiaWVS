@@ -18,9 +18,10 @@ Definitions (section 2.1), per country c, birth decade d (1920s-1980s) and year 
   elsewhere w = 0;
 - a year qualifies for decade d if all ten birth years are aged 18 to 85: t - (d + 9) - 0.5 >= 18 and
   t - d - 0.5 <= 85 (so t >= d + 28 and t <= d + 85);
-- markers: survey years that qualify and have at least 30 respondents born in the decade. Respondents per decade
-  come from the band cells (raw_n of the cells whose mean birth year falls in the decade), an approximation: the
-  cells are by survey, interview year and age band, not birth year;
+- markers: survey years that qualify and have at least 30 respondents born in the decade. The estimates count them
+  by single birth year from the respondent data (`birth_counts`: valid answers by survey and birth year, the dated
+  cells' convention). Without those counts (the synthetic checks, whose cells have no respondents), respondents per
+  decade come from the band cells, each counted at its mean birth year, an approximation;
 - a line is shown if it has at least two markers, the first and last at least 8 years apart;
 - its change: 10 (level(t1) - level(t0)) / (t1 - t0), points per decade, from the draws of the difference;
 - the country statement: the mean of its lines' changes, equal weight, per draw; direction rise or fall where the
@@ -82,9 +83,20 @@ def qualifies(d, t, offset=0.5):
     return (t - (d + 9) - offset >= AGE_MIN) and (t - d - offset <= AGE_MAX)
 
 
-def lines(cells, surveys, offset=0.5):
-    """{(ci, d): sorted marker years} for every line shown (section 2.1)."""
-    resp = decade_respondents(cells, surveys)
+def birth_counts(frame, surveys):
+    """{(ci, year, decade): respondents} from per-respondent birth years: frame has survey and birth_year (one row per
+    valid answer); counted by the survey's year in `surveys`, surveys fielded in the same year summed. Returns counts
+    only."""
+    f = frame[frame.survey.isin(surveys.survey)].merge(surveys[["survey", "ci", "year"]], on="survey")
+    f = f[f.birth_year.notna()]
+    f["dec"] = (np.floor(f.birth_year / 10) * 10).astype(int)
+    return f.groupby(["ci", "year", "dec"]).size().to_dict()
+
+
+def lines(cells, surveys, offset=0.5, resp=None):
+    """{(ci, d): sorted marker years} for every line shown (section 2.1); resp from birth_counts, else the band cells."""
+    if resp is None:
+        resp = decade_respondents(cells, surveys)
     out = {}
     for ci, s in surveys.groupby("ci"):
         years = sorted(set(s.year))
@@ -207,12 +219,12 @@ def direction(draws):
 MAIN = "APC_real_t4000_ss0_dated"
 
 
-def line_draws(a, cells, s003):
+def line_draws(a, cells, s003, resp=None):
     """Everything the tables need from the fit, per line: marker years, level draws on the yearly grid from the first
     marker to the last (mode as surveyed), and the change per decade with and without the mode term."""
     sv = survey_table(cells)
     off = 0.5 if a["dated"] else 0.0
-    L = lines(cells, sv, off)
+    L = lines(cells, sv, off, resp)
     mw = mode_weights(sv)
     neut, one = neutral(a, cells, s003)
     grid, rate, rate_x = {}, {}, {}
@@ -224,7 +236,7 @@ def line_draws(a, cells, s003):
         rate[(ci, d)] = 10 * (grid[(ci, d)][t1] - grid[(ci, d)][t0]) / (t1 - t0)
         rate_x[(ci, d)] = 10 * (x1 - x0) / (t1 - t0)
     return {"lines": L, "grid": grid, "rate": rate, "rate_excl_mode": rate_x, "surveys": sv, "mode": mw,
-            "neutral": neut, "one_program": one}
+            "neutral": neut, "one_program": one, "resp": resp}
 
 
 def survey_levels(a, cells, s003, ld):
@@ -251,13 +263,14 @@ def _q3(x, nd):
     return round(float(med), nd), round(float(lo), nd), round(float(hi), nd)
 
 
-def tables(keys, ctab, trend, decision, late_dips, name=MAIN):
+def tables(keys, ctab, trend, decision, late_dips, resp, name=MAIN):
     """within_cohort, cohorts and two_models (estimates 0.3.0), and a report.
     keys: country-indexed frame with S003, iso3, owid_entity and region4; ctab: countries.csv rows indexed by iso3
-    (programs_overlap); trend: trend.csv; decision: trajectory_checks.json's decision; late_dips: country names."""
+    (programs_overlap); trend: trend.csv; decision: trajectory_checks.json's decision; late_dips: country names;
+    resp: birth_counts() from the respondent data."""
     a, cells, _ = load_arrays(name)
     s003 = keys.S003.to_dict()
-    ld = line_draws(a, cells, s003)
+    ld = line_draws(a, cells, s003, resp)
     dropped = {int(d) for d in decision.get("decades_dropped", [])}
     L = {k: v for k, v in ld["lines"].items() if k[1] not in dropped}
     per_country = bool(decision.get("per_country_published"))
@@ -268,8 +281,11 @@ def tables(keys, ctab, trend, decision, late_dips, name=MAIN):
         kr = keys.loc[cname[ci]]
         for t, x in ld["grid"][(ci, d)].items():
             med, lo, hi = _q3(x, 1)
+            n = resp.get((ci, t, d), 0) if t in mk else 0
+            assert t not in mk or n >= MIN_RESP
             rows.append({"iso3": kr.iso3, "owid_entity": kr.owid_entity, "country": cname[ci], "birth_decade": d, "year": t,
-                         "accept_med": med, "accept_lo90": lo, "accept_hi90": hi, "marker": int(t in mk), "respondents": pd.NA})
+                         "accept_med": med, "accept_lo90": lo, "accept_hi90": hi, "marker": int(t in mk),
+                         "respondents": n if t in mk else pd.NA})
     coh = pd.DataFrame(rows)
     coh["respondents"] = coh.respondents.astype("Int64")
     coh = coh.sort_values(["iso3", "birth_decade", "year"]).reset_index(drop=True)
@@ -330,5 +346,5 @@ def tables(keys, ctab, trend, decision, late_dips, name=MAIN):
               "not_stated": sorted(wc[(wc.level == "country") & (wc.change_stated == 0)].scope),
               "two_models": {"surveys": len(allr), "outside_trend_band": int(allr.reason.str.contains("outside").sum()),
                              "rows": len(tm)},
-              "respondent_counts": "approximate: band cells counted at their mean birth year; not published"}
+              "respondent_counts": "by single birth year from the respondent data; published at markers only (30 or more)"}
     return {"within_cohort": wc, "cohorts": coh, "two_models": tm}, report

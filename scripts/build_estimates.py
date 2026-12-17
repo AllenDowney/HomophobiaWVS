@@ -2,12 +2,9 @@
 
     python scripts/build_estimates.py [--out estimates] [--no-owid]
 
-Reads the existing fits in data/models, the cells in data/, the OWID and WPP files in data/, and, for
-surveys.csv, owid_years.csv, owid_ready.csv and survey_details.csv only, the respondent data through ivs/build.py (pdt.load on ~/pdt-wvs
-and ~/pdt-evs). With --no-owid those three tables are carried forward byte for byte
-from version 0.2.2 (commit BASE_REF, SHA-256 checked), with their codebook entries and build-report entries, and
-provenance.json says so. Estimates 0.3.0 was built that way; its new survey_details.csv reads the respondent
-data in either mode. Writes aggregates only:
+Reads the existing fits in data/models, the cells in data/, the OWID and WPP files in data/, and, for surveys.csv,
+owid_years.csv, owid_ready.csv, survey_details.csv and the respondent counts of cohorts.csv, the respondent data
+through ivs/build.py (pdt.load on ~/pdt-wvs and ~/pdt-evs). It prints aggregates only. Writes aggregates only:
   <out>/tables/*.csv       the tables (section 3 of the plan)
   <out>/codebook.yaml      every column of every table
   <out>/provenance.json    the inputs and fits used, with SHA-256, the pdt commits and the git commit
@@ -39,11 +36,6 @@ TURN_FACTOR, TURN_W, TURN_MIN_SPAN = 0.5, 8, 6     # section 3.9
 SMALL = 30                                         # minimum respondents in a published cell
 BANDS = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
 GAI_PERIOD = (2017, 2020)
-BASE_REF = "e204b39"                               # the commit of estimates 0.2.2
-CARRIED = {"surveys": "9d8fff38cf82b8a78b28c5fd566588612ebbff23c0728e5e3e5815c0a8c0efb4",
-           "owid_years": "c2318503dbe8754149dd466a8de6fe2b2a4492c64f40d061f3db403e592c8c0c",
-           "owid_ready": "1e5442046ab8d358580358cc4de052e360c5ac537bf2fd7f1b091e44c5de21fb"}
-CARRIED_REPORT = ("surveys", "owid")                # their entries in provenance.json's build_report
 DIPS_NOTE = "the curve's end rests on a single survey that dips (post 1, 'The latest surveys')"
 NOTES = {
     "Albania": "Its WVS surveys (1998, 2002) and EVS surveys (2008, 2018) never overlap, so the change across the "
@@ -627,13 +619,22 @@ def trajectory_support():
     return tc, lev
 
 
-def cohort_tables(keys, countries_t, trend, report):
+def respondent_frame():
+    """The analysis frame on interview dates, valid answers only, with the columns the 0.3.0 tables need."""
+    from ivs.explore import analysis_frame
+    d = analysis_frame(dates=True)
+    return d.loc[d.valid, ["survey", "S017", "F118", "age", "low", "cohort_dated"]].rename(columns={"cohort_dated": "birth_year"})
+
+
+def cohort_tables(keys, countries_t, trend, frame, report):
     from ivs import cohorts, drift
     k = drift.keys()
     k["owid_entity"] = keys.set_index("country").owid_entity
     dec, _ = trajectory_support()
     dips = {d["country"].replace("_", " ") for d in json.load(open(M / "late_dips.json"))["dips"]}
-    t, rep = cohorts.tables(k, countries_t.set_index("iso3"), trend, dec, dips, name=APC)
+    a_cells = pd.read_parquet(M / f"{APC}_cells.parquet")
+    resp = cohorts.birth_counts(frame, cohorts.survey_table(a_cells))
+    t, rep = cohorts.tables(k, countries_t.set_index("iso3"), trend, dec, dips, resp, name=APC)
     report["within_cohort"] = rep
     return t
 
@@ -665,13 +666,12 @@ def period_turn(report):
 AGE_GRAD_MIN = 100      # post 1: respondents aged 18-79 with a valid answer needed for a survey's age gradient
 
 
-def survey_details(keys, cells_time, report):
+def survey_details(keys, cells_time, frame, report):
     """Estimates 0.3.0: the per-survey numbers of post 1 that 0.2.2 lacked, for the used surveys: the share answering
     7-10 and the age gradient (scripts/age_gradient_count.py; exploratory_findings.md section 3). Reads the respondent
     data; writes survey aggregates only."""
-    from ivs.explore import analysis_frame, ODD_SCALE
-    d = analysis_frame()
-    d = d[d.valid & d.survey.isin(cells_time.survey) & ~d.survey.isin(ODD_SCALE)]
+    from ivs.explore import ODD_SCALE
+    d = frame[frame.survey.isin(cells_time.survey) & ~frame.survey.isin(ODD_SCALE)]
     kk = keys.set_index("country")
     ct = cells_time.set_index("survey")
     rows = []
@@ -698,13 +698,6 @@ def survey_details(keys, cells_time, report):
     return t.sort_values(["iso3", "year", "survey"]).reset_index(drop=True)
 
 
-def carried(name):
-    """A 0.2.2 table, byte for byte from git, with its SHA-256 checked."""
-    b = subprocess.run(["git", "show", f"{BASE_REF}:estimates/tables/{name}.csv"], cwd=ROOT, capture_output=True, check=True).stdout
-    assert hashlib.sha256(b).hexdigest() == CARRIED[name], f"{name}.csv at {BASE_REF} isn't 0.2.2's"
-    return b
-
-
 # ---------------------------------------------------------------- write
 def write(df, path):
     df.to_csv(path, index=False, float_format="%.6g", lineterminator="\n")
@@ -721,8 +714,8 @@ def git_state():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "estimates"))
-    ap.add_argument("--no-owid", action="store_true", help="carry surveys, owid_years and owid_ready forward from 0.2.2 "
-                    "instead of rebuilding them from the respondent data")
+    ap.add_argument("--no-owid", action="store_true", help="skip surveys, owid_years and owid_ready (a partial build, "
+                    "for testing; not a release)")
     a = ap.parse_args()
     out = Path(a.out)
     (out / "tables").mkdir(parents=True, exist_ok=True)
@@ -771,21 +764,13 @@ def main():
         tables["owid_years"], tables["owid_ready"] = owid_years(keys, draws, report)
     if dt:
         tables["who_changed"], tables["drift"] = dt["who_changed"], dt["drift"]
-    tables.update(cohort_tables(keys, countries_t, tables["trend"], report))
+    frame = respondent_frame()
+    tables.update(cohort_tables(keys, countries_t, tables["trend"], frame, report))
     tables["period_turn"] = period_turn(report)
-    tables["survey_details"] = survey_details(keys, cells_time, report)
+    tables["survey_details"] = survey_details(keys, cells_time, frame, report)
+    del frame
     for name, df in tables.items():
         write(df, out / "tables" / f"{name}.csv")
-    carried_forward = {}
-    if a.no_owid:
-        base = json.loads(subprocess.run(["git", "show", f"{BASE_REF}:estimates/provenance.json"], cwd=ROOT,
-                                         capture_output=True, check=True).stdout)
-        for name in CARRIED:
-            (out / "tables" / f"{name}.csv").write_bytes(carried(name))
-            tables[name] = None
-            carried_forward[f"tables/{name}.csv"] = {"from_version": "0.2.2", "commit": BASE_REF, "sha256": CARRIED[name]}
-        for kk in CARRIED_REPORT:
-            report[kk] = base["build_report"][kk]
     for name in ("who_changed", "drift"):            # no stale copy while purple's module is pending
         if not dt and (out / "tables" / f"{name}.csv").exists():
             (out / "tables" / f"{name}.csv").unlink()
@@ -822,9 +807,6 @@ def main():
             "fits": {str(p.relative_to(ROOT)): sha(p) for p in fitfiles},
             "diagnostics": [str(p.relative_to(ROOT)) for p in diags],
             "build_report": report}
-    if carried_forward:
-        prov["carried_forward"] = {"reason": "not rebuilt in this version; these tables are 0.2.2's, byte for byte",
-                                   "tables": carried_forward}
     (out / "provenance.json").write_text(json.dumps(prov, indent=1, sort_keys=False, default=str) + "\n")
     print(json.dumps(report, indent=1, default=str))
 

@@ -16,8 +16,8 @@ MODE_NOTE = ("as surveyed: in the 11 countries whose surveys switched to web or 
              "Iceland, Japan, the Netherlands, New Zealand, Switzerland, the United Kingdom and the United States) the mode term "
              "ramps in linearly between the last interviewer survey and the first self-administered one, so the change includes "
              "the switch to web or mail")
-APPROX = ("approximate: respondents born in the decade are counted from the survey's age-band cells, each band counted at "
-          "its mean birth year; single-birth-year counts follow in a later version")
+BIRTH = ("respondents with a valid answer (1-10) born in the decade, counted by single birth year (the recorded birth year, "
+         "else interview year - age - 0.5), summed over the country's surveys whose main interview year is that year")
 
 
 def col(type_, unit, definition, source="", range_=None, values=None, nullable=False):
@@ -206,8 +206,8 @@ CODEBOOK = {
         "birth_decade": col("integer", "calendar year", "first birth year of the decade (1920 = born 1920-1929); the 1990s aren't shown", COH, [1920, 1980]),
         "year": col("integer", "calendar year", "every year from the line's first marker to its last; a year is shown for a decade only if all ten birth years are aged 18-85 in it (age = year - birth year - 0.5)", COH, [1981, 2023]),
         **triple("accept", "percent", "percent accepting (5-10) among people born in the decade, the mean over its ten birth years of the fit's surface at that year: program-neutral, no survey shock, mode " + MODE_NOTE, COH, [0, 100]),
-        "marker": col("integer", "0/1", "1 at a survey year with 30 or more respondents born in the decade (" + APPROX + "); a line is shown only with two or more markers at least 8 years apart", "data/models/APC_real_t4000_ss0_dated_cells.parquet via ivs/cohorts.py", [0, 1]),
-        "respondents": col("integer", "count", "respondents born in the decade at a marker; NA in this version: the counts behind the markers are " + APPROX, "", [30, 100000], nullable=True),
+        "marker": col("integer", "0/1", "1 at a survey year with 30 or more " + BIRTH + "; a line is shown only with two or more markers at least 8 years apart", RESP + "; ivs/cohorts.py", [0, 1]),
+        "respondents": col("integer", "count", BIRTH + "; given at markers only, so never under 30; NA in other years", RESP, [30, 100000], nullable=True),
     },
     "two_models": {
         **KEYS,

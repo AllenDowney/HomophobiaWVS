@@ -289,31 +289,14 @@ def check_codebook(tabs, cb):
     report(8, "codebook", "FAIL" if probs else "PASS", "; ".join(probs))
 
 
-def check_carried(prov):
-    """Tables carried forward from an earlier version: byte for byte the committed copy at that commit and at HEAD."""
-    import hashlib
-    cf = prov.get("carried_forward", {}).get("tables", {})
+def check_rebuild(skip):
     probs = []
-    for path, e in cf.items():
-        mine = (E / path).read_bytes()
-        then = subprocess.run(["git", "show", f"{e['commit']}:estimates/{path}"], cwd=ROOT, capture_output=True).stdout
-        head = subprocess.run(["git", "show", f"HEAD:estimates/{path}"], cwd=ROOT, capture_output=True).stdout
-        if not (hashlib.sha256(mine).hexdigest() == e["sha256"] == hashlib.sha256(then).hexdigest()):
-            probs.append(f"{path} isn't {e['from_version']}'s")
-        if mine != head:
-            probs.append(f"{path} differs from HEAD")
-    return cf, probs
-
-
-def check_rebuild(skip, prov):
-    probs = []
-    cf, cprobs = check_carried(prov)
     if skip:
         report(9, "rebuild gives identical files", "PENDING", "skipped (--skip-rebuild)")
     else:
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_estimates.py"), "--out", tmp]
-                               + (["--no-owid"] if cf else []), cwd=ROOT, capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_estimates.py"), "--out", tmp],
+                               cwd=ROOT, capture_output=True, text=True)
             if r.returncode:
                 probs.append("the rebuild failed: " + r.stderr[-500:])
             else:
@@ -326,9 +309,6 @@ def check_rebuild(skip, prov):
                 if extra:
                     probs.append(f"stale tables not built now: {sorted(map(str, extra))}")
         report(9, "rebuild gives identical files", "FAIL" if probs else "PASS", "; ".join(probs))
-    if cf:
-        report(9, "carried-forward tables equal their version's and HEAD's", "FAIL" if cprobs else "PASS",
-               "; ".join(cprobs) or ", ".join(sorted(cf)))
     files = [str(p.relative_to(ROOT)) for p in E.rglob("*") if p.is_file()]
     ign = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True).stdout.split()
     tracked = set(subprocess.run(["git", "ls-files", "estimates"], cwd=ROOT, capture_output=True, text=True).stdout.split())
@@ -350,8 +330,13 @@ def check_cohorts(tabs):
     wc, ch, tm, c = tabs["within_cohort"], tabs["cohorts"], tabs["two_models"], tabs["countries"]
     probs = []
     k = dr.keys()
+    from ivs.explore import analysis_frame
     a, cells, _ = co.load_arrays(co.MAIN)
-    ld = co.line_draws(a, cells, k.S003.to_dict())
+    fr = analysis_frame(dates=True)
+    fr = fr.loc[fr.valid, ["survey", "cohort_dated"]].rename(columns={"cohort_dated": "birth_year"})
+    resp = co.birth_counts(fr, co.survey_table(cells))
+    del fr
+    ld = co.line_draws(a, cells, k.S003.to_dict(), resp)
     iso = {ci: k.loc[a["country"][ci], "iso3"] for ci in range(a["nC"])}
     # markers: the rule of section 2.1, recomputed
     want = {(iso[ci], d): mk for (ci, d), mk in ld["lines"].items()}
@@ -366,8 +351,12 @@ def check_cohorts(tabs):
             probs.append(f"cohorts {i} {d}: a year outside ages 18-85")
         if len(mk) < 2 or mk[-1] - mk[0] < co.MIN_SPAN:
             probs.append(f"cohorts {i} {d}: a line under the span rule")
-    if ch.respondents.notna().any():
-        probs.append("cohorts.respondents written (it must be NA while the counts are approximate)")
+    if (ch.respondents.notna() != (ch.marker == 1)).any() or (ch.respondents.dropna() < 30).any():
+        probs.append("cohorts.respondents: given off a marker, missing at one, or under 30")
+    exp_n = {(iso[ci], d, t): resp[(ci, t, d)] for (ci, d), mk in ld["lines"].items() for t in mk}
+    got_n = {(r.iso3, r.birth_decade, r.year): int(r.respondents) for r in ch[ch.marker == 1].itertuples()}
+    if exp_n != got_n:
+        probs.append("cohorts.respondents differ from the single-birth-year counts")
     # changes recomputed from the draws; group means equal the mean of their countries' draws
     st = {}
     for ci in sorted({kk[0] for kk in ld["lines"]}):
@@ -505,7 +494,7 @@ def main():
     check_codebook(tabs, cb)
     check_cohorts(tabs)
     check_unchanged(tabs)
-    check_rebuild(a.skip_rebuild, prov)
+    check_rebuild(a.skip_rebuild)
     check_version(prov)
     st = [r[2] for r in results]
     print(f"\n{st.count('PASS')} pass, {st.count('FAIL')} fail, {st.count('PENDING')} pending, {st.count('SANITY')} sanity")
