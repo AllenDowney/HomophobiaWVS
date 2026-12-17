@@ -8,7 +8,7 @@ Options for resuming, none chosen:
 2. Allen downloads the documents by hand.
 3. Retry after a delay, one known-good document first, at a slow pace.
 
-The EVS half remains blocked. EVS data is used only in ways GESIS's Data Usage Terms allow; an exception has been requested. Working rule: kept outside the repo.
+The EVS half is no longer blocked by its terms, but stays shelved with the rest. EVS data is used only in ways GESIS's Data Usage Terms allow: the data are processed locally by our own code.
 
 Task 11 (PublicDataToolkit Task 96, step 3, Output 2). Written 2026-12-14 by green, revised the same day after a cold review (all 18 findings accepted), and revised again after Allen's decisions on the judgment calls (section 10, addendum): the checking is done by agents. This is a plan only. Nothing is built, no questionnaire has been downloaded or read, and nothing here quotes one. The only pages read for it are the terms pages in section 1.
 
@@ -53,7 +53,7 @@ Read 2026-12-14. The WVS and EVS pages were fetched with curl and saved to a scr
 ### 1.2 What follows for each source
 
 - **WVS: proceed on a dated basis (terms silent).** Both conditions pages bind the data files and are silent on documentation. Basis (2026-12-14): for non-profit research, we may read the documents, archive them locally and quote short passages with citation. This is main's reading for pdt-wvs on 2026-12-09, which also allowed a hosted model to read the documentation. The copyright notice means we quote and don't republish the documents (section 4.4). Phase 0 confirms whether downloading a document (not data) brings up the registration form and its conditions. If it does, the WVS stops there: no agent fills in the form, and the WVS row goes back for a decision.
-- **EVS and GESIS: blocked until the terms are read (main, 2026-12-14).** EVS data is used only in ways GESIS's Data Usage Terms allow; an exception has been requested. Working rule: kept outside the repo. Until then:
+- **EVS and GESIS: blocked until the terms are read (main, 2026-12-14).** Lifted (2026-12-17): EVS data is used only in ways GESIS's Data Usage Terms allow: the data are processed locally by our own code. Before then:
   - no EVS or GESIS downloads, and no quoting from EVS documentation;
   - no further attempts past Cloudflare, which is a bot challenge, archive mirrors included.
 

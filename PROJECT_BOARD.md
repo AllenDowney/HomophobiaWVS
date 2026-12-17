@@ -2,7 +2,7 @@
 
 Numbered tasks; add new ones at the end. The PublicDataToolkit logs for [Task 95](../PublicDataToolkit/planning/tasks/task-95.md) and [Task 96](../PublicDataToolkit/planning/tasks/task-96.md) have the details, kept by main. The handoff brief is [planning/handoff.md](planning/handoff.md).
 
-**EVS data:** EVS data is used only in ways GESIS's Data Usage Terms allow; an exception has been requested. Working rule: kept outside the repo.
+**EVS data:** EVS data is used only in ways GESIS's Data Usage Terms allow: the data are processed locally by our own code.
 
 ### Task 1 — Set up
 
