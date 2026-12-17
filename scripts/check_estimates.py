@@ -19,7 +19,9 @@ BAR = {"rhat": 1.01, "ess": 400, "div": 0.005}
 KEYCOLS = {"trend": ["iso3", "year"], "countries": ["iso3"], "age_latest": ["iso3", "age_band"],
            "offsets": ["offset", "scope", "method"], "survey_flags": ["survey", "flag_kind", "flag"],
            "owid_years": ["iso3", "year"], "owid_ready": ["entity", "year"], "gai_comparison": ["iso3"],
-           "who_changed": ["scope", "fit", "f", "interval"], "surveys": ["survey"], "calibration": ["quantity"], "drift": ["scope", "variant", "f", "horizon"]}
+           "who_changed": ["scope", "fit", "f", "interval"], "surveys": ["survey"], "calibration": ["quantity"], "drift": ["scope", "variant", "f", "horizon"],
+           "within_cohort": ["scope"], "cohorts": ["iso3", "birth_decade", "year"], "two_models": ["iso3", "year"],
+           "period_turn": ["quantity", "year_start"], "survey_details": ["survey"]}
 results = []
 
 
@@ -287,14 +289,31 @@ def check_codebook(tabs, cb):
     report(8, "codebook", "FAIL" if probs else "PASS", "; ".join(probs))
 
 
-def check_rebuild(skip):
+def check_carried(prov):
+    """Tables carried forward from an earlier version: byte for byte the committed copy at that commit and at HEAD."""
+    import hashlib
+    cf = prov.get("carried_forward", {}).get("tables", {})
     probs = []
+    for path, e in cf.items():
+        mine = (E / path).read_bytes()
+        then = subprocess.run(["git", "show", f"{e['commit']}:estimates/{path}"], cwd=ROOT, capture_output=True).stdout
+        head = subprocess.run(["git", "show", f"HEAD:estimates/{path}"], cwd=ROOT, capture_output=True).stdout
+        if not (hashlib.sha256(mine).hexdigest() == e["sha256"] == hashlib.sha256(then).hexdigest()):
+            probs.append(f"{path} isn't {e['from_version']}'s")
+        if mine != head:
+            probs.append(f"{path} differs from HEAD")
+    return cf, probs
+
+
+def check_rebuild(skip, prov):
+    probs = []
+    cf, cprobs = check_carried(prov)
     if skip:
         report(9, "rebuild gives identical files", "PENDING", "skipped (--skip-rebuild)")
     else:
         with tempfile.TemporaryDirectory() as tmp:
-            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_estimates.py"), "--out", tmp],
-                               cwd=ROOT, capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_estimates.py"), "--out", tmp]
+                               + (["--no-owid"] if cf else []), cwd=ROOT, capture_output=True, text=True)
             if r.returncode:
                 probs.append("the rebuild failed: " + r.stderr[-500:])
             else:
@@ -307,6 +326,9 @@ def check_rebuild(skip):
                 if extra:
                     probs.append(f"stale tables not built now: {sorted(map(str, extra))}")
         report(9, "rebuild gives identical files", "FAIL" if probs else "PASS", "; ".join(probs))
+    if cf:
+        report(9, "carried-forward tables equal their version's and HEAD's", "FAIL" if cprobs else "PASS",
+               "; ".join(cprobs) or ", ".join(sorted(cf)))
     files = [str(p.relative_to(ROOT)) for p in E.rglob("*") if p.is_file()]
     ign = subprocess.run(["git", "check-ignore", *files], cwd=ROOT, capture_output=True, text=True).stdout.split()
     tracked = set(subprocess.run(["git", "ls-files", "estimates"], cwd=ROOT, capture_output=True, text=True).stdout.split())
@@ -314,6 +336,135 @@ def check_rebuild(skip):
     changed = subprocess.run(["git", "status", "--porcelain", "--", "estimates"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     report(9, "every built file is tracked by git, none ignored", "FAIL" if ign or untracked or changed else "PASS",
            f"ignored {ign}; untracked {untracked}; modified since commit: {changed.splitlines()}" if ign or untracked or changed else f"{len(files)} files")
+
+
+BASE = "e204b39"     # estimates 0.2.2
+
+
+def check_cohorts(tabs):
+    """Estimates 0.3.0 (planning/period_cohort.md section 7.3): within_cohort, cohorts, two_models, the calibration rows,
+    period_turn and survey_details, against the fit and the check files."""
+    import json as js
+    from ivs import cohorts as co, drift as dr
+    M = ROOT / "data" / "models"
+    wc, ch, tm, c = tabs["within_cohort"], tabs["cohorts"], tabs["two_models"], tabs["countries"]
+    probs = []
+    k = dr.keys()
+    a, cells, _ = co.load_arrays(co.MAIN)
+    ld = co.line_draws(a, cells, k.S003.to_dict())
+    iso = {ci: k.loc[a["country"][ci], "iso3"] for ci in range(a["nC"])}
+    # markers: the rule of section 2.1, recomputed
+    want = {(iso[ci], d): mk for (ci, d), mk in ld["lines"].items()}
+    have = {(i, d): sorted(g[g.marker == 1].year) for (i, d), g in ch.groupby(["iso3", "birth_decade"])}
+    if want != have:
+        probs.append(f"markers differ from the rule at {sorted(set(want) ^ set(have))[:5]} or in their years")
+    for (i, d), g in ch.groupby(["iso3", "birth_decade"]):
+        mk = want.get((i, d), [])
+        if mk and list(g.year) != list(range(mk[0], mk[-1] + 1)):
+            probs.append(f"cohorts {i} {d}: years aren't first to last marker")
+        if not all(co.qualifies(d, t) for t in g.year):
+            probs.append(f"cohorts {i} {d}: a year outside ages 18-85")
+        if len(mk) < 2 or mk[-1] - mk[0] < co.MIN_SPAN:
+            probs.append(f"cohorts {i} {d}: a line under the span rule")
+    if ch.respondents.notna().any():
+        probs.append("cohorts.respondents written (it must be NA while the counts are approximate)")
+    # changes recomputed from the draws; group means equal the mean of their countries' draws
+    st = {}
+    for ci in sorted({kk[0] for kk in ld["lines"]}):
+        st[ci] = np.mean([ld["rate"][kk] for kk in ld["lines"] if kk[0] == ci], axis=0)
+    w = wc.set_index("scope")
+    for ci, x in st.items():
+        r = w.loc[iso[ci]]
+        if abs(np.median(x) - r.change_per_decade_pts_med) > 0.006 or co.direction(x) != r.change_direction:
+            probs.append(f"{iso[ci]}: change or direction doesn't match the draws")
+    seq = set(c[c.programs_overlap == "sequential"].iso3)
+    stated = dict(zip(w.index, w.change_stated))
+    if any(stated[i] != int(i not in seq) for i in c.iso3):
+        probs.append("change_stated isn't 0 exactly for the sequential countries")
+    for g in dr.REGIONS + ["equal_country_mean_55"]:
+        cis = [ci for ci in st if g == "equal_country_mean_55" or k.loc[a["country"][ci], "region4"] == g]
+        m = np.mean([st[ci] for ci in cis], axis=0)
+        if abs(np.median(m) - w.loc[g].change_per_decade_pts_med) > 0.006 or w.loc[g].n_countries != len(cis):
+            probs.append(f"{g}: the group mean isn't the mean of its countries' draws")
+    if (w[w.level == "country"].n_trajectories.sum() != len(ld["lines"])
+            or w.loc["equal_country_mean_55"].n_trajectories != len(ld["lines"])):
+        probs.append("n_trajectories doesn't add up to the lines")
+    # T6 at every marker
+    mx = 0.0
+    for (ci, d), mk in ld["lines"].items():
+        b = np.arange(d, d + 10)
+        for t in mk:
+            wt = co.mode_w(ld["mode"], ci, t)
+            e0 = co.direct_eta(a, ci, t, b, ld["neutral"], wt)
+            for f in (0.0, 1.0):
+                mx = max(mx, float(np.abs(co.reallocated_eta(a, ci, t, b, ld["neutral"], wt, f) - e0).max()))
+    if mx > 1e-9:
+        probs.append(f"T6 fails: {mx:.2g}")
+    # two_models against R2 and the late dips; calibration against the check files
+    tc = js.loads((M / "trajectory_checks.json").read_text())
+    r2 = {(r["country"], r["year"]): r["diff"] for r in tc["R2"]["outside"]}
+    out = tm[tm.reason.str.contains("outside")]
+    if {(r.country, r.year): r.diff_pts for r in out.itertuples()} != r2:
+        probs.append("two_models' outside_trend_band rows differ from R2")
+    dips = {d["country"] for d in js.loads((M / "late_dips.json").read_text())["dips"]}
+    if set(tm[tm.reason.str.contains("late_dip")].country) != dips:
+        probs.append("two_models' late_dip rows aren't the four late-dip countries")
+    if (abs(tm.apc_accept_med - tm.trend_accept_med - tm.diff_pts) > 0.051).any():
+        probs.append("two_models: diff_pts isn't the difference")
+    cal = tabs["calibration"].set_index("quantity").value
+    sc = tc["scenarios"]
+    exp = {"within_cohort_country_coverage_min": min(v["T2c"]["coverage"] for v in sc.values()),
+           "within_cohort_country_false_claim_s2": sc["S2"]["T2c"]["claimed"],
+           "within_cohort_line_coverage_min": min(v["T2"]["coverage"] for v in sc.values()),
+           "within_cohort_group_coverage": js.loads((M / "group_checks.json").read_text())["GW"]["coverage"]}
+    for qn, v in exp.items():
+        if abs(cal[qn] - v) > 0.0006:
+            probs.append(f"calibration {qn} {cal[qn]} against {v:.4f}")
+    if not (c.within_cohort_level == ("country" if tc["decision"]["per_country_published"] else "region")).all():
+        probs.append("countries.within_cohort_level doesn't follow the checks")
+    # survey_details against surveys.csv
+    sd, sv = tabs["survey_details"], tabs["surveys"]
+    u = sv[sv.used == 1].set_index("survey").respondents
+    if set(sd.survey) != set(u.index) or not (sd.set_index("survey").respondents == u.reindex(sd.survey).values).all():
+        probs.append("survey_details: surveys or respondents differ from surveys.csv")
+    if (sd[sd.high_pct.notna()].respondents < 30).any() or (sd[sd.age_gradient_pts_per_10y.notna()].age_gradient_respondents < 100).any():
+        probs.append("survey_details: a number published under its minimum")
+    report(11, "0.3.0 tables: markers, changes from the draws, group means, T6, two_models, calibration, survey_details",
+           "FAIL" if probs else "PASS", "; ".join(probs) or
+           f"{len(ld['lines'])} lines in {len(st)} countries, {len(ch)} cohort rows, {int(ch.marker.sum())} markers; "
+           f"directions {w[w.level == 'country'].change_direction.value_counts().to_dict()}; T6 {mx:.1g}; {len(tm)} two-models rows")
+    gr = sd.age_gradient_pts_per_10y.dropna()
+    hi = sd.sort_values("year").groupby("country").last()
+    named = {n: hi.high_pct.get(n) for n in ("United States", "Japan", "Spain", "Sweden", "Russia", "Nigeria")}
+    pt = tabs["period_turn"]
+    big = pt[pt.quantity == "largest_bend"].iloc[0]
+    report(11, "sanity: post 1's numbers in 0.3.0 (311 of 317, median 4.5; the 7-10 footnote; the 1999 turn)", "SANITY",
+           f"older less accepting in {int((gr < 0).sum())} of {len(gr)} surveys, median {-gr.median():.2f} points per 10 years; "
+           f"latest 7-10 shares {{{', '.join(f'{n}: {v:.0f}' for n, v in named.items())}}}; "
+           f"largest bend at {big.year_start}: {big.per_decade_med:+.2f} [{big.per_decade_lo90:+.2f}, {big.per_decade_hi90:+.2f}]")
+
+
+def check_unchanged(tabs):
+    """Every value of the 0.2.2 tables is unchanged: same rows and columns, except for the columns and rows 0.3.0 adds."""
+    import io
+    probs, n = [], 0
+    names = subprocess.run(["git", "ls-tree", "--name-only", f"{BASE}:estimates/tables"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    for f in names:
+        old = pd.read_csv(io.BytesIO(subprocess.run(["git", "show", f"{BASE}:estimates/tables/{f}"], cwd=ROOT, capture_output=True).stdout),
+                          dtype=str, keep_default_na=False)
+        new = pd.read_csv(T / f, dtype=str, keep_default_na=False)
+        miss = set(old.columns) - set(new.columns)
+        if miss:
+            probs.append(f"{f}: columns dropped {sorted(miss)}")
+            continue
+        new = new[list(old.columns)]
+        if f == "calibration.csv":
+            new = new[new.quantity.isin(old.quantity)].reset_index(drop=True)
+        if not old.equals(new):
+            probs.append(f"{f}: values differ")
+        n += 1
+    report(12, "0.2.2's tables unchanged in this version (new rows and columns aside)", "FAIL" if probs else "PASS",
+           "; ".join(probs) or f"{n} tables")
 
 
 def check_version(prov):
@@ -352,7 +503,9 @@ def main():
     check_flags(tabs)
     check_new(tabs)
     check_codebook(tabs, cb)
-    check_rebuild(a.skip_rebuild)
+    check_cohorts(tabs)
+    check_unchanged(tabs)
+    check_rebuild(a.skip_rebuild, prov)
     check_version(prov)
     st = [r[2] for r in results]
     print(f"\n{st.count('PASS')} pass, {st.count('FAIL')} fail, {st.count('PENDING')} pending, {st.count('SANITY')} sanity")

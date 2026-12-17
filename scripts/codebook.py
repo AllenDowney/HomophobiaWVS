@@ -10,6 +10,14 @@ HIER = "hierarchical time fit, data/models/time_hier.nc (ivs/models/time_hier.py
 CELLS = "survey cells, data/cells_time.parquet (scripts/make_time_cells.py)"
 DRIFT = "ivs/drift.py (purple), from the production APC fit"
 PCT = {"type": "number", "unit": "percent", "range": [0, 100]}
+COH = "ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc"
+RESP = "the respondent data via ivs/build.py and ivs/explore.py analysis_frame()"
+MODE_NOTE = ("as surveyed: in the 11 countries whose surveys switched to web or mail for good (Australia, Canada, Denmark, Finland, "
+             "Iceland, Japan, the Netherlands, New Zealand, Switzerland, the United Kingdom and the United States) the mode term "
+             "ramps in linearly between the last interviewer survey and the first self-administered one, so the change includes "
+             "the switch to web or mail")
+APPROX = ("approximate: respondents born in the decade are counted from the survey's age-band cells, each band counted at "
+          "its mean birth year; single-birth-year counts follow in a later version")
 
 
 def col(type_, unit, definition, source="", range_=None, values=None, nullable=False):
@@ -71,6 +79,7 @@ CODEBOOK = {
         **triple("age_gradient", "logit per decade of age", "-g_c: change in the log-odds of accepting per decade of age, over all surveys (negative: older people less accepting); the sweep splits it between aging and cohort", APC, [-2, 2]),
         "who_changed_level": col("string", "", "the finest level at which who_changed.csv is published (plan section 5); pending until ivs/drift.py lands", DRIFT, values=["country", "region", "equal_country_mean", "pending"]),
         "drift_level": col("string", "", "the finest level at which drift.csv is published (plan section 5); pending until ivs/drift.py lands", DRIFT, values=["country", "region", "equal_country_mean", "pending"]),
+        "within_cohort_level": col("string", "", "the finest level at which within_cohort.csv is published, from the synthetic checks of planning/period_cohort.md section 10 (0.3.0)", "data/models/trajectory_checks.json", values=["country", "region", "equal_country_mean"]),
         "latest_selfadm": col("integer", "0/1", "1 if the latest survey was self-administered (20% or more by web or mail)", CELLS, [0, 1]),
         "sharp_turn": col("integer", "0/1", "1 if any year of the country's trend has near_turn", TIME, [0, 1], nullable=True),
         "late_dip": col("integer", "0/1", "1 where the curve's end rests on a single survey that dips (post 1, 'The latest surveys')", "data/models/late_dips.json (scripts/late_dips.py)", [0, 1]),
@@ -95,8 +104,13 @@ CODEBOOK = {
         "dk_pct": col("number", "percent", "weighted percent answering DK or giving no answer, among those asked (valid + DK + no answer); NA under 30", "the respondent data via ivs/build.py", [0, 100], nullable=True),
     },
     "calibration": {
-        "quantity": col("string", "", "the constant's name", "", values=["sharp_turn_band_coverage", "sharp_turn_factor", "sharp_turn_threshold"]),
-        "value": col("number", "see unit", "its value", "", [0, 1]),
+        "quantity": col("string", "", "the constant's name; the within_cohort_* rows (0.3.0) are the synthetic checks of planning/period_cohort.md section 10, as the range over five scenarios with one seed each", "", values=[
+            "sharp_turn_band_coverage", "sharp_turn_factor", "sharp_turn_threshold",
+            "within_cohort_line_coverage_min", "within_cohort_line_coverage_max", "within_cohort_line_rmse_min", "within_cohort_line_rmse_max",
+            "within_cohort_country_coverage_min", "within_cohort_country_coverage_max", "within_cohort_country_rmse_min", "within_cohort_country_rmse_max",
+            "within_cohort_country_slope_min", "within_cohort_country_slope_max", "within_cohort_country_wrong_sign_max",
+            "within_cohort_country_false_claim_s2", "within_cohort_group_coverage", "within_cohort_group_rmse"]),
+        "value": col("number", "see unit", "its value", "", [0, 100]),
         "unit": col("string", "", "the value's unit", ""),
         "source": col("string", "", "where it comes from", ""),
         "note": col("string", "", "what it means", ""),
@@ -176,6 +190,51 @@ CODEBOOK = {
         **triple("total_per_decade", "logit per decade", "period + cohort, accepting side", DRIFT, [-5, 5]),
         **triple("cohort_share", "fraction", "cohort / total; NA unless share_published", DRIFT, [-5, 5], nullable=True),
         "share_published": col("boolean", "", "True where the total's 90% interval excludes 0 and its CV (sd / |median| over draws) is at most 0.25", DRIFT),
+    },
+    "within_cohort": {
+        "scope": col("string", "", "equal_country_mean_55, a region (the four groups of who_changed.csv), or an iso3 code", COH),
+        "level": col("string", "", "equal_country_mean_55, region or country", COH, values=["equal_country_mean_55", "region", "country"]),
+        "n_countries": col("integer", "count", "countries averaged in the row (1 for a country row)", COH, [1, 55]),
+        "n_trajectories": col("integer", "count", "birth-decade lines averaged: a country's lines, or all the lines of the countries in the row", COH, [1, 500]),
+        **triple("change_per_decade_pts", "points per decade", "within-cohort change: for each line (one birth decade, 1920s-1980s, in one country) the change in percent accepting from its first marker to its last, per decade; a country's value is the mean over its lines, equal weight, per draw, and a group's the mean over its countries' values; program-neutral; mode " + MODE_NOTE + "; it doesn't depend on the aging fraction f", COH, [-100, 100]),
+        **triple("change_per_decade_pts_excl_mode", "points per decade", "the same without the mode term (interviewer level throughout); equal to change_per_decade_pts outside the 11 mode-switch countries", COH, [-100, 100]),
+        "change_direction": col("string", "", "country rows: rise if the 90% interval of change_per_decade_pts is above 0, fall if below, else unclear; NA in pooled rows", COH, values=["rise", "fall", "unclear"], nullable=True),
+        "change_stated": col("integer", "0/1", "0 for the five countries whose programs_overlap is sequential: the change crosses the switch of program, which the model can't yet tell apart from change within generations, so no change is stated for them; 1 otherwise", COH, [0, 1]),
+    },
+    "cohorts": {
+        **KEYS,
+        "birth_decade": col("integer", "calendar year", "first birth year of the decade (1920 = born 1920-1929); the 1990s aren't shown", COH, [1920, 1980]),
+        "year": col("integer", "calendar year", "every year from the line's first marker to its last; a year is shown for a decade only if all ten birth years are aged 18-85 in it (age = year - birth year - 0.5)", COH, [1981, 2023]),
+        **triple("accept", "percent", "percent accepting (5-10) among people born in the decade, the mean over its ten birth years of the fit's surface at that year: program-neutral, no survey shock, mode " + MODE_NOTE, COH, [0, 100]),
+        "marker": col("integer", "0/1", "1 at a survey year with 30 or more respondents born in the decade (" + APPROX + "); a line is shown only with two or more markers at least 8 years apart", "data/models/APC_real_t4000_ss0_dated_cells.parquet via ivs/cohorts.py", [0, 1]),
+        "respondents": col("integer", "count", "respondents born in the decade at a marker; NA in this version: the counts behind the markers are " + APPROX, "", [30, 100000], nullable=True),
+    },
+    "two_models": {
+        **KEYS,
+        "year": col("integer", "calendar year", "the survey's year (the interview year with the most respondents)", COH, [1981, 2023]),
+        "survey": col("string", "", "program:S025", COH),
+        "apc_accept_med": col("number", "percent", "the production APC fit's percent accepting at the survey's own age mix and year, program-neutral (posterior median)", COH, [0, 100]),
+        "trend_accept_med": col("number", "percent", "trend.csv's accept_med for the country and year", "trend.csv", [0, 100]),
+        "diff_pts": col("number", "percentage points", "apc_accept_med - trend_accept_med; the site's two-models note quotes it", COH, [-100, 100]),
+        "reason": col("string", "", "why the survey gets the note: late_dip (the latest survey of a country whose curve ends on a single survey that dips), outside_trend_band (the APC level falls outside trend.csv's 90% interval), or both, separated by '; '", COH, values=["late_dip", "outside_trend_band", "late_dip; outside_trend_band"]),
+    },
+    "period_turn": {
+        "quantity": col("string", "", "slope: the common period curve's average slope over a segment; bend: the change of slope at a knot (next segment minus previous); largest_bend: the largest change of slope on the knot grid (slope over the next 8 years minus the previous 8, at every year)", "data/models/turning_points_APC_real_t4000_ss0_dated.json (scripts/turning_points.py)", values=["slope", "bend", "largest_bend"]),
+        "year_start": col("integer", "calendar year", "segment start, or the knot", "", [1981, 2023]),
+        "year_end": col("integer", "calendar year", "segment end, or the knot", "", [1981, 2023]),
+        **triple("per_decade", "logit per decade", "on the log-odds of accepting, common to all countries (the fit's period curve T); positive slopes: acceptance rising; negative bends: change slowed. Segments 1990-98, 1998-2007 and 2007-18 were chosen after seeing the data; the knot grid checks them (planning/model_plan.md section 11.3)", APC, [-5, 5]),
+        "fit": col("string", "", "the fit", APC),
+        "note": col("string", "", "what the row is", ""),
+    },
+    "survey_details": {
+        **KEYS,
+        "survey": col("string", "", "program:S025, the surveys used in the fits (surveys.csv used = 1)", RESP),
+        "program": col("string", "", "WVS or EVS", "", values=["WVS", "EVS"]),
+        "year": col("integer", "calendar year", "the survey's year (S020)", CELLS, [1981, 2023]),
+        "respondents": col("integer", "count", "respondents with a valid answer (1-10), after the duplicate-case rule; equals surveys.csv", RESP, [0, 100000]),
+        "high_pct": col("number", "percent", "weighted percent answering 7-10 among valid answers, S017 weights, Sweden 1996 corrected; NA under 30 respondents. Accepting (5-10) is a low bar: 5 and 6 are the middle of the scale", RESP, [0, 100], nullable=True),
+        "age_gradient_respondents": col("integer", "count", "respondents aged 18-79 with a valid answer", RESP, [0, 100000]),
+        "age_gradient_pts_per_10y": col("number", "points per 10 years of age", "change in percent accepting (5-10) per 10 years of age, from a weighted linear fit within the survey over ages 18-79 (post 1; scripts/age_gradient_count.py); negative: older respondents less accepting; NA where fewer than 100 such respondents (surveys that record no ages)", RESP, [-100, 100], nullable=True),
     },
     "drift": {
         "scope": col("string", "", "equal_country_mean_base2017on, an iso3 code, or a region", DRIFT),

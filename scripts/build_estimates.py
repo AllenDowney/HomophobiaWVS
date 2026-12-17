@@ -1,16 +1,23 @@
-"""Build the estimates dataset, version 0.1 (planning/estimates_v01.md; Task 96, step 1).
+"""Build the estimates dataset (planning/estimates_v01.md; from 0.3.0 also planning/period_cohort.md section 7.3).
 
-    python scripts/build_estimates.py [--out estimates]
+    python scripts/build_estimates.py [--out estimates] [--no-owid]
 
 Reads the existing fits in data/models, the cells in data/, the OWID and WPP files in data/, and, for
-owid_years.csv only, the respondent data through ivs/build.py (pdt.load on ~/pdt-wvs and ~/pdt-evs). Writes
-aggregates only:
+surveys.csv, owid_years.csv, owid_ready.csv and survey_details.csv only, the respondent data through ivs/build.py (pdt.load on ~/pdt-wvs
+and ~/pdt-evs). With --no-owid those three tables are carried forward byte for byte
+from version 0.2.2 (commit BASE_REF, SHA-256 checked), with their codebook entries and build-report entries, and
+provenance.json says so. Estimates 0.3.0 was built that way; its new survey_details.csv reads the respondent
+data in either mode. Writes aggregates only:
   <out>/tables/*.csv       the tables (section 3 of the plan)
   <out>/codebook.yaml      every column of every table
   <out>/provenance.json    the inputs and fits used, with SHA-256, the pdt commits and the git commit
 who_changed.csv and drift.csv come from ivs/drift.py (purple); until that module exists they are skipped.
 README, LICENSE, NOTICE, VERSION, CHANGELOG, dataset.yaml and sources.yaml are written by hand.
 Deterministic: running it twice gives identical files (check 9).
+New in 0.3.0: within_cohort.csv, cohorts.csv and two_models.csv from ivs/cohorts.py (the production APC fit), with
+the checks of planning/period_cohort.md section 10 (data/models/trajectory_checks.json, group_checks.json);
+period_turn.csv from the fit's turning points (scripts/turning_points.py); survey_details.csv (the 7-10 share and
+the age gradient per survey); countries.within_cohort_level; and the calibration rows for the trajectory checks.
 """
 import argparse, hashlib, json, subprocess, sys
 from pathlib import Path
@@ -32,6 +39,11 @@ TURN_FACTOR, TURN_W, TURN_MIN_SPAN = 0.5, 8, 6     # section 3.9
 SMALL = 30                                         # minimum respondents in a published cell
 BANDS = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
 GAI_PERIOD = (2017, 2020)
+BASE_REF = "e204b39"                               # the commit of estimates 0.2.2
+CARRIED = {"surveys": "9d8fff38cf82b8a78b28c5fd566588612ebbff23c0728e5e3e5815c0a8c0efb4",
+           "owid_years": "c2318503dbe8754149dd466a8de6fe2b2a4492c64f40d061f3db403e592c8c0c",
+           "owid_ready": "1e5442046ab8d358580358cc4de052e360c5ac537bf2fd7f1b091e44c5de21fb"}
+CARRIED_REPORT = ("surveys", "owid")                # their entries in provenance.json's build_report
 DIPS_NOTE = "the curve's end rests on a single survey that dips (post 1, 'The latest surveys')"
 NOTES = {
     "Albania": "Its WVS surveys (1998, 2002) and EVS surveys (2008, 2018) never overlap, so the change across the "
@@ -499,11 +511,47 @@ def owid_years(keys, draws, report):
 GAI_NAMES = {"Czechia": "Czech Republic", "United Kingdom": "Great Britain"}   # Table A.2's names, where they differ
 
 
+TRAJ_SRC = "data/models/trajectory_checks.json (scripts/check_trajectories.py); planning/period_cohort.md section 10"
+GROUP_SRC = "data/models/group_checks.json (scripts/check_support.py --groups); planning/period_cohort.md section 10"
+
+
+def trajectory_calibration():
+    """Estimates 0.3.0: the synthetic checks of within-cohort change (T2 per line, T2c per country, GW per group),
+    as the range over the five scenarios (one seed each), so the methods page can quote them."""
+    tc = json.load(open(M / "trajectory_checks.json"))
+    gc = json.load(open(M / "group_checks.json"))
+    sc = tc["scenarios"]
+    rows = []
+    def add(qty, val, unit, note, src=TRAJ_SRC):
+        rows.append({"quantity": qty, "value": round(float(val), 3), "unit": unit, "source": src, "note": note})
+    t2 = [v["T2"] for v in sc.values()]
+    t2c = [v["T2c"] for v in sc.values()]
+    var = [v["T2c"] for k, v in sc.items() if k != "S2"]
+    five = "over the five synthetic scenarios S1, S2, S3, S7 and S9n, one seed each"
+    four = "over S1, S3, S7 and S9n, where the true change varies between countries"
+    add("within_cohort_line_coverage_min", min(r["coverage"] for r in t2), "fraction of lines", f"T2: lowest share of lines whose 90% interval covered the true change per decade, {five}")
+    add("within_cohort_line_coverage_max", max(r["coverage"] for r in t2), "fraction of lines", f"T2: the same, highest")
+    add("within_cohort_line_rmse_min", min(r["rmse_pts_per_decade"] for r in t2), "points per decade", f"T2: lowest root-mean-square error of a line's change, {five}")
+    add("within_cohort_line_rmse_max", max(r["rmse_pts_per_decade"] for r in t2), "points per decade", "T2: the same, highest")
+    add("within_cohort_country_coverage_min", min(r["coverage"] for r in t2c), "fraction of countries", f"T2c: lowest share of countries whose statement's 90% interval covered the truth, {five}")
+    add("within_cohort_country_coverage_max", max(r["coverage"] for r in t2c), "fraction of countries", "T2c: the same, highest")
+    add("within_cohort_country_rmse_min", min(r["rmse_pts_per_decade"] for r in t2c), "points per decade", f"T2c: lowest root-mean-square error of the country statement, {five}")
+    add("within_cohort_country_rmse_max", max(r["rmse_pts_per_decade"] for r in t2c), "points per decade", "T2c: the same, highest")
+    add("within_cohort_country_slope_min", min(r["slope"] for r in var), "ratio", f"T2c: lowest calibration slope (true on estimated), {four}; below 1 means differences between countries are overstated")
+    add("within_cohort_country_slope_max", max(r["slope"] for r in var), "ratio", "T2c: the same, highest")
+    add("within_cohort_country_wrong_sign_max", max(r["wrong_sign"] for r in var), "fraction of countries", f"T2c: highest share of countries stated to rise or fall where the truth went the other way, {four}")
+    add("within_cohort_country_false_claim_s2", sc["S2"]["T2c"]["claimed"], "fraction of countries", "T2c: share of countries stated to rise or fall in S2, where no country changed within cohorts")
+    gw = gc["GW"]
+    add("within_cohort_group_coverage", gw["coverage"], "fraction of rows", "GW: share of group means (4 groups x 5 scenarios) whose 90% interval covered the truth", GROUP_SRC)
+    add("within_cohort_group_rmse", gw["rmse"], "points per decade", "GW: root-mean-square error of the group means", GROUP_SRC)
+    return rows
+
+
 def calibration(report):
-    """The method's constants that the README quotes, one row each (estimates 0.1.1)."""
+    """The method's constants that the README quotes, one row each (estimates 0.1.1; the trajectory rows 0.3.0)."""
     syn = json.load(open(M / "time_Synthetic10_diag.json"))
     st = report["sharp_turn"]
-    return pd.DataFrame([
+    return pd.DataFrame(trajectory_calibration() + [
         {"quantity": "sharp_turn_band_coverage", "value": round(float(syn["truth_coverage_90"]), 3), "unit": "fraction of years",
          "source": "data/models/time_Synthetic10_diag.json (scripts/fit_time.py --synthetic 10)",
          "note": "share of years in which the 90% band of a per-country time fit covered the true curve, for a synthetic country with a sharp turn and 10 surveys"},
@@ -567,6 +615,96 @@ def drift_tables(report):
             "fits": list(getattr(drift, "FITS", [])) + [ROOT / f for f in report["who_changed_fits"]]}
 
 
+# ---------------------------------------------------------------- 0.3.0: cohorts and the period turn
+TURNS = M / f"turning_points_{APC}.json"
+
+
+def trajectory_support():
+    """within_cohort_level, from the checks of planning/period_cohort.md section 10."""
+    tc = json.load(open(M / "trajectory_checks.json"))["decision"]
+    gw = json.load(open(M / "group_checks.json"))["GW"]["pass"]
+    lev = "country" if tc["per_country_published"] else "region" if gw else "equal_country_mean"
+    return tc, lev
+
+
+def cohort_tables(keys, countries_t, trend, report):
+    from ivs import cohorts, drift
+    k = drift.keys()
+    k["owid_entity"] = keys.set_index("country").owid_entity
+    dec, _ = trajectory_support()
+    dips = {d["country"].replace("_", " ") for d in json.load(open(M / "late_dips.json"))["dips"]}
+    t, rep = cohorts.tables(k, countries_t.set_index("iso3"), trend, dec, dips, name=APC)
+    report["within_cohort"] = rep
+    return t
+
+
+def period_turn(report):
+    """The 1999 turn (planning/model_plan.md section 11.3), from the production fit: the global period curve's slopes
+    over 1990-98, 1998-2007 and 2007-18, the changes of slope at 1998 and 2007, and the largest change of slope on the
+    knot grid. On the accepting side: the fit's curve is on the 1-4 side, so signs are flipped and lo/hi swapped."""
+    j = json.load(open(TURNS))
+    pg = j["period_global"]
+    rows = []
+    def add(qty, y0, y1, lmh, note):
+        lo, med, hi = (-v for v in lmh)
+        rows.append({"quantity": qty, "year_start": y0, "year_end": y1, "per_decade_med": round(med, 3),
+                     "per_decade_lo90": round(hi, 3), "per_decade_hi90": round(lo, 3), "fit": j["fit"], "note": note})
+    for seg, lmh in zip(pg["segments"], pg["slopes_per_decade"]):
+        y0, y1 = (int(v) for v in seg.split("-"))
+        add("slope", y0, y1, lmh, "the common period curve's average slope over the segment; positive: acceptance rising")
+    for b in pg["bends"]:
+        add("bend", int(b["at"]), int(b["at"]), b["slope_change"], "slope of the next segment minus the previous one; negative: change slowed")
+    grid = j["period_knot_grid"]
+    big = max(grid, key=lambda g: g["bend"][1])
+    add("largest_bend", int(big["year"]), int(big["year"]), big["bend"],
+        "the knot grid's largest change of slope anywhere: slope over the next 8 years minus slope over the previous 8")
+    report["period_turn"] = {"largest_bend_year": int(big["year"])}
+    return pd.DataFrame(rows).sort_values(["quantity", "year_start"]).reset_index(drop=True)
+
+
+AGE_GRAD_MIN = 100      # post 1: respondents aged 18-79 with a valid answer needed for a survey's age gradient
+
+
+def survey_details(keys, cells_time, report):
+    """Estimates 0.3.0: the per-survey numbers of post 1 that 0.2.2 lacked, for the used surveys: the share answering
+    7-10 and the age gradient (scripts/age_gradient_count.py; exploratory_findings.md section 3). Reads the respondent
+    data; writes survey aggregates only."""
+    from ivs.explore import analysis_frame, ODD_SCALE
+    d = analysis_frame()
+    d = d[d.valid & d.survey.isin(cells_time.survey) & ~d.survey.isin(ODD_SCALE)]
+    kk = keys.set_index("country")
+    ct = cells_time.set_index("survey")
+    rows = []
+    for sv, g in d.groupby("survey"):
+        kr = kk.loc[ct.country[sv]]
+        r = {"iso3": kr.iso3, "owid_entity": kr.owid_entity, "country": ct.country[sv], "survey": sv,
+             "program": ct.program[sv], "year": int(ct.year[sv]), "respondents": len(g)}
+        w = g.S017
+        r["high_pct"] = round(100 * float((w * g.F118.between(7, 10)).sum() / w.sum()), 2) if len(g) >= SMALL else np.nan
+        a = g[g.age.between(18, 79)]
+        r["age_gradient_respondents"] = len(a)
+        if len(a) >= AGE_GRAD_MIN:
+            w, x, y = a.S017, a.age / 10, 1.0 - a.low
+            xm, ym = (w * x).sum() / w.sum(), (w * y).sum() / w.sum()
+            r["age_gradient_pts_per_10y"] = round(100 * float((w * (x - xm) * (y - ym)).sum() / (w * (x - xm) ** 2).sum()), 2)
+        else:
+            r["age_gradient_pts_per_10y"] = np.nan
+        rows.append(r)
+    t = pd.DataFrame(rows)
+    assert set(t.survey) == set(cells_time.survey), "survey_details and the time cells disagree"
+    gr = t.age_gradient_pts_per_10y.dropna()
+    report["survey_details"] = {"surveys": len(t), "with_age_gradient": int(len(gr)), "older_less_accepting": int((gr < 0).sum()),
+                                "median_gradient_pts_per_10y": round(float(gr.median()), 2)}
+    return t.sort_values(["iso3", "year", "survey"]).reset_index(drop=True)
+
+
+def carried(name):
+    """A 0.2.2 table, byte for byte from git, with its SHA-256 checked."""
+    b = subprocess.run(["git", "show", f"{BASE_REF}:estimates/tables/{name}.csv"], cwd=ROOT, capture_output=True, check=True).stdout
+    assert hashlib.sha256(b).hexdigest() == CARRIED[name], f"{name}.csv at {BASE_REF} isn't 0.2.2's"
+    return b
+
+
 # ---------------------------------------------------------------- write
 def write(df, path):
     df.to_csv(path, index=False, float_format="%.6g", lineterminator="\n")
@@ -583,7 +721,8 @@ def git_state():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "estimates"))
-    ap.add_argument("--no-owid", action="store_true", help="skip owid_years (it reads the respondent data)")
+    ap.add_argument("--no-owid", action="store_true", help="carry surveys, owid_years and owid_ready forward from 0.2.2 "
+                    "instead of rebuilding them from the respondent data")
     a = ap.parse_args()
     out = Path(a.out)
     (out / "tables").mkdir(parents=True, exist_ok=True)
@@ -599,6 +738,7 @@ def main():
     dips = {d["country"].replace("_", " ") for d in json.load(open(M / "late_dips.json"))["dips"]}
     dt = drift_tables(report)
     sup = dt["support"] if dt else None
+    _, wc_level = trajectory_support()
     lev = lambda table: "pending" if sup is None else ("country" if sup[table].get("country") else
                                                         "region" if sup[table].get("region") else "equal_country_mean")
     cols = []
@@ -607,6 +747,7 @@ def main():
         r.update(gaps[k])
         put(r, "age_gradient", grad[k], 3)
         r["who_changed_level"], r["drift_level"] = lev("who_changed"), lev("drift")
+        r["within_cohort_level"] = wc_level
         r["late_dip"] = int(k in dips)
         fk = flags[flags.country == k]
         r["documented_flags"] = int((fk.flag_kind == "documented").sum())
@@ -619,7 +760,7 @@ def main():
                     *[f"{n}_{s}" for n in ("change_pts", "change_per_decade", "change_per_decade_surveyed") for s in ("med", "lo90", "hi90")],
                     "change_direction", "gap_young_old_med", "gap_young_old_lo90", "gap_young_old_hi90", "gap_survey", "gap_note",
                     "age_gradient_med", "age_gradient_lo90", "age_gradient_hi90", "who_changed_level", "drift_level",
-                    "latest_selfadm", "sharp_turn", "late_dip", "documented_flags", "model_flags", "notes"]
+                    "within_cohort_level", "latest_selfadm", "sharp_turn", "late_dip", "documented_flags", "model_flags", "notes"]
     countries_t = countries_t[order].sort_values("iso3").reset_index(drop=True)
     tables = {"trend": trend.sort_values(["iso3", "year"]).reset_index(drop=True), "countries": countries_t,
               "age_latest": age_latest(bands), "offsets": offsets(keys, ctry_h, report), "survey_flags": flags,
@@ -630,8 +771,21 @@ def main():
         tables["owid_years"], tables["owid_ready"] = owid_years(keys, draws, report)
     if dt:
         tables["who_changed"], tables["drift"] = dt["who_changed"], dt["drift"]
+    tables.update(cohort_tables(keys, countries_t, tables["trend"], report))
+    tables["period_turn"] = period_turn(report)
+    tables["survey_details"] = survey_details(keys, cells_time, report)
     for name, df in tables.items():
         write(df, out / "tables" / f"{name}.csv")
+    carried_forward = {}
+    if a.no_owid:
+        base = json.loads(subprocess.run(["git", "show", f"{BASE_REF}:estimates/provenance.json"], cwd=ROOT,
+                                         capture_output=True, check=True).stdout)
+        for name in CARRIED:
+            (out / "tables" / f"{name}.csv").write_bytes(carried(name))
+            tables[name] = None
+            carried_forward[f"tables/{name}.csv"] = {"from_version": "0.2.2", "commit": BASE_REF, "sha256": CARRIED[name]}
+        for kk in CARRIED_REPORT:
+            report[kk] = base["build_report"][kk]
     for name in ("who_changed", "drift"):            # no stale copy while purple's module is pending
         if not dt and (out / "tables" / f"{name}.csv").exists():
             (out / "tables" / f"{name}.csv").unlink()
@@ -642,7 +796,8 @@ def main():
     # provenance
     inputs = sorted((D / "wpp").glob("*.gz")) + [D / "cells_time.parquet", D / "cells_binary.parquet", D / "owid_never_just_agg_homosexuality.csv",
               ROOT / "planning" / "coverage_countries.csv",
-              ROOT / "planning" / "owid_entities.csv", M / "late_dips.json", M / "real_report.json", M / "mode_within.json"]
+              ROOT / "planning" / "owid_entities.csv", M / "late_dips.json", M / "real_report.json", M / "mode_within.json",
+              M / "trajectory_checks.json", M / "group_checks.json", TURNS]
     inputs += [p for p in (M / "support_checks.json",) if p.exists()]     # purple's section 5 results, read by support()
     fitfiles = sorted(set(fits) | {M / f"{APC}.nc", M / f"{APC}_scalars.nc", M / "time_hier.nc", M / "time_Synthetic10.nc"}
                       | ({Path(f) if Path(f).is_absolute() else ROOT / f for f in dt["fits"]} if dt else set()))
@@ -667,6 +822,9 @@ def main():
             "fits": {str(p.relative_to(ROOT)): sha(p) for p in fitfiles},
             "diagnostics": [str(p.relative_to(ROOT)) for p in diags],
             "build_report": report}
+    if carried_forward:
+        prov["carried_forward"] = {"reason": "not rebuilt in this version; these tables are 0.2.2's, byte for byte",
+                                   "tables": carried_forward}
     (out / "provenance.json").write_text(json.dumps(prov, indent=1, sort_keys=False, default=str) + "\n")
     print(json.dumps(report, indent=1, default=str))
 
