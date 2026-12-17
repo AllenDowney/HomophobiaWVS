@@ -1,16 +1,16 @@
-# Acceptance of homosexuality in 55 countries, 1981–2023: estimates, version 0.2
+# Acceptance of homosexuality in 55 countries, 1981–2023: estimates, version 0.3
 
-Estimates of how acceptance of homosexuality changed in 55 countries, from the World Values Survey (WVS) and the European Values Study (EVS). Each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, and a replacement-only counterfactual. Tables on Our World in Data's grid are included.
+Estimates of how acceptance of homosexuality changed in 55 countries, from the World Values Survey (WVS) and the European Values Study (EVS). Each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, a replacement-only counterfactual, and lines that follow people born in the same decade from survey to survey. Tables on Our World in Data's grid are included.
 
 It is measurement for others to use, not a report. It has no ranks, no tiers and no lists of the fastest or slowest countries.
 
 The item is F118, "Please tell me whether you think it can always be justified, never be justified, or something in between: homosexuality", on a scale from 1 (never justifiable) to 10 (always justifiable). Accepting means answering 5–10, among those who answered; DK and refusals are left out.
 
-The plan and its review are in [../planning/estimates_v01.md](../planning/estimates_v01.md). The tables are built by [../scripts/build_estimates.py](../scripts/build_estimates.py) and checked by [../scripts/check_estimates.py](../scripts/check_estimates.py).
+The plan and its review are in [../planning/estimates_v01.md](../planning/estimates_v01.md); the tables new in 0.3 follow [../planning/period_cohort.md](../planning/period_cohort.md), section 7.3. The tables are built by [../scripts/build_estimates.py](../scripts/build_estimates.py) and checked by [../scripts/check_estimates.py](../scripts/check_estimates.py).
 
 ## Terms of use
 
-Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 55 countries: estimates v0.2.2, from the WVS and EVS trend files", with the two citations below.
+Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 55 countries: estimates v0.3.0, from the WVS and EVS trend files", with the two citations below.
 
 The survey data behind them are not here, and may not be redistributed. They are under the IVS Conditions of Use: non-profit use, no redistribution of the data files, a citation wherever results are published, and a citation of each publication sent to the EVS and WVS. Get them from the publishers. [NOTICE](NOTICE) gives the notices for the survey data and for the UN population data used in the drift table.
 
@@ -31,7 +31,12 @@ All are CSV files in [tables/](tables/), sorted by `iso3`. Every column is in [c
 | `owid_years.csv` | OWID entity × wave-end year | our numbers on OWID's grid, beside OWID's, with the four differences separated |
 | `owid_ready.csv` | OWID entity × wave-end year | the same in OWID's shape: entity, year, value |
 | `gai_comparison.csv` | country | our trend averaged over 2017–2020, the period of the Global Acceptance Index's Table A.2 |
-| `calibration.csv` | constant | the method's constants the text quotes: the sharp-turn band coverage, factor and threshold |
+| `calibration.csv` | constant | the method's constants the text quotes: the sharp-turn band coverage, factor and threshold, and the synthetic checks of within-cohort change |
+| `within_cohort.csv` | scope | change within birth cohorts, in points per decade: for each country, each of the four groups and the mean of all 55, with and without the switch to web or mail |
+| `cohorts.csv` | country × birth decade × year | percent accepting among people born in each decade from the 1920s to the 1980s, followed over the years the country was surveyed, with markers at survey years |
+| `two_models.csv` | survey | the surveys where the birth-decade lines and the trend differ enough to say so: the four late dips, and where the lines fall outside the trend's band |
+| `period_turn.csv` | slope or bend | the slopes of the period curve common to all countries, and the turn around 1999 |
+| `survey_details.csv` | survey | for every survey used, the share answering 7–10 and the change in acceptance per 10 years of age |
 
 ## Methods
 
@@ -63,11 +68,41 @@ The project's review figures (`review/countries/`) mark a few more surveys, by a
 
 **Who changed.** The change in each country's log-odds splits into change within cohorts ("everyone changing") and change from cohorts replacing each other ("generations"), but how the age gap divides between aging and cohort can't be told from the data. f is the fraction of the age gap that is aging, the same for every country. At f = 0, the equal-country mean over the 55 puts 50.8% of the change in replacement [90% interval 44.3–59.4%, clustered over countries]. Population-weighted, it is about 38%, from the earlier fit on survey years rather than the production fit on interview dates ([../planning/model_results.md](../planning/model_results.md)). The table gives every f from 0 to 1, because no check can pin f down. Counting DK as accepting moves the f = 0 figure from 51% to 44% and removes the curvature for cohorts born after 1990. Both figures come from fits on survey years (S020 cells), not the production fit on interview dates; they are the rows of `who_changed.csv` with `fit` `survey_year` and `survey_year_dk`. A descriptive accounting of consecutive surveys puts 56–61% of the change within cohorts.
 
+If some of the age gap is aging, the replacement share is smaller. Under the prior f ~ Beta(1, 4), which allows some aging but leans toward little (median 0.16, 90% of its mass below 0.44), the f = 0 headline becomes about 42% [24, 54], clustered over countries, from the production fit on interview dates ([../planning/model_plan.md](../planning/model_plan.md), section 11.4). Priors that allow f < 0 give 41–46%, with wider intervals. This number isn't in a table, because `who_changed.csv` has one row per f.
+
 **Replacement-only change.** A counterfactual, not a forecast and not a bound: how much acceptance would change over 10, 20 and 30 years if no cohort changed its views, no new generational change arrived, and the population aged as the UN's World Population Prospects 2024 projects. New adults take the youngest observed cohort's terms. The profile by single year of age 18–89 comes from the production fit at the latest survey year, with the age-band curvatures interpolated between band means; ages past the 70+ band's mean extend the linear gradient. Only the change is published, with its base year and base level. It leaves out change within cohorts, which was most of past change; any period change; new generational change; and migration and differential mortality by attitude. WPP's projection is itself a forecast. Two variants test its weakest parts: `cohort_frozen_1985` holds the cohorts born after 1985 at 1985's terms, because a synthetic check found the model overstates them, and `dk_bound` uses the fit that counts DK as accepting.
 
 The pooled rows average the 52 countries whose latest survey is 2017 or later. At f = 0 their mean change over 20 years is +5.3 points [4.9, 5.9] in the main variant and +5.6 [5.4, 5.8] with the young cohorts frozen at 1985. At f = 1, where only the changing age mix and the cohort curvature act, it is −2.3. Read the two variants together. In a synthetic check with no cohort curvature in the truth, the fit's cohort curve bent at the youngest cohorts, so the main variant read low: 6.5 against a true 6.84, with its interval missing the truth at every f. The frozen variant covered it (6.77 [6.61, 6.94]). Details are in section 10 of the plan.
 
-**Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). In version 0.2 the who-changed table has regional rows, with model intervals, and no country rows. The regions are the four groups of the project's first post: Western Europe and Oceania (18 countries), Post-communist Europe and the Caucasus (19), the Americas (9), and Asia and Africa (9). The drift table is pooled only. `countries.csv` gives each table's level in `who_changed_level` and `drift_level`, and each country's group in `region`.
+**Following generations.** `cohorts.csv` follows people born in the same decade from survey to survey: in each country, the share accepting among people born in the 1920s, 1930s, … 1980s, read off the production age-period-cohort fit at every year between the line's first and last survey. A line is shown only where:
+- all ten birth years are aged 18–85 that year (the cap keeps mortality selection small; migration is not modelled);
+- at least two survey years have 30 or more respondents born in the decade (`marker`);
+- those markers are at least 8 years apart.
+
+The 1990s are left out: no country meets the rule. The levels are program-neutral, like the trend's, and as surveyed for mode: in 11 countries whose surveys switched to web or mail for good, the change includes that switch. `within_cohort.csv` gives the change without it too.
+
+A line's change is its change from first marker to last, per decade. A country's change is the mean of its lines' changes, and a group's is the mean of its countries'. All 55 countries have lines: 345 in all. The country's lines share one period path, so their similar shapes come from the model, not from separate evidence. On average across the 55 countries, people born in the same decade became 5.2 points a decade [4.7, 5.8] more accepting between surveys. In 37 countries the change is a rise; in 18 it is unclear, and none falls. For the five countries whose two programs came one after the other, `change_stated` is 0. Their lines cross the switch of program, which the model can't yet tell apart from change within generations, so the site states no change for them.
+
+This doesn't depend on the aging fraction f. A change within cohorts mixes period change with any aging, so it says nothing about replacement.
+
+**How well it works.** Synthetic checks with known truths ([../planning/period_cohort.md](../planning/period_cohort.md), section 10; `calibration.csv`) found the following:
+- For the country statement, the 90% intervals covered the truth in 84–93% of countries, so they may be slightly narrow.
+- Differences between countries are overstated by about a sixth to a fifth (calibration slope 0.81–0.86).
+- The direction was wrong in at most 3.6% of countries.
+- Where no country changed, a rise or fall was stated in 14.5% of them.
+- The group means are well calibrated.
+
+Each scenario had one seed, so these are rough.
+
+**Two models on one page.** The trend comes from each country's own fit; the lines come from a model of all 55 countries. At 314 surveys, the median difference between the two is 1.4 points. `two_models.csv` lists the 10 surveys where the site says they differ: the latest survey of the four late-dip countries, and the six where the lines' level at the survey falls outside the trend's 90% band.
+
+**Respondent counts.** The 30-respondent rule for markers counts the respondents born in a decade from the survey's age-band cells, counting each band at its mean birth year. That is an approximation, so `respondents` is NA in this version. Single-birth-year counts follow in a later version.
+
+**The turn around 1999.** In the model of all 55 countries, the common period curve rose 1.00 logits a decade [0.85, 1.15] in 1990–98, then 0.43 in 1998–2007 and 0.45 in 2007–18. The largest change of slope at any year is at 1999 (−0.58 [−0.80, −0.37]): change in the 1990s was about twice as fast as after. The turn is a pooled finding; no single country resolves it alone ([../planning/model_plan.md](../planning/model_plan.md), section 11.3). `period_turn.csv` has the slopes and bends.
+
+**Survey details.** `survey_details.csv` gives, for each survey used, the share answering 7–10, because accepting (5–10) is a low bar: 5 and 6 are the middle of the scale. It also gives the change in acceptance per 10 years of age, from a weighted linear fit within the survey over ages 18–79. In 311 of the 317 surveys that record ages, older respondents are less accepting, by a median of 4.5 points per 10 years of age.
+
+**Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). Since version 0.2 the who-changed table has regional rows, with model intervals, and no country rows. The regions are the four groups of the project's first post: Western Europe and Oceania (18 countries), Post-communist Europe and the Caucasus (19), the Americas (9), and Asia and Africa (9). The drift table is pooled only. `within_cohort.csv` has country rows, group rows and the mean of all 55. `countries.csv` gives each table's level in `who_changed_level`, `drift_level` and `within_cohort_level`, and each country's group in `region`.
 
 ## Comparisons
 
@@ -97,7 +132,7 @@ This is a derived dataset, so PublicDataToolkit's STANDARD.md applies only in pa
 
 Cite this dataset, and both survey files:
 
-- Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.2.2.
+- Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.3.0.
 - EVS (2022): EVS Trend File 1981-2017. GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0, doi:10.4232/1.14021.
 - Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano J., M. Lagos, P. Norris, E. Ponarin & B. Puranen et al. (eds.). World Values Survey Trend File (1981-2022) Cross-National Data-Set. Madrid, Spain & Vienna, Austria: JD Systems Institute & WVSA Secretariat. Version 4.0.0, doi:10.14281/18241.27. (This dataset uses the file released as v4.1.)
 
@@ -108,8 +143,10 @@ The drift table also uses United Nations, Department of Economic and Social Affa
 You need the survey files from the publishers, the local repos pdt-wvs and pdt-evs, and the project's fits in `data/models/` (not distributed). Then, from the project root:
 
 ```
-python scripts/build_estimates.py
+python scripts/build_estimates.py --no-owid
 python scripts/check_estimates.py
 ```
+
+Version 0.3.0 was built with `--no-owid`. In that mode, `surveys.csv`, `owid_years.csv` and `owid_ready.csv` are copied from version 0.2.2, byte for byte, and `provenance.json` lists them under `carried_forward`. Without the flag, the build rebuilds them from the survey files.
 
 `scripts/gai_table_a2.py` reads the GAI report's Table A.2 into `data/gai/` for the rank correlation; without it the build skips that number.

@@ -1,0 +1,11 @@
+iso3,owid_entity,country,year,survey,apc_accept_med,trend_accept_med,diff_pts,reason
+BGR,Bulgaria,Bulgaria,2017,EVS:1002017,37.9,31.6,6.3,late_dip
+CHL,Chile,Chile,2018,WVS:1522018,71.3,57.9,13.4,late_dip
+ESP,Spain,Spain,2008,EVS:7242008,75.4,77.4,-2,outside_trend_band
+GBR,United Kingdom,United Kingdom,1999,EVS:8261999,63.3,58.4,4.9,outside_trend_band
+GBR,United Kingdom,United Kingdom,2018,EVS:8262018,78,82.3,-4.3,outside_trend_band
+PER,Peru,Peru,2018,WVS:6042018,29,26.4,2.6,late_dip
+SVK,Slovakia,Slovakia,2008,EVS:7032008,52.6,62.1,-9.5,outside_trend_band
+SVK,Slovakia,Slovakia,2022,WVS:7032022,61.5,55.3,6.2,late_dip
+USA,United States,United States,1990,EVS:8401990,29.9,34.2,-4.3,outside_trend_band
+USA,United States,United States,1999,WVS:8401999,51.6,45.7,5.9,outside_trend_band

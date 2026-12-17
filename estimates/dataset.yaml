@@ -13,11 +13,12 @@ description: >-
   Model-based estimates of the share of adults who say homosexuality can be justified (5-10 on the
   1-10 scale of item F118) in 55 countries, by calendar year of fieldwork, with the generation gap,
   program and mode offsets, survey flags, a split of the change into replacement and within-cohort
-  change, a replacement-only counterfactual, and tables on Our World in Data's grid.
+  change, a replacement-only counterfactual, change within birth cohorts by country and group, and tables
+  on Our World in Data's grid.
 scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md); one item, F118"
 citation: >-
   Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and
-  EVS trend files. Version 0.2.2. Cite also the EVS and WVS trend files (README.md, NOTICE).
+  EVS trend files. Version 0.3.0. Cite also the EVS and WVS trend files (README.md, NOTICE).
 built_from: [ivs-wvs-trend, ivs-evs-trend, wpp-2024, owid-ivs]
 terms:
   url: "LICENSE"
@@ -63,10 +64,16 @@ releases:
     note: "Text fixes only: Albania's note and the offset prior of the sequential countries in the codebook and README (CHANGELOG.md)."
   - id: "0.2.2"
     kind: compiled
-    status: current
+    status: superseded
     released_on: "2026-12-14"
     supersedes: "0.2.1"
     note: "Text fix only: NOTICE gave the version as 0.1 (CHANGELOG.md)."
+  - id: "0.3.0"
+    kind: compiled
+    status: current
+    released_on: "2026-12-17"
+    supersedes: "0.2.2"
+    note: "New tables within_cohort, cohorts, two_models, period_turn and survey_details; countries.within_cohort_level; calibration rows for the trajectory checks; no 0.2.2 value changes (CHANGELOG.md)."
     tables:
       - {id: trend, label: "country x year trend", key: [iso3, year]}
       - {id: countries, label: "country summaries", key: [iso3]}
@@ -81,3 +88,8 @@ releases:
       - {id: gai_comparison, label: "our trend at the GAI 2021 period", key: [iso3]}
       - {id: surveys, label: "every survey (0.1.1)", key: [survey]}
       - {id: calibration, label: "the method's constants (0.1.1)", key: [quantity]}
+      - {id: within_cohort, label: "change within birth cohorts, by country and group (0.3.0)", key: [scope]}
+      - {id: cohorts, label: "birth-decade lines by country and year (0.3.0)", key: [iso3, birth_decade, year]}
+      - {id: two_models, label: "surveys where the cohort lines and the trend differ (0.3.0)", key: [iso3, year]}
+      - {id: period_turn, label: "the common period curve's slopes and bends (0.3.0)", key: [quantity, year_start]}
+      - {id: survey_details, label: "the 7-10 share and the age gradient per survey (0.3.0)", key: [survey]}

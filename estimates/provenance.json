@@ -1,7 +1,7 @@
 {
  "dataset": "ivs-acceptance-estimates",
- "version": "0.2.2",
- "code_commit": "b5d36ec3dcee80f95571a4a8a72b5ada4c0a6d83",
+ "version": "0.3.0",
+ "code_commit": "0a9fd17170138ed4e6adb85b0ae7c705b0e1a919",
  "code_modified_since_commit": false,
  "toolkit": {
   "publicdatatoolkit": "0.6.1",
@@ -30,6 +30,9 @@
   "data/models/late_dips.json": "49d5f7ec1b33050c1dc98b669ab66ee34e556063adc2481d37c5ab44587e05b1",
   "data/models/real_report.json": "856cf5d12c1f2423df16906b99b26bcedd93112e9e8913c14e62e32d94140cd4",
   "data/models/mode_within.json": "e592fe3feae68474512fbafa135be058ea36e291f6e5e6fc98071f9ef11487b5",
+  "data/models/trajectory_checks.json": "a1ce6a623f8bfc98cdb50312242dbe67fb4692fd89f26c089e274522d16a5963",
+  "data/models/group_checks.json": "e964595acbbe12db32ea537a09be3210d699217248633b15b6e19522b5216ba6",
+  "data/models/turning_points_APC_real_t4000_ss0_dated.json": "b8ead226b58971849f831e1754b1b4a815bbbdb9b2a99c26f5f7992b9828c015",
   "data/models/support_checks.json": "c6e127fb97b0f0baaf323f6fac610df6274985f5fda72f56f6a84d6e4df91905"
  },
  "fits": {
@@ -262,6 +265,49 @@
    "countries": 52,
    "table_a2_sha256": "a1128ec47ebf92a08ebfa7dd63068f92dfde93b0bd10be248efac1450f521e50"
   },
+  "within_cohort": {
+   "fit": "APC_real_t4000_ss0_dated",
+   "draws": 1000,
+   "lines": 345,
+   "countries": 55,
+   "lines_by_decade": {
+    "1920": 35,
+    "1930": 53,
+    "1940": 55,
+    "1950": 55,
+    "1960": 54,
+    "1970": 55,
+    "1980": 38
+   },
+   "cohort_rows": 7906,
+   "markers": 1541,
+   "directions": {
+    "rise": 37,
+    "unclear": 18
+   },
+   "not_stated": [
+    "ALB",
+    "BIH",
+    "CAN",
+    "MKD",
+    "USA"
+   ],
+   "two_models": {
+    "surveys": 314,
+    "outside_trend_band": 6,
+    "rows": 10
+   },
+   "respondent_counts": "approximate: band cells counted at their mean birth year; not published"
+  },
+  "period_turn": {
+   "largest_bend_year": 1999
+  },
+  "survey_details": {
+   "surveys": 320,
+   "with_age_gradient": 317,
+   "older_less_accepting": 311,
+   "median_gradient_pts_per_10y": -4.47
+  },
   "surveys": {
    "rows": 327,
    "used": 320,
@@ -276,6 +322,26 @@
    "dk_convention_max_abs_pts": 38.01,
    "smoothing_median_abs_pts": 1.32,
    "offset_median_abs_pts": 2.88
+  }
+ },
+ "carried_forward": {
+  "reason": "not rebuilt in this version; these tables are 0.2.2's, byte for byte",
+  "tables": {
+   "tables/surveys.csv": {
+    "from_version": "0.2.2",
+    "commit": "e204b39",
+    "sha256": "9d8fff38cf82b8a78b28c5fd566588612ebbff23c0728e5e3e5815c0a8c0efb4"
+   },
+   "tables/owid_years.csv": {
+    "from_version": "0.2.2",
+    "commit": "e204b39",
+    "sha256": "c2318503dbe8754149dd466a8de6fe2b2a4492c64f40d061f3db403e592c8c0c"
+   },
+   "tables/owid_ready.csv": {
+    "from_version": "0.2.2",
+    "commit": "e204b39",
+    "sha256": "1e5442046ab8d358580358cc4de052e360c5ac537bf2fd7f1b091e44c5de21fb"
+   }
   }
  }
 }

@@ -427,3 +427,16 @@ Every check passed under the bars set before the run, so by section 4's rules an
 | `calibration.csv` | T2, T2c and GW rows from `trajectory_checks.json` |
 
 Next in section 7.2: step 5, estimates 0.3.0.
+
+### 10.5 Estimates 0.3.0 (2026-12-17)
+
+Built locally on 2026-12-17 under Allen's option B. It differs from section 7.3 in four ways:
+
+| Point | Section 7.3 | 0.3.0 |
+|---|---|---|
+| Respondent counts for markers | By single birth year, from the analysis frame | From the band cells, each counted at its mean birth year, as in section 10. `cohorts.respondents` is NA; single-birth-year counts follow in a later version |
+| `surveys.csv`, `owid_years.csv`, `owid_ready.csv` | Rebuilt | Carried forward from 0.2.2 byte for byte (`build_estimates.py --no-owid`; `provenance.json`, `carried_forward`) |
+| Post 1's numbers for the summary post | Not in the estimates (summary_post_brief.md, call 3) | New `survey_details.csv` (the 7–10 share and the age gradient per survey) and `period_turn.csv` (the 1999 turn) |
+| `two_models.csv` | R2's list | R2's six surveys plus the latest survey of each late-dip country, with a `reason` column |
+
+`check_estimates.py` checks 11 and 12 test the new tables against the fit and the check files, and confirm that no 0.2.2 value moved.
