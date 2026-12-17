@@ -47,6 +47,7 @@ KEYS = {"countries": ["iso3"], "trend": ["iso3", "year"], "surveys": ["survey"],
         "calibration": ["quantity"], "within_cohort": ["scope"], "cohorts": ["iso3", "birth_decade", "year"],
         "two_models": ["iso3", "year"], "period_turn": ["quantity", "year_start"], "survey_details": ["survey"]}
 OPS = {"": lambda v: v, "neg": lambda v: -v, "abs": abs, "x100": lambda v: 100 * v,
+       "absx100": lambda v: abs(100 * v),
        "wvs50": lambda o: 100 / (1 + math.exp(o / 2)), "evs50": lambda o: 100 / (1 + math.exp(-o / 2))}
 REGIONS = ["Western Europe and Oceania", "Post-communist Europe and the Caucasus", "The Americas",
            "Asia and Africa"]
@@ -193,8 +194,13 @@ def check_numbers(site, t, pages):
             table, col, key = parts[0], parts[-1], "|".join(parts[1:-1])
             try:
                 v = float(t[table].loc[key, col])
-                if "data-minus" in d:            # a difference of two cells of one row
-                    v -= float(t[table].loc[key, d["data-minus"]])
+                if "data-minus" in d:            # a difference of two cells, each rounded first if data-round
+                    m = d["data-minus"].split("|")
+                    w = float(t[m[0]].loc["|".join(m[1:-1]), m[-1]])
+                    if d.get("data-round"):
+                        r = int(d["data-round"])
+                        v, w = float(f"{v:.{r}f}"), float(f"{w:.{r}f}")
+                    v -= w
             except KeyError:
                 bad.append(f"{p.name}: no source {d['data-src']}")
                 continue
@@ -344,10 +350,24 @@ def check_same_decade(site, t, pages):
     one = set(c[c.program_level != "both"].iso3)
     head = [i for i in c.iso3 if (bool(re.search(r"These figures are midway between the two survey programs, so "
                                                  r"countries can be compared\. \S+ \S+'s own surveys read about "
-                                                 r"<data [^>]*data-minus=\"accept_med\"",
+                                                 r"<data [^>]*data-minus=\"trend\|[^\"]*\|accept_med\" data-round=\"0\"",
                                                  (site / f"{i}.html").read_text())) != (i in one))]
     check(f"trend: the midway clause, with its difference from the table, on exactly the {len(one)} single-program "
           f"pages", not head, str(head[:5]))
+    both = [i for i in c[c.program_level == "both"].iso3 if "These figures are midway between the two survey programs, "
+            "so countries can be compared: EVS surveys" not in (site / f"{i}.html").read_text()]
+    check("trend: the midway clause on every two-program page", not both, str(both[:5]))
+    tr, sv, fl = t["trend"], t["surveys"], pd.read_csv(TAB / "survey_flags.csv")
+    model = set(fl[fl.flag_kind == "model"].survey)
+    want = {}
+    for s_ in sv[(sv.used == 1) & sv.accept_pct.notna()].itertuples():
+        b = tr[(tr.iso3 == s_.iso3) & (tr.year == s_.year)].iloc[0]
+        if s_.survey not in model and (s_.accept_lo90 > b.accept_hi90 or s_.accept_hi90 < b.accept_lo90):
+            want[s_.iso3] = want.get(s_.iso3, 0) + 1
+    have = {i: (site / f"{i}.html").read_text().count("<span class='outside'>") for i in c.iso3}
+    bad = [i for i in c.iso3 if have[i] != want.get(i, 0)]
+    check(f"surveys: the outside-the-band note on exactly the {sum(want.values())} unflagged surveys whose interval "
+          f"misses the band", not bad, str(bad[:5]))
     late = set(c[c.late_dip == 1].iso3)
     check("same decade: the two-models note on exactly the late dips and the R2 list",
           have_tm == want_tm == late | TWO_MODELS_EXTRA, f"pages {sorted(have_tm)}, table {sorted(want_tm)}")

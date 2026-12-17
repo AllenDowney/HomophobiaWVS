@@ -34,8 +34,8 @@ EST = ROOT / "estimates"
 TAB = EST / "tables"
 REPO_URL = "https://github.com/AllenDowney/HomophobiaWVS"
 F_SHOWN = [0.0, 0.25, 0.5, 0.75, 1.0]
-F_WORDS = {0.0: "all generation", 0.25: "three quarters generation", 0.5: "half and half",
-           0.75: "one quarter generation", 1.0: "all growing older"}
+F_WORDS = {0.0: "none of it (all generation)", 0.25: "a quarter of it", 0.5: "half of it",
+           0.75: "three quarters of it", 1.0: "all of it"}
 BANDS = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
 # Per-country CSV files, with the plain link text the country page's footer uses.
 PER_COUNTRY = {"trend": "the trend", "countries": "the summary", "surveys": "the surveys",
@@ -76,6 +76,7 @@ def index_tables(t):
 # The transforms a data element may apply to its source value (shared with the check). Every display of a cell
 # uses one rounding across the site (the check enforces it), so no transform rounds.
 OPS = {"": lambda v: v, "neg": lambda v: -v, "abs": abs, "x100": lambda v: 100 * v,
+       "absx100": lambda v: abs(100 * v),
        "wvs50": lambda o: 100 / (1 + math.exp(o / 2)), "evs50": lambda o: 100 / (1 + math.exp(-o / 2))}
 
 
@@ -109,13 +110,18 @@ class Page:
         return (f'<data value="{v:.6g}" data-src="{esc(table)}|{esc(key_str(key))}|{col}" data-nd="{nd}" '
                 f'data-op="{op}">{fmt(v, nd, signed)}</data>{suffix}')
 
-    def diff(self, table, key, col, minus, op="abs", suffix=""):
-        """The difference of two cells of one row, col − minus, then op; whole numbers by auto_nd. The check reads
-        both cells (data-minus)."""
-        v = OPS[op](float(self.val(table, key, col)) - float(self.val(table, key, minus)))
-        nd = auto_nd(v)
+    def diff(self, table, key, col, mtable, mkey, mcol, op="abs", nd=None, rounded=None, suffix=""):
+        """The difference of two cells, table|key|col − mtable|mkey|mcol, then op; whole numbers by auto_nd unless nd
+        is given. rounded: each cell is first rounded to that many decimals, as the page shows it, so the difference
+        matches the displayed values. The check reads both cells (data-minus, data-round)."""
+        a, b = float(self.val(table, key, col)), float(self.val(mtable, mkey, mcol))
+        if rounded is not None:
+            a, b = float(f"{a:.{rounded}f}"), float(f"{b:.{rounded}f}")
+        v = OPS[op](a - b)
+        nd = auto_nd(v) if nd is None else nd
         return (f'<data value="{v:.6g}" data-src="{esc(table)}|{esc(key_str(key))}|{col}" '
-                f'data-minus="{minus}" data-nd="{nd}" data-op="{op}">{fmt(v, nd)}</data>{suffix}')
+                f'data-minus="{esc(mtable)}|{esc(key_str(mkey))}|{mcol}" data-round="{'' if rounded is None else rounded}" '
+                f'data-nd="{nd}" data-op="{op}">{fmt(v, nd)}</data>{suffix}')
 
     def n(self, table, key, col, op="", signed=False, suffix=""):
         """A whole number, or one decimal where it would round to 0."""
@@ -551,17 +557,25 @@ def trend_section(P, c, tr, sv, flags, yr):
              f"{P.n('countries', k, 'change_pts_med', signed=True)} points, but its 90% interval, "
              f"{P.n('countries', k, 'change_pts_lo90', signed=True)} to "
              f"{P.n('countries', k, 'change_pts_hi90', signed=True)}, includes no change.")
+    shown = lambda v: float(f"{v:.{auto_nd(v)}f}")
+    if c.change_direction in ("rise", "fall") and (shown(last.accept_med) - shown(first.accept_med)
+                                                   != (1 if c.change_direction == "rise" else -1)
+                                                   * shown(abs(c.change_pts_med))):
+        s += " (The change is estimated directly, not from the two rounded levels, so it can differ from their difference by a point or two.)"
     if c.programs_overlap == "sequential":
         s += (" Part of this change rests on an assumption about the two survey programs: see "
               "<a href='#certainty'>How sure</a>.")
+    if c.program_level == "both":
+        s += (" These figures are midway between the two survey programs, so countries can be compared: EVS surveys "
+              "here tend to read below the line and WVS surveys above it; see <a href='#certainty'>How sure</a>.")
     if c.program_level != "both":
         a, b = P.n('trend', kf, 'accept_surveyed_med', suffix='%'), P.n('trend', kl, 'accept_surveyed_med', suffix='%')
-        side = "higher" if last.accept_surveyed_med > last.accept_med else "lower"
+        side = "higher" if round(last.accept_surveyed_med) > round(last.accept_med) else "lower"
         ends = (f"about {a} in {first.year} and {b} in {last.year}"
                 if a.split(">")[1].split("<")[0] == b.split(">")[1].split("<")[0] else f"from about {a} to {b}")
         s += (f" These figures are midway between the two survey programs, so countries can be compared. "
               f"{cap(PROGRAM[c.program_level])}'s own surveys read about "
-              f"{P.diff('trend', kl, 'accept_surveyed_med', 'accept_med')} points {side} in {last.year} (the dashed "
+              f"{P.diff('trend', kl, 'accept_surveyed_med', 'trend', kl, 'accept_med', rounded=0)} points {side} in {last.year} (the dashed "
               f"line: {ends}); see <a href='#certainty'>How sure</a>.")
     legend = ("<p class='small'>Line: the trend. Shaded: its 90% credible interval. Points: each survey, with its "
               "90% interval; circles are WVS surveys, diamonds EVS, hollow ones answered partly or mostly by web or "
@@ -628,6 +642,12 @@ def certainty_section(P, c, tr, sv, flags):
                       f"between them, so part of the change rests on an assumption about how they compare. The band "
                       f"includes that assumption's uncertainty. {M('programs', 'The two programs')}.", "offsets"))
         main = main or "Part of the change rests on an assumption about how the two survey programs compare."
+    if c.program_level == "both" and c.programs_overlap != "sequential":
+        items.append((f"Both programs surveyed {esc(cty)}. They read differently, EVS surveys less accepting than WVS "
+                      f"surveys of the same country and year, so the line is drawn midway between them: EVS surveys "
+                      f"tend to sit below it and WVS surveys above. Because both programs surveyed it over the same "
+                      f"years, the change rests little on that difference. {M('programs', 'The two programs')}.",
+                      "offsets"))
     if c.program_level != "both":
         items.append((f"Only {PROGRAM[c.program_level]} surveyed {esc(cty)}. The two survey programs read differently, "
                       f"EVS surveys less accepting than WVS surveys of the same country and year, and the line is "
@@ -715,12 +735,24 @@ def certainty_section(P, c, tr, sv, flags):
     return section("certainty", "How sure are those numbers?", gloss, f"<ul>{lis}</ul>", f"<p>{interp}</p>")
 
 
-def surveys_section(P, c, sv, flags):
+def outside_band(sv, tr, flags):
+    """Used surveys whose 90% interval misses the trend's band as drawn, and that have no model flag."""
+    band = tr.set_index("year")
+    model = set(flags[flags.flag_kind == "model"].survey)
+    return {s.survey for s in sv[(sv.used == 1) & sv.accept_pct.notna()].itertuples() if s.survey not in model and
+            (s.accept_lo90 > band.loc[s.year, "accept_hi90"] or s.accept_hi90 < band.loc[s.year, "accept_lo90"])}
+
+
+def surveys_section(P, c, sv, flags, tr):
     rows = []
+    out = outside_band(sv, tr, flags)
     for s in sv.itertuples():
         k = (s.survey,)
         notes = [cap(flag_clause(r, sv)) + "." for r in flags[flags.survey == s.survey].itertuples()
                  if r.flag != "self_administered"]
+        if s.survey in out:
+            notes.append(f"<span class='outside'>This survey sits outside the band but isn't flagged; see "
+                         f"{M('flags', 'how flags are judged')}.</span>")
         if s.not_used_reason == "not_asked" and not notes:
             notes.append("The question wasn't asked, so the survey is left out.")
         acc = (f"{P.d('surveys', k, 'accept_pct', 1)} {P.iv('surveys', k, 'accept_lo90', 'accept_hi90', 1)}"
@@ -835,10 +867,11 @@ def same_decade_section(P, c, co, sv, tm, yr):
                    f"mail surveys in {switch_year(sv)}.</p>")
     if len(tm):
         yrs = [int(y) for y in tm.year]
-        diffs = and_list([P.d("two_models", (c.iso3, y), "diff_pts", op="abs") for y in yrs])
+        diffs = and_list([f"{P.d('two_models', (c.iso3, y), 'diff_pts', op='abs')} points "
+                          f"{'higher' if P.val('two_models', (c.iso3, y), 'diff_pts') > 0 else 'lower'} near {y}"
+                          for y in yrs])
         those = "that survey" if len(yrs) == 1 else "those surveys"
-        result += (f"<p class='two-models'>Near {and_list([str(y) for y in yrs])}, this chart and the trend above "
-                   f"differ by {diffs} points. The trend is fitted to this country alone and follows {those} "
+        result += (f"<p class='two-models'>This chart's level is {diffs} than the trend above. The trend is fitted to this country alone and follows {those} "
                    f"closely; this chart comes from one model of all 55 countries, which smooths single surveys more "
                    f"({M('generations', 'two models')}).</p>")
     rows = ""
@@ -909,16 +942,21 @@ def who_changed_section(P, c):
     n = P.d("who_changed", (r, 0.0, "model", "dated"), "n_countries")
     body = "".join(f"<tr><td>{F_WORDS[f]}</td><td>{share_cell(P, (r, f, 'model', 'dated'))}</td>"
                    f"<td>{share_cell(P, ('equal_country_mean_55', f, 'model', 'dated'))}</td></tr>" for f in F_SHOWN)
-    result = (f"<table><thead><tr><th>The age gap comes from</th><th>Share of the change from younger generations "
+    result = (f"<table><thead><tr><th>How much of the age gap comes from growing older</th><th>Share of the change from younger generations "
               f"replacing older ones: {esc(gname(r))}</th><th>All 55</th></tr></thead><tbody>{body}</tbody></table>"
-              f"<p class='small'>“All generation” means people's views don't change as they age; “all growing "
-              f"older” means the whole age gap is aging. Shares of the change in the odds of accepting (the "
+              f"<p class='small'>“None of it” means people's views don't change as they age, so the whole age "
+              f"gap is generation; “all of it” means the whole age gap is aging. A share below zero means "
+              f"generations replacing each other worked slightly against the change. Shares of the change in the odds of accepting (the "
               f"model's scale), so they don't convert directly to percentage points; 90% credible intervals "
               f"({M('who-changed', 'who changed')}). The 55 aren't a sample of the world.</p>")
     interp = (f"<p class='callout'>These figures are for {esc(gname(r))}, not for {esc(name(c.country))}: the model "
               f"can't split the change country by country, so they are the average of the {n} countries in the "
               f"group, each weighted equally.</p><p>{who_sentence(P, r, 'in the group')} The surveys can't tell "
               f"which is true, and the same assumption is made for every country.</p>")
+    if c.change_direction == "unclear":
+        own = (f"{esc(name(c.country, True))}'s own acceptance changed little, if at all" if little_change(c) else
+               f"We can't tell whether {esc(name(c.country))}'s own acceptance changed")
+        interp += f"<p>The group's figures describe the change across its countries. {own}, so they say little about it.</p>"
     gloss = ("We split the change in each group of countries into the part from younger generations replacing older "
              "ones and the part from people changing their minds. The split depends on an assumption the surveys "
              "can't check, how much of the age gap comes from growing older, and the same assumption is made for "
@@ -976,7 +1014,7 @@ def comparisons_section(P, c, ow):
             "<p>No year of 2017–2020 falls inside this country's span, so there is no comparison with the Global "
             "Acceptance Index.</p>")
     result = ("<details><summary>Table: OWID's figure and ours, by OWID wave</summary><table><thead><tr>"
-              "<th>OWID year</th><th>Our survey years</th><th>OWID's figure, %</th>"
+              "<th>OWID year</th><th>Our survey years</th><th>OWID: 100 − share answering 1–4, %</th>"
               "<th>The surveys, among those who answered, %</th><th>Our trend, %</th></tr></thead>"
               f"<tbody>{body}</tbody></table><p class='small'>Every step between the two: "
               f"<a href='csv/{c.iso3}_owid_years.csv'>this country's OWID comparison</a> and "
@@ -994,16 +1032,18 @@ def comparisons_section(P, c, ow):
         s += (f" The two differ most in its {big.year} wave ({fieldwork(big.fieldwork_years)}): "
               f"{P.d('owid_years', kb, 'owid_complement_pct', 1, suffix='%')} against "
               f"{P.d('owid_years', kb, 'trend_pct_med', 1, suffix='%')}.")
-    dk_part = big.owid_complement_pct - big.raw_corrected_pct
-    if big["diff"] > 0 and abs(dk_part) > 0.5 * big["diff"]:
-        s += (" Most of that difference is people who said “don't know” or didn't answer, whom OWID counts as not "
-              "rejecting.")
-    else:
-        s += (" Most of that difference comes from smoothing and from our line being midway between the two survey "
-              "programs.")
-    gloss = ("OWID shows each wave's raw survey figure, counting “don't know” in the denominator; ours leaves out "
-             "people who didn't answer, smooths across surveys, and draws the line midway between the two survey "
-             "programs. <a href='data.html#owid'>Our figures and OWID's</a>.")
+    side = "higher" if big.owid_complement_pct > big.trend_pct_med else "lower"
+    s += (f" There, OWID's figure is "
+          f"{P.diff('owid_years', kb, 'owid_complement_pct', 'owid_years', kb, 'trend_pct_med', nd=1, rounded=1)} points "
+          f"{side}. People who said “don't know” or didn't answer add "
+          f"{P.diff('owid_years', kb, 'owid_complement_pct', 'owid_years', kb, 'raw_corrected_pct', nd=1, rounded=1)} points "
+          f"to OWID's figure; smoothing and our line being midway between the two survey programs account for the "
+          f"rest.")
+    gloss = ("OWID publishes the share who answered 1 to 4 out of everyone asked, including people who said “don't "
+             "know” or didn't answer; its figure here is 100 minus that share, so those people count as not "
+             "rejecting, which raises it. Ours is the share answering 5 to 10 among those who answered, smoothed "
+             "across surveys and drawn midway between the two survey programs. "
+             "<a href='data.html#owid'>Our figures and OWID's</a>.")
     return section("compare", "Why don't these numbers match Our World in Data's?", gloss, result, f"<p>{s}</p>")
 
 
@@ -1028,7 +1068,7 @@ def country_page(P, t, c, yr, version):
     tm = t["two_models"][t["two_models"].iso3 == c.iso3].sort_values("year")
     sd = t["survey_details"][t["survey_details"].iso3 == c.iso3]
     sections = [trend_section(P, c, tr, sv, flags, yr), certainty_section(P, c, tr, sv, flags),
-                surveys_section(P, c, sv, flags), age_section(P, c, ag, sd, sv, flags),
+                surveys_section(P, c, sv, flags, tr), age_section(P, c, ag, sd, sv, flags),
                 same_decade_section(P, c, co, sv, tm, yr), who_changed_section(P, c),
                 limits_section(P, c, sv), comparisons_section(P, c, ow)]
     nav = "".join(f"<a href='#{k}'>{v}</a>" for k, v in NAV)
@@ -1274,16 +1314,21 @@ def pooled_page(P, t, version):
                f"{P.d('within_cohort', k, 'change_per_decade_pts_med', 1)} points a decade "
                f"{P.iv('within_cohort', k, 'change_per_decade_pts_lo90', 'change_per_decade_pts_hi90', 1)} more "
                f"accepting between surveys.")
-        wo = (f"Without the switch to web or mail in the countries that made it: "
+        wo = (f"Some of this is the switch to web or mail surveys in the countries that made it, since answering by "
+              f"web or mail reads a little more accepting. With the model's estimate of that effect taken out: "
               f"{P.d('within_cohort', k, 'change_per_decade_pts_excl_mode_med', 1)} "
               f"{P.iv('within_cohort', k, 'change_per_decade_pts_excl_mode_lo90', 'change_per_decade_pts_excl_mode_hi90', 1)}.")
-        rows = "".join(f"<tr><td>{F_WORDS[f]} ({f:g})</td><td>{share_cell(P, (r, f, 'model', 'dated'))}</td>"
+        rows = "".join(f"<tr><td>{F_WORDS[f]} (f = {f:g})</td><td>{share_cell(P, (r, f, 'model', 'dated'))}</td>"
                        + ("" if is55 else f"<td>{share_cell(P, ('equal_country_mean_55', f, 'model', 'dated'))}</td>")
                        + "</tr>" for f in F_SHOWN)
         dkint = "clustered" if is55 else "model"
-        dk0 = (P.d("who_changed", (r, 0.0, dkint, "survey_year"), "cohort_share_med", op="x100", suffix="%"),
-               P.d("who_changed", (r, 0.0, dkint, "survey_year_dk"), "cohort_share_med", op="x100", suffix="%"))
+        ka, kb = (r, 0.0, dkint, "survey_year"), (r, 0.0, dkint, "survey_year_dk")
+        dk_word = "lowered" if P.val("who_changed", kb, "cohort_share_med") < P.val("who_changed", ka,
+                                                                                      "cohort_share_med") else "raised"
+        dk_shift = P.diff("who_changed", ka, "cohort_share_med", "who_changed", kb, "cohort_share_med", op="absx100")
         members = cc[cc.region == r] if not is55 else cc
+        if not members.latest_selfadm.any():
+            wo = ""
         sq = members[members.programs_overlap == "sequential"].sort_values("country")
         if len(sq):
             wo += (f" The mean includes {and_list([esc(name(x)) for x in sq.country])}, whose own pages state no "
@@ -1302,13 +1347,13 @@ generations</a>.</p>
 older (f). So it is shown over the whole range. <a href="methods.html#who-changed">Who changed</a>.</p>
 <p>On average across {where}, {who_sentence(P, r, 'here')[0].lower()}{who_sentence(P, r, 'here')[1:]}</p>
 {sweep_svg(wc, r)}
-<table><thead><tr><th>The age gap comes from</th><th>Share of the change from generations replacing each other:
-{esc(title)}</th>{'' if is55 else '<th>All 55</th>'}</tr></thead><tbody>{rows}</tbody></table>
+<table><thead><tr><th>How much of the age gap comes from growing older</th><th>Share of the change from generations
+replacing each other: {esc(title)}</th>{'' if is55 else '<th>All 55</th>'}</tr></thead><tbody>{rows}</tbody></table>
 <h3>What this doesn't tell you</h3>
-<p>The split depends on f, which no check can pin down. It also depends on how “don't know” is counted. That
-sensitivity was run only on an earlier pair of fits, which date each survey by its year rather than by each
-interview's date, so their share at f = 0 differs slightly from the one above: {dk0[0]} among those who answered,
-and {dk0[1]} with “don't know” counted as accepting. These are averages over the {'55' if is55 else 'group’s'}
+<p>The split depends on f, which no check can pin down. It also depends on how “don't know” is counted: in an
+earlier pair of fits, which date each survey by its year rather than by each interview's date, counting “don't know”
+as accepting {dk_word} the share at f = 0 by about {dk_shift} points. Those fits' own shares are in the
+<a href="#dk-f0">table of those fits</a>. These are averages over the {'55' if is55 else 'group’s'}
 countries, each weighted equally, and aren't any one country's figures. {SAMPLE}</p>
 <p class="small">Countries: {names}.</p></section>
 """
@@ -1323,6 +1368,11 @@ countries, each weighted equally, and aren't any one country's figures. {SAMPLE}
     dk_rows = "".join(f"<tr><td>{f:g}</td><td>{share_cell(P, ('equal_country_mean_55', f, 'clustered', 'survey_year'))}"
                       f"</td><td>{share_cell(P, ('equal_country_mean_55', f, 'clustered', 'survey_year_dk'))}</td></tr>"
                       for f in F_SHOWN)
+    dk_groups = "".join(f"<tr><td>{esc(g)}</td><td>{share_cell(P, (g, 0.0, 'model', 'survey_year'))}</td>"
+                        f"<td>{share_cell(P, (g, 0.0, 'model', 'survey_year_dk'))}</td></tr>" for g in REGIONS)
+    dk_groups += (f"<tr><td>All 55 (clustered over countries)</td>"
+                  f"<td>{share_cell(P, ('equal_country_mean_55', 0.0, 'clustered', 'survey_year'))}</td>"
+                  f"<td>{share_cell(P, ('equal_country_mean_55', 0.0, 'clustered', 'survey_year_dk'))}</td></tr>")
     S = "equal_country_mean_base2017on"
     drift_rows = ""
     for f in F_SHOWN:
@@ -1368,7 +1418,11 @@ interview dates.</p>
 <p>Counting “don't know” as accepting changes the split. These two columns come from the fits on survey years, the
 only ones with that sensitivity:</p>
 <table><thead><tr><th>f</th><th>All 55, among those who answered</th><th>All 55, “don't know” counted as
-accepting</th></tr></thead><tbody>{dk_rows}</tbody></table></section>
+accepting</th></tr></thead><tbody>{dk_rows}</tbody></table>
+<p id="dk-f0">The same earlier fits, by group, at f = 0 (people's views don't change as they age). These are not the
+main figures above, which come from the fit on interview dates:</p>
+<table><thead><tr><th>Group</th><th>Among those who answered</th><th>“Don't know” counted as accepting</th></tr></thead>
+<tbody>{dk_groups}</tbody></table></section>
 <section id="drift"><h2>Replacement-only change</h2>
 <p>A counterfactual, not a forecast and not a bound: how much acceptance would change over the next 10, 20 and 30
 years if no generation changed its views, no new generational change arrived, and the population aged as the UN's
@@ -1431,8 +1485,10 @@ each.</p>
 <table><thead><tr><th>Country</th><th>ISO3</th><th>OWID entity</th><th>Global Acceptance Index name</th>
 <th>Group</th></tr></thead><tbody>{keys}</tbody></table></section>
 <section id="owid"><h2>Our figures and Our World in Data's</h2>
-<p>OWID publishes the share answering 1–4, with “don't know” and no answer in the denominator, for each wave of
-surveys, at the wave's last year, pooling a WVS and an EVS survey in the same wave. <code>owid_years.csv</code> takes
+<p>OWID publishes the share answering 1–4 out of everyone asked, so “don't know” and no answer are in the
+denominator, for each wave of surveys, at the wave's last year, pooling a WVS and an EVS survey in the same wave. The
+pages compare ours with 100 minus OWID's share (<code>owid_complement_pct</code>), which counts people who didn't answer
+as not rejecting, so it reads higher than a share among those who answered. <code>owid_years.csv</code> takes
 each of its values for the 55 countries and steps from OWID's figure to ours:</p>
 <ol><li>“Don't know”: the raw share among those who answered, from the same surveys (<code>raw_corrected_pct</code>;
 the difference is largest where many don't answer);</li>

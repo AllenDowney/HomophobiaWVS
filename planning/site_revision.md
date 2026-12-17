@@ -534,6 +534,19 @@ The glosses of item 9 were decided by the coordinator as wording:
 | "Sharp turn" | "a year where the trend changes pace quickly, so its band is too narrow there" (note under the trend table) |
 | "this chart and the trend above differ" | "The trend is fitted to this country alone and follows that survey closely; this chart comes from one model of all 55 countries, which smooths single surveys more" (two-models note) |
 
+**Second reader test (2026-12-17).** It passed the rule again. Fixed in the build, at the coordinator's request:
+- Comparisons: OWID's definition is stated once (the share answering 1–4 out of everyone asked; the page compares 100 minus it, so people who didn't answer count as not rejecting). The wave with the largest difference gets its split in numbers ("People who said “don't know” or didn't answer add {x} points to OWID's figure; smoothing and the midway line account for the rest"), so no "most" claim can be false. Differences are computed from the displayed, rounded values.
+- The single-program clause's N is the difference of the two rounded levels shown (China: 17% against 14%, so 3).
+- A change that doesn't equal the difference of its rounded levels gets a note that it is estimated directly (18 countries; the largest gap is 1.4 points).
+- The midway clause is on every two-program page, and How sure has a "both programs" item for the 27 two-program countries whose surveys overlap; the sequential five keep their switch item.
+- Surveys: an unflagged survey whose interval misses the band as drawn gets "This survey sits outside the band but isn't flagged; see how flags are judged" (25 surveys). Nigeria 2012 doesn't qualify: its interval overlaps the band.
+- The two-models note gives the direction ("4 points lower near 1990 and 6 points higher near 1999").
+- Shares of the change can be below zero; the table note says what that means. They aren't clipped.
+- pooled.html: the mode-excluded figure explained in words, and given only for groups with a mode-switch country; the "don't know" sensitivity given as a shift, with the earlier fits' shares in a labelled table under `#who-changed` (`#dk-f0`); f labels by how much of the age gap is aging ("a quarter of it (f = 0.25)"), on country pages too.
+- Who changed, for a country with no clear change: "The group's figures describe the change across its countries. We can't tell whether {country}'s own acceptance changed, so they say little about it."
+
+Considered and left as is: Georgia's sharp turn on a nearly flat curve (the rule works on the log-odds scale, where the turn is real); Austria's wide 1990 band (an early survey at the edge of the curve, with the midway assumption); the UK 2022 pattern of young below middle ages; China's 70+ count; Nigeria's criminalization note, which is in every page's header by design.
+
 ## Decisions needed from Allen
 
 Audience and structure decided 2026-12-14 (sections 1 and 3). The group's who-changed figures stay on country pages (2026-12-15). One release, 0.3.0 (2026-12-16). The release plan is decided ([5.8](#58-calls-for-allen)); publishing needs Allen's approval after the human reader. The reader-test calls 6–8 are decided (2026-12-17, [5.12](#512-decisions-after-the-agent-reader-test-2026-12-17)); call 8 is to be revisited when U1 is run.
