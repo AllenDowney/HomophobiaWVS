@@ -78,16 +78,16 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 14 — Country pages site
 
-`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: sent for 0.2.2 (Allen, 2026-12-16). 0.3.0 gets its own short notice when it is published.
+`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Republished 2026-12-17 from estimates 0.3.0 with the revised site (Tasks 15 and 16), built at e1cce49. Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: sent for 0.2.2 (Allen, 2026-12-16). 0.3.0 gets its own short notice when it is published.
 
 
 ### Task 15 — Country site revision for its audience
 
-`PLANNING` (2026-12-14). Make the published pages accessible to their intended reader. Plan: [planning/site_revision.md](planning/site_revision.md). It starts by defining the audience and the goal, which need Allen's decision. Then come his list of adjustments, a plan of changes, a cold review and triage. Presentation only: the estimates stay at 0.2.2.
+`PUBLISHED (2026-12-17)` with Task 16 as one release, estimates 0.3.0. Two agent reader tests passed, with fixes after each; Allen chose to publish without a human read. Plan and decisions: [planning/site_revision.md](planning/site_revision.md).
 
 ### Task 16 — Period and cohort results on the site
 
-`PLANNED` (2026-12-14; calls decided 2026-12-15). Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. Allen decided: per-country generation lines and statement on country pages if the local checks pass under relaxed bars for the country statement; the group's who-changed figures stay on country pages; no Unity batch for the split. Plan: [planning/period_cohort.md](planning/period_cohort.md).
+`PUBLISHED (2026-12-17)` in estimates 0.3.0 and the revised site (with Task 15). Checks: all pass ([planning/period_cohort.md](planning/period_cohort.md), section 10). Earlier: planned 2026-12-14; calls decided 2026-12-15. Present the age-period-cohort model's results, which the production model already contains but the site doesn't show. Allen decided: per-country generation lines and statement on country pages if the local checks pass under relaxed bars for the country statement; the group's who-changed figures stay on country pages; no Unity batch for the split. Plan: [planning/period_cohort.md](planning/period_cohort.md).
 
 ### Task 17 — Summary post
 
