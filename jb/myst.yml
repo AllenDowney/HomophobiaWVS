@@ -7,6 +7,8 @@ project:
   github: https://github.com/AllenDowney/HomophobiaWVS
   toc:
     - file: index.md
+    - file: acceptance_most.md
+      title: Acceptance Has Increased in Most Countries
     - file: acceptance_wvs.md
       title: Acceptance Has Increased Almost Everywhere
 

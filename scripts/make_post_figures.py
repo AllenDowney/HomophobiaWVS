@@ -1,6 +1,9 @@
 """Figures for the posts (the diagnostic versions stay with scripts/report_real.py).
 
-    python scripts/make_post_figures.py [trends] [regions] [age] [sweep]     (no argument: all four)
+    python scripts/make_post_figures.py [trends] [regions] [age] [sweep]     (no argument: post 1's and 2's)
+    python scripts/make_post_figures.py summary_trends summary_age summary_generations summary_sweep
+
+The summary post's four figures (summary_*) read only estimates/tables (0.3.0), not the fits or the survey cells.
 
 Post 1 (planning/post1_brief.md): the accepting share (5-10 on the 1-10 scale), the complement of the 1-4 share.
 figures/post1_trends.png: every country's curve from its own time fit (scripts/fit_time.py, data/models/time_*.nc)
@@ -299,9 +302,145 @@ def latest_figure(out="figures/post1_latest.png"):
     fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
 
 
+# ---- the summary post (planning/summary_post_brief.md): drawn from estimates/ 0.3.0 only ---------------------
+
+TAB = Path(__file__).resolve().parents[1] / "estimates" / "tables"
+SOURCE_EST = "Data: World Values Survey and European Values Study, 1981-2023; estimates v0.3.0."
+
+
+def summary_trends_figure(out="figures/summary_trends.png"):
+    """Figure 1: every country's trend (accept_med, midway between the two programs) in grey, six named in color."""
+    c = pd.read_csv(TAB / "countries.csv").set_index("country")
+    tr = pd.read_csv(TAB / "trend.csv")
+    fig, ax = plt.subplots(figsize=(7.5, 5))
+    for k in c.index:
+        if k not in COLOR:
+            d = tr[tr.iso3 == c.loc[k, "iso3"]].sort_values("year")
+            ax.plot(d.year, d.accept_med, color=GREY, lw=0.9, zorder=1)
+    labels = []
+    for k in NAMED:
+        d = tr[tr.iso3 == c.loc[k, "iso3"]].sort_values("year")
+        ax.fill_between(d.year, d.accept_lo90, d.accept_hi90, color=COLOR[k], alpha=0.12, lw=0, zorder=2)
+        ax.plot(d.year, d.accept_med, color=COLOR[k], lw=2, zorder=3, solid_capstyle="round")
+        labels.append((d.accept_med.iloc[-1], k, COLOR[k]))
+    _style(ax)
+    ax.set_xlim(1980, 2023)
+    _end_labels(ax, labels)
+    fig.text(0.01, 0.01, f"Each line is one country's smooth trend, fitted to its own surveys and drawn midway between the two survey\n"
+             f"programs; grey: the other {len(c) - len(NAMED)} countries. Bands: 90% intervals for the named countries.\n{SOURCE_EST}",
+             fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.09, 0.86, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+
+
+def summary_age_figure(out="figures/summary_age.png"):
+    """Figure 2: the accepting share by age band in the six named countries' latest surveys (age_latest)."""
+    c = pd.read_csv(TAB / "countries.csv").set_index("country")
+    ag = pd.read_csv(TAB / "age_latest.csv")
+    bands = ["18-29", "30-39", "40-49", "50-59", "60-69", "70+"]
+    fig, ax = plt.subplots(figsize=(7.5, 4.8))
+    labels = []
+    for k in NAMED:
+        d = ag[ag.iso3 == c.loc[k, "iso3"]].set_index("age_band").reindex(bands)
+        x = np.arange(6)
+        ok = d.accept_pct.notna().values
+        ax.fill_between(x[ok], d.accept_lo90[ok], d.accept_hi90[ok], color=COLOR[k], alpha=0.12, lw=0)
+        ax.plot(x[ok], d.accept_pct[ok], color=COLOR[k], lw=2, marker="o", ms=5, mec="white", mew=1, solid_capstyle="round")
+        prog, yr = d.program.dropna().iloc[0], int(d.year.dropna().iloc[0])
+        labels.append((d.accept_pct[ok].iloc[-1], f"{k} ({prog} {yr})", COLOR[k]))
+    ax.set_xticks(range(6)); ax.set_xticklabels(bands, fontsize=9, color=TEXT2)
+    ax.set_xlabel("age", fontsize=10, color=TEXT)
+    ax.set(ylim=(0, 100), xlim=(-0.2, 5.2))
+    ax.set_yticks(range(0, 101, 20)); ax.set_yticklabels([f"{v}%" for v in range(0, 101, 20)], fontsize=9, color=TEXT2)
+    ax.set_ylabel("accepting (5-10 on a 1-10 scale)", fontsize=10, color=TEXT)
+    ax.spines[["top", "right"]].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(GRID)
+    ax.grid(axis="y", color=GRID, lw=0.8); ax.set_axisbelow(True)
+    items = sorted(labels); ys = [y for y, _, _ in items]
+    for i in range(1, len(ys)):
+        ys[i] = max(ys[i], ys[i - 1] + 4.2)
+    for (y0, txt, col), y in zip(items, ys):
+        ax.annotate(txt, (5.3, y), fontsize=9, color=TEXT, va="center", ha="left", annotation_clip=False)
+    fig.text(0.01, 0.01, "Each country's latest survey; bands: 90% intervals. Nigeria's survey had too few people 70 and over to show.\n"
+             f"{SOURCE_EST}", fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.07, 0.8, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+
+
+def summary_generations_figure(out="figures/summary_generations.png", iso3="CZE"):
+    """Figure 3: people born in the same decade, followed over the years, in one country (cohorts)."""
+    c = pd.read_csv(TAB / "countries.csv").set_index("iso3")
+    co = pd.read_csv(TAB / "cohorts.csv")
+    co = co[co.iso3 == iso3]
+    ramp = ["#0e3d7e", "#0f4a96", "#1757ac", "#1b64be", "#257de0", "#519ced", "#84b9f3"]   # oldest darkest
+    fig, ax = plt.subplots(figsize=(7.5, 5))
+    labels = []
+    for (d, g), col in zip(co.groupby("birth_decade"), ramp):
+        g = g.sort_values("year")
+        ax.plot(g.year, g.accept_med, color=col, lw=2, solid_capstyle="round")
+        m = g[g.marker == 1]
+        ax.plot(m.year, m.accept_med, "o", ms=5, color=col, mec="white", mew=1)
+        labels.append((g.accept_med.iloc[-1], f"born in the {d}s", col, g.year.iloc[-1]))
+    _style(ax)
+    ax.set_xlim(1980, 2023)
+    items = sorted(labels); ys = [y for y, *_ in items]
+    for i in range(1, len(ys)):
+        ys[i] = max(ys[i], ys[i - 1] + 3.4)
+    for (y0, txt, col, x0), y in zip(items, ys):
+        ax.annotate(txt, (2023.3, y), fontsize=8.5, color=TEXT, va="center", ha="left", annotation_clip=False)
+        ax.plot([x0 + 0.3, 2023.1], [y0, y], color=col, lw=0.6, clip_on=False)
+    fig.text(0.01, 0.01, f"{c.loc[iso3, 'country']}: each line follows people born in one decade; dots mark surveys with 30 or more of them.\n"
+             "The lines come from a model fitted to all 55 countries and share one path over time, so their similar\n"
+             f"shapes come from the model. {SOURCE_EST}", fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.1, 0.8, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+
+
+def summary_sweep_figure(out="figures/summary_sweep.png"):
+    """Figure 4: the share of the rise from generations replacing each other, by the share of the age gap that is
+    aging (who_changed, all 55, interview dates, intervals clustered over countries)."""
+    w = pd.read_csv(TAB / "who_changed.csv")
+    s = w[(w.scope == "equal_country_mean_55") & (w.fit == "dated") & (w.interval == "clustered")].sort_values("f")
+    f, y = s.f.values, 100 * s.cohort_share_med.values
+    lo, hi = 100 * s.cohort_share_lo90.values, 100 * s.cohort_share_hi90.values
+    fig, ax = plt.subplots(figsize=(7, 4.6))
+    ax.fill_between(f, 0, y, color=BLUE, alpha=0.16, lw=0)
+    ax.fill_between(f, y, 100, color=ORANGE, alpha=0.13, lw=0)
+    ax.plot(f, lo, color=BLUE, lw=0.8, ls=(0, (3, 2)), label="90% interval")
+    ax.plot(f, hi, color=BLUE, lw=0.8, ls=(0, (3, 2)))
+    ax.plot(f, y, color=BLUE, lw=2)
+    for i, x in enumerate(f):
+        if x in (0.0, 0.5, 1.0):
+            ax.plot(x, y[i], "o", ms=7, color=BLUE, mec="white", mew=1.5, zorder=5, clip_on=False)
+            txt = "about 1%" if x == 1.0 else f"{y[i]:.0f}%"
+            off = {0.0: (9, 3), 0.5: (8, 3), 1.0: (-9, 6)}[x]
+            ax.annotate(txt, (x, y[i]), xytext=off, textcoords="offset points", ha="right" if x == 1.0 else "left",
+                        va="bottom", fontsize=10, color=TEXT, fontweight="bold",
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9))
+    ax.text(0.97, 78, "people changing\ntheir minds", ha="right", va="center", fontsize=11, color=TEXT)
+    ax.text(0.03, 17, "younger generations\nreplacing older ones", ha="left", va="center", fontsize=11, color=TEXT)
+    ax.set(xlim=(0, 1), ylim=(0, 100))
+    ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xticklabels(["none\n(views don't\nchange with age)", "a quarter", "half", "three quarters", "all"], fontsize=9, color=TEXT2)
+    ax.set_yticks(range(0, 101, 20)); ax.set_yticklabels([f"{v}%" for v in range(0, 101, 20)], fontsize=9, color=TEXT2)
+    ax.set_xlabel("how much of the age gap comes from growing older", fontsize=10, color=TEXT)
+    ax.set_ylabel("share of the rise", fontsize=10, color=TEXT)
+    ax.spines[["top", "right"]].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(GRID)
+    ax.legend(loc="upper right", bbox_to_anchor=(1, 0.62), frameon=False, fontsize=9)
+    fig.text(0.01, 0.01, "The typical country: the 55 averaged with equal weight. Intervals allow for which countries were surveyed.\n"
+             "Counting \"don't know\" as accepting gives about 44% at the left end.\n" + SOURCE_EST, fontsize=8, color=TEXT2, va="bottom")
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
+
+
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     which = sys.argv[1:] or ["trends", "regions", "age", "latest", "sweep"]
     for w in which:
-        {"trends": trends_figure, "regions": regions_figure, "age": age_figure, "latest": latest_figure, "sweep": sweep_figure}[w]()
+        {"trends": trends_figure, "regions": regions_figure, "age": age_figure, "latest": latest_figure, "sweep": sweep_figure,
+         "summary_trends": summary_trends_figure, "summary_age": summary_age_figure,
+         "summary_generations": summary_generations_figure, "summary_sweep": summary_sweep_figure}[w]()
