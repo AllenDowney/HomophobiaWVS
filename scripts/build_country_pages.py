@@ -73,10 +73,9 @@ def index_tables(t):
     return idx
 
 
-# The transforms a data element may apply to its source value (shared with the check). x100r5 rounds a share to
-# the nearest 5 percentage points, for the who-changed sentence (site_revision.md, 5.2 Section 6).
+# The transforms a data element may apply to its source value (shared with the check). Every display of a cell
+# uses one rounding across the site (the check enforces it), so no transform rounds.
 OPS = {"": lambda v: v, "neg": lambda v: -v, "abs": abs, "x100": lambda v: 100 * v,
-       "x100r5": lambda v: 5 * round(20 * v),
        "wvs50": lambda o: 100 / (1 + math.exp(o / 2)), "evs50": lambda o: 100 / (1 + math.exp(-o / 2))}
 
 
@@ -548,9 +547,12 @@ def trend_section(P, c, tr, sv, flags, yr):
         s += (" Part of this change rests on an assumption about the two survey programs: see "
               "<a href='#certainty'>How sure</a>.")
     if c.program_level != "both":
-        s += (f" At the {c.program_level}'s own level (the dashed line), the trend runs from about "
-              f"{P.n('trend', kf, 'accept_surveyed_med', suffix='%')} to "
-              f"{P.n('trend', kl, 'accept_surveyed_med', suffix='%')}.")
+        a, b = P.n('trend', kf, 'accept_surveyed_med', suffix='%'), P.n('trend', kl, 'accept_surveyed_med', suffix='%')
+        if a.split(">")[1].split("<")[0] == b.split(">")[1].split("<")[0]:
+            s += (f" At the {c.program_level}'s own level (the dashed line), the trend is about {a} in {first.year} "
+                  f"and {b} in {last.year}.")
+        else:
+            s += f" At the {c.program_level}'s own level (the dashed line), the trend runs from about {a} to {b}."
     legend = ("<p class='small'>Line: the trend. Shaded: its 90% credible interval. Points: each survey, with its "
               "90% interval; circles are WVS surveys, diamonds EVS, hollow ones answered partly or mostly by web or "
               "mail." + (f" Dashed: the trend at the level the {c.program_level} surveys read." if
@@ -572,9 +574,9 @@ def trend_table(P, c, tr, sv):
     for y in yrs:
         k = (c.iso3, int(y))
         turn = "yes" if P.val("trend", k, "near_turn") == 1 else ""
-        body += (f"<tr><td>{y}</td><td>{P.d('trend', k, 'accept_med', 1)}</td><td>"
-                 f"{P.iv('trend', k, 'accept_lo90', 'accept_hi90', 1)}</td>"
-                 + (f"<td>{P.d('trend', k, 'accept_surveyed_med', 1)}</td>" if own else "")
+        body += (f"<tr><td>{y}</td><td>{P.n('trend', k, 'accept_med')}</td><td>"
+                 f"{P.ivn('trend', k, 'accept_lo90', 'accept_hi90')}</td>"
+                 + (f"<td>{P.n('trend', k, 'accept_surveyed_med')}</td>" if own else "")
                  + f"<td>{turn}</td></tr>")
     return ("<details><summary>Table: the trend in the survey years</summary><table><thead><tr><th>Year</th>"
             f"<th>Accepting, %</th><th>90% interval</th>{head}<th>Sharp turn</th></tr></thead><tbody>{body}"
@@ -584,15 +586,15 @@ def trend_table(P, c, tr, sv):
 
 def change_rows(P, c):
     k = (c.iso3,)
-    rows = [("Change, first to last year", P.d("countries", k, "change_pts_med", signed=True) + " points",
-             P.iv("countries", k, "change_pts_lo90", "change_pts_hi90", signed=True)),
-            ("Change per decade", P.d("countries", k, "change_per_decade_med", 1, signed=True) + " points",
-             P.iv("countries", k, "change_per_decade_lo90", "change_per_decade_hi90", 1, signed=True))]
+    rows = [("Change, first to last year", P.n("countries", k, "change_pts_med", signed=True) + " points",
+             P.ivn("countries", k, "change_pts_lo90", "change_pts_hi90", signed=True)),
+            ("Change per decade", P.n("countries", k, "change_per_decade_med", signed=True) + " points",
+             P.ivn("countries", k, "change_per_decade_lo90", "change_per_decade_hi90", signed=True))]
     if c.program_level != "both":
         rows.append((f"Change per decade at the {c.program_level} level",
-                     P.d("countries", k, "change_per_decade_surveyed_med", 1, signed=True) + " points",
-                     P.iv("countries", k, "change_per_decade_surveyed_lo90", "change_per_decade_surveyed_hi90", 1,
-                          signed=True)))
+                     P.n("countries", k, "change_per_decade_surveyed_med", signed=True) + " points",
+                     P.ivn("countries", k, "change_per_decade_surveyed_lo90", "change_per_decade_surveyed_hi90",
+                           signed=True)))
     body = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{d}</td></tr>" for a, b, d in rows)
     return (f"<div id='change'><table><thead><tr><th>Change</th><th>Estimate</th><th>90% interval</th></tr></thead>"
             f"<tbody>{body}</tbody></table><p class='small'>Per decade is an average over the whole span "
@@ -637,8 +639,11 @@ def certainty_section(P, c, tr, sv, flags):
         items.append(("The curve ends on a single survey that reads lower than the ones before it. Until the next "
                       "survey, the last few years are less certain than the band shows. "
                       f"{M('sharp-turns', 'Late dips')}.", None))
-    if tr_runs or c.late_dip == 1:
-        main = main or "But the band is too narrow where the curve turns sharply or ends on a dip."
+    if c.late_dip == 1:
+        main = main or ("But the curve ends on a single survey that dips, so its last years are less certain than "
+                        "the band shows.")
+    if tr_runs:
+        main = main or "But the band is too narrow where the curve turns sharply."
     fl = flags[(flags.flag_kind == "model") | flags.flag.isin(["battery_reads_low", "distribution_unusual"])]
     for r in fl.sort_values("year").itertuples():
         if r.flag == "survey_shock":
@@ -657,7 +662,8 @@ def certainty_section(P, c, tr, sv, flags):
         items.append((f"The latest survey was answered {how} by web or mail. The curve isn't adjusted for that; "
                       f"within the same surveys, answering that way read slightly more accepting, by an amount not "
                       f"clearly different from zero. {M('mode', 'Web and mail')}.", None))
-        main = main or "The latest survey was answered by web or mail, which may read slightly more accepting."
+        main = main or (f"The latest survey was answered {how} by web or mail, which may read slightly more "
+                        f"accepting.")
     gap = tr.loc[tr.nearest_survey_years.idxmax()]
     if c.surveys <= 4 or gap.nearest_survey_years >= 5:
         s = f"The trend rests on {P.d('countries', k, 'surveys')} surveys"
@@ -736,7 +742,7 @@ def surveys_section(P, c, sv, flags):
                    result, f"<p>{s}</p>")
 
 
-def age_section(P, c, ag):
+def age_section(P, c, ag, sd, sv, flags):
     assert len(ag) and (ag.survey == c.gap_survey).all(), f"{c.country}: age_latest and gap_survey disagree"
     assert (ag.respondents >= 30).all()
     assert c.age_gradient_hi90 < 0, f"{c.country}: the age gradient's interval reaches 0; reword Section 4"
@@ -756,7 +762,22 @@ def age_section(P, c, ag):
              f"{P.n('countries', k, 'gap_young_old_med', signed=True)} points, with an interval from "
              f"{P.n('countries', k, 'gap_young_old_lo90', signed=True)} to "
              f"{P.n('countries', k, 'gap_young_old_hi90', signed=True)}.")
-    s += (f" Across all of {esc(name(c.country))}'s surveys, older people were less accepting. A gap by age can come "
+    fl = flags[(flags.survey == c.gap_survey) & flags.flag.isin(["survey_shock", "battery_reads_low",
+                                                                  "distribution_unusual", "self_administered"])]
+    s += "".join(f" A note on this survey: {flag_clause(r, sv)}; see <a href='#surveys'>Surveys</a>."
+                 for r in fl.itertuples())
+    g = sd[sd.age_gradient_pts_per_10y.notna()].sort_values(["year", "program"])
+    neg = g.age_gradient_pts_per_10y < 0
+    cty = esc(name(c.country))
+    if neg.all():
+        s += f" In all {len(g)} of {cty}'s surveys, older people were less accepting."
+    else:
+        ex = g[~neg]
+        which = and_list([f"the {r.program} {r.year} survey" + (", the latest" if r.survey == c.gap_survey else "")
+                          for r in ex.itertuples()])
+        s += (f" In {int(neg.sum())} of {cty}'s {len(g)} surveys, older people were less accepting; the "
+              f"exception{'s are' if len(ex) > 1 else ' is'} {which}.")
+    s += (f" A gap by age can come "
           f"from people growing older or from younger generations differing; one survey can't tell which. "
           f"<a href='#same-decade'>Same decade</a> follows people born in the same decade across surveys.")
     body = ""
@@ -851,14 +872,14 @@ def who_sentence(P, scope, where):
     """The f = 0 and f = 1 sentence, the same words on country pages and pooled.html."""
     k0, k1 = (scope, 0.0, "model", "dated"), (scope, 1.0, "model", "dated")
     s = (f"If people's views don't change as they age, about "
-         f"{P.d('who_changed', k0, 'cohort_share_med', op='x100r5', suffix='%')} of the change {where} came from "
+         f"{P.d('who_changed', k0, 'cohort_share_med', op='x100', suffix='%')} of the change {where} came from "
          f"younger generations replacing older ones, and the rest from people changing their minds.")
     lo, hi = P.val("who_changed", k1, "cohort_share_lo90"), P.val("who_changed", k1, "cohort_share_hi90")
     if lo >= -0.05 and hi <= 0.05:
         s += " If the whole age gap is aging, almost none of it did."
     else:
         s += (f" If the whole age gap is aging, about "
-              f"{P.d('who_changed', k1, 'cohort_share_med', op='x100r5', suffix='%')} of it did.")
+              f"{P.d('who_changed', k1, 'cohort_share_med', op='x100', suffix='%')} of it did.")
     return s
 
 
@@ -984,8 +1005,9 @@ def country_page(P, t, c, yr, version):
     ow = t["owid_years"][t["owid_years"].iso3 == c.iso3].sort_values("year")
     co = t["cohorts"][t["cohorts"].iso3 == c.iso3]
     tm = t["two_models"][t["two_models"].iso3 == c.iso3].sort_values("year")
+    sd = t["survey_details"][t["survey_details"].iso3 == c.iso3]
     sections = [trend_section(P, c, tr, sv, flags, yr), certainty_section(P, c, tr, sv, flags),
-                surveys_section(P, c, sv, flags), age_section(P, c, ag),
+                surveys_section(P, c, sv, flags), age_section(P, c, ag, sd, sv, flags),
                 same_decade_section(P, c, co, sv, tm, yr), who_changed_section(P, c),
                 limits_section(P, c, sv), comparisons_section(P, c, ow)]
     nav = "".join(f"<a href='#{k}'>{v}</a>" for k, v in NAV)
@@ -1142,7 +1164,9 @@ partly toward such a survey, so nearby years carry part of its difference.</p></
 <section id="age"><h2>Age</h2>
 <p>The age gap is the share accepting at 18–29 minus the share at 70 and over, in the country's latest survey, with a
 90% interval (Newcombe's, on the effective sample sizes). It isn't given where either band has fewer than 30 people.
-Across all of a country's surveys, the age gradient (in <code>countries.csv</code>) is the change in the log-odds of
+Each country page also counts the surveys in which older people were less accepting, from each survey's own age
+gradient (<code>survey_details.csv</code>: a weighted straight-line fit within the survey over ages 18–79). Across all
+of a country's surveys together, the age gradient (in <code>countries.csv</code>) is the change in the log-odds of
 accepting per decade of age, from the project's model of all 55 countries; it is negative in every country, so older
 people were less accepting everywhere. A gap by age can come from growing older or from belonging to a different
 generation; one survey can't tell which.</p></section>
@@ -1249,8 +1273,10 @@ older (f). So it is shown over the whole range. <a href="methods.html#who-change
 <table><thead><tr><th>The age gap comes from</th><th>Share of the change from generations replacing each other:
 {esc(title)}</th>{'' if is55 else '<th>All 55</th>'}</tr></thead><tbody>{rows}</tbody></table>
 <h3>What this doesn't tell you</h3>
-<p>The split depends on f, which no check can pin down. Counting “don't know” as accepting moves the share at f = 0
-from {dk0[0]} to {dk0[1]} (fits on survey years). These are averages over the {'55' if is55 else 'group’s'}
+<p>The split depends on f, which no check can pin down. It also depends on how “don't know” is counted. That
+sensitivity was run only on an earlier pair of fits, which date each survey by its year rather than by each
+interview's date, so their share at f = 0 differs slightly from the one above: {dk0[0]} among those who answered,
+and {dk0[1]} with “don't know” counted as accepting. These are averages over the {'55' if is55 else 'group’s'}
 countries, each weighted equally, and aren't any one country's figures. {SAMPLE}</p>
 <p class="small">Countries: {names}.</p></section>
 """

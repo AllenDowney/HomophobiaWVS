@@ -6,7 +6,8 @@ Checks, each printed with its result; exits 1 if any fails:
 1. numbers: every <data> element's text equals its source cell in estimates/tables/, read afresh here, after its
    stated transform and rounding; each country page cites only its own rows, its group's or pooled ones; the trend
    line in each chart is the table's accept_med; no stray decimal or percent outside <data> elements, beyond a short
-   list of fixed template numbers; every cell of the 0.2.2 tables is unchanged in the current ones;
+   list of fixed template numbers; every cell of the 0.2.2 tables is unchanged in the current ones; each cell, with
+   each transform, is shown with one rounding everywhere on the site, so no two displays of it disagree;
 2. jargon: no term of the jargon list, no survey ID and no snake_case word in a country page's visible text (SVG
    titles, descriptions and table headers included), with a mutation test that the check can fail;
 3. four parts: each country section has a question heading, a gloss linking to an existing reference-page anchor,
@@ -46,7 +47,6 @@ KEYS = {"countries": ["iso3"], "trend": ["iso3", "year"], "surveys": ["survey"],
         "calibration": ["quantity"], "within_cohort": ["scope"], "cohorts": ["iso3", "birth_decade", "year"],
         "two_models": ["iso3", "year"], "period_turn": ["quantity", "year_start"], "survey_details": ["survey"]}
 OPS = {"": lambda v: v, "neg": lambda v: -v, "abs": abs, "x100": lambda v: 100 * v,
-       "x100r5": lambda v: 5 * round(20 * v),
        "wvs50": lambda o: 100 / (1 + math.exp(o / 2)), "evs50": lambda o: 100 / (1 + math.exp(-o / 2))}
 REGIONS = ["Western Europe and Oceania", "Post-communist Europe and the Caucasus", "The Americas",
            "Asia and Africa"]
@@ -227,6 +227,13 @@ def check_numbers(site, t, pages):
           "; ".join(foreign[:5]))
     check("numbers: no stray decimals or percents outside <data>", not stray, "; ".join(stray[:5]))
     check("numbers: each chart's trend line is the table's accept_med", not lines_bad, ", ".join(lines_bad[:5]))
+    shown = {}
+    for p, s in pages.items():
+        for d in s.data:
+            shown.setdefault((d["data-src"], d["data-op"]), set()).add(d["text"].replace("+", ""))
+    split = [f"{k[0]} ({k[1] or 'as is'}): {sorted(v)}" for k, v in shown.items() if len(v) > 1]
+    check(f"numbers: each of {len(shown)} cells is shown the same way everywhere it appears", not split,
+          "; ".join(split[:5]))
 
 
 def check_base(t):
