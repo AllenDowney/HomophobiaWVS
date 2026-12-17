@@ -1,6 +1,6 @@
 # Brief: one summary post on acceptance of homosexuality in 55 countries
 
-**Status:** approved for drafting (Allen, 2026-12-17), once estimates 0.3.0 and the combined site are built. Allen's decisions on the seven calls are in "Decisions". Teal's three additions are in 0.3.0 and named below (2026-12-17). Values from `within_cohort` and `cohorts` are marked "from 0.3.0, final build": teal is rebuilding 0.3.0 with exact counts, and they may still shift slightly.
+**Status:** approved for drafting (Allen, 2026-12-17), once the combined site is built. Allen's decisions on the seven calls are in "Decisions". Estimates 0.3.0 is final (dfa12a2, 8db61c8, exact counts), and every value below marked 0.3.0 was reread from it on 2026-12-17.
 
 *Task 17. Written 2026-12-16 by red, after Allen decided the same day that one summary post replaces posts 1 and 2. Revised the same day after a cold review (triage at the end), and updated on 2026-12-17 with Allen's decisions. Sources: post 1's draft, [jb/acceptance_wvs.md](../jb/acceptance_wvs.md); [post1_brief.md](post1_brief.md); [post2_brief.md](post2_brief.md); [site_revision.md](site_revision.md), section 5; [period_cohort.md](period_cohort.md), sections 8 and 10. Written before any draft, as Allen's rule for reader-facing pages asks: reader, problem, order, facts, words to avoid. Drafting waits for Allen's approval.*
 
@@ -75,7 +75,7 @@ From [post2_brief.md](post2_brief.md) and [period_cohort.md](period_cohort.md), 
 
 ## Facts
 
-Every number comes from estimates 0.3.0, not from post 1's fits or post 2's results files. Each row names its table and column. The values were written as placeholders from 0.2.2 or the checks in [period_cohort.md](period_cohort.md) section 10, before 0.3.0 was built; 0.3.0 changes no 0.2.2 value, and rows marked "0.3.0" are read from its first build (2026-12-17). Rows marked "from 0.3.0, final build" may still shift slightly with the exact-count rebuild. The draft reads every value afresh.
+Every number comes from estimates 0.3.0, not from post 1's fits or post 2's results files. Each row names its table and column. Rows first written from 0.2.2 hold in 0.3.0, which moved no 0.2.2 value; rows marked 0.3.0 were read from its final build (2026-12-17). The draft still reads every value afresh.
 
 ### The data
 
@@ -119,8 +119,8 @@ Every number comes from estimates 0.3.0, not from post 1's fits or post 2's resu
 
 | Fact | Table and column | Placeholder |
 |---|---|---|
-| Countries where people born in the same decade became more accepting | `within_cohort`, country rows with `change_stated == 1`, `change_direction`; from 0.3.0, final build | 35 rise, 15 unclear, 0 fall, of 50 stated; 5 not stated (0.3.0's first build agrees with R3 less the five sequential countries) |
-| The same, on average across all 55 and by group | `within_cohort`, `scope` = `equal_country_mean_55` and the four groups, `change_per_decade_pts_*`; from 0.3.0, final build | read from the final build; GW passed (coverage 1.00, slope 0.97) |
+| Countries where people born in the same decade became more accepting | `within_cohort`, country rows with `change_stated == 1`, `change_direction` | 0.3.0: 35 rise, 15 unclear, 0 fall, of 50 stated; 5 not stated. Unchanged by the exact-count rebuild, though 14 country statements moved by up to 0.9 points per decade (Austria 9.05, Iceland 11.33) |
+| The same, on average across all 55 and by group | `within_cohort`, `scope` = `equal_country_mean_55` and the four groups, `change_per_decade_pts_*` | 0.3.0: all 55, +5.18 points per decade [4.66, 5.75]; Western Europe and Oceania 7.60 [6.81, 8.44]; the Americas 8.15 [6.55, 9.72]; post-communist Europe and the Caucasus 2.26 [1.47, 3.10]; Asia and Africa 3.49 [2.27, 4.79]. GW passed (coverage 1.00, slope 0.97) |
 | Calibration of the per-country statement | `calibration` (0.3.0), T2c rows: coverage, slope, wrong-sign rate, S2's false-claim rate. [period_cohort.md](period_cohort.md) section 7.3 now requires all four | coverage 0.84–0.93; slope 0.81–0.86 (differences overstated by about a sixth to a fifth); wrong sign in at most 3.6% of countries; false claims 14.5% in S2 |
 | Countries where the change includes a switch to web or mail | `countries.latest_selfadm == 1`; the codebook's `within_cohort` mode note | 11: Australia, Canada, Switzerland, Denmark, Finland, the United Kingdom, Iceland, Japan, the Netherlands, New Zealand, the United States |
 | The split, little aging | `who_changed`, `scope == equal_country_mean_55`, `fit == dated`, `interval == clustered`, `f == 0`, `cohort_share_*` | 51% [44, 59] |
@@ -155,7 +155,7 @@ All drawn from the 0.3.0 tables, in `scripts/make_post_figures.py`, with the sit
 |---|---|---|---|
 | 1 | Acceptance over time, 55 countries: all in light grey, six named in color | Acceptance rose in most countries, from very different starting points | `trend.accept_med`, the midway line for every country (decision 4); bands for the named six |
 | 2 | Acceptance by age band in the six named countries' latest surveys | Younger people are more accepting | `age_latest` |
-| 3 | People born in the same decade, followed over the years, in Czechia (decision 6) | People born in the same decade became more accepting as the years passed. The message is about the country as a whole, not one result per generation. The caption says the lines share one path over time, so their similar shapes come from the model | `cohorts`, Czechia, from 0.3.0, final build. 0.3.0 has no pooled lines to draw, so one country stands for the pattern, with a link to every country's `#same-decade`. Czechia's 0.3.0 lines are checked before drafting |
+| 3 | People born in the same decade, followed over the years, in Czechia (decision 6) | People born in the same decade became more accepting as the years passed. The message is about the country as a whole, not one result per generation. The caption says the lines share one path over time, so their similar shapes come from the model | `cohorts`, Czechia (0.3.0: its statement is a rise, 4.50 points per decade [1.08, 7.79]). 0.3.0 has no pooled lines to draw, so one country stands for the pattern, with a link to every country's `#same-decade`. Czechia's 0.3.0 lines are checked before drafting |
 | 4 | The sweep: the share of the rise from generations replacing each other, against the share of the age gap that is aging | About half at little aging, falling to about none if the whole gap is aging | `who_changed`, all 55, dated, clustered. Post 2's revisions to the sweep figure apply: "f" only in the caption, the right end labelled "about 1%", the "don't know" clause in the caption |
 
 Not used: post 1's 2×2 by region (a paragraph and pooled.html replace it, decision 5), post 2's toy picture (two sentences replace it), post 1's late-dip figure (the country pages carry it).
@@ -269,7 +269,7 @@ Allen decided the brief's seven calls on 2026-12-16 and 2026-12-17. The options 
 
 ## After approval
 
-1. Wait for 0.3.0's final build, with exact counts, and the local site build. Reread the values marked "from 0.3.0, final build".
+1. Wait for the local site build (0.3.0 is final).
 2. Build Figures 1–4 in `scripts/make_post_figures.py`, writing to `figures/` and `jb/figs/`.
 3. Draft the post in `jb/`, replacing post 1's draft, with a draft-notes box listing the choices above. Post 1's draft stays in the history.
 4. Review the draft against this brief, checking every number against 0.3.0 and every link against the local build.
