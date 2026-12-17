@@ -515,6 +515,25 @@ A cold review read section 5 as committed in f3d0e5b, with the site, the build s
 | 8 | Jargon on country pages | Its country-section wording has none of the listed terms | "cohort", "trajectory", "sweep" and "within-cohort" join the jargon list, so its wording stays plain |
 | 9 | The web or mail sentence where no change is stated | "This includes the switch …" | "The lines include the switch …" where there is no statement for "this" to refer to (the United States) |
 
+### 5.12 Decisions after the agent reader test (2026-12-17)
+
+The agent reader test of 5.10 step 3 passed the rule in 5.6, and it found problems. The fixes that needed no call are in the status line above. Decided by Allen on 2026-12-17, as recommended:
+
+| # | Point | Decision | Built as |
+|---|---|---|---|
+| 6 | The headline is the midway level, so a single-program country's figure isn't what its surveys read (Austria 81% against 78%) | Add a clause at the headline | Section 1, single-program countries: "These figures are midway between the two survey programs, so countries can be compared. The EVS's own surveys read about {N} points {higher/lower} in {last_year} (the dashed line: …)". N is `accept_surveyed_med − accept_med` in the last year, a `data` element that names both cells, and the check reads both |
+| 7 | US WVS 1999 is 10 points off the trend with no flag, while China WVS 2001 (3.6 points) has one | One sentence on methods#flags; `survey_flags` unchanged | The gap is judged on the log-odds scale, relative to the level (US 1999: 0.41; China 2001: −1.46), with the two surveys as the example |
+| 8 | The sequential five show rising lines but state no change, and the group means include them | Keep the lines; explain; name them on pooled.html. Revisit when U1 is run ([period_cohort.md](period_cohort.md)) | Section 5, where the lines rise (Canada, United States): "We don't state a change here. The lines rise, but part of that rise may be the switch from the {p1} to the {p2} in {year} rather than people changing their views, and the model can't yet tell the two apart." pooled.html: each group's mean names its sequential countries and says their lines enter it as they are |
+
+The glosses of item 9 were decided by the coordinator as wording:
+
+| Term | Gloss, beside the term, with the methods link kept |
+|---|---|
+| "credible interval" | "a range that holds the true value with 90% probability, given the model" (Section 1 gloss) |
+| "on the model's scale" | "Shares of the change in the odds of accepting (the model's scale), so they don't convert directly to percentage points" (Section 6 table note) |
+| "Sharp turn" | "a year where the trend changes pace quickly, so its band is too narrow there" (note under the trend table) |
+| "this chart and the trend above differ" | "The trend is fitted to this country alone and follows that survey closely; this chart comes from one model of all 55 countries, which smooths single surveys more" (two-models note) |
+
 ## Decisions needed from Allen
 
-Audience and structure decided 2026-12-14 (sections 1 and 3). The group's who-changed figures stay on country pages (2026-12-15). One release, 0.3.0 (2026-12-16). The release plan is decided ([5.8](#58-calls-for-allen)); publishing needs Allen's approval after the human reader.
+Audience and structure decided 2026-12-14 (sections 1 and 3). The group's who-changed figures stay on country pages (2026-12-15). One release, 0.3.0 (2026-12-16). The release plan is decided ([5.8](#58-calls-for-allen)); publishing needs Allen's approval after the human reader. The reader-test calls 6–8 are decided (2026-12-17, [5.12](#512-decisions-after-the-agent-reader-test-2026-12-17)); call 8 is to be revisited when U1 is run.

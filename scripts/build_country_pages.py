@@ -109,6 +109,14 @@ class Page:
         return (f'<data value="{v:.6g}" data-src="{esc(table)}|{esc(key_str(key))}|{col}" data-nd="{nd}" '
                 f'data-op="{op}">{fmt(v, nd, signed)}</data>{suffix}')
 
+    def diff(self, table, key, col, minus, op="abs", suffix=""):
+        """The difference of two cells of one row, col − minus, then op; whole numbers by auto_nd. The check reads
+        both cells (data-minus)."""
+        v = OPS[op](float(self.val(table, key, col)) - float(self.val(table, key, minus)))
+        nd = auto_nd(v)
+        return (f'<data value="{v:.6g}" data-src="{esc(table)}|{esc(key_str(key))}|{col}" '
+                f'data-minus="{minus}" data-nd="{nd}" data-op="{op}">{fmt(v, nd)}</data>{suffix}')
+
     def n(self, table, key, col, op="", signed=False, suffix=""):
         """A whole number, or one decimal where it would round to 0."""
         nd = auto_nd(OPS[op](float(self.val(table, key, col))))
@@ -548,11 +556,13 @@ def trend_section(P, c, tr, sv, flags, yr):
               "<a href='#certainty'>How sure</a>.")
     if c.program_level != "both":
         a, b = P.n('trend', kf, 'accept_surveyed_med', suffix='%'), P.n('trend', kl, 'accept_surveyed_med', suffix='%')
-        if a.split(">")[1].split("<")[0] == b.split(">")[1].split("<")[0]:
-            s += (f" At the {c.program_level}'s own level (the dashed line), the trend is about {a} in {first.year} "
-                  f"and {b} in {last.year}.")
-        else:
-            s += f" At the {c.program_level}'s own level (the dashed line), the trend runs from about {a} to {b}."
+        side = "higher" if last.accept_surveyed_med > last.accept_med else "lower"
+        ends = (f"about {a} in {first.year} and {b} in {last.year}"
+                if a.split(">")[1].split("<")[0] == b.split(">")[1].split("<")[0] else f"from about {a} to {b}")
+        s += (f" These figures are midway between the two survey programs, so countries can be compared. "
+              f"{cap(PROGRAM[c.program_level])}'s own surveys read about "
+              f"{P.diff('trend', kl, 'accept_surveyed_med', 'accept_med')} points {side} in {last.year} (the dashed "
+              f"line: {ends}); see <a href='#certainty'>How sure</a>.")
     legend = ("<p class='small'>Line: the trend. Shaded: its 90% credible interval. Points: each survey, with its "
               "90% interval; circles are WVS surveys, diamonds EVS, hollow ones answered partly or mostly by web or "
               "mail." + (f" Dashed: the trend at the level the {c.program_level} surveys read." if
@@ -561,7 +571,8 @@ def trend_section(P, c, tr, sv, flags, yr):
                 f"{M('intervals', 'intervals')}.</p>")
     result = trend_svg(c, tr, sv, flags, yr) + legend + trend_table(P, c, tr, sv) + change_rows(P, c)
     gloss = ("The line is a smooth trend through this country's surveys, estimated with a Bayesian model; the shaded "
-             f"band is its 90% credible interval. How: {M('trend', 'the trend')}, {M('intervals', 'intervals')}.")
+             f"band is its 90% credible interval, a range that holds the true value with 90% probability, given the "
+             f"model. How: {M('trend', 'the trend')}, {M('intervals', 'intervals')}.")
     return section("trend", "How many people here say homosexuality can be justified, and has that changed?",
                    gloss, result, f"<p>{s}</p>")
 
@@ -580,7 +591,9 @@ def trend_table(P, c, tr, sv):
                  + f"<td>{turn}</td></tr>")
     return ("<details><summary>Table: the trend in the survey years</summary><table><thead><tr><th>Year</th>"
             f"<th>Accepting, %</th><th>90% interval</th>{head}<th>Sharp turn</th></tr></thead><tbody>{body}"
-            f"</tbody></table><p class='small'>Every year is in <a href='csv/{c.iso3}_trend.csv'>this country's "
+            f"</tbody></table><p class='small'>Sharp turn: a year where the trend changes pace quickly, so its band "
+            f"is too narrow there ({M('sharp-turns', 'sharp turns')}). Every year is in "
+            f"<a href='csv/{c.iso3}_trend.csv'>this country's "
             f"trend file</a>.</p></details>")
 
 
@@ -825,8 +838,9 @@ def same_decade_section(P, c, co, sv, tm, yr):
         diffs = and_list([P.d("two_models", (c.iso3, y), "diff_pts", op="abs") for y in yrs])
         those = "that survey" if len(yrs) == 1 else "those surveys"
         result += (f"<p class='two-models'>Near {and_list([str(y) for y in yrs])}, this chart and the trend above "
-                   f"differ by {diffs} points. The trend follows {those} more closely; this chart comes from a model "
-                   f"of all 55 countries.</p>")
+                   f"differ by {diffs} points. The trend is fitted to this country alone and follows {those} "
+                   f"closely; this chart comes from one model of all 55 countries, which smooths single surveys more "
+                   f"({M('generations', 'two models')}).</p>")
     rows = ""
     used_years = set(sv[sv.used == 1].year)
     for d, g in co.groupby("birth_decade"):
@@ -844,9 +858,15 @@ def same_decade_section(P, c, co, sv, tm, yr):
     if not stated:
         used = sv[sv.used == 1]
         order = used.groupby("program").year.min().sort_values()
-        interp = (f"We don't state a change here. {esc(name(c.country, start=True))}'s surveys switched from "
-                  f"{PROGRAM[order.index[0]]} to {PROGRAM[order.index[1]]} in {int(order.iloc[1])}, and the model "
-                  f"can't yet tell that switch apart from change within generations.")
+        p1, p2, y2 = PROGRAM[order.index[0]], PROGRAM[order.index[1]], int(order.iloc[1])
+        if P.val("within_cohort", k, "change_direction") == "rise":
+            interp = (f"We don't state a change here. The lines rise, but part of that rise may be the switch from "
+                      f"{p1} to {p2} in {y2} rather than people changing their views, and the model can't yet tell "
+                      f"the two apart.")
+        else:
+            interp = (f"We don't state a change here. {esc(name(c.country, start=True))}'s surveys switched from "
+                      f"{p1} to {p2} in {y2}, and the model can't yet tell that switch apart from change within "
+                      f"generations.")
     elif P.val("within_cohort", k, "change_direction") == "fall":
         interp = "People who were already adults became less accepting as the years passed."
     elif P.val("within_cohort", k, "change_direction") == "rise":
@@ -892,8 +912,9 @@ def who_changed_section(P, c):
     result = (f"<table><thead><tr><th>The age gap comes from</th><th>Share of the change from younger generations "
               f"replacing older ones: {esc(gname(r))}</th><th>All 55</th></tr></thead><tbody>{body}</tbody></table>"
               f"<p class='small'>“All generation” means people's views don't change as they age; “all growing "
-              f"older” means the whole age gap is aging. Shares of the change on the model's scale, not in "
-              f"percentage points, with 90% credible intervals. The 55 aren't a sample of the world.</p>")
+              f"older” means the whole age gap is aging. Shares of the change in the odds of accepting (the "
+              f"model's scale), so they don't convert directly to percentage points; 90% credible intervals "
+              f"({M('who-changed', 'who changed')}). The 55 aren't a sample of the world.</p>")
     interp = (f"<p class='callout'>These figures are for {esc(gname(r))}, not for {esc(name(c.country))}: the model "
               f"can't split the change country by country, so they are the average of the {n} countries in the "
               f"group, each weighted equally.</p><p>{who_sentence(P, r, 'in the group')} The surveys can't tell "
@@ -1158,7 +1179,13 @@ ten points.</p></section>
 <p>A note comes from one of two places. Documented notes come from the publishers' documentation, the dataset
 repositories' notes, or this project's issue log, each with its source in <code>survey_flags.csv</code>. Model notes
 mark a survey that reads well off its country's curve: the probability that its own error is more than twice the
-typical size is at least 90%. A model note doesn't make a survey wrong. Notes that bear on a survey's level (a model
+typical size is at least 90%. That gap is judged relative to the level, on the log-odds scale, so a few points near
+0% or 100% count for more than the same points near 50%. The United States' WVS 1999 survey read
+{P.d('surveys', ('WVS:8401999',), 'accept_pct', 1, suffix='%')} against a trend of
+{P.n('trend', ('USA', 1999), 'accept_med', suffix='%')} and has no note; China's WVS 2001 survey read
+{P.d('surveys', ('WVS:1562001',), 'accept_pct', 1, suffix='%')} against
+{P.n('trend', ('CHN', 2001), 'accept_surveyed_med', suffix='%')} at the WVS level, a smaller gap in points, and has
+one. A model note doesn't make a survey wrong. Notes that bear on a survey's level (a model
 note, a set of questions that reads low, answers bunched at the two ends) are ringed on the chart; the curve leans
 partly toward such a survey, so nearby years carry part of its difference.</p></section>
 <section id="age"><h2>Age</h2>
@@ -1257,6 +1284,11 @@ def pooled_page(P, t, version):
         dk0 = (P.d("who_changed", (r, 0.0, dkint, "survey_year"), "cohort_share_med", op="x100", suffix="%"),
                P.d("who_changed", (r, 0.0, dkint, "survey_year_dk"), "cohort_share_med", op="x100", suffix="%"))
         members = cc[cc.region == r] if not is55 else cc
+        sq = members[members.programs_overlap == "sequential"].sort_values("country")
+        if len(sq):
+            wo += (f" The mean includes {and_list([esc(name(x)) for x in sq.country])}, whose own pages state no "
+                   f"change: their surveys switched from one program to the other, and the model can't yet tell "
+                   f"that switch apart from change within generations. Their lines enter the mean as they are.")
         names = ", ".join(f"<a href='{x.iso3}.html'>{esc(x.country)}</a>" for x in members.sort_values("country")
                           .itertuples())
         groups += f"""<section id="{gslug(r)}"><h2>{esc(title)}</h2>

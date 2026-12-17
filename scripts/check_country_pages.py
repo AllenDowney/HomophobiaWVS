@@ -193,6 +193,8 @@ def check_numbers(site, t, pages):
             table, col, key = parts[0], parts[-1], "|".join(parts[1:-1])
             try:
                 v = float(t[table].loc[key, col])
+                if "data-minus" in d:            # a difference of two cells of one row
+                    v -= float(t[table].loc[key, d["data-minus"]])
             except KeyError:
                 bad.append(f"{p.name}: no source {d['data-src']}")
                 continue
@@ -230,8 +232,8 @@ def check_numbers(site, t, pages):
     shown = {}
     for p, s in pages.items():
         for d in s.data:
-            shown.setdefault((d["data-src"], d["data-op"]), set()).add(d["text"].replace("+", ""))
-    split = [f"{k[0]} ({k[1] or 'as is'}): {sorted(v)}" for k, v in shown.items() if len(v) > 1]
+            shown.setdefault((d["data-src"], d.get("data-minus", ""), d["data-op"]), set()).add(d["text"].replace("+", ""))
+    split = [f"{k[0]} {k[1]} ({k[2] or 'as is'}): {sorted(v)}" for k, v in shown.items() if len(v) > 1]
     check(f"numbers: each of {len(shown)} cells is shown the same way everywhere it appears", not split,
           "; ".join(split[:5]))
 
@@ -334,6 +336,18 @@ def check_same_decade(site, t, pages):
             bad.append(f"{iso}: no statement or direction")
     check("same decade: every page has it; no stated change for the five sequential countries, a statement elsewhere",
           not bad and len(seq) == 5, "; ".join(bad[:5]))
+    rose = set(t["within_cohort"].loc[[i for i in seq if i in t["within_cohort"].index]]
+               .query("change_direction == 'rise'").index)
+    why = [i for i in seq if ("The lines rise, but part of that rise may be the switch" in
+                              (site / f"{i}.html").read_text()) != (i in rose)]
+    check("same decade: the sequential countries whose lines rise say why the rise isn't stated", not why, str(why))
+    one = set(c[c.program_level != "both"].iso3)
+    head = [i for i in c.iso3 if (bool(re.search(r"These figures are midway between the two survey programs, so "
+                                                 r"countries can be compared\. \S+ \S+'s own surveys read about "
+                                                 r"<data [^>]*data-minus=\"accept_med\"",
+                                                 (site / f"{i}.html").read_text())) != (i in one))]
+    check(f"trend: the midway clause, with its difference from the table, on exactly the {len(one)} single-program "
+          f"pages", not head, str(head[:5]))
     late = set(c[c.late_dip == 1].iso3)
     check("same decade: the two-models note on exactly the late dips and the R2 list",
           have_tm == want_tm == late | TWO_MODELS_EXTRA, f"pages {sorted(have_tm)}, table {sorted(want_tm)}")
