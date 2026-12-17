@@ -378,6 +378,16 @@ countries:
     - region
     - equal_country_mean
     - pending
+  within_cohort_level:
+    type: string
+    unit: ''
+    definition: the finest level at which within_cohort.csv is published, from the synthetic checks of planning/period_cohort.md
+      section 10 (0.3.0)
+    source: data/models/trajectory_checks.json
+    values:
+    - country
+    - region
+    - equal_country_mean
   latest_selfadm:
     type: integer
     unit: 0/1
@@ -538,18 +548,33 @@ calibration:
   quantity:
     type: string
     unit: ''
-    definition: the constant's name
+    definition: the constant's name; the within_cohort_* rows (0.3.0) are the synthetic checks of planning/period_cohort.md
+      section 10, as the range over five scenarios with one seed each
     values:
     - sharp_turn_band_coverage
     - sharp_turn_factor
     - sharp_turn_threshold
+    - within_cohort_line_coverage_min
+    - within_cohort_line_coverage_max
+    - within_cohort_line_rmse_min
+    - within_cohort_line_rmse_max
+    - within_cohort_country_coverage_min
+    - within_cohort_country_coverage_max
+    - within_cohort_country_rmse_min
+    - within_cohort_country_rmse_max
+    - within_cohort_country_slope_min
+    - within_cohort_country_slope_max
+    - within_cohort_country_wrong_sign_max
+    - within_cohort_country_false_claim_s2
+    - within_cohort_group_coverage
+    - within_cohort_group_rmse
   value:
     type: number
     unit: see unit
     definition: its value
     range:
     - 0
-    - 1
+    - 100
   unit:
     type: string
     unit: ''
@@ -1135,6 +1160,376 @@ who_changed:
     definition: True where the total's 90% interval excludes 0 and its CV (sd / |median| over draws) is at most
       0.25
     source: ivs/drift.py (purple), from the production APC fit
+within_cohort:
+  scope:
+    type: string
+    unit: ''
+    definition: equal_country_mean_55, a region (the four groups of who_changed.csv), or an iso3 code
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+  level:
+    type: string
+    unit: ''
+    definition: equal_country_mean_55, region or country
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    values:
+    - equal_country_mean_55
+    - region
+    - country
+  n_countries:
+    type: integer
+    unit: count
+    definition: countries averaged in the row (1 for a country row)
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 1
+    - 55
+  n_trajectories:
+    type: integer
+    unit: count
+    definition: 'birth-decade lines averaged: a country''s lines, or all the lines of the countries in the row'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 1
+    - 500
+  change_per_decade_pts_med:
+    type: number
+    unit: points per decade
+    definition: 'within-cohort change: for each line (one birth decade, 1920s-1980s, in one country) the change
+      in percent accepting from its first marker to its last, per decade; a country''s value is the mean over its
+      lines, equal weight, per draw, and a group''s the mean over its countries'' values; program-neutral; mode
+      as surveyed: in the 11 countries whose surveys switched to web or mail for good (Australia, Canada, Denmark,
+      Finland, Iceland, Japan, the Netherlands, New Zealand, Switzerland, the United Kingdom and the United States)
+      the mode term ramps in linearly between the last interviewer survey and the first self-administered one, so
+      the change includes the switch to web or mail; it doesn''t depend on the aging fraction f: posterior median'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: &id020
+    - -100
+    - 100
+  change_per_decade_pts_lo90:
+    type: number
+    unit: points per decade
+    definition: 'within-cohort change: for each line (one birth decade, 1920s-1980s, in one country) the change
+      in percent accepting from its first marker to its last, per decade; a country''s value is the mean over its
+      lines, equal weight, per draw, and a group''s the mean over its countries'' values; program-neutral; mode
+      as surveyed: in the 11 countries whose surveys switched to web or mail for good (Australia, Canada, Denmark,
+      Finland, Iceland, Japan, the Netherlands, New Zealand, Switzerland, the United Kingdom and the United States)
+      the mode term ramps in linearly between the last interviewer survey and the first self-administered one, so
+      the change includes the switch to web or mail; it doesn''t depend on the aging fraction f: lower end of the
+      90% interval (5th percentile)'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: *id020
+  change_per_decade_pts_hi90:
+    type: number
+    unit: points per decade
+    definition: 'within-cohort change: for each line (one birth decade, 1920s-1980s, in one country) the change
+      in percent accepting from its first marker to its last, per decade; a country''s value is the mean over its
+      lines, equal weight, per draw, and a group''s the mean over its countries'' values; program-neutral; mode
+      as surveyed: in the 11 countries whose surveys switched to web or mail for good (Australia, Canada, Denmark,
+      Finland, Iceland, Japan, the Netherlands, New Zealand, Switzerland, the United Kingdom and the United States)
+      the mode term ramps in linearly between the last interviewer survey and the first self-administered one, so
+      the change includes the switch to web or mail; it doesn''t depend on the aging fraction f: upper end of the
+      90% interval (95th percentile)'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: *id020
+  change_per_decade_pts_excl_mode_med:
+    type: number
+    unit: points per decade
+    definition: 'the same without the mode term (interviewer level throughout); equal to change_per_decade_pts outside
+      the 11 mode-switch countries: posterior median'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: &id021
+    - -100
+    - 100
+  change_per_decade_pts_excl_mode_lo90:
+    type: number
+    unit: points per decade
+    definition: 'the same without the mode term (interviewer level throughout); equal to change_per_decade_pts outside
+      the 11 mode-switch countries: lower end of the 90% interval (5th percentile)'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: *id021
+  change_per_decade_pts_excl_mode_hi90:
+    type: number
+    unit: points per decade
+    definition: 'the same without the mode term (interviewer level throughout); equal to change_per_decade_pts outside
+      the 11 mode-switch countries: upper end of the 90% interval (95th percentile)'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: *id021
+  change_direction:
+    type: string
+    unit: ''
+    definition: 'country rows: rise if the 90% interval of change_per_decade_pts is above 0, fall if below, else
+      unclear; NA in pooled rows'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    values:
+    - rise
+    - fall
+    - unclear
+    nullable: true
+  change_stated:
+    type: integer
+    unit: 0/1
+    definition: '0 for the five countries whose programs_overlap is sequential: the change crosses the switch of
+      program, which the model can''t yet tell apart from change within generations, so no change is stated for
+      them; 1 otherwise'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 0
+    - 1
+cohorts:
+  iso3: *id004
+  owid_entity: *id005
+  country: *id006
+  birth_decade:
+    type: integer
+    unit: calendar year
+    definition: first birth year of the decade (1920 = born 1920-1929); the 1990s aren't shown
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 1920
+    - 1980
+  year:
+    type: integer
+    unit: calendar year
+    definition: every year from the line's first marker to its last; a year is shown for a decade only if all ten
+      birth years are aged 18-85 in it (age = year - birth year - 0.5)
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 1981
+    - 2023
+  accept_med:
+    type: number
+    unit: percent
+    definition: 'percent accepting (5-10) among people born in the decade, the mean over its ten birth years of
+      the fit''s surface at that year: program-neutral, no survey shock, mode as surveyed: in the 11 countries whose
+      surveys switched to web or mail for good (Australia, Canada, Denmark, Finland, Iceland, Japan, the Netherlands,
+      New Zealand, Switzerland, the United Kingdom and the United States) the mode term ramps in linearly between
+      the last interviewer survey and the first self-administered one, so the change includes the switch to web
+      or mail: posterior median'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: &id022
+    - 0
+    - 100
+  accept_lo90:
+    type: number
+    unit: percent
+    definition: 'percent accepting (5-10) among people born in the decade, the mean over its ten birth years of
+      the fit''s surface at that year: program-neutral, no survey shock, mode as surveyed: in the 11 countries whose
+      surveys switched to web or mail for good (Australia, Canada, Denmark, Finland, Iceland, Japan, the Netherlands,
+      New Zealand, Switzerland, the United Kingdom and the United States) the mode term ramps in linearly between
+      the last interviewer survey and the first self-administered one, so the change includes the switch to web
+      or mail: lower end of the 90% interval (5th percentile)'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: *id022
+  accept_hi90:
+    type: number
+    unit: percent
+    definition: 'percent accepting (5-10) among people born in the decade, the mean over its ten birth years of
+      the fit''s surface at that year: program-neutral, no survey shock, mode as surveyed: in the 11 countries whose
+      surveys switched to web or mail for good (Australia, Canada, Denmark, Finland, Iceland, Japan, the Netherlands,
+      New Zealand, Switzerland, the United Kingdom and the United States) the mode term ramps in linearly between
+      the last interviewer survey and the first self-administered one, so the change includes the switch to web
+      or mail: upper end of the 90% interval (95th percentile)'
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range: *id022
+  marker:
+    type: integer
+    unit: 0/1
+    definition: 1 at a survey year with 30 or more respondents with a valid answer (1-10) born in the decade, counted
+      by single birth year (the recorded birth year, else interview year - age - 0.5), summed over the country's
+      surveys whose main interview year is that year; a line is shown only with two or more markers at least 8 years
+      apart
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame(); ivs/cohorts.py
+    range:
+    - 0
+    - 1
+  respondents:
+    type: integer
+    unit: count
+    definition: respondents with a valid answer (1-10) born in the decade, counted by single birth year (the recorded
+      birth year, else interview year - age - 0.5), summed over the country's surveys whose main interview year
+      is that year; given at markers only, so never under 30; NA in other years
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
+    range:
+    - 30
+    - 100000
+    nullable: true
+two_models:
+  iso3: *id004
+  owid_entity: *id005
+  country: *id006
+  year:
+    type: integer
+    unit: calendar year
+    definition: the survey's year (the interview year with the most respondents)
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 1981
+    - 2023
+  survey:
+    type: string
+    unit: ''
+    definition: program:S025
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+  apc_accept_med:
+    type: number
+    unit: percent
+    definition: the production APC fit's percent accepting at the survey's own age mix and year, program-neutral
+      (posterior median)
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - 0
+    - 100
+  trend_accept_med:
+    type: number
+    unit: percent
+    definition: trend.csv's accept_med for the country and year
+    source: trend.csv
+    range:
+    - 0
+    - 100
+  diff_pts:
+    type: number
+    unit: percentage points
+    definition: apc_accept_med - trend_accept_med; the site's two-models note quotes it
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    range:
+    - -100
+    - 100
+  reason:
+    type: string
+    unit: ''
+    definition: 'why the survey gets the note: late_dip (the latest survey of a country whose curve ends on a single
+      survey that dips), outside_trend_band (the APC level falls outside trend.csv''s 90% interval), or both, separated
+      by ''; '''
+    source: ivs/cohorts.py, from the production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc
+    values:
+    - late_dip
+    - outside_trend_band
+    - late_dip; outside_trend_band
+period_turn:
+  quantity:
+    type: string
+    unit: ''
+    definition: 'slope: the common period curve''s average slope over a segment; bend: the change of slope at a
+      knot (next segment minus previous); largest_bend: the largest change of slope on the knot grid (slope over
+      the next 8 years minus the previous 8, at every year)'
+    source: data/models/turning_points_APC_real_t4000_ss0_dated.json (scripts/turning_points.py)
+    values:
+    - slope
+    - bend
+    - largest_bend
+  year_start:
+    type: integer
+    unit: calendar year
+    definition: segment start, or the knot
+    range:
+    - 1981
+    - 2023
+  year_end:
+    type: integer
+    unit: calendar year
+    definition: segment end, or the knot
+    range:
+    - 1981
+    - 2023
+  per_decade_med:
+    type: number
+    unit: logit per decade
+    definition: 'on the log-odds of accepting, common to all countries (the fit''s period curve T); positive slopes:
+      acceptance rising; negative bends: change slowed. Segments 1990-98, 1998-2007 and 2007-18 were chosen after
+      seeing the data; the knot grid checks them (planning/model_plan.md section 11.3): posterior median'
+    source: production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc (ivs/models/binary.py)
+    range: &id023
+    - -5
+    - 5
+  per_decade_lo90:
+    type: number
+    unit: logit per decade
+    definition: 'on the log-odds of accepting, common to all countries (the fit''s period curve T); positive slopes:
+      acceptance rising; negative bends: change slowed. Segments 1990-98, 1998-2007 and 2007-18 were chosen after
+      seeing the data; the knot grid checks them (planning/model_plan.md section 11.3): lower end of the 90% interval
+      (5th percentile)'
+    source: production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc (ivs/models/binary.py)
+    range: *id023
+  per_decade_hi90:
+    type: number
+    unit: logit per decade
+    definition: 'on the log-odds of accepting, common to all countries (the fit''s period curve T); positive slopes:
+      acceptance rising; negative bends: change slowed. Segments 1990-98, 1998-2007 and 2007-18 were chosen after
+      seeing the data; the knot grid checks them (planning/model_plan.md section 11.3): upper end of the 90% interval
+      (95th percentile)'
+    source: production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc (ivs/models/binary.py)
+    range: *id023
+  fit:
+    type: string
+    unit: ''
+    definition: the fit
+    source: production APC fit on interview dates, data/models/APC_real_t4000_ss0_dated.nc (ivs/models/binary.py)
+  note:
+    type: string
+    unit: ''
+    definition: what the row is
+survey_details:
+  iso3: *id004
+  owid_entity: *id005
+  country: *id006
+  survey:
+    type: string
+    unit: ''
+    definition: program:S025, the surveys used in the fits (surveys.csv used = 1)
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
+  program:
+    type: string
+    unit: ''
+    definition: WVS or EVS
+    values:
+    - WVS
+    - EVS
+  year:
+    type: integer
+    unit: calendar year
+    definition: the survey's year (S020)
+    source: survey cells, data/cells_time.parquet (scripts/make_time_cells.py)
+    range:
+    - 1981
+    - 2023
+  respondents:
+    type: integer
+    unit: count
+    definition: respondents with a valid answer (1-10), after the duplicate-case rule; equals surveys.csv
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
+    range:
+    - 0
+    - 100000
+  high_pct:
+    type: number
+    unit: percent
+    definition: 'weighted percent answering 7-10 among valid answers, S017 weights, Sweden 1996 corrected; NA under
+      30 respondents. Accepting (5-10) is a low bar: 5 and 6 are the middle of the scale'
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
+    range:
+    - 0
+    - 100
+    nullable: true
+  age_gradient_respondents:
+    type: integer
+    unit: count
+    definition: respondents aged 18-79 with a valid answer
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
+    range:
+    - 0
+    - 100000
+  age_gradient_pts_per_10y:
+    type: number
+    unit: points per 10 years of age
+    definition: 'change in percent accepting (5-10) per 10 years of age, from a weighted linear fit within the survey
+      over ages 18-79 (post 1; scripts/age_gradient_count.py); negative: older respondents less accepting; NA where
+      fewer than 100 such respondents (surveys that record no ages)'
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
+    range:
+    - -100
+    - 100
+    nullable: true
 drift:
   scope:
     type: string
@@ -1232,7 +1627,7 @@ drift:
     definition: 'change in percent accepting if no cohort changed its views and the population aged as WPP 2024
       projects; a counterfactual, not a forecast; positive = more accepting: posterior median'
     source: ivs/drift.py (purple), from the production APC fit
-    range: &id020
+    range: &id024
     - -100
     - 100
   replacement_only_change_pts_lo90:
@@ -1242,7 +1637,7 @@ drift:
       projects; a counterfactual, not a forecast; positive = more accepting: lower end of the 90% interval (5th
       percentile)'
     source: ivs/drift.py (purple), from the production APC fit
-    range: *id020
+    range: *id024
   replacement_only_change_pts_hi90:
     type: number
     unit: percentage points
@@ -1250,7 +1645,7 @@ drift:
       projects; a counterfactual, not a forecast; positive = more accepting: upper end of the 90% interval (95th
       percentile)'
     source: ivs/drift.py (purple), from the production APC fit
-    range: *id020
+    range: *id024
   linear_only_change_pts_med:
     type: number
     unit: percentage points

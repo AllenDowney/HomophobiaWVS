@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data, comparisons and citation: acceptance of homosexuality in 55 countries</title><style>
+:root,.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f6f6f6;--text-primary:#191919;
+--text-secondary:#666666;--grid:#e4e4e4;--series-1:#257de0;--wvs:#257de0;--evs:#f47230;--turn:#999999;
+--band-opacity:.18;--d1920:#0e3d7e;--d1930:#0f4a96;--d1940:#1757ac;--d1950:#1b64be;--d1960:#257de0;--d1970:#519ced;--d1980:#84b9f3;}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])),
+:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--surface-1:#191919;--surface-2:#262626;
+--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#333333;--series-1:#338ced;--wvs:#338ced;--evs:#e76624;
+--turn:#777777;--band-opacity:.32;--d1920:#cce3fd;--d1930:#b6d5f8;--d1940:#9dc8f7;--d1950:#6aabf1;--d1960:#338ced;--d1970:#2370cd;--d1980:#1757ac;}}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--surface-1);color:var(--text-primary)}
+.viz-root{background:var(--surface-1);color:var(--text-primary);max-width:800px;margin:0 auto;padding:16px 24px 48px}
+a{color:var(--series-1)} h1{margin-bottom:0} .sub{color:var(--text-secondary);margin-top:4px}
+h2{font-size:1.3em;margin-top:2em} .gloss{color:var(--text-secondary);font-size:15px}
+.interp{border-left:3px solid var(--series-1);padding-left:12px}
+.callout{background:var(--surface-2);border-left:3px solid var(--text-secondary);padding:4px 14px;margin:16px 0}
+table{border-collapse:collapse;margin:8px 0 12px;font-size:14px;width:100%}
+th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+.small{font-size:13px;color:var(--text-secondary)} code{font-size:13px} .formula{text-align:center}
+.chart{width:100%;height:auto} .grid{stroke:var(--grid);stroke-width:1}
+.tick{fill:var(--text-secondary);font-size:12px} .note{fill:var(--text-secondary);font-size:12px}
+.label{fill:var(--text-primary);font-size:13px;font-weight:600}
+.band{fill:var(--series-1);opacity:var(--band-opacity)} .line{fill:none;stroke:var(--series-1);stroke-width:2.5}
+.surveyed{fill:none;stroke:var(--series-1);stroke-width:1.2;stroke-dasharray:4 3}
+.cohort{fill:none;stroke-width:2} .faint{fill:none;stroke:var(--text-secondary);stroke-width:1.5;opacity:.6}
+.turn{fill:var(--turn)} .ring{fill:none;stroke:var(--text-primary);stroke-width:1.5}
+.hover{fill:transparent} .hover:hover{fill:var(--text-secondary);opacity:.12}
+.whisker{stroke:var(--series-1);stroke-width:1.5} .dot{fill:var(--series-1)}
+.sw{stroke-width:1.5}
+nav.toc{font-size:14px} nav.toc a{margin-right:10px}
+footer{margin-top:32px;border-top:1px solid var(--grid)} .refs li{font-size:14px;margin-bottom:6px}
+</style></head>
+<body><main class="viz-root">
+<p class="small"><a href='index.html'>All 55 countries</a> · <a href='methods.html'>How the estimates are made</a> · <a href='pooled.html'>Figures for groups and all 55</a> · <a href='data.html'>Data, comparisons and citation</a></p>
+<h1>Data, comparisons and citation</h1>
+<p class="sub">Acceptance of homosexuality in 55 countries · estimates v0.3.0</p>
+<aside class='callout'><p><strong>What this measures.</strong> One survey question: whether homosexuality can be justified, on a scale from 1 to 10. Accepting means answering 5 to 10, among people who answered. It doesn't measure safety, legal rights or how LGBTI people are treated, and calling something justifiable isn't the same as supporting rights. Where homosexuality is criminalized or dangerous, fear may lead people to give the expected answer or not to answer at all.</p></aside>
+<nav class="toc"><a href="#download">Download</a><a href="#keys">Country identifiers</a><a href="#owid">Our World in
+Data</a><a href="#gai">Global Acceptance Index</a><a href="#versions">Versions</a><a href="#cite">Cite</a></nav>
+<section id="download"><h2>Download</h2>
+<p>Every table, whole, as CSV, under CC BY 4.0 with the credit and citations below. Columns are defined in the
+<a href="codebook.yaml">codebook</a>; the licence is in <a href="LICENSE">LICENSE</a> and the notice in
+<a href="NOTICE">NOTICE</a>. No values from the Global Acceptance Index are included.</p>
+<ul><li><a href='csv/age_latest.csv'><code>age_latest.csv</code></a></li><li><a href='csv/calibration.csv'><code>calibration.csv</code></a></li><li><a href='csv/cohorts.csv'><code>cohorts.csv</code></a></li><li><a href='csv/countries.csv'><code>countries.csv</code></a></li><li><a href='csv/drift.csv'><code>drift.csv</code></a></li><li><a href='csv/gai_comparison.csv'><code>gai_comparison.csv</code></a></li><li><a href='csv/offsets.csv'><code>offsets.csv</code></a></li><li><a href='csv/owid_ready.csv'><code>owid_ready.csv</code></a></li><li><a href='csv/owid_years.csv'><code>owid_years.csv</code></a></li><li><a href='csv/period_turn.csv'><code>period_turn.csv</code></a></li><li><a href='csv/survey_details.csv'><code>survey_details.csv</code></a></li><li><a href='csv/survey_flags.csv'><code>survey_flags.csv</code></a></li><li><a href='csv/surveys.csv'><code>surveys.csv</code></a></li><li><a href='csv/trend.csv'><code>trend.csv</code></a></li><li><a href='csv/two_models.csv'><code>two_models.csv</code></a></li><li><a href='csv/who_changed.csv'><code>who_changed.csv</code></a></li><li><a href='csv/within_cohort.csv'><code>within_cohort.csv</code></a></li></ul>
+<p>Each country's rows of the per-country tables are in <code>csv/ISO3_table.csv</code>, for example
+<a href="csv/USA_trend.csv"><code>csv/USA_trend.csv</code></a>, for the tables <code>trend</code>, <code>countries</code>, <code>surveys</code>, <code>age_latest</code>, <code>survey_flags</code>, <code>cohorts</code>, <code>within_cohort</code>, <code>two_models</code>, <code>offsets</code>, <code>owid_years</code>, <code>gai_comparison</code>. Each country page links its
+own.</p></section>
+<section id="keys"><h2>Country identifiers</h2>
+<p>The name used here, the ISO 3166 alpha-3 code that names the files, Our World in Data's entity name, the name in the
+Global Acceptance Index's Table A.2, and the group. No values. By group, in a fixed order, and alphabetically within
+each.</p>
+<table><thead><tr><th>Country</th><th>ISO3</th><th>OWID entity</th><th>Global Acceptance Index name</th>
+<th>Group</th></tr></thead><tbody><tr><td><a href='AUS.html'>Australia</a></td><td>AUS</td><td>Australia</td><td>Australia</td><td>Western Europe and Oceania</td></tr><tr><td><a href='AUT.html'>Austria</a></td><td>AUT</td><td>Austria</td><td>Austria</td><td>Western Europe and Oceania</td></tr><tr><td><a href='BEL.html'>Belgium</a></td><td>BEL</td><td>Belgium</td><td>Belgium</td><td>Western Europe and Oceania</td></tr><tr><td><a href='DNK.html'>Denmark</a></td><td>DNK</td><td>Denmark</td><td>Denmark</td><td>Western Europe and Oceania</td></tr><tr><td><a href='FIN.html'>Finland</a></td><td>FIN</td><td>Finland</td><td>Finland</td><td>Western Europe and Oceania</td></tr><tr><td><a href='FRA.html'>France</a></td><td>FRA</td><td>France</td><td>France</td><td>Western Europe and Oceania</td></tr><tr><td><a href='DEU.html'>Germany</a></td><td>DEU</td><td>Germany</td><td>Germany</td><td>Western Europe and Oceania</td></tr><tr><td><a href='ISL.html'>Iceland</a></td><td>ISL</td><td>Iceland</td><td>Iceland</td><td>Western Europe and Oceania</td></tr><tr><td><a href='IRL.html'>Ireland</a></td><td>IRL</td><td>Ireland</td><td>Ireland</td><td>Western Europe and Oceania</td></tr><tr><td><a href='ITA.html'>Italy</a></td><td>ITA</td><td>Italy</td><td>Italy</td><td>Western Europe and Oceania</td></tr><tr><td><a href='NLD.html'>Netherlands</a></td><td>NLD</td><td>Netherlands</td><td>Netherlands</td><td>Western Europe and Oceania</td></tr><tr><td><a href='NZL.html'>New Zealand</a></td><td>NZL</td><td>New Zealand</td><td>New Zealand</td><td>Western Europe and Oceania</td></tr><tr><td><a href='NOR.html'>Norway</a></td><td>NOR</td><td>Norway</td><td>Norway</td><td>Western Europe and Oceania</td></tr><tr><td><a href='PRT.html'>Portugal</a></td><td>PRT</td><td>Portugal</td><td>Portugal</td><td>Western Europe and Oceania</td></tr><tr><td><a href='ESP.html'>Spain</a></td><td>ESP</td><td>Spain</td><td>Spain</td><td>Western Europe and Oceania</td></tr><tr><td><a href='SWE.html'>Sweden</a></td><td>SWE</td><td>Sweden</td><td>Sweden</td><td>Western Europe and Oceania</td></tr><tr><td><a href='CHE.html'>Switzerland</a></td><td>CHE</td><td>Switzerland</td><td>Switzerland</td><td>Western Europe and Oceania</td></tr><tr><td><a href='GBR.html'>United Kingdom</a></td><td>GBR</td><td>United Kingdom</td><td>Great Britain</td><td>Western Europe and Oceania</td></tr><tr><td><a href='ALB.html'>Albania</a></td><td>ALB</td><td>Albania</td><td>Albania</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='ARM.html'>Armenia</a></td><td>ARM</td><td>Armenia</td><td>Armenia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='BLR.html'>Belarus</a></td><td>BLR</td><td>Belarus</td><td>Belarus</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='BIH.html'>Bosnia and Herzegovina</a></td><td>BIH</td><td>Bosnia and Herzegovina</td><td>Bosnia and Herzegovina</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='BGR.html'>Bulgaria</a></td><td>BGR</td><td>Bulgaria</td><td>Bulgaria</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='CZE.html'>Czechia</a></td><td>CZE</td><td>Czechia</td><td>Czech Republic</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='EST.html'>Estonia</a></td><td>EST</td><td>Estonia</td><td>Estonia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='GEO.html'>Georgia</a></td><td>GEO</td><td>Georgia</td><td>Georgia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='HUN.html'>Hungary</a></td><td>HUN</td><td>Hungary</td><td>Hungary</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='LVA.html'>Latvia</a></td><td>LVA</td><td>Latvia</td><td>Latvia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='LTU.html'>Lithuania</a></td><td>LTU</td><td>Lithuania</td><td>Lithuania</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='MKD.html'>North Macedonia</a></td><td>MKD</td><td>North Macedonia</td><td>North Macedonia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='POL.html'>Poland</a></td><td>POL</td><td>Poland</td><td>Poland</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='ROU.html'>Romania</a></td><td>ROU</td><td>Romania</td><td>Romania</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='RUS.html'>Russia</a></td><td>RUS</td><td>Russia</td><td>Russia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='SRB.html'>Serbia</a></td><td>SRB</td><td>Serbia</td><td>Serbia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='SVK.html'>Slovakia</a></td><td>SVK</td><td>Slovakia</td><td>Slovakia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='SVN.html'>Slovenia</a></td><td>SVN</td><td>Slovenia</td><td>Slovenia</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='UKR.html'>Ukraine</a></td><td>UKR</td><td>Ukraine</td><td>Ukraine</td><td>Post-communist Europe and the Caucasus</td></tr><tr><td><a href='ARG.html'>Argentina</a></td><td>ARG</td><td>Argentina</td><td>Argentina</td><td>The Americas</td></tr><tr><td><a href='BRA.html'>Brazil</a></td><td>BRA</td><td>Brazil</td><td>Brazil</td><td>The Americas</td></tr><tr><td><a href='CAN.html'>Canada</a></td><td>CAN</td><td>Canada</td><td>Canada</td><td>The Americas</td></tr><tr><td><a href='CHL.html'>Chile</a></td><td>CHL</td><td>Chile</td><td>Chile</td><td>The Americas</td></tr><tr><td><a href='COL.html'>Colombia</a></td><td>COL</td><td>Colombia</td><td>Colombia</td><td>The Americas</td></tr><tr><td><a href='MEX.html'>Mexico</a></td><td>MEX</td><td>Mexico</td><td>Mexico</td><td>The Americas</td></tr><tr><td><a href='PER.html'>Peru</a></td><td>PER</td><td>Peru</td><td>Peru</td><td>The Americas</td></tr><tr><td><a href='USA.html'>United States</a></td><td>USA</td><td>United States</td><td>United States</td><td>The Americas</td></tr><tr><td><a href='URY.html'>Uruguay</a></td><td>URY</td><td>Uruguay</td><td>Uruguay</td><td>The Americas</td></tr><tr><td><a href='CHN.html'>China</a></td><td>CHN</td><td>China</td><td>China</td><td>Asia and Africa</td></tr><tr><td><a href='IND.html'>India</a></td><td>IND</td><td>India</td><td>India</td><td>Asia and Africa</td></tr><tr><td><a href='JPN.html'>Japan</a></td><td>JPN</td><td>Japan</td><td>Japan</td><td>Asia and Africa</td></tr><tr><td><a href='NGA.html'>Nigeria</a></td><td>NGA</td><td>Nigeria</td><td>Nigeria</td><td>Asia and Africa</td></tr><tr><td><a href='PHL.html'>Philippines</a></td><td>PHL</td><td>Philippines</td><td>Philippines</td><td>Asia and Africa</td></tr><tr><td><a href='ZAF.html'>South Africa</a></td><td>ZAF</td><td>South Africa</td><td>South Africa</td><td>Asia and Africa</td></tr><tr><td><a href='KOR.html'>South Korea</a></td><td>KOR</td><td>South Korea</td><td>South Korea</td><td>Asia and Africa</td></tr><tr><td><a href='TWN.html'>Taiwan</a></td><td>TWN</td><td>Taiwan</td><td>Taiwan</td><td>Asia and Africa</td></tr><tr><td><a href='TUR.html'>Turkey</a></td><td>TUR</td><td>Turkey</td><td>Turkey</td><td>Asia and Africa</td></tr></tbody></table></section>
+<section id="owid"><h2>Our figures and Our World in Data's</h2>
+<p>OWID publishes the share answering 1–4 out of everyone asked, so “don't know” and no answer are in the
+denominator, for each wave of surveys, at the wave's last year, pooling a WVS and an EVS survey in the same wave. The
+pages compare ours with 100 minus OWID's share (<code>owid_complement_pct</code>), which counts people who didn't answer
+as not rejecting, so it reads higher than a share among those who answered. <code>owid_years.csv</code> takes
+each of its values for the 55 countries and steps from OWID's figure to ours:</p>
+<ol><li>“Don't know”: the raw share among those who answered, from the same surveys (<code>raw_corrected_pct</code>;
+the difference is largest where many don't answer);</li>
+<li>the correction of Sweden 1996's reversed coding (<code>raw_published_pct</code> against
+<code>raw_corrected_pct</code>);</li>
+<li>smoothing: our curve at each survey's fieldwork year and program (<code>trend_surveyed_pct</code>);</li>
+<li>the two programs: the midway level (<code>trend_pct_med</code>).</li></ol>
+<p><code>owid_ready.csv</code> gives our trend in OWID's layout, for its grapher. The medians of each step are in the
+estimates' <a href="https://github.com/AllenDowney/HomophobiaWVS/tree/main/estimates">README</a>.</p></section>
+<section id="gai"><h2>The Global Acceptance Index</h2>
+<p>The Williams Institute's 2021 report gives 2017–2020 averages for 175 countries in its Table A.2. The report has no
+licence, so <code>gai_comparison.csv</code> copies none of its values. It gives our trend averaged over the years of
+2017–2020 inside each country's span, with the report's country name for joining. The two measure different things:
+the index is a score pooled across surveys and questions. How closely they agree is in the estimates'
+<a href="https://github.com/AllenDowney/HomophobiaWVS/tree/main/estimates">README</a>.</p></section>
+<section id="versions"><h2>Versions</h2>
+<p>These pages are built from estimates version 0.3.0. What changed in each version is in the
+<a href="https://github.com/AllenDowney/HomophobiaWVS/blob/main/estimates/CHANGELOG.md">changelog</a>.</p></section>
+
+<footer>
+<h2 id="cite">Cite and reuse</h2>
+<p>These estimates are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+(<a href="LICENSE">licence</a>, <a href="NOTICE">notice</a>). Credit “Allen Downey, Acceptance of homosexuality
+in 55 countries: estimates v0.3.0, from the WVS and EVS trend files”, and cite the two survey files. The survey
+data are not here and may not be redistributed: they are under the IVS Conditions of Use (non-profit use, no
+redistribution of the data files, a citation wherever results are published). Get them from the publishers.</p>
+<ul class="refs">
+<li>Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and
+EVS trend files. Version 0.3.0.</li>
+<li>EVS (2022): EVS Trend File 1981-2017. GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0,
+<a href="https://doi.org/10.4232/1.14021">doi:10.4232/1.14021</a>.</li>
+<li>Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano J., M. Lagos, P. Norris,
+E. Ponarin &amp; B. Puranen et al. (eds.). World Values Survey Trend File (1981-2022) Cross-National Data-Set.
+Madrid, Spain &amp; Vienna, Austria: JD Systems Institute &amp; WVSA Secretariat. Version 4.0.0,
+<a href="https://doi.org/10.14281/18241.27">doi:10.14281/18241.27</a>. (The file released as v4.1.)</li>
+</ul>
+<p class='small'>Our World in Data's values in the OWID comparison: Our World in Data, CC BY 4.0. Population data in the replacement-only change: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. CC BY 3.0 IGO. Get the survey files themselves from the publishers, GESIS (EVS) and the WVS Association.</p>
+<p class="small">How the estimates are made: <a href="methods.html">methods</a>. Figures for the four groups
+and all 55: <a href="pooled.html">groups and all 55</a>. Every table, the codebook and the country identifiers:
+<a href="data.html">data</a>. The 55 countries are those the WVS and EVS surveyed often enough over a long enough span; they aren't a sample of the world. Estimates version 0.3.0.</p>
+</footer>
+</main></body></html>

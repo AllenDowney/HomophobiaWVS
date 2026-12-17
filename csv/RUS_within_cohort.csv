@@ -1,0 +1,2 @@
+scope,level,n_countries,n_trajectories,change_per_decade_pts_med,change_per_decade_pts_lo90,change_per_decade_pts_hi90,change_per_decade_pts_excl_mode_med,change_per_decade_pts_excl_mode_lo90,change_per_decade_pts_excl_mode_hi90,change_direction,change_stated
+RUS,country,1,7,1.45,-0.43,3.41,1.45,-0.43,3.41,unclear,1

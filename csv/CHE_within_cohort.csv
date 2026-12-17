@@ -1,0 +1,2 @@
+scope,level,n_countries,n_trajectories,change_per_decade_pts_med,change_per_decade_pts_lo90,change_per_decade_pts_hi90,change_per_decade_pts_excl_mode_med,change_per_decade_pts_excl_mode_lo90,change_per_decade_pts_excl_mode_hi90,change_direction,change_stated
+CHE,country,1,6,9.87,5.36,13.43,8.07,2.71,12.1,rise,1

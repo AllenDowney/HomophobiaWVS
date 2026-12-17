@@ -1,0 +1,3 @@
+iso3,owid_entity,country,year,survey,apc_accept_med,trend_accept_med,diff_pts,reason
+GBR,United Kingdom,United Kingdom,1999,EVS:8261999,63.3,58.4,4.9,outside_trend_band
+GBR,United Kingdom,United Kingdom,2018,EVS:8262018,78,82.3,-4.3,outside_trend_band
