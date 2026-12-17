@@ -1,7 +1,7 @@
 {
  "dataset": "ivs-acceptance-estimates",
  "version": "0.3.0",
- "code_commit": "0a9fd17170138ed4e6adb85b0ae7c705b0e1a919",
+ "code_commit": "dfa12a282feb43205bf207bd8bca66550dbe2e02",
  "code_modified_since_commit": false,
  "toolkit": {
   "publicdatatoolkit": "0.6.1",
@@ -265,22 +265,37 @@
    "countries": 52,
    "table_a2_sha256": "a1128ec47ebf92a08ebfa7dd63068f92dfde93b0bd10be248efac1450f521e50"
   },
+  "surveys": {
+   "rows": 327,
+   "used": 320,
+   "not_used": {
+    "not_asked": 4,
+    "odd_scale": 3
+   }
+  },
+  "owid": {
+   "cells": 288,
+   "dk_convention_median_pts": -2.41,
+   "dk_convention_max_abs_pts": 38.01,
+   "smoothing_median_abs_pts": 1.32,
+   "offset_median_abs_pts": 2.88
+  },
   "within_cohort": {
    "fit": "APC_real_t4000_ss0_dated",
    "draws": 1000,
-   "lines": 345,
+   "lines": 346,
    "countries": 55,
    "lines_by_decade": {
     "1920": 35,
     "1930": 53,
     "1940": 55,
     "1950": 55,
-    "1960": 54,
+    "1960": 55,
     "1970": 55,
     "1980": 38
    },
-   "cohort_rows": 7906,
-   "markers": 1541,
+   "cohort_rows": 7987,
+   "markers": 1593,
    "directions": {
     "rise": 37,
     "unclear": 18
@@ -297,7 +312,7 @@
     "outside_trend_band": 6,
     "rows": 10
    },
-   "respondent_counts": "approximate: band cells counted at their mean birth year; not published"
+   "respondent_counts": "by single birth year from the respondent data; published at markers only (30 or more)"
   },
   "period_turn": {
    "largest_bend_year": 1999
@@ -307,41 +322,6 @@
    "with_age_gradient": 317,
    "older_less_accepting": 311,
    "median_gradient_pts_per_10y": -4.47
-  },
-  "surveys": {
-   "rows": 327,
-   "used": 320,
-   "not_used": {
-    "not_asked": 4,
-    "odd_scale": 3
-   }
-  },
-  "owid": {
-   "cells": 288,
-   "dk_convention_median_pts": -2.41,
-   "dk_convention_max_abs_pts": 38.01,
-   "smoothing_median_abs_pts": 1.32,
-   "offset_median_abs_pts": 2.88
-  }
- },
- "carried_forward": {
-  "reason": "not rebuilt in this version; these tables are 0.2.2's, byte for byte",
-  "tables": {
-   "tables/surveys.csv": {
-    "from_version": "0.2.2",
-    "commit": "e204b39",
-    "sha256": "9d8fff38cf82b8a78b28c5fd566588612ebbff23c0728e5e3e5815c0a8c0efb4"
-   },
-   "tables/owid_years.csv": {
-    "from_version": "0.2.2",
-    "commit": "e204b39",
-    "sha256": "c2318503dbe8754149dd466a8de6fe2b2a4492c64f40d061f3db403e592c8c0c"
-   },
-   "tables/owid_ready.csv": {
-    "from_version": "0.2.2",
-    "commit": "e204b39",
-    "sha256": "1e5442046ab8d358580358cc4de052e360c5ac537bf2fd7f1b091e44c5de21fb"
-   }
   }
  }
 }

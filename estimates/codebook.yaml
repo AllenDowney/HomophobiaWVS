@@ -1334,19 +1334,21 @@ cohorts:
   marker:
     type: integer
     unit: 0/1
-    definition: '1 at a survey year with 30 or more respondents born in the decade (approximate: respondents born
-      in the decade are counted from the survey''s age-band cells, each band counted at its mean birth year; single-birth-year
-      counts follow in a later version); a line is shown only with two or more markers at least 8 years apart'
-    source: data/models/APC_real_t4000_ss0_dated_cells.parquet via ivs/cohorts.py
+    definition: 1 at a survey year with 30 or more respondents with a valid answer (1-10) born in the decade, counted
+      by single birth year (the recorded birth year, else interview year - age - 0.5), summed over the country's
+      surveys whose main interview year is that year; a line is shown only with two or more markers at least 8 years
+      apart
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame(); ivs/cohorts.py
     range:
     - 0
     - 1
   respondents:
     type: integer
     unit: count
-    definition: 'respondents born in the decade at a marker; NA in this version: the counts behind the markers are
-      approximate: respondents born in the decade are counted from the survey''s age-band cells, each band counted
-      at its mean birth year; single-birth-year counts follow in a later version'
+    definition: respondents with a valid answer (1-10) born in the decade, counted by single birth year (the recorded
+      birth year, else interview year - age - 0.5), summed over the country's surveys whose main interview year
+      is that year; given at markers only, so never under 30; NA in other years
+    source: the respondent data via ivs/build.py and ivs/explore.py analysis_frame()
     range:
     - 30
     - 100000

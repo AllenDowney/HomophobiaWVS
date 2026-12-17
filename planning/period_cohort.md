@@ -430,13 +430,12 @@ Next in section 7.2: step 5, estimates 0.3.0.
 
 ### 10.5 Estimates 0.3.0 (2026-12-17)
 
-Built locally on 2026-12-17 under Allen's option B. It differs from section 7.3 in four ways:
+Built locally on 2026-12-17 as section 7.3 plans it (Allen, 2026-12-17), with the 30-respondent rule counted by single birth year from the respondent data. Differences from the rest of this plan:
 
-| Point | Section 7.3 | 0.3.0 |
+| Point | Section 7.3 or 10 | 0.3.0 |
 |---|---|---|
-| Respondent counts for markers | By single birth year, from the analysis frame | From the band cells, each counted at its mean birth year, as in section 10. `cohorts.respondents` is NA; single-birth-year counts follow in a later version |
-| `surveys.csv`, `owid_years.csv`, `owid_ready.csv` | Rebuilt | Carried forward from 0.2.2 byte for byte (`build_estimates.py --no-owid`; `provenance.json`, `carried_forward`) |
+| Lines on the real data | 345, from band-cell counts (section 10.2, R3) | 346: the single-birth-year counts add one 1960s line and change some markers. Directions are unchanged (37 rise, 18 unclear); 14 country statements move by at most 0.9 points per decade; the 55-country mean is +5.2 [4.7, 5.8] |
 | Post 1's numbers for the summary post | Not in the estimates (summary_post_brief.md, call 3) | New `survey_details.csv` (the 7–10 share and the age gradient per survey) and `period_turn.csv` (the 1999 turn) |
 | `two_models.csv` | R2's list | R2's six surveys plus the latest survey of each late-dip country, with a `reason` column |
 
-`check_estimates.py` checks 11 and 12 test the new tables against the fit and the check files, and confirm that no 0.2.2 value moved.
+The synthetic checks of section 10 are unaffected: synthetic cells have no respondents, so they use the band-cell counts. `check_estimates.py` checks 11 and 12 test the new tables against the fit, the counts and the check files, and confirm that no 0.2.2 value moved.

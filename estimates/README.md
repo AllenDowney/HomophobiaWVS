@@ -76,12 +76,12 @@ The pooled rows average the 52 countries whose latest survey is 2017 or later. A
 
 **Following generations.** `cohorts.csv` follows people born in the same decade from survey to survey: in each country, the share accepting among people born in the 1920s, 1930s, … 1980s, read off the production age-period-cohort fit at every year between the line's first and last survey. A line is shown only where:
 - all ten birth years are aged 18–85 that year (the cap keeps mortality selection small; migration is not modelled);
-- at least two survey years have 30 or more respondents born in the decade (`marker`);
+- at least two survey years have 30 or more respondents born in the decade, counted by single birth year (`marker`; the count is in `respondents`);
 - those markers are at least 8 years apart.
 
 The 1990s are left out: no country meets the rule. The levels are program-neutral, like the trend's, and as surveyed for mode: in 11 countries whose surveys switched to web or mail for good, the change includes that switch. `within_cohort.csv` gives the change without it too.
 
-A line's change is its change from first marker to last, per decade. A country's change is the mean of its lines' changes, and a group's is the mean of its countries'. All 55 countries have lines: 345 in all. The country's lines share one period path, so their similar shapes come from the model, not from separate evidence. On average across the 55 countries, people born in the same decade became 5.2 points a decade [4.7, 5.8] more accepting between surveys. In 37 countries the change is a rise; in 18 it is unclear, and none falls. For the five countries whose two programs came one after the other, `change_stated` is 0. Their lines cross the switch of program, which the model can't yet tell apart from change within generations, so the site states no change for them.
+A line's change is its change from first marker to last, per decade. A country's change is the mean of its lines' changes, and a group's is the mean of its countries'. All 55 countries have lines: 346 in all. The country's lines share one period path, so their similar shapes come from the model, not from separate evidence. On average across the 55 countries, people born in the same decade became 5.2 points a decade [4.7, 5.8] more accepting between surveys. In 37 countries the change is a rise; in 18 it is unclear, and none falls. For the five countries whose two programs came one after the other, `change_stated` is 0. Their lines cross the switch of program, which the model can't yet tell apart from change within generations, so the site states no change for them.
 
 This doesn't depend on the aging fraction f. A change within cohorts mixes period change with any aging, so it says nothing about replacement.
 
@@ -95,8 +95,6 @@ This doesn't depend on the aging fraction f. A change within cohorts mixes perio
 Each scenario had one seed, so these are rough.
 
 **Two models on one page.** The trend comes from each country's own fit; the lines come from a model of all 55 countries. At 314 surveys, the median difference between the two is 1.4 points. `two_models.csv` lists the 10 surveys where the site says they differ: the latest survey of the four late-dip countries, and the six where the lines' level at the survey falls outside the trend's 90% band.
-
-**Respondent counts.** The 30-respondent rule for markers counts the respondents born in a decade from the survey's age-band cells, counting each band at its mean birth year. That is an approximation, so `respondents` is NA in this version. Single-birth-year counts follow in a later version.
 
 **The turn around 1999.** In the model of all 55 countries, the common period curve rose 1.00 logits a decade [0.85, 1.15] in 1990–98, then 0.43 in 1998–2007 and 0.45 in 2007–18. The largest change of slope at any year is at 1999 (−0.58 [−0.80, −0.37]): change in the 1990s was about twice as fast as after. The turn is a pooled finding; no single country resolves it alone ([../planning/model_plan.md](../planning/model_plan.md), section 11.3). `period_turn.csv` has the slopes and bends.
 
@@ -143,10 +141,8 @@ The drift table also uses United Nations, Department of Economic and Social Affa
 You need the survey files from the publishers, the local repos pdt-wvs and pdt-evs, and the project's fits in `data/models/` (not distributed). Then, from the project root:
 
 ```
-python scripts/build_estimates.py --no-owid
+python scripts/build_estimates.py
 python scripts/check_estimates.py
 ```
-
-Version 0.3.0 was built with `--no-owid`. In that mode, `surveys.csv`, `owid_years.csv` and `owid_ready.csv` are copied from version 0.2.2, byte for byte, and `provenance.json` lists them under `carried_forward`. Without the flag, the build rebuilds them from the survey files.
 
 `scripts/gai_table_a2.py` reads the GAI report's Table A.2 into `data/gai/` for the rank correlation; without it the build skips that number.
