@@ -1,6 +1,8 @@
 # Brief: one summary post on acceptance of homosexuality in 55 countries
 
-*Task 17. Written 2026-12-16 by red, after Allen decided the same day that one summary post replaces posts 1 and 2. Revised the same day after a cold review (triage at the end). Sources: post 1's draft, [jb/acceptance_wvs.md](../jb/acceptance_wvs.md); [post1_brief.md](post1_brief.md); [post2_brief.md](post2_brief.md); [site_revision.md](site_revision.md), section 5; [period_cohort.md](period_cohort.md), sections 8 and 10. Written before any draft, as Allen's rule for reader-facing pages asks: reader, problem, order, facts, words to avoid. Drafting waits for Allen's approval.*
+**Status:** approved for drafting (Allen, 2026-12-17), once estimates 0.3.0 and the combined site are built. Allen's decisions on the seven calls are in "Decisions". Three of the post's numbers wait for teal's additions to 0.3.0 and are marked pending.
+
+*Task 17. Written 2026-12-16 by red, after Allen decided the same day that one summary post replaces posts 1 and 2. Revised the same day after a cold review (triage at the end), and updated on 2026-12-17 with Allen's decisions. Sources: post 1's draft, [jb/acceptance_wvs.md](../jb/acceptance_wvs.md); [post1_brief.md](post1_brief.md); [post2_brief.md](post2_brief.md); [site_revision.md](site_revision.md), section 5; [period_cohort.md](period_cohort.md), sections 8 and 10. Written before any draft, as Allen's rule for reader-facing pages asks: reader, problem, order, facts, words to avoid. Drafting waits for Allen's approval.*
 
 ## What is already decided
 
@@ -8,7 +10,7 @@
 |---|---|---|
 | One summary post replaces posts 1 and 2 | Allen, 2026-12-16 | Post 1's draft isn't published. Its intro, data section, framing and Sweden sidebar are reused; post 2's argument is cut to one section |
 | The site and Task 16 ship together as estimates 0.3.0 | Allen, 2026-12-16 | Every number in the post comes from 0.3.0, and every result links to its page on the site |
-| The intro is Allen's own, and he revises it himself | Allen, 2026-12-12 ([post1_brief.md](post1_brief.md), post 1's order, row 1) | Kept; only its length is open (call 1) |
+| The intro is Allen's own, and he revises it himself | Allen, 2026-12-12 ([post1_brief.md](post1_brief.md), post 1's order, row 1) | Kept as it stands, not cut (decision 1) |
 | Acceptance framing: "acceptance has increased" at the high level, the scale decoded once where results are shown | Allen, 2026-12-12 ([post1_brief.md](post1_brief.md), "Framing") | Kept |
 | The headline split is "about half", at little aging (f ≈ 0), with the sweep always shown | Allen ([post2_brief.md](post2_brief.md), "Fixed by Allen's decisions") | Kept, with the sweep figure |
 | The sensitivity is the split with some aging allowed: 42% [24, 54] (f ~ Beta(1, 4)) | The same | Given beside the headline. It doesn't fit `who_changed`'s key (one row per f), so 0.3.0's README states it, with its source ([model_plan.md](model_plan.md), section 11.4), and the post cites that |
@@ -16,11 +18,11 @@
 | Equal-country pooling is primary: "the typical country" | The same | Defined once; population weighting is a caveat |
 | Per-country within-generation change is published, under the relaxed bars | Allen, 2026-12-15 ([period_cohort.md](period_cohort.md), section 8, call (a)) | The post counts countries and links to their pages |
 | The Sweden sidebar is facts only: the report date and the evidence, not the Secretariat's reply | Allen, 2026-12-12 | Kept |
-| No ranks, tiers or fastest lists on the site | [country_pages.md](country_pages.md), section 1 | Whether the post keeps post 1's fastest list is call 2 |
+| No ranks, tiers or fastest lists on the site | [country_pages.md](country_pages.md), section 1 | The site's rule. The post keeps post 1's fastest list, with intervals and a statement that they overlap (decision 2) |
 
 ## Timing
 
-1. Allen approves this brief and decides the calls below.
+1. Allen approved this brief and decided its calls (2026-12-17).
 2. Drafting starts once estimates 0.3.0 is built and the combined site is built locally ([site_revision.md](site_revision.md), section 5.10, steps 1–2). The draft's numbers are read from the 0.3.0 tables, and its links are checked against the local build.
 3. The draft is reviewed against this brief.
 4. Publishing comes only after 0.3.0 and the site are live, so that every link resolves and every number matches the page it links to.
@@ -35,7 +37,7 @@ The readers of post 1 and post 2: readers of *Probably Overthinking It* and peop
 People who see the US result from the GSS ask about other countries. The post answers that in one read, with three results, and sends anyone who wants more to the site, where each country, each group and each method has its own page. It is a summary, not a report: each result gets a paragraph or two, a figure where it helps, and a link to its detail.
 
 What readers should leave with:
-1. Acceptance of homosexuality has increased in most of these 55 countries, not only the US, and in none has it clearly fallen. Where countries started, and how fast they moved, differs by region.
+1. Acceptance of homosexuality has increased in most of these 55 countries, not only the US, and in none has it clearly fallen. Where countries started, and how fast they moved, differs by region and by country.
 2. Younger people are more accepting than older people almost everywhere.
 3. In most countries, people born in the same decade became more accepting over the years, so adults changed their minds; that holds under any assumption about aging. How much of the rise came from younger generations replacing older ones depends on an assumption the surveys can't check: about half if people's views change little as they age, and down to about 1% if the whole age gap is aging.
 
@@ -45,11 +47,11 @@ Target length: about 1,800–2,200 words, with four figures. Post 1 was about 2,
 
 | # | Section | Content | Figure | Links |
 |---|---|---|---|---|
-| 1 | Intro | Allen's intro from post 1: the PyData Global talk, the GSS example, people asking about other countries, the Public Data Toolkit. Then the short answer, with takeaway 3's condition | — | The talk |
-| 2 | The data | Post 1's data section, shortened: the two programs, the question, the 55 countries and why, the region table, "these 55 countries, not the world". The scale decoded once: accepting means 5 or higher on 1–10; 5 and 6 are the middle of the scale, so it is a low bar | — | methods#measure, methods#countries |
-| 3 | Result 1: acceptance has increased in most countries | One curve per country, fitted to its surveys alone, with six named; the line is drawn midway between the two survey programs (call 4). The count of rises, unclear changes and falls, and the typical rise per decade. One paragraph on regions (call 5). Two sentences on uncertainty: the bands, and the countries whose two survey programs came one after the other (Albania is the example: its change is unclear). Every country has its own page | Figure 1 | country pages (one named country's page in the text, for example `USA.html`); the index; methods#trend, methods#intervals, methods#programs; `pooled.html#{group}` for the regions |
-| 4 | Result 2: younger people are more accepting | The gap between 18–29-year-olds and people 70 and over in each country's latest survey; the count where it is clear; the six named countries; and that, across all of every country's surveys, older people are less accepting | Figure 2 | methods#age; the country pages' `#age` |
-| 5 | Result 3: generations, or everyone changing? | Four steps. (a) Following people born in the same decade from survey to survey: in most countries they became more accepting over the years. (b) The one thing the surveys can't tell: how much of the steady age gap is aging. (c) The split: the mechanism in two sentences, about half at little aging, why little aging, what the data supply and what the assumption supplies, the sweep, 42% with some aging allowed, and the "don't know" clause. (d) The groups, in pooled.html's words | Figures 3 and 4 | methods#generations, methods#who-changed, `pooled.html#{group}`, `pooled.html#all-55`, the country pages' `#same-decade` |
+| 1 | Intro | Allen's intro from post 1, as it stands (decision 1): the PyData Global talk, the GSS example, people asking about other countries, the Public Data Toolkit. Then the short answer, with takeaway 3's condition | — | The talk |
+| 2 | The data | Post 1's data section, shortened: the two programs, the question, the 55 countries and why, the region table, "these 55 countries, not the world". The scale decoded once: accepting means 5 or higher on 1–10; 5 and 6 are the middle of the scale, so it is a low bar, with post 1's footnote on the 7–10 shares (pending) | — | methods#measure, methods#countries |
+| 3 | Result 1: acceptance has increased in most countries | One curve per country, fitted to its surveys alone, with six named; the line is drawn midway between the two survey programs, stated once (decision 4). The count of rises, unclear changes and falls, and the typical rise per decade. Post 1's fastest six, each with its rise per decade and interval, and a sentence saying the intervals overlap, so the order isn't a strict ranking (decision 2). One paragraph on the four groups, with no figure (decision 5). Two sentences on uncertainty: the bands, and the countries whose two survey programs came one after the other (Albania is the example: its change is unclear). Every country has its own page | Figure 1 | country pages (one named country's page in the text, for example `USA.html`); the index; methods#trend, methods#intervals, methods#programs; `pooled.html#{group}` for the groups |
+| 4 | Result 2: younger people are more accepting | The count of surveys in which older people are less accepting (pending); the gap between 18–29-year-olds and people 70 and over in each country's latest survey, and the count where it is clear; the six named countries; and that, across all of every country's surveys, older people are less accepting | Figure 2 | methods#age; the country pages' `#age` |
+| 5 | Result 3: generations, or everyone changing? | Four steps. (a) Following people born in the same decade from survey to survey: in most countries they became more accepting over the years. (b) The one thing the surveys can't tell: how much of the steady age gap is aging. (c) The faster 1990s: a model fitted to all the countries at once finds the change was about twice as fast in the 1990s as after, slowing around 1999 (pending). (d) The split: the mechanism in two sentences, about half at little aging, why little aging, what the data supply and what the assumption supplies, the sweep, 42% with some aging allowed, and the "don't know" clause. (e) The groups, in pooled.html's words | Figures 3 and 4 | methods#generations, methods#who-changed, `pooled.html#{group}`, `pooled.html#all-55`, the country pages' `#same-decade` |
 | 6 | Sidebar: Sweden 1996 | Post 1's sidebar, facts only (below) | — | data.html#owid |
 | 7 | What this doesn't tell you | One short paragraph: one survey question; not safety, rights or treatment; fear and refusal where homosexuality is criminalized; these 55 countries, not the world | — | methods#limits |
 | 8 | Notes and citations | The items in "Notes" below, and the citations | — | methods, data.html#cite |
@@ -66,6 +68,7 @@ From [post2_brief.md](post2_brief.md) and [period_cohort.md](period_cohort.md), 
 - **The mechanism, in two sentences** ([post2_brief.md](post2_brief.md), section 5): "At every survey, older people are less accepting than younger ones. If that gap is purely a difference between generations, then as older generations die out and younger ones come of age, acceptance rises even if no one changes their mind."
 - **The split keeps its condition in the same sentence:** "If people's views change little as they age, about half of the rise in the typical country came from younger generations replacing older ones, and the rest from people changing their minds." Then "the data supply the half, given the assumption; the assumption supplies the rest". Then the sweep, 42% [24, 54] with some aging allowed, and the direction of departures: if people grow less accepting as they age, more of the rise is people changing; if more accepting, less of it.
 - **Why little aging,** in two sentences: one US panel study that follows the same people finds individual attitudes stable, and the post says it is one US study. The second study ([post2_brief.md](post2_brief.md), section 5) goes in a note, with its own assumption. The panel study's authors and claims are checked against the paper before drafting, as post 2's brief required.
+- **The 1999 turn** ([post2_brief.md](post2_brief.md), section 3): "a model fitted to all the countries at once finds the change was about twice as fast in the 1990s as after, slowing around 1999". It is a pooled finding: never "every country turned". It is change in the times, or in how all the surveys were done then, as the next item says.
 - **"Don't know":** about 44% if "don't know" counts as accepting, in a clause wherever the split appears.
 - **The typical country** is the 55 averaged with equal weight, defined once.
 - **Groups:** one sentence per group, in pooled.html's words ("on average across these 18 countries"), and for all 55 "on average across these 55 countries", linking to each. No comparison of groups that reads as a ranking.
@@ -84,6 +87,7 @@ Every number comes from estimates 0.3.0, not from post 1's fits or post 2's resu
 | Surveys per country | `countries.surveys` | 4 to 10 |
 | Median span | median of `countries.last_year` − `first_year` | 28 years |
 | Missing answers | median of `surveys.dk_pct` over used rows | about 4.6% |
+| The 7–10 shares in the latest surveys, for post 1's footnote | Pending: teal is adding them to 0.3.0; table and column to be named when teal reports | post 1: United States 50% (2017), Japan 55% (2019), Spain 61% (2017), Sweden 81% (2017), Russia 11% (2017), Nigeria 2% (2018) |
 | Asked the question anywhere (449 surveys in 116 countries) and the region table | Not in the estimates | From [coverage.md](coverage.md), as post 1 has them. With the Sweden sidebar's 54.6%, the only numbers in the post not from 0.3.0; the data note says so |
 
 ### Result 1: the trend
@@ -93,9 +97,9 @@ Every number comes from estimates 0.3.0, not from post 1's fits or post 2's resu
 | Countries where acceptance rose, was unclear, fell | `countries.change_direction` | 45 rise, 10 unclear, 0 fall |
 | Unclear | the same | Albania, Armenia, Belarus, Bosnia and Herzegovina, Georgia, Nigeria, Peru, Serbia, Turkey, Ukraine |
 | Typical rise | median of `countries.change_per_decade_med` | about 10 points per decade (9.97) |
-| The six named countries, first and last years, on the midway line (call 4) | `trend.accept_med`, `accept_lo90`, `accept_hi90` at `countries.first_year` and `last_year` | United States 25% (1982) to 68% (2017); Japan 18% (1981) to 76% (2019); Spain 30% to 84%; Sweden 50% to 92%; Russia 6% to 20%; Nigeria 4% to 4%, "changed little, if at all", the change between −3 and +3 points (`change_pts_lo90`, `hi90`) |
-| The same for the one-program countries at their program's own level, if call 4 chooses it | `trend.accept_surveyed_med` | Japan 20% to 79% (WVS); Nigeria 5% to 5% (WVS) |
-| Regions (call 5) | `countries.region`, `change_direction`, `change_per_decade_med` | Rises: Western Europe and Oceania 18 of 18, the Americas 8 of 9, post-communist Europe and the Caucasus 12 of 19, Asia and Africa 7 of 9. Median rise per decade: 12.4, 12.3, 5.2 and 4.5 points |
+| The six named countries, first and last years, on the midway line (decision 4) | `trend.accept_med`, `accept_lo90`, `accept_hi90` at `countries.first_year` and `last_year` | United States 25% (1982) to 68% (2017); Japan 18% (1981) to 76% (2019); Spain 30% to 84%; Sweden 50% to 92%; Russia 6% to 20%; Nigeria 4% to 4%, "changed little, if at all", the change between −3 and +3 points (`change_pts_lo90`, `hi90`) |
+| The fastest six, with intervals (decision 2) | `countries.change_per_decade_med`, `_lo90`, `_hi90` | Taiwan 16.2 [8.7, 23.7]; Iceland 16.0 [11.8, 19.1]; Chile 15.7 [10.2, 23.1]; Argentina 15.2 [11.2, 17.9]; Japan 15.2 [12.8, 17.6]; Spain 15.0 [13.9, 16.4] points per decade. The intervals overlap each other and the next countries' (Switzerland, Norway and Austria, at about 14.5, fall inside all six), so the order isn't a strict ranking. The draft takes the six from 0.3.0 by the same rule, the six largest medians, and checks that they are still post 1's |
+| The four groups (decision 5) | `countries.region`, `change_direction`, `change_per_decade_med` | Rises: Western Europe and Oceania 18 of 18, the Americas 8 of 9, post-communist Europe and the Caucasus 12 of 19, Asia and Africa 7 of 9. Median rise per decade: 12.4, 12.3, 5.2 and 4.5 points |
 | Programs one after the other | `countries.programs_overlap == sequential` | five countries |
 | Bands too narrow near a sharp turn | `calibration`, `sharp_turn_band_coverage` | 71% of years, not 90% |
 
@@ -103,6 +107,7 @@ Every number comes from estimates 0.3.0, not from post 1's fits or post 2's resu
 
 | Fact | Table and column | Placeholder (0.2.2) |
 |---|---|---|
+| Surveys in which older people are less accepting | Pending: teal is adding it to 0.3.0; table and column to be named when teal reports | 311 of 317 surveys with ages; median 4.5 points per 10 years of age ([post1_brief.md](post1_brief.md), from `scripts/age_gradient_count.py`) |
 | Countries with a clear gap in the latest survey | `countries.gap_young_old_lo90` > 0, among rows with a gap | 49 of 52 |
 | No clear gap in the latest survey | the same | Chile, the United Kingdom, the Netherlands |
 | No gap given: too few people 70 and over | `countries.gap_note` | China, Nigeria, Turkey |
@@ -120,6 +125,7 @@ Every number comes from estimates 0.3.0, not from post 1's fits or post 2's resu
 | Countries where the change includes a switch to web or mail | `countries.latest_selfadm == 1`; the codebook's `within_cohort` mode note | 11: Australia, Canada, Switzerland, Denmark, Finland, the United Kingdom, Iceland, Japan, the Netherlands, New Zealand, the United States |
 | The split, little aging | `who_changed`, `scope == equal_country_mean_55`, `fit == dated`, `interval == clustered`, `f == 0`, `cohort_share_*` | 51% [44, 59] |
 | The sweep | the same, at every `f` | 38% at 0.25, 26% at 0.5, 13% at 0.75, about 1% at 1 |
+| The faster 1990s and the slow-down around 1999 | Pending: teal is adding it to 0.3.0; table and column to be named when teal reports | slopes 1.00, 0.43 and 0.45 logits per decade over 1990–98, 1998–2007 and 2007–18, "about twice as fast"; the turn peaks at 1999 ([post2_brief.md](post2_brief.md), key numbers) |
 | With some aging allowed | 0.3.0's README, citing [model_plan.md](model_plan.md) section 11.4 (decided; it doesn't fit `who_changed`'s key) | 42% [24, 54] |
 | "Don't know" counted as accepting | `who_changed`, `fit == survey_year_dk`, `interval == clustered`, `f == 0` | about 44% (43.9 [37, 53]) |
 | Weighted by population | [../estimates/README.md](../estimates/README.md), "Who changed" | about 38% |
@@ -135,10 +141,10 @@ The post uses the estimates.
 | Countries where acceptance rose | 46 of 55; 9 unclear | 45; 10 unclear |
 | Albania | rises from 6% to 18%, with a hedge | unclear: +10 points [−0.1, +29], 6% to 16% |
 | United States in 1982 | about 26% | 25% |
-| Japan | about 20% in 1981 to about 79% in 2019 | the same at the WVS's own level (`accept_surveyed_med`: 20% to 79%), which post 1 drew for one-program countries; 18% to 76% on the midway line (call 4) |
+| Japan | about 20% in 1981 to about 79% in 2019 | the same at the WVS's own level (`accept_surveyed_med`), which post 1 drew for one-program countries; the post uses the midway line, 18% to 76% (decision 4) |
 | Nigeria | between 4% and 7% in every survey (raw shares) | 5% to 5% at the WVS's level, 4% to 4% midway; "changed little, if at all" |
 | Typical rise | about 10 points per decade (10.1) | about 10 (9.97) |
-| Young more accepting | 311 of 317 surveys, median 4.5 points per 10 years of age, from a script | Not in the estimates per survey. The post uses the latest-survey gap and the all-surveys direction above. Call 3 |
+| Young more accepting | 311 of 317 surveys, median 4.5 points per 10 years of age, from a script | Pending in 0.3.0 (decision 3); the post uses 0.3.0's count |
 
 ## Figures
 
@@ -146,12 +152,12 @@ All drawn from the 0.3.0 tables, in `scripts/make_post_figures.py`, with the sit
 
 | # | Figure | What it says | Data |
 |---|---|---|---|
-| 1 | Acceptance over time, 55 countries: all in light grey, six named in color | Acceptance rose in most countries, from very different starting points | `trend.accept_med` (or `accept_surveyed_med` for one-program countries, by call 4); bands for the named six |
+| 1 | Acceptance over time, 55 countries: all in light grey, six named in color | Acceptance rose in most countries, from very different starting points | `trend.accept_med`, the midway line for every country (decision 4); bands for the named six |
 | 2 | Acceptance by age band in the six named countries' latest surveys | Younger people are more accepting | `age_latest` |
-| 3 | People born in the same decade, followed over the years, in one example country | People born in the same decade became more accepting as the years passed. The message is about the country as a whole, not one result per generation. The caption says the lines share one path over time, so their similar shapes come from the model | `cohorts` (0.3.0), for the country in call 4. 0.3.0 has no pooled lines to draw, so one country stands for the pattern, with a link to every country's `#same-decade` |
+| 3 | People born in the same decade, followed over the years, in Czechia (decision 6) | People born in the same decade became more accepting as the years passed. The message is about the country as a whole, not one result per generation. The caption says the lines share one path over time, so their similar shapes come from the model | `cohorts` (0.3.0), Czechia. 0.3.0 has no pooled lines to draw, so one country stands for the pattern, with a link to every country's `#same-decade`. Czechia's 0.3.0 lines are checked before drafting |
 | 4 | The sweep: the share of the rise from generations replacing each other, against the share of the age gap that is aging | About half at little aging, falling to about none if the whole gap is aging | `who_changed`, all 55, dated, clustered. Post 2's revisions to the sweep figure apply: "f" only in the caption, the right end labelled "about 1%", the "don't know" clause in the caption |
 
-Not used: post 1's 2×2 by region (a paragraph and pooled.html replace it, call 5), post 2's toy picture (two sentences replace it), post 1's late-dip figure (the country pages carry it).
+Not used: post 1's 2×2 by region (a paragraph and pooled.html replace it, decision 5), post 2's toy picture (two sentences replace it), post 1's late-dip figure (the country pages carry it).
 
 ## Sidebar: Sweden 1996
 
@@ -168,7 +174,7 @@ It links to data.html#owid.
 | Caveat | Where |
 |---|---|
 | These 55 countries, not the world | The data section, and section 7 |
-| "Accepting" is a low bar: 5 and 6 are the middle of the scale | The data section, in words (post 1's 7–10 footnote, call 3) |
+| "Accepting" is a low bar: 5 and 6 are the middle of the scale | The data section, with post 1's footnote on the 7–10 shares (pending) |
 | One question; not safety, rights or treatment; fear and refusal | Section 7 |
 | Two survey programs; five countries whose programs came one after the other | Section 3, two sentences, with methods#programs |
 | Few surveys per country: the shape between surveys is mostly smoothing; don't read one country's timing | Section 3, one sentence |
@@ -189,7 +195,7 @@ It links to data.html#owid.
 The post's notes section carries:
 - the model in words: a smooth curve per country, a model fitted to all the countries at once for generations;
 - the intervals: 90%, too narrow by clustering, and near sharp turns;
-- the two programs, and the midway line (call 4);
+- the two programs, and the midway line: why Japan's curve sits a little below its own surveys (decision 4);
 - web and mail surveys, with the 11 countries;
 - flagged surveys: Sweden 1996 (corrected) and Hungary EVS 1999 (kept);
 - missing answers;
@@ -203,10 +209,7 @@ The post's notes section carries:
 
 | Item | Why |
 |---|---|
-| A list of the fastest or slowest countries | Call 2 |
-| The 1999 turn and the faster 1990s | Not in the estimates (call 3). The post links to methods#who-changed, where [period_cohort.md](period_cohort.md) section 5.3 puts the pooled period bend |
-| The count of surveys with an age gap (311 of 317) | Not in the estimates (call 3); the latest-survey gap and the all-surveys direction carry the point |
-| The 7–10 shares | Not in the estimates (call 3); the low bar is stated in words |
+| A list of the slowest countries | Decision 2 keeps post 1's fastest list only; the unclear countries are named instead |
 | Per-country splits | Not published: the per-country check failed |
 | The late dips in Slovakia, Chile, Peru and Bulgaria | On their country pages |
 | Other thresholds | Allen's decision: the binary model is the headline |
@@ -236,7 +239,7 @@ This table is the complete list for the post's main text. It combines [post1_bri
 | synthetic | "a test on simulated data" |
 | ISO3, OWID entity, survey IDs, snake_case column names | country names; plain descriptions |
 | flagged for its level | "reads low for a documented reason" |
-| fastest, slowest, top, leading, ranked | describe regions and named examples |
+| slowest, top, leading, ranked; "fastest" except in the fastest-six sentence | describe regions and named examples. The fastest six (decision 2) are given with their intervals and the statement that they overlap; no other ranking language |
 | "every country turned", early or late movers | the typical country; single countries' timing isn't resolved |
 | "so half of the change is people changing their minds" beside the within-generation count | keep the split in its own paragraph, with its condition |
 
@@ -249,21 +252,23 @@ Every published result cites both files (CLAUDE.md). The notes give the version 
 
 With the line "The DOIs' landing pages may now show later versions", and a link to data.html#cite.
 
-## Calls for Allen
+## Decisions
 
-| # | Question | Options | Recommendation |
+Allen decided the brief's seven calls on 2026-12-16 and 2026-12-17. The options and recommendations are in the history (commit 41fbc73).
+
+| # | Question | Decision (Allen, 2026-12-16/17) | Recommendation it replaced |
 |---|---|---|---|
-| 1 | The intro's length | (a) Post 1's intro as it stands; (b) cut to two paragraphs | (b). The post has more to cover than post 1. The words stay Allen's, and he revises them in the draft |
-| 2 | A list of the fastest countries | (a) No list: six named countries as examples, and regions described; (b) keep post 1's list (Taiwan, Iceland, Chile, Argentina, Japan, Spain, 15–17 points per decade) | (a). The six's intervals overlap widely with the next eight countries' (Taiwan's runs from 9 to 24 points per decade, and Switzerland, Norway and Austria, at about 14.5, fall inside every one of them), so the list's order isn't supported; and the site the post links to is built not to rank countries |
-| 3 | Numbers the post could use that 0.3.0 doesn't have: the count of surveys with an age gap (311 of 317), the 1999 turn, the 7–10 shares | (a) Add them to 0.3.0 before it is built: a column in `surveys` for the first and third, a small table for the second; (b) leave them out, and link to the site; (c) cite the planning results files, as posts 1 and 2 did | (b). The post makes each point without them, and (c) breaks "numbers from 0.3.0". If Allen wants any, (a) has to be decided before step 1 of [site_revision.md](site_revision.md) section 5.10 |
-| 4 | Which line the curves show for the 23 one-program countries | (a) The midway line everywhere, stated once, as the site's main line; (b) one-program countries at their program's own level, as post 1 and the site's dashed line do | (a). The numbers then match the first numbers a reader sees on each linked page, and the 55 curves in Figure 1 are on one footing. The cost: Japan reads 18% to 76% rather than post 1's 20% to 79%, a little below its own surveys, and the notes say why |
-| 5 | A regional view | (a) One paragraph on the four groups from `countries.csv` (how many rose, the median rise per decade), linking to pooled.html, with no figure; (b) no regional description, and post 1's second takeaway moves to "Left out" | (a). It keeps post 1's second takeaway at a paragraph's cost, and describes groups, not ranked countries |
-| 6 | The example country for Figure 3 | (a) Germany; (b) Czechia; (c) no per-country figure, only the counts | (b). Germany doesn't hold up: its EVS 1981 survey is West Germany only (the EVS documentation labels it "Germany West [1981]", while 1990 and later surveys cover united Germany; pdt-evs's data dictionary), and its EVS 2017 survey was self-administered. Czechia has 7 surveys over 1991–2022, with both programs in 1991 and again in 1998–99, no self-administered survey, no late dip, sharp turn or two-models note, and a rise in R3. Its one documented flag (WVS 1991) concerns fieldwork dates only. Check its 0.3.0 lines before drafting |
-| 7 | Title | (a) Post 1's working title, "Acceptance of Homosexuality Has Increased Almost Everywhere"; (b) "… in Most Countries", to match 45 of 55 | (b) is the more accurate. Allen's call |
+| 1 | The intro's length | Post 1's intro as it stands, not cut | Cut to two paragraphs |
+| 2 | A list of the fastest countries | Post 1's list is kept: the six, with their rises per decade and intervals from 0.3.0's `countries.change_per_decade_*`, and a statement that the intervals overlap, so it isn't a strict ranking | No list |
+| 3 | The count of surveys with an age gap (311 of 317), the 1999 turn, the 7–10 shares | Added to 0.3.0. Teal is adding them; their tables and columns are named here when teal reports, and they are marked pending until then | Leave them out |
+| 4 | Which line for the 23 one-program countries | The midway line everywhere, stated once. Japan reads 18% to 76% | The same |
+| 5 | A regional view | One paragraph on the four groups from `countries.csv`, linking to pooled.html, with no figure | The same |
+| 6 | The example country for Figure 3 | Czechia | The same |
+| 7 | Title | "Acceptance of Homosexuality Has Increased in Most Countries" | The same |
 
 ## After approval
 
-1. Wait for 0.3.0 and the local site build.
+1. Wait for 0.3.0, with teal's three additions, and the local site build. Name the pending numbers' tables and columns here.
 2. Build Figures 1–4 in `scripts/make_post_figures.py`, writing to `figures/` and `jb/figs/`.
 3. Draft the post in `jb/`, replacing post 1's draft, with a draft-notes box listing the choices above. Post 1's draft stays in the history.
 4. Review the draft against this brief, checking every number against 0.3.0 and every link against the local build.
@@ -271,7 +276,7 @@ With the line "The DOIs' landing pages may now show later versions", and a link 
 
 ## Review triage (cold review, 2026-12-16)
 
-A cold review checked every 0.2.2 placeholder and every anchor, and found them correct. It made 17 findings; the coordinator accepted all of them.
+A cold review checked every 0.2.2 placeholder and every anchor, and found them correct. It made 17 findings; the coordinator accepted all of them. "Call n" in the last column is now decision n under "Decisions".
 
 | # | Finding | Decision | Where |
 |---|---|---|---|
