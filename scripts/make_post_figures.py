@@ -368,32 +368,40 @@ def summary_age_figure(out="figures/summary_age.png"):
     fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
 
 
-def summary_generations_figure(out="figures/summary_generations.png", iso3="CZE"):
-    """Figure 3: people born in the same decade, followed over the years, in one country (cohorts)."""
+def summary_generations_figure(out="figures/summary_generations.png", iso3="POL"):
+    """Figure 3: people born in the same decade, followed over the years, in one country (cohorts).
+    Poland (decision 6, reopened after the cold read, Allen 2026-12-17): its programs agree, with no flags or mode switch."""
     c = pd.read_csv(TAB / "countries.csv").set_index("iso3")
     co = pd.read_csv(TAB / "cohorts.csv")
     co = co[co.iso3 == iso3]
     ramp = ["#0e3d7e", "#0f4a96", "#1757ac", "#1b64be", "#257de0", "#519ced", "#84b9f3"]   # oldest darkest
     fig, ax = plt.subplots(figsize=(7.5, 5))
-    labels = []
+    ends = []
     for (d, g), col in zip(co.groupby("birth_decade"), ramp):
         g = g.sort_values("year")
         ax.plot(g.year, g.accept_med, color=col, lw=2, solid_capstyle="round")
         m = g[g.marker == 1]
         ax.plot(m.year, m.accept_med, "o", ms=5, color=col, mec="white", mew=1)
-        labels.append((g.accept_med.iloc[-1], f"born in the {d}s", col, g.year.iloc[-1]))
+        ends.append([g.year.iloc[-1], g.accept_med.iloc[-1], f"{d}s", col])
     _style(ax)
-    ax.set_xlim(1980, 2023)
-    items = sorted(labels); ys = [y for y, *_ in items]
-    for i in range(1, len(ys)):
-        ys[i] = max(ys[i], ys[i - 1] + 3.4)
-    for (y0, txt, col, x0), y in zip(items, ys):
-        ax.annotate(txt, (2023.3, y), fontsize=8.5, color=TEXT, va="center", ha="left", annotation_clip=False)
-        ax.plot([x0 + 0.3, 2023.1], [y0, y], color=col, lw=0.6, clip_on=False)
-    fig.text(0.01, 0.01, f"{c.loc[iso3, 'country']}: each line follows people born in one decade; dots mark surveys with 30 or more of them.\n"
+    first = co.year.min()
+    ax.set_xlim(first - 1, co.year.max() + 6)
+    # labels at the line ends; where two ends nearly meet, spread them and add a short leader
+    for x in sorted({e[0] for e in ends}):
+        grp = sorted([e for e in ends if e[0] == x], key=lambda e: e[1])
+        ys = [e[1] for e in grp]
+        for i in range(1, len(ys)):
+            ys[i] = max(ys[i], ys[i - 1] + 3.6)
+        for (x0, y0, txt, col), y in zip(grp, ys):
+            if abs(y - y0) > 0.5:
+                ax.plot([x0 + 0.3, x0 + 1.1], [y0, y], color=col, lw=0.8)
+            ax.annotate(txt, (x0 + 1.3, y), fontsize=9, color=col, va="center", ha="left", fontweight="bold")
+    ax.text(first, 92, "each line: people born in one decade", fontsize=9, color=TEXT2, va="top")
+    ax.set_ylim(0, 100)
+    fig.text(0.01, 0.01, f"{c.loc[iso3, 'country']}: dots mark surveys with 30 or more people born in that decade.\n"
              "The lines come from a model fitted to all 55 countries and share one path over time, so their similar\n"
              f"shapes come from the model. {SOURCE_EST}", fontsize=8, color=TEXT2, va="bottom")
-    fig.tight_layout(rect=(0, 0.1, 0.8, 1))
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
     fig.savefig(out, dpi=200, facecolor="white"); print("wrote", out); to_book(out)
 
 

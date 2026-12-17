@@ -182,7 +182,7 @@ nogap = set(countries[countries.gap_young_old_med.isna()].country)
 if nogap != {"China", "Nigeria", "Turkey"}:
     fail(f"no gap given: {nogap}")
 n_neg = int((countries.age_gradient_hi90 < 0).sum())
-fact("APC age", f"finds older people less accepting in all {n_neg} countries")
+fact("APC age", f"older respondents are less accepting in all {n_neg} countries")
 assert n_neg == len(countries)
 
 
@@ -202,11 +202,19 @@ if band("NGA", old) is not None:
     fail("Nigeria has a 70+ band now")
 
 # ---- Result 3 -----------------------------------------------------------
-cz = within.loc["CZE"]
-assert cz.change_direction == "rise" and cz.change_stated == 1
-fact("Czechia", f"by {r1(cz.change_per_decade_pts_med)} points per decade on average, with a 90% interval "
-     f"from {r1(cz.change_per_decade_pts_lo90)} to {r1(cz.change_per_decade_pts_hi90)}")
-cty = within[within.level == "country"] if "country" in set(within.level) else within[within.index.str.len() == 3]
+# Figure 3's country: Poland (decision 6, reopened after the cold read, Allen 2026-12-17).
+# The post gives its change in whole numbers, as POL.html shows it.
+pl, pc = within.loc["POL"], countries.loc["POL"]
+assert pl.change_direction == "rise" and pl.change_stated == 1
+assert pc.programs_overlap != "sequential" and pc.latest_selfadm == 0
+assert pc.documented_flags == 0 and pc.model_flags == 0 and pc.late_dip == 0
+fact("Poland", f"by about {r0(pl.change_per_decade_pts_med)} points per decade on average, with a 90% interval "
+     f"from {r0(pl.change_per_decade_pts_lo90)} to {r0(pl.change_per_decade_pts_hi90)}")
+co = t("cohorts")
+p50 = co[(co.iso3 == "POL") & (co.birth_decade == 1950)].set_index("year").accept_med
+fact("Poland 1950s", f"Among people born in the 1950s, acceptance went from {r0(p50.loc[1989])}% in 1989 "
+     f"to {r0(p50.loc[2017])}% in 2017")
+cty = within[within.level == "country"]
 stated = cty[cty.change_stated == 1]
 assert (stated.change_direction == "fall").sum() == 0
 fact("within count", f"In {(stated.change_direction == 'rise').sum()} of the {len(stated)} countries where we state a change")
@@ -214,17 +222,15 @@ fact("within unclear", f"In the other {(stated.change_direction == 'unclear').su
 fact("within 35 again", f"a few of the {(stated.change_direction == 'rise').sum()} may not be real rises")
 fact("five unstated", f"We don't state a change for the {['', '', '', '', '', 'five'][len(cty) - len(stated)]} countries")
 m55 = within.loc["equal_country_mean_55"]
-fact("within 55", f"the rise was {r1(m55.change_per_decade_pts_med)} points per decade, with a 90% interval "
+assert m55.n_countries == len(countries)  # the mean includes the five with no statement
+fact("within 55", f"On average across all {len(countries)} countries, those five included, the rise was "
+     f"{r1(m55.change_per_decade_pts_med)} points per decade, with a 90% interval "
      f"from {r1(m55.change_per_decade_pts_lo90)} to {r1(m55.change_per_decade_pts_hi90)}")
-fact("false claims", f"claimed in {calib['within_cohort_country_false_claim_s2'] * 100:.1f}% of countries")
-fact("sixth to fifth", "overstated by about a sixth to a fifth")
-if "a sixth to a fifth" not in (ROOT / "scripts" / "build_country_pages.py").read_text():
-    fail("the site no longer says 'a sixth to a fifth'")
-smax, smin = calib["within_cohort_country_slope_max"], calib["within_cohort_country_slope_min"]
-if not (1 / 7 <= 1 - smax and 1 - smin <= 1 / 4):
-    fail(f"calibration slopes {smin}-{smax} no longer fit 'a sixth to a fifth'")
+dips = countries[countries.late_dip == 1].country.sort_values().tolist()
+fact("late dips", "A few curves dip at the end, in [" + "], [".join(dips[:-1]) + "] and [" + dips[-1] + "]")
 mode = countries[countries.latest_selfadm == 1].country.sort_values().tolist()
 fact("mode count", f"In the {len(mode)} countries whose latest surveys were answered mostly by web or mail")
+fact("mode count, intro", f"(in {len(mode)} countries, the latest survey moved to web or mail)")
 fact("mode count, notes", f"In {len(mode)} countries, the latest survey was answered mostly")
 names = [("the " + c if c in ("Netherlands", "United Kingdom", "United States") else c) for c in mode]
 fact("mode list", f"The {len(mode)} countries are " + ", ".join(names[:-1]) + " and " + names[-1])
@@ -235,7 +241,7 @@ if not 1.7 <= ratio <= 2.5:
     fail(f"1990s slope ratio {ratio:.2f} isn't 'about twice'")
 lb = turn[turn.quantity == "largest_bend"].iloc[0]
 assert lb.per_decade_hi90 < 0
-fact("turn", f"about twice as fast in the 1990s as after, slowing around {int(lb.year_start)}")
+fact("turn", f"the shift common to all the countries was about twice as fast in the 1990s as after, slowing around {int(lb.year_start)}")
 
 
 def share(scope, f, fit="dated", interval="clustered", col="cohort_share_med"):
@@ -252,17 +258,10 @@ if r0(share(E, 0)) not in ("49", "50", "51", "52"):
 fact("sweep half", f"replacement accounts for {r0(share(E, 0.5))}% of the rise; if all of it does, about {r0(share(E, 1))}%")
 fact("dk", f"Counting \"don't know\" as accepting gives about {r0(share(E, 0, fit='survey_year_dk'))}% instead of {r0(share(E, 0))}%")
 gs = {n: r0(share(n, 0, interval="model")) for n, _ in GROUPS}
-fact("group WEO 3", f"the {w[1]} countries of [Western Europe and Oceania]")
-fact("group WEO 3b", f"became {r1(within.loc['Western Europe and Oceania'].change_per_decade_pts_med)} points per decade more "
-     f"accepting, and if views change little with age, about {gs['Western Europe and Oceania']}% of the rise came from replacement")
-fact("group Am 3", f"Across the {a[1]} countries of [the Americas]")
-fact("group Am 3b", f"the figures are {r1(within.loc['The Americas'].change_per_decade_pts_med)} points and {gs['The Americas']}%")
-fact("group PC 3", f"across the {p[1]} of [post-communist Europe and the Caucasus]")
-fact("group PC 3b", f"{r1(within.loc['Post-communist Europe and the Caucasus'].change_per_decade_pts_med)} points and "
-     f"{gs['Post-communist Europe and the Caucasus']}%")
-fact("group AA 3", f"across the {s[1]} of [Asia and Africa]")
-fact("group AA 3b", f"{r1(within.loc['Asia and Africa'].change_per_decade_pts_med)} points and {gs['Asia and Africa']}%")
-fact("all 55 link", f"[all {len(countries)} together]")
+fact("groups 3", f"replacement's share of the rise is about {gs['Western Europe and Oceania']}% on average across "
+     f"[Western Europe and Oceania], {gs['The Americas']}% across [the Americas], "
+     f"{gs['Post-communist Europe and the Caucasus']}% across [post-communist Europe and the Caucasus] and "
+     f"{gs['Asia and Africa']}% across [Asia and Africa]")
 
 # ---- Sidebar and notes --------------------------------------------------
 swe = owid[owid.iso3 == "SWE"].set_index("year")
@@ -281,8 +280,8 @@ EXTERNAL = [
     "I got 54.6% saying",                          # owid_reproduction.md
     "the Sweden figure of 54.6%",
     "increased quickly since about 1990",          # Allen's intro, about the GSS
-    "(Ekstam 2022)",                                # citations in the text
-    "Danigelis, Hardy and Cutler (2007)", "General Social Surveys from 1972 to 2004",
+    "(Ekstam 2023)",                                # citations in the text
+    "Danigelis, Hardy and Cutler (2007)", "General Social Surveys from 1972 to 2004", "people 60 and older",
     "54.6% doesn't fit between them, and 20.6% does",
 ]
 REGION_TABLE = re.compile(r"^\| [A-Z][A-Za-z ]+ \| \d+ \| \d+ \|$", re.M)
