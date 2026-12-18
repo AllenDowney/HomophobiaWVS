@@ -91,4 +91,4 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 17 — Summary post
 
-`PLANNING` (2026-12-16). One post replaces posts 1 and 2 (Tasks 7 and 9). It summarizes the results (the trend in most countries, the age gap, and generations against everyone changing) and points readers to the country pages, `pooled.html` and the methods page. Numbers come from estimates 0.3.0. Brief: [planning/summary_post_brief.md](planning/summary_post_brief.md), then a cold review. Drafting starts after Allen approves the brief, against the 0.3.0 tables and the combined site build; publishing only after 0.3.0 is live.
+`DRAFTED` (2026-12-17): [jb/acceptance_most.md](jb/acceptance_most.md), "Acceptance of Homosexuality Has Increased in Most Countries". Numbers checked against 0.3.0 by `scripts/check_summary_post.py`; cold-read and revised; Figure 3 uses Poland (Allen, 2026-12-17). Length left at about 2,550 words for Allen to trim in his revision (2026-12-18). Brief: [planning/summary_post_brief.md](planning/summary_post_brief.md). Not published.
