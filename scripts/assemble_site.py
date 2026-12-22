@@ -64,6 +64,7 @@ def main():
           f"missing {set(isos) - set(listed)}, extra {set(listed) - set(isos)}")
     check("the toc's country entries open in the same tab", all(e.get("open_in_same_tab") for e in entries if "url" in e))
 
+    # The country pages link to these two (build_country_pages.MYST_LINKS); check_country_pages.py skips them.
     pages = {"home page": OUT / "index.html", "post": OUT / "acceptance-most" / "index.html"}
     for name, p in pages.items():
         check(f"MyST built the {name} ({p.relative_to(OUT)})", p.is_file())

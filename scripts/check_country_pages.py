@@ -444,6 +444,10 @@ def check_terms(site, pages):
               (site / f).read_bytes() == (ROOT / "estimates" / f).read_bytes())
 
 
+# The home page and the summary post, which MyST builds around the country pages (build_country_pages.MYST_LINKS).
+MYST_TARGETS = {"./", "acceptance-most/"}
+
+
 def check_links(site, pages):
     bad, external = [], 0
     for p, s in pages.items():
@@ -451,6 +455,8 @@ def check_links(site, pages):
             if h.startswith(("http://", "https://", "mailto:")):
                 external += 1
                 continue
+            if h in MYST_TARGETS:
+                continue  # built by MyST, not into site/; scripts/assemble_site.py checks them in the combined build
             path, _, anchor = h.partition("#")
             target = (p.parent / path) if path else p
             if not target.exists():

@@ -217,7 +217,14 @@ and all 55: <a href="pooled.html">groups and all 55</a>. Every table, the codebo
 </footer>"""
 
 
+# Links to the two pages MyST builds around these (jb/myst.yml): the site's home page and the summary post. They
+# don't exist in site/ alone; scripts/check_country_pages.py skips them and scripts/assemble_site.py checks them
+# in the combined build.
+MYST_LINKS = "<a href='./'>Home</a> · <a href='acceptance-most/'>Summary of the results</a>"
+
+
 def html_page(title, crumbs, body, version, pre_footer="", footer_extra=""):
+    crumbs = f"{MYST_LINKS} · {crumbs}"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title><style>{CSS}</style></head>
