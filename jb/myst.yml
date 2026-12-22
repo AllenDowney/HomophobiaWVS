@@ -1,19 +1,210 @@
 # See docs at: https://mystmd.org/guide/frontmatter
+#
+# The site has two parts. MyST builds the pages listed here as files (index.md, the post). The country,
+# methods, groups and data pages are the plain HTML that scripts/build_country_pages.py writes to site/ and
+# scripts/check_country_pages.py checks; MyST can't take .html files in the toc, so they're listed as url
+# entries and jb/Makefile copies them into _build/html after the MyST build. Each url starts with '/': the theme
+# then adds BASE_URL (/HomophobiaWVS), while a bare "GBR.html" would resolve under the current page's folder
+# (/HomophobiaWVS/acceptance-most/GBR.html) and "/HomophobiaWVS/GBR.html" would get BASE_URL twice. scripts/check_jb_site.py checks
+# that every url entry resolves and that the two parts don't overwrite each other.
 version: 1
 
 project:
   id: homophobia-wvs-blog
-  title: Homophobia in the WVS and EVS — Notes
+  title: Acceptance of Homosexuality in 55 Countries
   github: https://github.com/AllenDowney/HomophobiaWVS
   toc:
     - file: index.md
     - file: acceptance_most.md
       title: Acceptance Has Increased in Most Countries
-    - file: acceptance_wvs.md
-      title: Acceptance Has Increased Almost Everywhere
+    - title: All 55 countries
+      url: /countries.html
+      open_in_same_tab: true
+    - title: Western Europe and Oceania
+      children:
+        - title: Australia
+          url: /AUS.html
+          open_in_same_tab: true
+        - title: Austria
+          url: /AUT.html
+          open_in_same_tab: true
+        - title: Belgium
+          url: /BEL.html
+          open_in_same_tab: true
+        - title: Denmark
+          url: /DNK.html
+          open_in_same_tab: true
+        - title: Finland
+          url: /FIN.html
+          open_in_same_tab: true
+        - title: France
+          url: /FRA.html
+          open_in_same_tab: true
+        - title: Germany
+          url: /DEU.html
+          open_in_same_tab: true
+        - title: Iceland
+          url: /ISL.html
+          open_in_same_tab: true
+        - title: Ireland
+          url: /IRL.html
+          open_in_same_tab: true
+        - title: Italy
+          url: /ITA.html
+          open_in_same_tab: true
+        - title: Netherlands
+          url: /NLD.html
+          open_in_same_tab: true
+        - title: New Zealand
+          url: /NZL.html
+          open_in_same_tab: true
+        - title: Norway
+          url: /NOR.html
+          open_in_same_tab: true
+        - title: Portugal
+          url: /PRT.html
+          open_in_same_tab: true
+        - title: Spain
+          url: /ESP.html
+          open_in_same_tab: true
+        - title: Sweden
+          url: /SWE.html
+          open_in_same_tab: true
+        - title: Switzerland
+          url: /CHE.html
+          open_in_same_tab: true
+        - title: United Kingdom
+          url: /GBR.html
+          open_in_same_tab: true
+    - title: Post-communist Europe and the Caucasus
+      children:
+        - title: Albania
+          url: /ALB.html
+          open_in_same_tab: true
+        - title: Armenia
+          url: /ARM.html
+          open_in_same_tab: true
+        - title: Belarus
+          url: /BLR.html
+          open_in_same_tab: true
+        - title: Bosnia and Herzegovina
+          url: /BIH.html
+          open_in_same_tab: true
+        - title: Bulgaria
+          url: /BGR.html
+          open_in_same_tab: true
+        - title: Czechia
+          url: /CZE.html
+          open_in_same_tab: true
+        - title: Estonia
+          url: /EST.html
+          open_in_same_tab: true
+        - title: Georgia
+          url: /GEO.html
+          open_in_same_tab: true
+        - title: Hungary
+          url: /HUN.html
+          open_in_same_tab: true
+        - title: Latvia
+          url: /LVA.html
+          open_in_same_tab: true
+        - title: Lithuania
+          url: /LTU.html
+          open_in_same_tab: true
+        - title: North Macedonia
+          url: /MKD.html
+          open_in_same_tab: true
+        - title: Poland
+          url: /POL.html
+          open_in_same_tab: true
+        - title: Romania
+          url: /ROU.html
+          open_in_same_tab: true
+        - title: Russia
+          url: /RUS.html
+          open_in_same_tab: true
+        - title: Serbia
+          url: /SRB.html
+          open_in_same_tab: true
+        - title: Slovakia
+          url: /SVK.html
+          open_in_same_tab: true
+        - title: Slovenia
+          url: /SVN.html
+          open_in_same_tab: true
+        - title: Ukraine
+          url: /UKR.html
+          open_in_same_tab: true
+    - title: The Americas
+      children:
+        - title: Argentina
+          url: /ARG.html
+          open_in_same_tab: true
+        - title: Brazil
+          url: /BRA.html
+          open_in_same_tab: true
+        - title: Canada
+          url: /CAN.html
+          open_in_same_tab: true
+        - title: Chile
+          url: /CHL.html
+          open_in_same_tab: true
+        - title: Colombia
+          url: /COL.html
+          open_in_same_tab: true
+        - title: Mexico
+          url: /MEX.html
+          open_in_same_tab: true
+        - title: Peru
+          url: /PER.html
+          open_in_same_tab: true
+        - title: United States
+          url: /USA.html
+          open_in_same_tab: true
+        - title: Uruguay
+          url: /URY.html
+          open_in_same_tab: true
+    - title: Asia and Africa
+      children:
+        - title: China
+          url: /CHN.html
+          open_in_same_tab: true
+        - title: India
+          url: /IND.html
+          open_in_same_tab: true
+        - title: Japan
+          url: /JPN.html
+          open_in_same_tab: true
+        - title: Nigeria
+          url: /NGA.html
+          open_in_same_tab: true
+        - title: Philippines
+          url: /PHL.html
+          open_in_same_tab: true
+        - title: South Africa
+          url: /ZAF.html
+          open_in_same_tab: true
+        - title: South Korea
+          url: /KOR.html
+          open_in_same_tab: true
+        - title: Taiwan
+          url: /TWN.html
+          open_in_same_tab: true
+        - title: Turkey
+          url: /TUR.html
+          open_in_same_tab: true
+    - title: Figures for groups and all 55
+      url: /pooled.html
+      open_in_same_tab: true
+    - title: How the estimates are made
+      url: /methods.html
+      open_in_same_tab: true
+    - title: Data, comparisons and citation
+      url: /data.html
+      open_in_same_tab: true
 
 site:
   template: book-theme
-  title: Homophobia in the WVS and EVS — Notes
+  title: Acceptance of Homosexuality in 55 Countries
   options:
     logo_text: HomophobiaWVS

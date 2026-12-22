@@ -347,7 +347,9 @@ if not SITE.exists():
 else:
     for link in set(links):
         page, _, anchor = link.partition("#")
-        f = SITE / (page or "index.html")
+        if not page:
+            continue  # the site's home page, jb/index.md, built by MyST rather than into site/
+        f = SITE / page
         if not f.exists():
             fail(f"link to a missing page: {link}")
         elif anchor and not re.search(f"id=[\"']{re.escape(anchor)}[\"']", f.read_text()):

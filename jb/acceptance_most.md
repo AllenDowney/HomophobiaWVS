@@ -16,7 +16,7 @@ At the same time, I've been working on the [Public Data Toolkit](https://github.
 
 The short answer: acceptance of homosexuality has increased in most countries with long enough data, not only in the US, and it hasn't clearly fallen in any of them. Younger people are more accepting than older people almost everywhere. And people who were already adults changed their minds: in most countries, people born in the same decade became more accepting as the years passed, unless how the surveys were done changed everywhere at once (in 11 countries, the latest survey moved to web or mail). How much of the rise came from younger generations replacing older ones depends on an assumption the surveys can't check: about half if people's views change little as they age, and almost none if the whole gap between young and old comes from growing older.
 
-Every country has its own page, with its trend, its surveys and its uncertainty, on the [companion site](https://allendowney.github.io/HomophobiaWVS/).
+Every country has its own page, with its trend, its surveys and its uncertainty, on the [companion site](https://allendowney.github.io/HomophobiaWVS/countries.html).
 
 ## The data
 
@@ -133,7 +133,7 @@ So for this analysis, I reversed the scale for that survey. I reported the issue
 
 This is what people say about one survey question. It doesn't measure safety, legal rights or how LGBTI people are treated, and calling something justifiable isn't the same as supporting rights. Where homosexuality is criminalized or dangerous, fear may lead people to give the expected answer or not to answer at all. And these are 55 countries that were surveyed often enough, not a sample of the world ([limits](https://allendowney.github.io/HomophobiaWVS/methods.html#limits)).
 
-To see more, find your own country's page on the [companion site](https://allendowney.github.io/HomophobiaWVS/), or the four groups and all 55 together on [one page](https://allendowney.github.io/HomophobiaWVS/pooled.html).
+To see more, find your own country's page on the [companion site](https://allendowney.github.io/HomophobiaWVS/countries.html), or the four groups and all 55 together on [one page](https://allendowney.github.io/HomophobiaWVS/pooled.html).
 
 ## Notes
 

@@ -78,7 +78,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 14 — Country pages site
 
-`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Republished 2026-12-17 from estimates 0.3.0 with the revised site (Tasks 15 and 16), built at e1cce49. Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published by `scripts/publish_site.sh` to the gh-pages branch. Each publication needs a citation sent to the EVS and WVS repositories: sent for 0.2.2 (Allen, 2026-12-16). 0.3.0 gets its own short notice when it is published.
+`PUBLISHED (2026-12-14)` at [allendowney.github.io/HomophobiaWVS](https://allendowney.github.io/HomophobiaWVS/), from estimates 0.2.2 (republished 2026-12-14 to fix NOTICE's version line). Republished 2026-12-17 from estimates 0.3.0 with the revised site (Tasks 15 and 16), built at e1cce49. Plan and decisions: [planning/country_pages.md](planning/country_pages.md). Built by `scripts/build_country_pages.py` from `estimates/` alone, checked by `scripts/check_country_pages.py`, published to the gh-pages branch by `scripts/publish_site.sh` until 2026-12-22, and since then by `make deploy` in `jb/` as part of the jb site (Task 18). Each publication needs a citation sent to the EVS and WVS repositories: sent for 0.2.2 (Allen, 2026-12-16). 0.3.0 gets its own short notice when it is published.
 
 
 ### Task 15 — Country site revision for its audience
@@ -91,4 +91,14 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 
 ### Task 17 — Summary post
 
-`DRAFTED` (2026-12-17): [jb/acceptance_most.md](jb/acceptance_most.md), "Acceptance of Homosexuality Has Increased in Most Countries". Numbers checked against 0.3.0 by `scripts/check_summary_post.py`; cold-read and revised; Figure 3 uses Poland (Allen, 2026-12-17). Length left at about 2,550 words for Allen to trim in his revision (2026-12-18). Brief: [planning/summary_post_brief.md](planning/summary_post_brief.md). Not published.
+`DRAFTED` (2026-12-17): [jb/acceptance_most.md](jb/acceptance_most.md), "Acceptance of Homosexuality Has Increased in Most Countries". Numbers checked against 0.3.0 by `scripts/check_summary_post.py`; cold-read and revised; Figure 3 uses Poland (Allen, 2026-12-17). Length left at about 2,550 words for Allen to trim in his revision (2026-12-18). Brief: [planning/summary_post_brief.md](planning/summary_post_brief.md). Not published. It goes on the jb site first (Task 18), and possibly becomes a blog post later (Allen, 2026-12-22).
+
+### Task 18 — One jb site: the post and the country pages
+
+`BUILT LOCALLY` (2026-12-22), not deployed. Allen asked for a Jupyter Book site, deployed to GitHub Pages as in his other repos, with one page per country and the summary post (Task 17); the post may become a blog post later. MyST can't take .html files in the toc, so Allen chose (2026-12-22) to keep the checked country pages as they are and list them in the toc as url entries, at their current URLs.
+
+- MyST builds the home page ([jb/index.md](jb/index.md)) and the post. The country, groups, methods and data pages come from `scripts/build_country_pages.py` unchanged, except that the country list is now `countries.html` (MyST's home page is `index.html`).
+- [jb/myst.yml](jb/myst.yml) lists the 55 countries under their four groups. Each url starts with '/', so the theme adds the base path; a headless-browser click test confirmed the post's sidebar opens the country list, methods and Poland's page.
+- `make build` in `jb/` builds and checks the country pages, checks the post's numbers, runs the MyST build, and then `scripts/assemble_site.py` copies the country pages in and checks the result. `make deploy` adds `ghp-import` to gh-pages and refuses if estimates/, scripts/ or jb/ have uncommitted changes. `scripts/publish_site.sh` is removed.
+- The superseded post 1 ([jb/acceptance_wvs.md](jb/acceptance_wvs.md)) is no longer in the toc.
+- Deploy only when Allen asks. It replaces the live site's home page, the country list, with the jb home page; every other URL stays the same.

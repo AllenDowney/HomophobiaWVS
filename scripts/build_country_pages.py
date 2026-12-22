@@ -2,8 +2,9 @@
 
     python scripts/build_country_pages.py [--out site]
 
-Writes a static site to site/ (gitignored): index.html; one page per country named by ISO3 (GBR.html); three
-reference pages, methods.html (how the estimates are made), pooled.html (figures for the four groups and all 55)
+Writes a static site to site/ (gitignored): countries.html, the list of countries (the home page, index.html,
+comes from the jb site that jb/Makefile builds around these pages); one page per country named by ISO3 (GBR.html);
+three reference pages, methods.html (how the estimates are made), pooled.html (figures for the four groups and all 55)
 and data.html (downloads, identifiers, comparisons, citation); the estimates' LICENSE, NOTICE and codebook.yaml;
 and csv/ with every table whole and each country's rows of the per-country tables. It reads estimates/VERSION,
 LICENSE, NOTICE, codebook.yaml and tables/*.csv, and nothing else. Output is deterministic: a rebuild from the
@@ -1075,7 +1076,7 @@ def country_page(P, t, c, yr, version):
     body = (f"<h1>{esc(c.country)}</h1>\n<p class='sub'>Acceptance of homosexuality, {c.first_year}–{c.last_year}, "
             f"from the World Values Survey and the European Values Study</p>\n{BOX}\n<nav class='toc'>{nav}</nav>\n"
             + "\n".join(sections))
-    crumbs = (f"<a href='index.html'>All 55 countries</a> · <a href='pooled.html#{gslug(c.region)}'>"
+    crumbs = (f"<a href='countries.html'>All 55 countries</a> · <a href='pooled.html#{gslug(c.region)}'>"
               f"{esc(c.region)}</a> · <a href='methods.html'>Methods</a>")
     body = re.sub(r"(>[−+]?1</data>) points", r"\1 point", body)
     return html_page(f"{c.country}: acceptance of homosexuality, {c.first_year}–{c.last_year}", crumbs, body,
@@ -1294,7 +1295,7 @@ smooth curve's band is too narrow.</li>
 </section>
 <section id="download"><h2>Download</h2><p>Moved to <a href="data.html#download">data</a>.</p></section>"""
     return html_page("How the estimates are made: acceptance of homosexuality in 55 countries",
-                     "<a href='index.html'>All 55 countries</a> · " + REF_LINKS, body, version)
+                     "<a href='countries.html'>All 55 countries</a> · " + REF_LINKS, body, version)
 
 
 # ---- pooled ----------------------------------------------------------------------------------------------
@@ -1444,7 +1445,7 @@ Population Division (2024). World Population Prospects 2024, Online Edition. CC 
 <a href="methods.html#programs">the two survey programs</a> and <a href="methods.html#mode">web and mail</a>.</p>
 <table><thead><tr><th>Difference</th><th>Method</th><th>Estimate [90%]</th><th>Note</th></tr></thead>
 <tbody>{off_rows}</tbody></table></section>"""
-    return html_page("Figures for groups and all 55: acceptance of homosexuality", "<a href='index.html'>All 55 "
+    return html_page("Figures for groups and all 55: acceptance of homosexuality", "<a href='countries.html'>All 55 "
                      "countries</a> · " + REF_LINKS, body, version)
 
 
@@ -1508,7 +1509,7 @@ the index is a score pooled across surveys and questions. How closely they agree
 <p>These pages are built from estimates version {version}. What changed in each version is in the
 <a href="{REPO_URL}/blob/main/estimates/CHANGELOG.md">changelog</a>.</p></section>"""
     return html_page("Data, comparisons and citation: acceptance of homosexuality in 55 countries",
-                     "<a href='index.html'>All 55 countries</a> · " + REF_LINKS, body, version, footer_extra=extra)
+                     "<a href='countries.html'>All 55 countries</a> · " + REF_LINKS, body, version, footer_extra=extra)
 
 
 # ---- files -----------------------------------------------------------------------------------------------
@@ -1543,7 +1544,7 @@ def build(out):
     yr = (int(t["trend"].year.min()), int(t["trend"].year.max()) + 1)
     for c in t["countries"].sort_values("iso3").itertuples():
         (out / f"{c.iso3}.html").write_text(country_page(P, t, c, yr, version))
-    (out / "index.html").write_text(index_page(t, version))
+    (out / "countries.html").write_text(index_page(t, version))
     (out / "methods.html").write_text(methods_page(P, t, version))
     (out / "pooled.html").write_text(pooled_page(P, t, version))
     (out / "data.html").write_text(data_page(P, t, version))

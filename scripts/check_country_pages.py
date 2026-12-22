@@ -379,7 +379,7 @@ def check_ranking(site, t, pages):
     hits = [f"{p.name}: '{m.group()}'" for p, s in pages.items()
             for m in RANK_WORDS.finditer(re.sub(r"\s+", " ", s.text).replace(DISCLAIMER, ""))]
     check("no ranking words", not hits, "; ".join(hits[:5]))
-    idx = (site / "index.html").read_text()
+    idx = (site / "countries.html").read_text()
     c = t["countries"]
     name_of = dict(zip(c.iso3, c.country))
     region_of = dict(zip(c.iso3, c.region))
@@ -394,7 +394,7 @@ def check_ranking(site, t, pages):
         rows = [name_of[i] for i in re.findall(r"href='(\w{3})\.html'", blk)]
         ok &= cols == ["Country", "Years", "Surveys", "Programs"] and rows == sorted(rows)
     check("index: group tables alphabetical, with no value columns", ok)
-    check("index: no values from the estimates", not pages[site / "index.html"].data)
+    check("index: no values from the estimates", not pages[site / "countries.html"].data)
     pooled = (site / "pooled.html").read_text()
     secs = re.findall(r'<section id="([^"]+)"><h2>.*?<p class="small">Countries: (.*?)</p></section>', pooled, re.S)
     ok = [s for s, _ in secs] == list(GSLUG.values()) + ["all-55"]
@@ -417,7 +417,7 @@ def check_coverage(site, t, pages):
     have = {p.stem for p in pages if is_country(p)}
     check(f"coverage: one page per country ({len(isos)})", have == isos and len(isos) == 55,
           f"missing {isos - have}, extra {have - isos}")
-    idx = (site / "index.html").read_text()
+    idx = (site / "countries.html").read_text()
     counts = {i: len(re.findall(rf"href='{i}\.html'", idx)) for i in isos}
     check("coverage: each country linked from the index by name and by group", set(counts.values()) == {2},
           str({k: v for k, v in counts.items() if v != 2}))
