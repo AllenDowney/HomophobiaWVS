@@ -7,7 +7,8 @@ jb/_build/html; copies site/ into jb/_build/html; then checks that:
   - no file from site/ replaces a file MyST wrote (MyST owns index.html; the country list is countries.html);
   - every file of site/ is in the build, byte-identical;
   - every url entry in the toc names a page in the build, and the toc lists each of the 55 countries once;
-  - the MyST pages exist: the home page and the post.
+  - the MyST pages exist: the home page and the post;
+  - no author notes are left in the build.
 Exits 1 on any failure.
 """
 import filecmp
@@ -68,6 +69,11 @@ def main():
     pages = {"home page": OUT / "index.html", "post": OUT / "acceptance-most" / "index.html"}
     for name, p in pages.items():
         check(f"MyST built the {name} ({p.relative_to(OUT)})", p.is_file())
+    # MyST keeps HTML comments in the built page's source and its .json, though readers don't see them, so a
+    # post's author notes would be published with it.
+    noted = sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.suffix in {".html", ".json"}
+                   and "remove before publishing" in p.read_text(errors="ignore"))
+    check("no author notes in the build (\"remove before publishing\")", not noted, ", ".join(noted))
     print("\nall checks pass" if not FAILS else f"\n{len(FAILS)} failed")
     sys.exit(1 if FAILS else 0)
 

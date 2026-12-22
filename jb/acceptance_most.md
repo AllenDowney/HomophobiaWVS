@@ -1,14 +1,14 @@
 # Acceptance of Homosexuality Has Increased in Most Countries
 
-:::{admonition} Draft notes for Allen (remove before publishing)
-:class: warning
+<!--
+Author notes (draft; remove before publishing):
 
 - Brief: [planning/summary_post_brief.md](../planning/summary_post_brief.md), with your decisions of 2026-12-16 and 17: the intro as it stands, the fastest six with their intervals, the midway line everywhere, one paragraph on the four groups, Poland for Figure 3 (reopened after the cold read), and this title.
 - Every number comes from estimates 0.3.0, except the coverage counts and the region table in "The data", which are from the coverage notebook as in post 1, and the Sweden sidebar's 54.6%. `scripts/check_summary_post.py` checks each number against its table cell.
 - Post 1's draft, [acceptance_wvs.md](acceptance_wvs.md), is left as it is.
 - Ekstam (2023) and Danigelis, Hardy and Cutler (2007) are checked against their abstracts only, not the full papers.
 - Poland's within-generation change is given in whole numbers, as its page shows it; the fastest six keep one decimal, as decision 2 asked, while the country pages show whole numbers.
-:::
+-->
 
 In my recent [talk at PyData Global](https://pretalx.com/pydata-global-2026/talk/8EPHAH/), one of the examples was the General Social Survey question about homosexuality, which shows that acceptance of homosexuality in the US has increased quickly since about 1990. When I present results like that, people often ask about other countries, and I feel guilty presenting only US data at a global conference.
 

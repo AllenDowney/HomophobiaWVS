@@ -303,8 +303,8 @@ STRUCTURAL = [
 
 
 def prose(text):
-    """The post without front notes, references, links' targets and image paths."""
-    text = re.sub(r":::\{admonition\}.*?\n:::\n", "", text, flags=re.S)
+    """The post without author notes (HTML comments), references, links' targets and image paths."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
     text = text.split("**References.**")[0]
     text = re.sub(r"\]\([^)]*\)", "]", text)  # link targets
     text = re.sub(r"!\[[^\]]*\]", "", text)
