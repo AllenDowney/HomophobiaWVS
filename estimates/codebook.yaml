@@ -549,7 +549,9 @@ calibration:
     type: string
     unit: ''
     definition: the constant's name; the within_cohort_* rows (0.3.0) are the synthetic checks of planning/period_cohort.md
-      section 10, as the range over five scenarios with one seed each
+      section 10, as the range over five scenarios with one seed each; the short_series_* rows (0.4.0) are the short-series
+      check of the time model and of the two-survey change (planning/coverage_options.md, 'Short-series check (results)'),
+      as the range over the four span cells
     values:
     - sharp_turn_band_coverage
     - sharp_turn_factor
@@ -568,6 +570,18 @@ calibration:
     - within_cohort_country_false_claim_s2
     - within_cohort_group_coverage
     - within_cohort_group_rmse
+    - short_series_change_coverage_min
+    - short_series_change_coverage_max
+    - short_series_slope_min
+    - short_series_slope_max
+    - short_series_false_claims_min
+    - short_series_false_claims_max
+    - short_series_wrong_sign_min
+    - short_series_wrong_sign_max
+    - short_series_curve_coverage_min
+    - short_series_curve_coverage_max
+    - short_series_two_survey_coverage_min
+    - short_series_two_survey_coverage_max
   value:
     type: number
     unit: see unit
@@ -1654,3 +1668,675 @@ drift:
     range:
     - -100
     - 100
+countries_more:
+  iso3:
+    type: string
+    unit: ''
+    definition: ISO 3166-1 alpha-3 code, from WPP 2024's ISO3_code joined on the ISO numeric code (S003 = WPP LocID)
+    source: UN WPP 2024
+  owid_entity:
+    type: string
+    unit: ''
+    definition: Our World in Data's entity name for the country
+    source: planning/owid_entities.csv
+  country:
+    type: string
+    unit: ''
+    definition: display name used in this project
+    source: planning/coverage_countries.csv
+  coverage:
+    type: string
+    unit: ''
+    definition: 'trend: three or more surveys over ten or more years, with a curve from the per-country time model
+      (trend_more.csv); two_survey: two surveys ten or more years apart, with a point-to-point change'
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    values:
+    - trend
+    - two_survey
+  first_year:
+    type: integer
+    unit: calendar year
+    definition: first survey year
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 1981
+    - 2023
+  last_year:
+    type: integer
+    unit: calendar year
+    definition: last survey year
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 1981
+    - 2023
+  surveys:
+    type: integer
+    unit: count
+    definition: surveys used
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 1
+    - 20
+  surveys_wvs:
+    type: integer
+    unit: count
+    definition: WVS surveys used
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 20
+  surveys_evs:
+    type: integer
+    unit: count
+    definition: EVS surveys used
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 20
+  program_level:
+    type: string
+    unit: ''
+    definition: 'WVS, EVS or both: which programs surveyed the country'
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    values:
+    - WVS
+    - EVS
+    - both
+  programs_overlap:
+    type: string
+    unit: ''
+    definition: 'one_program: only WVS or only EVS surveyed the country; close: some WVS and some EVS survey were
+      close in time, meaning their S020 years differ by 0 or 1 (the rule of the close-overlap offset estimate);
+      interleaved: both programs, none close in time, but their surveys alternate in time; sequential: both programs,
+      none close in time, and every survey of one program precedes every survey of the other, so the program offset
+      can''t be told from the trend and rests on its prior; since 0.2 these countries are refitted with N(0.35,
+      0.34) on the 1-4 side (trend_fit time_wide)'
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    values:
+    - one_program
+    - close
+    - interleaved
+    - sequential
+  trend_fit:
+    type: string
+    unit: ''
+    definition: 'time: the per-country time fit (h ~ N(0.35, 0.15)); time_wide: the same with h ~ N(0.35, 0.34),
+      for the countries whose programs_overlap is sequential; empty for the two_survey countries'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    values:
+    - time
+    - time_wide
+    nullable: true
+  change_pts_med:
+    type: number
+    unit: percentage points
+    definition: 'change in percent accepting from the first to the last survey year, program-neutral: posterior
+      median for the trend countries; for the two_survey countries, the median of option b''s draws between the
+      two surveys'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: &id025
+    - -100
+    - 100
+  change_pts_lo90:
+    type: number
+    unit: percentage points
+    definition: 'change in percent accepting from the first to the last survey year, program-neutral: lower end
+      of the 90% interval (5th percentile)'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: *id025
+  change_pts_hi90:
+    type: number
+    unit: percentage points
+    definition: 'change in percent accepting from the first to the last survey year, program-neutral: upper end
+      of the 90% interval (95th percentile)'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: *id025
+  change_per_decade_med:
+    type: number
+    unit: points per decade
+    definition: 'change_pts x 10 / span: posterior median'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: &id026
+    - -100
+    - 100
+  change_per_decade_lo90:
+    type: number
+    unit: points per decade
+    definition: 'change_pts x 10 / span: lower end of the 90% interval (5th percentile)'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: *id026
+  change_per_decade_hi90:
+    type: number
+    unit: points per decade
+    definition: 'change_pts x 10 / span: upper end of the 90% interval (95th percentile)'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: *id026
+  change_per_decade_surveyed_med:
+    type: number
+    unit: points per decade
+    definition: 'the same at the country''s own program level, as post 1 reports it (from the trend_fit fit, so
+      it differs from post 1 for the time_wide countries): posterior median'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: &id027
+    - -100
+    - 100
+  change_per_decade_surveyed_lo90:
+    type: number
+    unit: points per decade
+    definition: 'the same at the country''s own program level, as post 1 reports it (from the trend_fit fit, so
+      it differs from post 1 for the time_wide countries): lower end of the 90% interval (5th percentile)'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: *id027
+  change_per_decade_surveyed_hi90:
+    type: number
+    unit: points per decade
+    definition: 'the same at the country''s own program level, as post 1 reports it (from the trend_fit fit, so
+      it differs from post 1 for the time_wide countries): upper end of the 90% interval (95th percentile)'
+    source: 'per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55''s settings); for the two_survey countries, the
+      two-survey change (planning/coverage_options.md, option b): each survey''s log-odds level is logit p minus
+      a Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical
+      time fit''s sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws'
+    range: *id027
+  change_direction:
+    type: string
+    unit: ''
+    definition: rise if the 90% interval of change_pts is above 0, fall if below, else unclear
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings); or option b
+    values:
+    - rise
+    - fall
+    - unclear
+  latest_year:
+    type: integer
+    unit: calendar year
+    definition: the last survey year (equals last_year)
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 1981
+    - 2023
+  latest_accept_med:
+    type: number
+    unit: percent
+    definition: 'percent accepting in the latest year: for the trend countries the program-neutral curve in last_year
+      (as trend_more.csv; posterior quantiles); for the two_survey countries the latest survey''s share as surveyed,
+      with its Wilson 90% interval on the Kish n (as surveys_more.csv): posterior median'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings); or the respondent data via ivs/build.py
+    range: &id028
+    - 0
+    - 100
+  latest_accept_lo90:
+    type: number
+    unit: percent
+    definition: 'percent accepting in the latest year: for the trend countries the program-neutral curve in last_year
+      (as trend_more.csv; posterior quantiles); for the two_survey countries the latest survey''s share as surveyed,
+      with its Wilson 90% interval on the Kish n (as surveys_more.csv): lower end of the 90% interval (5th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings); or the respondent data via ivs/build.py
+    range: *id028
+  latest_accept_hi90:
+    type: number
+    unit: percent
+    definition: 'percent accepting in the latest year: for the trend countries the program-neutral curve in last_year
+      (as trend_more.csv; posterior quantiles); for the two_survey countries the latest survey''s share as surveyed,
+      with its Wilson 90% interval on the Kish n (as surveys_more.csv): upper end of the 90% interval (95th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings); or the respondent data via ivs/build.py
+    range: *id028
+  latest_basis:
+    type: string
+    unit: ''
+    definition: 'curve: latest_accept is the program-neutral curve; survey: it is the latest survey''s share as
+      surveyed'
+    values:
+    - curve
+    - survey
+  gap_young_old_med:
+    type: number
+    unit: percentage points
+    definition: 'percent accepting at 18-29 minus 70+ in the latest survey (the larger if two share the year), with
+      Newcombe''s hybrid score 90% interval on the Kish n (an interval, not posterior quantiles; _med is the point
+      estimate); NA where either band has fewer than 30 respondents: posterior median'
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range: &id029
+    - -100
+    - 100
+    nullable: true
+  gap_young_old_lo90:
+    type: number
+    unit: percentage points
+    definition: 'percent accepting at 18-29 minus 70+ in the latest survey (the larger if two share the year), with
+      Newcombe''s hybrid score 90% interval on the Kish n (an interval, not posterior quantiles; _med is the point
+      estimate); NA where either band has fewer than 30 respondents: lower end of the 90% interval (5th percentile)'
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range: *id029
+    nullable: true
+  gap_young_old_hi90:
+    type: number
+    unit: percentage points
+    definition: 'percent accepting at 18-29 minus 70+ in the latest survey (the larger if two share the year), with
+      Newcombe''s hybrid score 90% interval on the Kish n (an interval, not posterior quantiles; _med is the point
+      estimate); NA where either band has fewer than 30 respondents: upper end of the 90% interval (95th percentile)'
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range: *id029
+    nullable: true
+  gap_survey:
+    type: string
+    unit: ''
+    definition: the survey the gap comes from (program:S025)
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+  gap_note:
+    type: string
+    unit: ''
+    definition: why the gap is NA, if it is; empty otherwise
+    nullable: true
+  latest_selfadm:
+    type: integer
+    unit: 0/1
+    definition: 1 if the latest survey was self-administered (20% or more by web or mail)
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 1
+  sharp_turn:
+    type: integer
+    unit: 0/1
+    definition: 1 if any year of the country's trend has near_turn; NA for the two_survey countries, which have
+      no curve
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range:
+    - 0
+    - 1
+    nullable: true
+  notes:
+    type: string
+    unit: ''
+    definition: short fixed text where needed; empty otherwise
+    nullable: true
+trend_more:
+  iso3:
+    type: string
+    unit: ''
+    definition: ISO 3166-1 alpha-3 code, from WPP 2024's ISO3_code joined on the ISO numeric code (S003 = WPP LocID)
+    source: UN WPP 2024
+  owid_entity:
+    type: string
+    unit: ''
+    definition: Our World in Data's entity name for the country
+    source: planning/owid_entities.csv
+  country:
+    type: string
+    unit: ''
+    definition: display name used in this project
+    source: planning/coverage_countries.csv
+  year:
+    type: integer
+    unit: calendar year
+    definition: year of fieldwork (S020); one row per year from the country's first to last survey
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 1981
+    - 2023
+  accept_med:
+    type: number
+    unit: percent
+    definition: 'percent accepting (5-10 on the 1-10 scale, among valid answers) at the program-neutral level, midway
+      between WVS and EVS: posterior median'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: &id030
+    - 0
+    - 100
+  accept_lo90:
+    type: number
+    unit: percent
+    definition: 'percent accepting (5-10 on the 1-10 scale, among valid answers) at the program-neutral level, midway
+      between WVS and EVS: lower end of the 90% interval (5th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: *id030
+  accept_hi90:
+    type: number
+    unit: percent
+    definition: 'percent accepting (5-10 on the 1-10 scale, among valid answers) at the program-neutral level, midway
+      between WVS and EVS: upper end of the 90% interval (95th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: *id030
+  accept_surveyed_med:
+    type: number
+    unit: percent
+    definition: 'percent accepting at the country''s own program level (program_level), as post 1 draws it: posterior
+      median'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: &id031
+    - 0
+    - 100
+  accept_surveyed_lo90:
+    type: number
+    unit: percent
+    definition: 'percent accepting at the country''s own program level (program_level), as post 1 draws it: lower
+      end of the 90% interval (5th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: *id031
+  accept_surveyed_hi90:
+    type: number
+    unit: percent
+    definition: 'percent accepting at the country''s own program level (program_level), as post 1 draws it: upper
+      end of the 90% interval (95th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: *id031
+  program_level:
+    type: string
+    unit: ''
+    definition: 'the level accept_surveyed is drawn at: WVS or EVS where one program surveyed the country, both
+      (midway) where both did'
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    values:
+    - WVS
+    - EVS
+    - both
+  slope_med:
+    type: number
+    unit: points per decade
+    definition: 'local change of the neutral curve: 10 x (A(year+1) - A(year-1)) / 2, one-sided at the ends: posterior
+      median'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: &id032
+    - -100
+    - 100
+  slope_lo90:
+    type: number
+    unit: points per decade
+    definition: 'local change of the neutral curve: 10 x (A(year+1) - A(year-1)) / 2, one-sided at the ends: lower
+      end of the 90% interval (5th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: *id032
+  slope_hi90:
+    type: number
+    unit: points per decade
+    definition: 'local change of the neutral curve: 10 x (A(year+1) - A(year-1)) / 2, one-sided at the ends: upper
+      end of the 90% interval (95th percentile)'
+    source: per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four
+      whose programs are sequential (ivs/models/time.py, at the 55's settings)
+    range: *id032
+  nearest_survey_years:
+    type: integer
+    unit: years
+    definition: years to the nearest survey of the country
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 42
+  surveys_in_year:
+    type: integer
+    unit: count
+    definition: surveys of the country fielded that year
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 3
+  near_turn:
+    type: integer
+    unit: 0/1
+    definition: 1 where the curve turns sharply at or near this year, so the 90% band is too narrow there (plan
+      section 3.9); NA where the span is under 6 years
+    source: per-country time fits, data/models/time_<Country>.nc (ivs/models/time.py; the fits behind post 1); threshold
+      from data/models/time_Synthetic10.nc
+    range:
+    - 0
+    - 1
+    nullable: true
+surveys_more:
+  iso3:
+    type: string
+    unit: ''
+    definition: ISO 3166-1 alpha-3 code, from WPP 2024's ISO3_code joined on the ISO numeric code (S003 = WPP LocID)
+    source: UN WPP 2024
+  owid_entity:
+    type: string
+    unit: ''
+    definition: Our World in Data's entity name for the country
+    source: planning/owid_entities.csv
+  country:
+    type: string
+    unit: ''
+    definition: display name used in this project
+    source: planning/coverage_countries.csv
+  survey:
+    type: string
+    unit: ''
+    definition: program:S025, every survey of the 23 countries in the WVS and EVS trend files
+    source: the respondent data via ivs/build.py
+  program:
+    type: string
+    unit: ''
+    definition: WVS or EVS
+    values:
+    - WVS
+    - EVS
+  year:
+    type: integer
+    unit: calendar year
+    definition: the survey's year (S020), where trend.csv places it
+    range:
+    - 1981
+    - 2023
+  used:
+    type: integer
+    unit: 0/1
+    definition: '1 if the survey is used: in the trend countries'' fits, or one of the two surveys of a two_survey
+      country'
+    source: survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 1
+  not_used_reason:
+    type: string
+    unit: ''
+    definition: 'odd_scale: the item was asked or coded on fewer than ten points (issue 4); not_asked: F118 has
+      no answers in the survey; empty if used'
+    values:
+    - odd_scale
+    - not_asked
+    nullable: true
+  mode_code:
+    type: integer
+    unit: code
+    definition: the survey's most common interview mode, as the publisher codes it (mode variable; 1 and 2 face
+      to face, 3 mail, 4 web, 6 face to face in WVS waves 1-6, 7 other self-administered); NA if not recorded
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 20
+    nullable: true
+  selfadm:
+    type: integer
+    unit: 0/1
+    definition: 1 if 20% or more of respondents answered by web or mail (codes 3, 4 or 7)
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 1
+  respondents:
+    type: integer
+    unit: count
+    definition: respondents with a valid answer (1-10), after the duplicate-case rule (S036)
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 100000
+  accept_pct:
+    type: number
+    unit: percent
+    definition: weighted percent accepting (5-10 among valid answers), S017 weights; NA under 30 respondents and
+      for the odd-scale surveys, whose scale isn't comparable. A share of 0 is published as 0, with its Wilson interval
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 100
+    nullable: true
+  accept_lo90:
+    type: number
+    unit: percent
+    definition: Wilson 90% interval, lower end, on the Kish effective n (no design effect)
+    range:
+    - 0
+    - 100
+    nullable: true
+  accept_hi90:
+    type: number
+    unit: percent
+    definition: Wilson 90% interval, upper end
+    range:
+    - 0
+    - 100
+    nullable: true
+  n_eff:
+    type: number
+    unit: count
+    definition: Kish effective sample size of the valid answers
+    range:
+    - 0
+    - 100000
+    nullable: true
+  dk_pct:
+    type: number
+    unit: percent
+    definition: weighted percent answering DK or giving no answer, among those asked (valid + DK + no answer); NA
+      under 30
+    source: the respondent data via ivs/build.py
+    range:
+    - 0
+    - 100
+    nullable: true
+age_latest_more:
+  iso3:
+    type: string
+    unit: ''
+    definition: ISO 3166-1 alpha-3 code, from WPP 2024's ISO3_code joined on the ISO numeric code (S003 = WPP LocID)
+    source: UN WPP 2024
+  owid_entity:
+    type: string
+    unit: ''
+    definition: Our World in Data's entity name for the country
+    source: planning/owid_entities.csv
+  country:
+    type: string
+    unit: ''
+    definition: display name used in this project
+    source: planning/coverage_countries.csv
+  survey:
+    type: string
+    unit: ''
+    definition: the latest survey (program:S025), the larger if two share the year
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+  program:
+    type: string
+    unit: ''
+    definition: WVS or EVS
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    values:
+    - WVS
+    - EVS
+  year:
+    type: integer
+    unit: calendar year
+    definition: the survey's year (S020)
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 1981
+    - 2023
+  age_band:
+    type: string
+    unit: ''
+    definition: age band; 18-29 includes the few 15-17-year-olds
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    values:
+    - 18-29
+    - 30-39
+    - 40-49
+    - 50-59
+    - 60-69
+    - 70+
+  accept_pct:
+    type: number
+    unit: percent
+    definition: weighted percent accepting (5-10 among valid answers), S017 weights
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 100
+  accept_lo90:
+    type: number
+    unit: percent
+    definition: Wilson 90% interval, lower end, on the Kish effective n (no design effect)
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 100
+  accept_hi90:
+    type: number
+    unit: percent
+    definition: Wilson 90% interval, upper end
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 100
+  respondents:
+    type: integer
+    unit: count
+    definition: respondents with a valid answer in the band; bands under 30 are omitted
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 30
+    - 100000
+  n_eff:
+    type: number
+    unit: count
+    definition: Kish effective sample size of the band
+    source: data/cells_binary_more.parquet (scripts/make_more_cells.py)
+    range:
+    - 0
+    - 100000

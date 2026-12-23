@@ -4,21 +4,22 @@ standard_version: "0.2"
 id: ivs-acceptance-estimates
 kind: derived
 domain: social
-title: "Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and EVS trend files"
+title: "Acceptance of homosexuality in 78 countries, 1981-2023: estimates from the WVS and EVS trend files"
 short_title: "IVS acceptance estimates"
 publisher:
   name: "Allen Downey"
 url: ""
 description: >-
   Model-based estimates of the share of adults who say homosexuality can be justified (5-10 on the
-  1-10 scale of item F118) in 55 countries, by calendar year of fieldwork, with the generation gap,
+  1-10 scale of item F118) in 55 countries with long series, by calendar year of fieldwork, with the generation gap,
   program and mode offsets, survey flags, a split of the change into replacement and within-cohort
   change, a replacement-only counterfactual, change within birth cohorts by country and group, and tables
-  on Our World in Data's grid.
-scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md); one item, F118"
+  on Our World in Data's grid; and, in separate tables, trends for 17 more countries with three or more
+  surveys and changes for 6 with two surveys, outside every group or pooled result.
+scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md), and 23 more with two or more surveys over 10 or more years (planning/coverage_options.md); one item, F118"
 citation: >-
-  Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981-2023: estimates from the WVS and
-  EVS trend files. Version 0.3.0. Cite also the EVS and WVS trend files (README.md, NOTICE).
+  Downey, Allen. 2026. Acceptance of homosexuality in 78 countries, 1981-2023: estimates from the WVS and
+  EVS trend files. Version 0.4.0. Cite also the EVS and WVS trend files (README.md, NOTICE).
 built_from: [ivs-wvs-trend, ivs-evs-trend, wpp-2024, owid-ivs]
 terms:
   url: "LICENSE"
@@ -70,10 +71,16 @@ releases:
     note: "Text fix only: NOTICE gave the version as 0.1 (CHANGELOG.md)."
   - id: "0.3.0"
     kind: compiled
-    status: current
+    status: superseded
     released_on: "2026-12-17"
     supersedes: "0.2.2"
     note: "New tables within_cohort, cohorts, two_models, period_turn and survey_details; countries.within_cohort_level; calibration rows for the trajectory checks; no 0.2.2 value changes (CHANGELOG.md)."
+  - id: "0.4.0"
+    kind: compiled
+    status: current
+    released_on: "2026-12-23"
+    supersedes: "0.3.0"
+    note: "23 more countries in new tables countries_more, trend_more, surveys_more and age_latest_more; calibration rows for the short-series check; no 0.3.0 value changes (CHANGELOG.md)."
     tables:
       - {id: trend, label: "country x year trend", key: [iso3, year]}
       - {id: countries, label: "country summaries", key: [iso3]}
@@ -93,3 +100,7 @@ releases:
       - {id: two_models, label: "surveys where the cohort lines and the trend differ (0.3.0)", key: [iso3, year]}
       - {id: period_turn, label: "the common period curve's slopes and bends (0.3.0)", key: [quantity, year_start]}
       - {id: survey_details, label: "the 7-10 share and the age gradient per survey (0.3.0)", key: [survey]}
+      - {id: countries_more, label: "the 23 more countries (0.4.0)", key: [iso3]}
+      - {id: trend_more, label: "country x year trend of the 17 (0.4.0)", key: [iso3, year]}
+      - {id: surveys_more, label: "every survey of the 23 (0.4.0)", key: [survey]}
+      - {id: age_latest_more, label: "latest survey by age band, the 23 (0.4.0)", key: [iso3, age_band]}

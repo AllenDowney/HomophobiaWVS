@@ -2,6 +2,17 @@
 
 Versions follow the policy in the README: patch for fixes that change no published value beyond rounding, minor for new rows, columns or tables or updated fits, major for a change of definition, scale or key.
 
+## 0.4.0 (2026-12-23)
+
+23 more countries, in new tables; no 0.3.0 value changes ([../planning/coverage_options.md](../planning/coverage_options.md), "Decision after the check" and "Estimates 0.4.0 (build)"). Every 0.3.0 table is byte-identical except `calibration.csv`, which gains rows.
+
+- New `countries_more.csv`, `trend_more.csv`, `surveys_more.csv` and `age_latest_more.csv`: 17 countries with three or more surveys over 10 or more years get trends from the per-country time model at the 55's settings (`coverage` `trend`). Azerbaijan, Croatia, Greece and Moldova get the wider offset prior, as the five sequential countries of the 55 do. 6 countries with two surveys 10 or more years apart get a point-to-point change with a 90% interval (`coverage` `two_survey`). All 23 get the latest level and the 18–29 minus 70+ gap.
+- Of the 17, 8 rise, 1 falls (Kyrgyzstan) and 8 are unclear. Of the 6, 3 rise and 3 are unclear.
+- The 23 are in no group or pooled table: who_changed, within_cohort, drift, offsets, period_turn, cohorts and two_models cover the 55, as before.
+- New `calibration.csv` rows `short_series_*`: the short-series check of the time model and of the two-survey change.
+- README: the sentence on within-cohort directions now counts the 50 countries with a stated change (35 rise, 15 unclear). It used to say 37 and 18, counting the five sequential countries, whose change isn't stated. The title now says 78 countries, and text that meant the 55 says so.
+- `scripts/fit_time.py` takes `--cells`; the 55's fits are unchanged.
+
 ## 0.3.0 (2026-12-17)
 
 New tables and columns; no 0.2.2 value changes ([../planning/period_cohort.md](../planning/period_cohort.md), sections 7.3 and 10).

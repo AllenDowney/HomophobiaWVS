@@ -1,16 +1,16 @@
-# Acceptance of homosexuality in 55 countries, 1981–2023: estimates, version 0.3
+# Acceptance of homosexuality in 78 countries, 1981–2023: estimates, version 0.4
 
-Estimates of how acceptance of homosexuality changed in 55 countries, from the World Values Survey (WVS) and the European Values Study (EVS). Each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, a replacement-only counterfactual, and lines that follow people born in the same decade from survey to survey. Tables on Our World in Data's grid are included.
+Estimates of how acceptance of homosexuality changed in 78 countries, from the World Values Survey (WVS) and the European Values Study (EVS). The main set is 55 countries with long series. Since version 0.4, 17 more countries with three or more surveys get trends, and 6 with two surveys get changes between them; these 23 have tables of their own and are in no group or pooled result (below, "The 23 more countries"). For the 55: each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, a replacement-only counterfactual, and lines that follow people born in the same decade from survey to survey. Tables on Our World in Data's grid are included.
 
 It is measurement for others to use, not a report. It has no ranks, no tiers and no lists of the fastest or slowest countries.
 
 The item is F118, "Please tell me whether you think it can always be justified, never be justified, or something in between: homosexuality", on a scale from 1 (never justifiable) to 10 (always justifiable). Accepting means answering 5–10, among those who answered; DK and refusals are left out.
 
-The plan and its review are in [../planning/estimates_v01.md](../planning/estimates_v01.md); the tables new in 0.3 follow [../planning/period_cohort.md](../planning/period_cohort.md), section 7.3. The tables are built by [../scripts/build_estimates.py](../scripts/build_estimates.py) and checked by [../scripts/check_estimates.py](../scripts/check_estimates.py).
+The plan and its review are in [../planning/estimates_v01.md](../planning/estimates_v01.md); the tables new in 0.3 follow [../planning/period_cohort.md](../planning/period_cohort.md), section 7.3, and those new in 0.4 follow [../planning/coverage_options.md](../planning/coverage_options.md). The tables are built by [../scripts/build_estimates.py](../scripts/build_estimates.py) and checked by [../scripts/check_estimates.py](../scripts/check_estimates.py).
 
 ## Terms of use
 
-Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 55 countries: estimates v0.3.0, from the WVS and EVS trend files", with the two citations below.
+Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 78 countries: estimates v0.4.0, from the WVS and EVS trend files", with the two citations below.
 
 The survey data behind them are not here, and may not be redistributed. They are under the IVS Conditions of Use: non-profit use, no redistribution of the data files, a citation wherever results are published, and a citation of each publication sent to the EVS and WVS. Get them from the publishers. [NOTICE](NOTICE) gives the notices for the survey data and for the UN population data used in the drift table.
 
@@ -31,16 +31,22 @@ All are CSV files in [tables/](tables/), sorted by `iso3`. Every column is in [c
 | `owid_years.csv` | OWID entity × wave-end year | our numbers on OWID's grid, beside OWID's, with the four differences separated |
 | `owid_ready.csv` | OWID entity × wave-end year | the same in OWID's shape: entity, year, value |
 | `gai_comparison.csv` | country | our trend averaged over 2017–2020, the period of the Global Acceptance Index's Table A.2 |
-| `calibration.csv` | constant | the method's constants the text quotes: the sharp-turn band coverage, factor and threshold, and the synthetic checks of within-cohort change |
+| `calibration.csv` | constant | the method's constants the text quotes: the sharp-turn band coverage, factor and threshold, the synthetic checks of within-cohort change, and the short-series check of the time model and the two-survey change |
 | `within_cohort.csv` | scope | change within birth cohorts, in points per decade: for each country, each of the four groups and the mean of all 55, with and without the switch to web or mail |
 | `cohorts.csv` | country × birth decade × year | percent accepting among people born in each decade from the 1920s to the 1980s, followed over the years the country was surveyed, with markers at survey years |
 | `two_models.csv` | survey | the surveys where the birth-decade lines and the trend differ enough to say so: the four late dips, and where the lines fall outside the trend's band |
 | `period_turn.csv` | slope or bend | the slopes of the period curve common to all countries, and the turn around 1999 |
 | `survey_details.csv` | survey | for every survey used, the share answering 7–10 and the change in acceptance per 10 years of age |
+| `countries_more.csv` | country | the 23 more countries (0.4): coverage (trend or two surveys), span, surveys, how the programs overlap, change with its 90% interval, the latest level, the 18–29 minus 70+ gap |
+| `trend_more.csv` | country × year | the trends of the 17, with the columns of `trend.csv` |
+| `surveys_more.csv` | survey | every survey of the 23, with the columns of `surveys.csv` |
+| `age_latest_more.csv` | country × age band | the latest survey of each of the 23 by band, with the columns of `age_latest.csv` |
+
+The tables without `_more` in their names hold the 55 only.
 
 ## Methods
 
-**Data.** The WVS Trend File 1981–2022 (v4.1, which calls itself 4.0.0) and the EVS Trend File 1981–2017 (ZA7503 v3.0.0), combined as the publishers' merge syntax does, read through the PublicDataToolkit repos pdt-wvs and pdt-evs. The 55 countries are those with enough surveys over a long enough span ([../planning/country_rule.md](../planning/country_rule.md)). Where a WVS and an EVS survey duplicate each other, the duplicate rule picks one ([../planning/duplicate_rule.md](../planning/duplicate_rule.md)). Shares use the S017 weights. Intervals ignore clustering, because the files have no PSUs.
+**Data.** The WVS Trend File 1981–2022 (v4.1, which calls itself 4.0.0) and the EVS Trend File 1981–2017 (ZA7503 v3.0.0), combined as the publishers' merge syntax does, read through the PublicDataToolkit repos pdt-wvs and pdt-evs. The 55 countries are those with enough surveys over a long enough span ([../planning/country_rule.md](../planning/country_rule.md)). The 23 more countries of version 0.4 miss that rule but have two or more usable surveys over 10 or more years, with samples large enough for the age bands ([../planning/coverage_options.md](../planning/coverage_options.md)); Northern Ireland, Montenegro and Malta have too few respondents per band, and Venezuela's usable surveys are 4 years apart. Where a WVS and an EVS survey duplicate each other, the duplicate rule picks one ([../planning/duplicate_rule.md](../planning/duplicate_rule.md)). Shares use the S017 weights. Intervals ignore clustering, because the files have no PSUs.
 
 **Years.** The tables are by calendar year of fieldwork (S020). OWID puts each survey at the last year of its wave and pools a WVS and an EVS survey in the same wave; `owid_years.csv` and `owid_ready.csv` follow that convention.
 
@@ -48,7 +54,7 @@ All are CSV files in [tables/](tables/), sorted by `iso3`. Every column is in [c
 - `accept_*`, the program-neutral level, is 100 / (1 + exp(α + T)): midway between the programs.
 - `accept_surveyed_*` is at the country's own program level: WVS (evs = 0) or EVS (evs = 1) where one program surveyed it, midway where both did, as the post's figures draw it. For the countries one program surveyed it goes through their surveys. For the others it equals the neutral level, and each program's surveys sit about half the program offset above or below it.
 
-For the 23 countries one program surveyed, the data pin down the level at that program, and the neutral level is shifted by h/2. Their own posterior for h is close to its prior, which understates how much the offset varies between countries (σ_h ≈ 0.30 in the hierarchical fit). So the shift uses h drawn from N(0.35, 0.34), and their neutral level carries that uncertainty. To move a curve to one program's level, add or subtract half the program offset in `offsets.csv`.
+For the 23 of the 55 that one program surveyed, the data pin down the level at that program, and the neutral level is shifted by h/2. Their own posterior for h is close to its prior, which understates how much the offset varies between countries (σ_h ≈ 0.30 in the hierarchical fit). So the shift uses h drawn from N(0.35, 0.34), and their neutral level carries that uncertainty. To move a curve to one program's level, add or subtract half the program offset in `offsets.csv`.
 
 Five countries were surveyed by both programs, but one program's surveys all came before the other's: Albania, Bosnia and Herzegovina, Canada, North Macedonia and the United States (`programs_overlap` is `sequential`). For them the offset can't be told apart from the trend, so it rests on its prior, and the change across the switch carries that assumption. Since version 0.2 they are refitted with the wider prior N(0.35, 0.34) that the single-program countries get, so their bands carry that uncertainty (`trend_fit` is `time_wide`). Unlike a single-program country, the wider prior changes their trend's shape, not just its level. Albania's rise is no longer clear: +5.0 points per decade [−0.1, +14.6], against post 1's +5.9 [+1.0, +14.9]. North Macedonia's is barely clear (+4.0 [+0.1, +9.0]). Canada, the United States and Bosnia and Herzegovina change little. So 45 of the 55 countries have a clear rise here, against 46 in post 1.
 
@@ -81,7 +87,7 @@ The pooled rows average the 52 countries whose latest survey is 2017 or later. A
 
 The 1990s are left out: no country meets the rule. The levels are program-neutral, like the trend's, and as surveyed for mode: in 11 countries whose surveys switched to web or mail for good, the change includes that switch. `within_cohort.csv` gives the change without it too.
 
-A line's change is its change from first marker to last, per decade. A country's change is the mean of its lines' changes, and a group's is the mean of its countries'. All 55 countries have lines: 346 in all. The country's lines share one period path, so their similar shapes come from the model, not from separate evidence. On average across the 55 countries, people born in the same decade became 5.2 points a decade [4.7, 5.8] more accepting between surveys. In 37 countries the change is a rise; in 18 it is unclear, and none falls. For the five countries whose two programs came one after the other, `change_stated` is 0. Their lines cross the switch of program, which the model can't yet tell apart from change within generations, so the site states no change for them.
+A line's change is its change from first marker to last, per decade. A country's change is the mean of its lines' changes, and a group's is the mean of its countries'. All 55 countries have lines: 346 in all. The country's lines share one period path, so their similar shapes come from the model, not from separate evidence. On average across the 55 countries, people born in the same decade became 5.2 points a decade [4.7, 5.8] more accepting between surveys. For the five countries whose two programs came one after the other, `change_stated` is 0. Their lines cross the switch of program, which the model can't yet tell apart from change within generations, so the site states no change for them. Of the other 50, the change is a rise in 35 and unclear in 15, and none falls.
 
 This doesn't depend on the aging fraction f. A change within cohorts mixes period change with any aging, so it says nothing about replacement.
 
@@ -102,6 +108,26 @@ Each scenario had one seed, so these are rough.
 
 **Per-country and regional rows.** The who-changed and drift tables have country or regional rows only where synthetic checks show the model recovers them ([../planning/estimates_v01.md](../planning/estimates_v01.md), sections 5 and 10). Since version 0.2 the who-changed table has regional rows, with model intervals, and no country rows. The regions are the four groups of the project's first post: Western Europe and Oceania (18 countries), Post-communist Europe and the Caucasus (19), the Americas (9), and Asia and Africa (9). The drift table is pooled only. `within_cohort.csv` has country rows, group rows and the mean of all 55. `countries.csv` gives each table's level in `who_changed_level`, `drift_level` and `within_cohort_level`, and each country's group in `region`.
 
+**The 23 more countries.** Version 0.4 adds 23 countries that fall short of the 55's rule ([../planning/coverage_options.md](../planning/coverage_options.md)). Their rows are in the four `_more` tables.
+
+The 17 have three or more surveys over 10 or more years: Azerbaijan, Croatia, Cyprus, Greece, Hong Kong, Indonesia, Iran, Jordan, Kyrgyzstan, Malaysia, Moldova, Pakistan, Puerto Rico, Singapore, Thailand, Vietnam and Zimbabwe (`coverage` is `trend`).
+- Each is fitted alone with the same per-country time model as the 55, at the same settings, and its curve, change and direction are computed the same way. Their curves are in `trend_more.csv`.
+- Azerbaijan, Croatia, Greece and Moldova were surveyed by both programs, one after the other, so they get the wider offset prior N(0.35, 0.34), like the five sequential countries of the 55 (`trend_fit` is `time_wide`).
+- Their latest level is the program-neutral curve in their last survey year.
+
+The 6 have two surveys 10 or more years apart: Algeria, Andorra, Bangladesh, Ethiopia, Guatemala and Morocco (`coverage` is `two_survey`).
+- They get a change from the first survey to the second. Its 90% interval allows for sampling error on the Kish n, for a survey shock at the scale the hierarchical time fit finds (σ_surv), and for the program offset where the two surveys come from different programs. All six were surveyed only by the WVS, so the offset cancels.
+- Their latest level is the latest survey's share, with its Wilson 90% interval.
+- Every survey of theirs is in `surveys_more.csv`, with its interval.
+
+The method was checked on short synthetic series before these countries were added. The results are the `short_series_*` rows of `calibration.csv`.
+
+All 23 get the 18–29 minus 70+ gap in their latest survey, under the same 30-respondent rule as the 55. It is NA for 8: Azerbaijan (EVS 2018), Bangladesh, Ethiopia, Guatemala, Malaysia, Morocco, Pakistan and Vietnam, whose 70+ bands have 6 to 29 respondents.
+
+One survey reads 0% accepting: Pakistan 2001, where every valid answer is 1–4. `surveys_more.csv` gives it as 0.0 with its Wilson interval [0.0, 0.14]. The time model takes the count as it is.
+
+The 23 are in no group or pooled result. Their numbers come only from their own surveys, plus the scale of the survey shocks and the offset prior described above. The who-changed, within-cohort, drift, offset, period-turn and birth-decade tables, the regions and the comparisons use the 55 only. None of the 55's numbers changed in version 0.4.
+
 ## Comparisons
 
 **Our World in Data.** OWID publishes the share answering 1–4, with DK and no answer in the denominator, at wave-end years ("never_just_agg_homosexuality"). `owid_years.csv` takes each of its 288 cells for the 55 countries and steps from OWID's value to ours:
@@ -116,7 +142,7 @@ Each scenario had one seed, so these are rough.
 
 - It is one survey item. It is not a measure of safety, of legal rights or of how LGBTI people are treated.
 - In countries where homosexuality is criminalized or dangerous, fear and refusal may bias the answers, and DK is more common.
-- The 55 countries are those the WVS and EVS surveyed often enough. They aren't a sample of the world, and the equal-country means are not world figures.
+- The 55 countries are those the WVS and EVS surveyed often enough, and the 23 more are those surveyed at least twice over 10 or more years. Together they aren't a sample of the world, and the equal-country means, which cover the 55, are not world figures.
 - Saying homosexuality is "justifiable" isn't the same as supporting rights.
 - Intervals are model-based and ignore clustering, so they are too narrow by the design effect.
 
@@ -130,7 +156,7 @@ This is a derived dataset, so PublicDataToolkit's STANDARD.md applies only in pa
 
 Cite this dataset, and both survey files:
 
-- Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.3.0.
+- Downey, Allen. 2026. Acceptance of homosexuality in 78 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.4.0.
 - EVS (2022): EVS Trend File 1981-2017. GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0, doi:10.4232/1.14021.
 - Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano J., M. Lagos, P. Norris, E. Ponarin & B. Puranen et al. (eds.). World Values Survey Trend File (1981-2022) Cross-National Data-Set. Madrid, Spain & Vienna, Austria: JD Systems Institute & WVSA Secretariat. Version 4.0.0, doi:10.14281/18241.27. (This dataset uses the file released as v4.1.)
 
