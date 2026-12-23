@@ -230,7 +230,6 @@ dips = countries[countries.late_dip == 1].country.sort_values().tolist()
 fact("late dips", "A few curves dip at the end, in [" + "], [".join(dips[:-1]) + "] and [" + dips[-1] + "]")
 mode = countries[countries.latest_selfadm == 1].country.sort_values().tolist()
 fact("mode count", f"In the {len(mode)} countries whose latest surveys were answered mostly by web or mail")
-fact("mode count, intro", f"(in {len(mode)} countries, the latest survey moved to web or mail)")
 fact("mode count, notes", f"In {len(mode)} countries, the latest survey was answered mostly")
 names = [("the " + c if c in ("Netherlands", "United Kingdom", "United States") else c) for c in mode]
 fact("mode list", f"The {len(mode)} countries are " + ", ".join(names[:-1]) + " and " + names[-1])
@@ -290,7 +289,7 @@ REGION_TABLE = re.compile(r"^\| [A-Z][A-Za-z ]+ \| \d+ \| \d+ \|$", re.M)
 STRUCTURAL = [
     "since 1981, most recently in 2017–2023", "since 1981, most recently in 2017–2018",
     "from 1, \"Never justifiable\", to 10, \"Always justifiable\"", "runs from 1",
-    "at least four surveys, spread over at least 20 years", "answered 5 or higher",
+    "at least four surveys, in at least four different five-year periods, spread over at least 20 years", "answered 5 or higher",
     "5 and 6 are in the middle", "Reversing the 1–10 scale",
     "Sweden's 1996 WVS survey (which their chart shows as 1998)", "Sweden 1996", "Sweden in 1996",
     "EVS survey of Hungary in 1999", "on December 9, 2026", "Intervals are 90%", "90% interval",

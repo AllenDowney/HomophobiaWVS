@@ -103,3 +103,7 @@ The first run matched 411 of 412 cells to within 0.001. The other cell, Sweden 1
 - The superseded post 1 ([jb/acceptance_wvs.md](jb/acceptance_wvs.md)) is no longer in the toc.
 - Every country-site page's header now starts with links to the home page and the summary post (Allen, 2026-12-22). The builder has the change, but it hasn't been run: Allen has more changes coming, so the next build and check wait for them.
 - Deploy only when Allen asks, after his revision of the post removes its draft-notes box (Allen, 2026-12-22). It replaces the live site's home page, the country list, with the jb home page; every other URL stays the same.
+
+### Task 19 — More countries: trends for 18, changes for 6
+
+`DECIDED` (Allen, 2026-12-23), not started. Options, review and decision: [planning/coverage_options.md](planning/coverage_options.md). The 55 keep every result and their numbers don't change. 18 more countries with 3 or more surveys over 10 or more years get trend curves from the per-country time model, the latest level and the age gap, on their own pages and outside the group statistics. 6 two-survey countries 10 or more years apart get point-to-point changes on one page. First step: check the time model on short synthetic series against bars set before the run. Ships as estimates 0.4.0; the post stays on the 55. No Unity needed.

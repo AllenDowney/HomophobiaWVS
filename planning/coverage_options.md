@@ -1,6 +1,6 @@
 # Covering more countries
 
-Written 2026-12-23 by Claude (coordinator), for review. Allen asked: the country rule discards more than half of the countries, so can it be relaxed to cover more? Planning only: nothing is fitted or built.
+Written 2026-12-23 by Claude (coordinator), for review. Allen asked: the country rule discards more than half of the countries, so can it be relaxed to cover more? Decided 2026-12-23 (last section); nothing fitted or built yet.
 
 ## The facts
 
@@ -92,4 +92,8 @@ All are taken into the text above.
 
 ## Decision
 
-(to come)
+Allen, 2026-12-23:
+- The recommendation: the 55 keep every result; 18 more countries (3+ surveys over 10+ years) get trend curves from the per-country time model, the latest level and the age gap, on their own pages, outside the group statistics, after the short-series check passes.
+- Two-survey countries: the 6 that are 10 or more years apart (Algeria, Andorra, Bangladesh, Ethiopia, Guatemala, Morocco), as point-to-point changes on one page.
+- The post stays on the 55. Its selection sentence now gives the whole rule (done 2026-12-23).
+- These go out as estimates 0.4.0.
