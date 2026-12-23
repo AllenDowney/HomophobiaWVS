@@ -377,6 +377,6 @@ This differs a lot from the decision's expectation of 17 curves, and it rests on
 
 Allen, 2026-12-23, after the short-series check:
 - All 17 countries get trend curves with their bands. The check failed one bar, the calibration slope at spans of 10, 15 and 20 years: with three surveys the size of a country's estimated change spreads up to about twice the true spread. Coverage, false claims, wrong sign, the curve bands, sampling and the real-data cut-down all passed. The rule fixed before the run sent 16 of the 17 to point-to-point changes, but that fallback was never scored on the slope, and a raw two-survey difference is noisier than the curve, so it would likely do worse on the bar that failed. So the rule's outcome isn't followed, and this is recorded as a departure from it.
-- Each of the 17 pages says, plainly, that with three surveys the size of the change is uncertain and may be overstated. The 17 stay out of group statistics and comparisons, as already decided.
+- No special note on the 17 pages (Allen, 2026-12-23): a note about uncertainty should come from the results, not from the inputs such as the number of surveys, and the results already report it in each country's intervals and bands, which passed their coverage checks. The 17 stay out of group statistics and comparisons, as already decided.
 - Wherever a point-to-point change is shown (the 6 two-survey countries), every survey still appears as a point with its interval.
 - Open for the build: a convention for a survey at 0% (Pakistan 2001).
