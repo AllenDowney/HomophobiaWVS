@@ -22,6 +22,14 @@ Checks, each printed with its result; exits 1 if any fails:
 8. links: every internal href and src resolves, anchors included, and the fixed list of live ids still resolves;
 9. rebuild: building again into a temporary folder gives byte-identical files.
 
+10. the 23 more countries (estimates 0.4): only their own rows and calibration; every used survey drawn; the
+    change on the two-survey pages; the age gap or its too-few sentence; no generation or group content; no sentence
+    keyed to the number of surveys, with a mutation test.
+
+With --base-site DIR (a build from the previous estimates), the 55's pages must equal it apart from the Home and
+Summary header links, the version and the estimates' title, and its data files must be unchanged apart from
+calibration.csv, NOTICE and the codebook.
+
 With --old-site, a one-off comparison: every source cell on the old site is on the new site or in the list of
 cells the revision drops (site_revision.md, 5.4).
 """
@@ -42,6 +50,8 @@ TAB = ROOT / "estimates" / "tables"
 sys.path.insert(0, str(ROOT / "scripts"))
 
 KEYS = {"countries": ["iso3"], "trend": ["iso3", "year"], "surveys": ["survey"], "age_latest": ["iso3", "age_band"],
+        "countries_more": ["iso3"], "trend_more": ["iso3", "year"], "surveys_more": ["survey"],
+        "age_latest_more": ["iso3", "age_band"],
         "who_changed": ["scope", "f", "interval", "fit"], "drift": ["scope", "variant", "f", "horizon"],
         "offsets": ["offset", "scope", "method"], "owid_years": ["iso3", "year"], "gai_comparison": ["iso3"],
         "calibration": ["quantity"], "within_cohort": ["scope"], "cohorts": ["iso3", "birth_decade", "year"],
@@ -59,6 +69,7 @@ RANK_WORDS = re.compile(r"\b(rank\w*|tier\w*|fastest|slowest|highest|lowest|top 
 TEMPLATE_NUMBERS = {"90%", "20%", "50%", "100%", "0%", "25%", "75%", "40%", "60%", "80%", "10%", "4.0", "3.0",
                     "4.1", "3.0.0", "4.0.0", "1.14021", "18241.27", "10.4232", "10.14281", "1.0", "0.0",
                     "0.25", "0.5", "0.75",                      # the fixed grid of f
+                    "0.4",                                      # "since version 0.4", when the 23 were added
                     (ROOT / "estimates" / "VERSION").read_text().strip()}
 # The one sentence allowed to name ranking words, because it says there are none.
 DISCLAIMER = "There are no ranks, no tiers and no lists of the fastest or slowest countries."
@@ -80,6 +91,7 @@ BASE_022 = "1619b4f"
 OLD_IDS_METHODS = ["what", "risks", "reading", "who-changed", "drift", "offsets", "download", "cite"]
 OLD_IDS_COUNTRY = ["trend", "change", "age", "surveys", "who-changed", "offsets", "compare", "download", "cite",
                    "certainty", "same-decade", "limits"]
+IDS_MORE = ["trend", "certainty", "surveys", "age", "limits", "download", "cite"]
 POOLED_IDS = list(GSLUG.values()) + ["all-55", "who-changed", "drift", "offsets"]
 # The countries with the two-models note: the late dips plus the R2 list (period_cohort.md, 10.4).
 TWO_MODELS_EXTRA = {"USA", "GBR", "ESP"}
@@ -167,9 +179,16 @@ def is_country(p):
     return re.fullmatch(r"[A-Z]{3}", p.stem) is not None
 
 
-def own_key(table, key, iso, iso_of_survey):
-    """True if a key on a country page belongs to that country or to a pooled figure."""
+def own_key(table, key, iso, iso_of_survey, more=False):
+    """True if a key on a country page belongs to that country or to a pooled figure. A page of the 23 more countries
+    (more=True) may cite only its own rows of the _more tables and the calibration table: no group or pooled row."""
     k = key.split("|")
+    if more:
+        if table in ("countries_more", "trend_more", "age_latest_more"):
+            return k[0] == iso
+        if table == "surveys_more":
+            return iso_of_survey.get(k[0]) == iso
+        return table == "calibration"
     if table in ("countries", "trend", "age_latest", "owid_years", "gai_comparison", "cohorts", "two_models",
                  "within_cohort"):
         return k[0] == iso
@@ -185,9 +204,12 @@ def own_key(table, key, iso, iso_of_survey):
 def check_numbers(site, t, pages):
     bad, foreign, stray, lines_bad, n = [], [], [], [], 0
     iso_of_survey = dict(zip(t["surveys"].survey, t["surveys"].iso3))
+    iso_of_survey.update(zip(t["surveys_more"].survey, t["surveys_more"].iso3))
     region = dict(zip(t["countries"].iso3, t["countries"].region))
+    coverage = dict(zip(t["countries_more"].iso3, t["countries_more"].coverage))
     for p, s in pages.items():
-        iso = p.stem if p.stem in region else None
+        iso = p.stem if p.stem in region or p.stem in coverage else None
+        more = p.stem in coverage
         for d in s.data:
             n += 1
             parts = d["data-src"].split("|")
@@ -209,15 +231,19 @@ def check_numbers(site, t, pages):
             text = d["text"].replace("−", "-").replace("+", "").rstrip("%")
             if float(text) != float(f"{want:.{nd}f}"):
                 bad.append(f"{p.name}: {d['data-src']} shows {d['text']}, table gives {want:.{nd}f}")
-            if iso and not own_key(table, key, iso, iso_of_survey):
+            if iso and not own_key(table, key, iso, iso_of_survey, more):
                 foreign.append(f"{p.name}: {d['data-src']}")
             if iso and table == "who_changed" and key.split("|")[0] in REGIONS and key.split("|")[0] != region[iso]:
                 foreign.append(f"{p.name}: another group's who-changed row {d['data-src']}")
         for m in re.finditer(r"[−+-]?\d+(?:\.\d+)+%?|\b\d+%", s.text):
             if m.group().lstrip("−+-") not in TEMPLATE_NUMBERS:
                 stray.append(f"{p.name}: '{m.group()}' in '{s.text[max(0, m.start() - 40):m.end() + 10]}'")
-        if iso:
-            tr = t["trend"][t["trend"].iso3 == iso].sort_values("year")
+        if more and coverage[iso] == "two_survey":
+            if s.lines:                         # no curve for the two-survey countries
+                lines_bad.append(p.name)
+        elif iso:
+            trt = t["trend_more"] if more else t["trend"]
+            tr = trt[trt.iso3 == iso].sort_values("year")
             pts = [tuple(map(float, xy.split(","))) for xy in s.lines[0]["points"].split()]
             ys = [100 - (y - 34) / (400 - 34 - 60) * 100 for _, y in pts]
             if len(s.lines) != 1 or len(ys) != len(tr) or max(abs(a - b) for a, b in zip(ys, tr.accept_med)) > 0.2:
@@ -231,10 +257,12 @@ def check_numbers(site, t, pages):
             if str(t[parts[0]].loc["|".join(parts[1:-1]), parts[-1]]) != d["text"]:
                 tbad.append(f"{p.name}: {d['data-text']}")
     check(f"numbers: {nt} text cells equal their source cells", not tbad, "; ".join(tbad[:5]))
-    check("numbers: country pages cite only their own rows, their group's, or pooled ones", not foreign,
+    check("numbers: country pages cite only their own rows, their group's, or pooled ones; the 23 more countries' "
+          "only their own and calibration", not foreign,
           "; ".join(foreign[:5]))
     check("numbers: no stray decimals or percents outside <data>", not stray, "; ".join(stray[:5]))
-    check("numbers: each chart's trend line is the table's accept_med", not lines_bad, ", ".join(lines_bad[:5]))
+    check("numbers: each chart's trend line is the table's accept_med (the two-survey pages have none)", not lines_bad,
+          ", ".join(lines_bad[:5]))
     shown = {}
     for p, s in pages.items():
         for d in s.data:
@@ -290,15 +318,23 @@ def check_jargon(pages):
 SECTION = re.compile(r"<section id='([^']+)'><h2>(.*?)</h2>(.*?)</section>", re.S)
 
 
+SECTIONS_55 = ["trend", "certainty", "surveys", "age", "same-decade", "who-changed", "limits", "compare"]
+SECTIONS_MORE = ["trend", "certainty", "surveys", "age", "limits"]   # no generations, groups or OWID comparison
+
+
+def more_isos():
+    return set(pd.read_csv(TAB / "countries_more.csv").iso3)
+
+
 def check_four_parts(site, pages):
     ref_ids = {f: pages[site / f].ids for f in ("methods.html", "pooled.html", "data.html")}
+    more = more_isos()
     bad, n = [], 0
     for p in pages:
         if not is_country(p):
             continue
         secs = SECTION.findall(p.read_text())
-        if [s[0] for s in secs] != ["trend", "certainty", "surveys", "age", "same-decade", "who-changed", "limits",
-                                    "compare"]:
+        if [s[0] for s in secs] != (SECTIONS_MORE if p.stem in more else SECTIONS_55):
             bad.append(f"{p.name}: sections {[s[0] for s in secs]}")
             continue
         for sid, h2, body in secs:
@@ -381,11 +417,19 @@ def check_ranking(site, t, pages):
     check("no ranking words", not hits, "; ".join(hits[:5]))
     idx = (site / "countries.html").read_text()
     c = t["countries"]
-    name_of = dict(zip(c.iso3, c.country))
+    m = t["countries_more"]
+    name_of = dict(zip(c.iso3, c.country)) | dict(zip(m.iso3, m.country))
     region_of = dict(zip(c.iso3, c.region))
     byname = re.findall(r"class='byname'>(.*?)</p>", idx)
     names = [name_of[i] for blk in byname for i in re.findall(r"href='(\w{3})\.html'", blk)]
-    check("index: by name is alphabetical and complete", names == sorted(c.country) and len(names) == len(c))
+    check(f"index: by name is alphabetical and complete ({len(name_of)})",
+          names == sorted(name_of.values()) and len(names) == len(c) + len(m) == 78)
+    blk = re.findall(r"<table class='bymore'>(.*?)</table>", idx)
+    rows = [name_of[i] for i in re.findall(r"href='(\w{3})\.html'", blk[0])] if len(blk) == 1 else []
+    cols = re.findall(r"<th>(.*?)</th>", blk[0]) if len(blk) == 1 else []
+    check("index: the 23 more countries in one table after the groups, alphabetical, with no value columns",
+          rows == sorted(m.country) and cols == ["Country", "Years", "Surveys", "Programs"]
+          and idx.find("class='bymore'") > idx.rfind("class='byregion'"))
     heads = re.findall(r"<h3 id='[^']*'>(.*?) \(\d+\)</h3>", idx)
     check("index: groups in the fixed order", [h.replace("&amp;", "&") for h in heads] == REGIONS, str(heads))
     ok = True
@@ -406,33 +450,40 @@ def check_ranking(site, t, pages):
     check("pooled: groups in the fixed order, each group's countries alphabetical and complete", ok)
     data = (site / "data.html").read_text()
     keys = re.search(r'<section id="keys">(.*?)</section>', data, re.S).group(1)
-    rows = re.findall(r"<tr><td><a href='(\w{3})\.html'>", keys)
+    first, _, rest = keys.partition("<table class='keys-more'>")
+    rows = re.findall(r"<tr><td><a href='(\w{3})\.html'>", first)
     want = [i for r in REGIONS for i in sorted(c[c.region == r].iso3, key=lambda x: name_of[x])]
-    check("data: identifiers by group in the fixed order, alphabetical within each, with no values",
-          rows == want and not re.search(r"<data", keys))
+    rows_more = re.findall(r"<tr><td><a href='(\w{3})\.html'>", rest)
+    check("data: identifiers by group in the fixed order, alphabetical within each, then the 23 alphabetically, "
+          "with no values", rows == want and rows_more == sorted(m.iso3, key=lambda x: name_of[x])
+          and not re.search(r"<data", keys))
 
 
 def check_coverage(site, t, pages):
-    isos = set(t["countries"].iso3)
+    isos = set(t["countries"].iso3) | set(t["countries_more"].iso3)
     have = {p.stem for p in pages if is_country(p)}
-    check(f"coverage: one page per country ({len(isos)})", have == isos and len(isos) == 55,
+    check(f"coverage: one page per country ({len(isos)})", have == isos and len(isos) == 78,
           f"missing {isos - have}, extra {have - isos}")
     idx = (site / "countries.html").read_text()
     counts = {i: len(re.findall(rf"href='{i}\.html'", idx)) for i in isos}
-    check("coverage: each country linked from the index by name and by group", set(counts.values()) == {2},
+    check("coverage: each country linked from the index by name and by group (or in the table of the 23)",
+          set(counts.values()) == {2},
           str({k: v for k, v in counts.items() if v != 2}))
 
 
 def check_terms(site, pages):
+    import build_country_pages as b
     version = (ROOT / "estimates" / "VERSION").read_text().strip()
     need = ["What this measures.", "criminalized or dangerous", "isn't the same as supporting rights",
             "creativecommons.org/licenses/by/4.0", "doi:10.4232/1.14021", "doi:10.14281/18241.27",
-            "IVS Conditions of Use", "may not be redistributed", f"v{version}", f"Version {version}",
-            "aren't a sample of the world"]
+            "IVS Conditions of Use", "may not be redistributed", f"version {version}", f"Version {version}",
+            "aren't a sample of the world", b.TITLE]
     miss = [f"{p.name}: {x}" for p in pages for x in need if x not in re.sub(r"\s+", " ", p.read_text())]
-    check("terms: box, licence, both citations, IVS notice, version and the sample sentence on every page", not miss,
+    check("terms: box, licence, both citations (the estimates' title from dataset.yaml), IVS notice, version and the "
+          "sample sentence on every page", not miss,
           "; ".join(miss[:5]))
-    owid = [p.name for p in pages if (is_country(p) or p.name == "data.html")
+    more = more_isos()
+    owid = [p.name for p in pages if ((is_country(p) and p.stem not in more) or p.name == "data.html")
             and "Our World in Data, CC BY 4.0" not in p.read_text()]
     wpp = [f for f in ("pooled.html", "data.html") if not ("World Population Prospects 2024" in
                                                            (site / f).read_text() and "CC BY 3.0 IGO" in
@@ -469,7 +520,11 @@ def check_links(site, pages):
           "; ".join(bad[:5]))
     miss = [f"methods.html#{i}" for i in OLD_IDS_METHODS if i not in pages[site / "methods.html"].ids]
     miss += [f"pooled.html#{i}" for i in POOLED_IDS if i not in pages[site / "pooled.html"].ids]
-    miss += [f"{p.name}#{i}" for p, s in pages.items() if is_country(p) for i in OLD_IDS_COUNTRY if i not in s.ids]
+    more = more_isos()
+    miss += [f"{p.name}#{i}" for p, s in pages.items() if is_country(p)
+             for i in (IDS_MORE if p.stem in more else OLD_IDS_COUNTRY) if i not in s.ids]
+    miss += [f"countries.html#more"] if "more" not in pages[site / "countries.html"].ids else []
+    miss += [f"methods.html#more"] if "more" not in pages[site / "methods.html"].ids else []
     check("links: the fixed list of live ids resolves", not miss, "; ".join(miss[:5]))
 
 
@@ -495,6 +550,97 @@ def check_old_site(old, new_pages):
           f"{len(lost)} lost, e.g. " + "; ".join(lost[:5]))
 
 
+# Phrases that would key a note about uncertainty to the number of surveys, barred on the 23's pages (Allen,
+# 2026-12-23: a note about uncertainty must come from the results, not from inputs).
+SURVEY_COUNT_NOTE = re.compile(r"\bonly (?:two|three|four|\d+) surveys|\brests on \S+ surveys|\bfew(?:er)? surveys\b|"
+                               r"\bnumber of surveys\b|\bshort series\b|\btoo little data\b|\bfrom the nearest one\b",
+                               re.I)
+
+
+def check_more(site, t, pages):
+    """The pages of the 23 more countries (estimates 0.4)."""
+    m = t["countries_more"].set_index("iso3")
+    sv = t["surveys_more"]
+    notes, group, points, two, age, outside = [], [], [], [], [], []
+    for iso, c in m.iterrows():
+        p = site / f"{iso}.html"
+        html, vis = p.read_text(), pages[p].visible
+        notes += [f"{iso}: '{x.group()}'" for x in SURVEY_COUNT_NOTE.finditer(vis)]
+        if re.search(r"pooled\.html#|same-decade|who-changed|born in the same decade|generations replacing", html):
+            group.append(iso)
+        trend = re.search(r"<section id='trend'>(.*?)</section>", html, re.S).group(1)
+        shown = sorted((a, int(b)) for a, b in re.findall(r"<g><title>(WVS|EVS) (\d{4}): ", trend))
+        used = sv[(sv.iso3 == iso) & (sv.used == 1) & sv.accept_pct.notna()]
+        if shown != sorted(zip(used.program, used.year.astype(int))):
+            points.append(iso)
+        if c.coverage == "two_survey" and not all(f'data-src="countries_more|{iso}|{col}"' in trend for col in
+                                                  ("change_pts_med", "change_pts_lo90", "change_pts_hi90")):
+            two.append(iso)
+        sec = re.search(r"<section id='age'>(.*?)</section>", html, re.S).group(1)
+        na = pd.isna(c.gap_young_old_med)
+        if na != (f'data-src="countries_more|{iso}|gap_young_old_med"' not in sec) or na != ("had too few" in sec):
+            age.append(iso)
+        if c.coverage == "trend":
+            band = t["trend_more"][t["trend_more"].iso3 == iso].set_index("year")
+            want = sum(1 for s_ in used.itertuples() if s_.accept_lo90 > band.loc[s_.year, "accept_hi90"]
+                       or s_.accept_hi90 < band.loc[s_.year, "accept_lo90"])
+            if html.count("<span class='outside'>") != want:
+                outside.append(iso)
+    check("the 23: no sentence keyed to the number of surveys", not notes, "; ".join(notes[:5]))
+    caught = [bool(SURVEY_COUNT_NOTE.search(x)) for x in ("The trend rests on 3 surveys; between surveys",
+                                                          "It rests on only 3 surveys.", "with only two surveys",
+                                                          "there may be too little data to tell")]
+    check("the 23: mutation test (each survey-count sentence is caught)", all(caught), str(caught))
+    check("the 23: no generation section, group figure or link to one", not group, str(group))
+    check("the 23: every used survey drawn as a point with its interval", not points, str(points))
+    check("the 23: the two-survey pages give the change between their surveys, with its interval", not two, str(two))
+    check("the 23: the age gap where the table has one, and the too-few sentence where it is withheld", not age,
+          str(age))
+    check("the 23: the outside-the-band note where a survey's interval misses the trend's band", not outside,
+          str(outside))
+    check("the 23: 17 trend and 6 two-survey countries", (m.coverage == "trend").sum() == 17 and
+          (m.coverage == "two_survey").sum() == 6)
+
+
+OLD_TITLE = "Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and EVS trend files"
+OLD_CREDIT = "Allen Downey, Acceptance of homosexuality in 55 countries: estimates vVERSION, from the WVS and EVS trend files"
+
+
+def check_base_site(base, site):
+    """The 55's pages against a build from estimates 0.3.0: identical apart from the version, the Home and Summary
+    header links (5ef9429), and the dataset's title in the credit and citation, which comes from its metadata."""
+    import build_country_pages as b
+    old_v = re.search(r"Estimates version (\S+?)\.</p>", (base / "USA.html").read_text()).group(1)
+    new_v = (ROOT / "estimates" / "VERSION").read_text().strip()
+    isos = sorted(pd.read_csv(TAB / "countries.csv").iso3)
+    files = [f"{i}.html" for i in isos]
+    bad, kinds = [], {"header": 0, "version": 0, "title": 0}
+    for f in files:
+        old, new = (base / f).read_text(), (site / f).read_text()
+        o_pre, _, o_foot = old.partition("<footer>")
+        n_pre, _, n_foot = new.partition("<footer>")
+        n_pre2 = n_pre.replace(f'<p class="small">{b.MYST_LINKS} · ', '<p class="small">', 1)
+        kinds["header"] += n_pre2 != n_pre
+        if o_pre.replace(old_v, "VERSION") != n_pre2.replace(new_v, "VERSION"):
+            bad.append(f"{f}: body")
+            continue
+        o = re.sub(r"\s+", " ", o_foot).replace(old_v, "VERSION")
+        n = re.sub(r"\s+", " ", n_foot).replace(new_v, "VERSION")
+        kinds["version"] += o_foot.count(old_v) > 0
+        o2 = o.replace(OLD_CREDIT, "CREDIT").replace(OLD_TITLE, "TITLE")
+        n2 = n.replace(f"Allen Downey, {b.TITLE}, version VERSION", "CREDIT").replace(b.TITLE, "TITLE")
+        kinds["title"] += (o2 != o) and (n2 != n)
+        if o2 != n2:
+            bad.append(f"{f}: footer")
+    check(f"base: the 55 pages equal the {old_v} build apart from the header links ({kinds['header']}), the "
+          f"version ({kinds['version']}) and the dataset title ({kinds['title']})", not bad and
+          kinds["header"] == len(files) == 55, "; ".join(bad[:5]))
+    old_f = {p.relative_to(base) for p in base.rglob("*") if p.is_file() and p.suffix != ".html"}
+    changed = sorted(str(p) for p in old_f if not (site / p).is_file() or (site / p).read_bytes() != (base / p).read_bytes())
+    check("base: every data file of the old build is unchanged, apart from calibration.csv (new rows), NOTICE and "
+          "the codebook", set(changed) <= {"csv/calibration.csv", "NOTICE", "codebook.yaml"}, str(changed[:8]))
+
+
 def check_rebuild(site):
     import build_country_pages as b
     check("shared tables: the check's keys and transforms match the build's",
@@ -511,6 +657,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default=str(ROOT / "site"))
     ap.add_argument("--old-site", default=None, help="a copy of the previous site, for the one-off comparison")
+    ap.add_argument("--base-site", default=None, help="a build from the previous estimates, to prove the 55's pages "
+                                                      "unchanged")
     args = ap.parse_args()
     site = Path(args.site)
     t = load()
@@ -524,6 +672,9 @@ def main():
     check_coverage(site, t, pages)
     check_terms(site, pages)
     check_links(site, pages)
+    check_more(site, t, pages)
+    if args.base_site:
+        check_base_site(Path(args.base_site), site)
     if args.old_site:
         check_old_site(Path(args.old_site), pages)
     check_rebuild(site)

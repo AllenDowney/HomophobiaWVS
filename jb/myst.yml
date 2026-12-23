@@ -17,7 +17,7 @@ project:
     - file: index.md
     - file: acceptance_most.md
       title: Acceptance Has Increased in Most Countries
-    - title: All 55 countries
+    - title: All countries
       url: /countries.html
       open_in_same_tab: true
     - title: Western Europe and Oceania
@@ -192,6 +192,77 @@ project:
           open_in_same_tab: true
         - title: Turkey
           url: /TUR.html
+          open_in_same_tab: true
+    - title: 23 more countries
+      children:
+        - title: Algeria
+          url: /DZA.html
+          open_in_same_tab: true
+        - title: Andorra
+          url: /AND.html
+          open_in_same_tab: true
+        - title: Azerbaijan
+          url: /AZE.html
+          open_in_same_tab: true
+        - title: Bangladesh
+          url: /BGD.html
+          open_in_same_tab: true
+        - title: Croatia
+          url: /HRV.html
+          open_in_same_tab: true
+        - title: Cyprus
+          url: /CYP.html
+          open_in_same_tab: true
+        - title: Ethiopia
+          url: /ETH.html
+          open_in_same_tab: true
+        - title: Greece
+          url: /GRC.html
+          open_in_same_tab: true
+        - title: Guatemala
+          url: /GTM.html
+          open_in_same_tab: true
+        - title: Hong Kong
+          url: /HKG.html
+          open_in_same_tab: true
+        - title: Indonesia
+          url: /IDN.html
+          open_in_same_tab: true
+        - title: Iran
+          url: /IRN.html
+          open_in_same_tab: true
+        - title: Jordan
+          url: /JOR.html
+          open_in_same_tab: true
+        - title: Kyrgyzstan
+          url: /KGZ.html
+          open_in_same_tab: true
+        - title: Malaysia
+          url: /MYS.html
+          open_in_same_tab: true
+        - title: Moldova
+          url: /MDA.html
+          open_in_same_tab: true
+        - title: Morocco
+          url: /MAR.html
+          open_in_same_tab: true
+        - title: Pakistan
+          url: /PAK.html
+          open_in_same_tab: true
+        - title: Puerto Rico
+          url: /PRI.html
+          open_in_same_tab: true
+        - title: Singapore
+          url: /SGP.html
+          open_in_same_tab: true
+        - title: Thailand
+          url: /THA.html
+          open_in_same_tab: true
+        - title: Vietnam
+          url: /VNM.html
+          open_in_same_tab: true
+        - title: Zimbabwe
+          url: /ZWE.html
           open_in_same_tab: true
     - title: Figures for groups and all 55
       url: /pooled.html

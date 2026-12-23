@@ -6,7 +6,8 @@ Run by jb/Makefile after `jupyter-book build`. Reads site/ (from scripts/build_c
 jb/_build/html; copies site/ into jb/_build/html; then checks that:
   - no file from site/ replaces a file MyST wrote (MyST owns index.html; the country list is countries.html);
   - every file of site/ is in the build, byte-identical;
-  - every url entry in the toc names a page in the build, and the toc lists each of the 55 countries once;
+  - every url entry in the toc names a page in the build, and the toc lists each of the 78 countries once (the 55
+    in countries.csv and the 23 in countries_more.csv);
   - the MyST pages exist: the home page and the post;
   - no author notes are left in the build.
 Exits 1 on any failure.
@@ -59,9 +60,10 @@ def main():
     urls = [u.lstrip("/") for u in raw]
     missing = [u for u in urls if not (OUT / u).is_file()]
     check(f"every url entry in the toc is a page in the build ({len(urls)})", not missing, ", ".join(missing))
-    isos = sorted(pd.read_csv(ROOT / "estimates" / "tables" / "countries.csv").iso3)
+    tab = ROOT / "estimates" / "tables"
+    isos = sorted(list(pd.read_csv(tab / "countries.csv").iso3) + list(pd.read_csv(tab / "countries_more.csv").iso3))
     listed = sorted(u[:-5] for u in urls if len(u) == 8 and u[:3].isupper())
-    check("the toc lists each of the 55 countries once", listed == isos and len(isos) == 55,
+    check("the toc lists each of the 78 countries once (the 55 and the 23 more)", listed == isos and len(isos) == 78,
           f"missing {set(isos) - set(listed)}, extra {set(listed) - set(isos)}")
     check("the toc's country entries open in the same tab", all(e.get("open_in_same_tab") for e in entries if "url" in e))
 

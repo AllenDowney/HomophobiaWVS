@@ -18,6 +18,11 @@ Each country section has the four parts of site_revision.md section 3, marked by
 a gloss (p.gloss) linking to a reference page, the result (div.result) and the interpretation (div.interp).
 
 No ranks, tiers or value-sorted lists: countries appear by name or by group, never in an order of their values.
+
+Since estimates 0.4, the 23 more countries (the _more tables) get pages too (more_country_page): trend, how sure,
+surveys, age and limits, with no generation or group sections and no sentence keyed to their number of surveys. The
+55's pages are built by the same code as before; scripts/check_country_pages.py --base-site proves them unchanged.
+The estimates' title comes from estimates/dataset.yaml.
 """
 import argparse
 import csv
@@ -29,11 +34,14 @@ import shutil
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 EST = ROOT / "estimates"
 TAB = EST / "tables"
 REPO_URL = "https://github.com/AllenDowney/HomophobiaWVS"
+# The dataset's title, from its metadata, with an en dash in the year range as elsewhere on the site.
+TITLE = re.sub(r"(?<=\d)-(?=\d)", "–", yaml.safe_load((EST / "dataset.yaml").read_text())["title"])
 F_SHOWN = [0.0, 0.25, 0.5, 0.75, 1.0]
 F_WORDS = {0.0: "none of it (all generation)", 0.25: "a quarter of it", 0.5: "half of it",
            0.75: "three quarters of it", 1.0: "all of it"}
@@ -48,6 +56,8 @@ PER_COUNTRY = {"trend": "the trend", "countries": "the summary", "surveys": "the
 
 # The key columns of each table, for data-src references (shared with scripts/check_country_pages.py).
 KEYS = {"countries": ["iso3"], "trend": ["iso3", "year"], "surveys": ["survey"], "age_latest": ["iso3", "age_band"],
+        "countries_more": ["iso3"], "trend_more": ["iso3", "year"], "surveys_more": ["survey"],
+        "age_latest_more": ["iso3", "age_band"],
         "who_changed": ["scope", "f", "interval", "fit"], "drift": ["scope", "variant", "f", "horizon"],
         "offsets": ["offset", "scope", "method"], "owid_years": ["iso3", "year"], "gai_comparison": ["iso3"],
         "calibration": ["quantity"], "within_cohort": ["scope"], "cohorts": ["iso3", "birth_decade", "year"],
@@ -193,17 +203,17 @@ SAMPLE = ("The 55 countries are those the WVS and EVS surveyed often enough over
           "sample of the world.")
 
 
-def footer(version, extra=""):
+def footer(version, extra="", sample=SAMPLE):
     return f"""<footer>
 <h2 id="cite">Cite and reuse</h2>
 <p>These estimates are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
-(<a href="LICENSE">licence</a>, <a href="NOTICE">notice</a>). Credit “Allen Downey, Acceptance of homosexuality
-in 55 countries: estimates v{version}, from the WVS and EVS trend files”, and cite the two survey files. The survey
+(<a href="LICENSE">licence</a>, <a href="NOTICE">notice</a>). Credit “Allen Downey, {TITLE}, version
+{version}”, and cite the two survey files. The survey
 data are not here and may not be redistributed: they are under the IVS Conditions of Use (non-profit use, no
 redistribution of the data files, a citation wherever results are published). Get them from the publishers.</p>
 <ul class="refs">
-<li>Downey, Allen. 2026. Acceptance of homosexuality in 55 countries, 1981–2023: estimates from the WVS and
-EVS trend files. Version {version}.</li>
+<li>Downey, Allen. 2026. {TITLE}.
+Version {version}.</li>
 <li>EVS (2022): EVS Trend File 1981-2017. GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0,
 <a href="https://doi.org/10.4232/1.14021">doi:10.4232/1.14021</a>.</li>
 <li>Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano J., M. Lagos, P. Norris,
@@ -213,7 +223,7 @@ Madrid, Spain &amp; Vienna, Austria: JD Systems Institute &amp; WVSA Secretariat
 </ul>
 {extra}<p class="small">How the estimates are made: <a href="methods.html">methods</a>. Figures for the four groups
 and all 55: <a href="pooled.html">groups and all 55</a>. Every table, the codebook and the country identifiers:
-<a href="data.html">data</a>. {SAMPLE} Estimates version {version}.</p>
+<a href="data.html">data</a>. {sample} Estimates version {version}.</p>
 </footer>"""
 
 
@@ -223,7 +233,7 @@ and all 55: <a href="pooled.html">groups and all 55</a>. Every table, the codebo
 MYST_LINKS = "<a href='./'>Home</a> · <a href='acceptance-most/'>Summary of the results</a>"
 
 
-def html_page(title, crumbs, body, version, pre_footer="", footer_extra=""):
+def html_page(title, crumbs, body, version, pre_footer="", footer_extra="", sample=SAMPLE):
     crumbs = f"{MYST_LINKS} · {crumbs}"
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -232,7 +242,7 @@ def html_page(title, crumbs, body, version, pre_footer="", footer_extra=""):
 <p class="small">{crumbs}</p>
 {body}
 {pre_footer}
-{footer(version, footer_extra)}
+{footer(version, footer_extra, sample)}
 </main></body></html>
 """
 
@@ -331,6 +341,11 @@ def flag_clause(r, sv):
         s = sv[sv.survey == r.survey].iloc[0]
         return f"answered {mode_words(s.mode_code, 1).split()[0]} by web or mail; not adjusted for that"
     return FLAG_CLAUSE[r.flag]
+
+
+def tb(c, name):
+    """The table a country's rows are in: the 23 more countries (0.4) have their own, named with _more."""
+    return f"{name}_more" if hasattr(c, "coverage") else name
 
 
 def cap(s):
@@ -543,28 +558,29 @@ def little_change(c):
 
 
 def trend_section(P, c, tr, sv, flags, yr):
+    T = lambda name: tb(c, name)
     k = (c.iso3,)
     first, last = tr.iloc[0], tr.iloc[-1]
     kf, kl = (c.iso3, int(first.year)), (c.iso3, int(last.year))
-    levels = (f"In {first.year}, about {P.n('trend', kf, 'accept_med', suffix='%')} "
-              f"{P.ivn('trend', kf, 'accept_lo90', 'accept_hi90')} of people said homosexuality can be justified, "
-              f"and in {last.year} about {P.n('trend', kl, 'accept_med', suffix='%')} "
-              f"{P.ivn('trend', kl, 'accept_lo90', 'accept_hi90')}")
+    levels = (f"In {first.year}, about {P.n(T('trend'), kf, 'accept_med', suffix='%')} "
+              f"{P.ivn(T('trend'), kf, 'accept_lo90', 'accept_hi90')} of people said homosexuality can be justified, "
+              f"and in {last.year} about {P.n(T('trend'), kl, 'accept_med', suffix='%')} "
+              f"{P.ivn(T('trend'), kl, 'accept_lo90', 'accept_hi90')}")
     if c.change_direction in ("rise", "fall"):
         op = "" if c.change_direction == "rise" else "neg"
         verb = "rose" if c.change_direction == "rise" else "fell"
-        s = (f"Acceptance {verb}. {levels}: a {c.change_direction} of {P.n('countries', k, 'change_pts_med', op=op)} "
-             f"points {P.ivn('countries', k, 'change_pts_lo90', 'change_pts_hi90', op=op)}, about "
-             f"{P.n('countries', k, 'change_per_decade_med', op=op)} a decade on average.")
+        s = (f"Acceptance {verb}. {levels}: a {c.change_direction} of {P.n(T('countries'), k, 'change_pts_med', op=op)} "
+             f"points {P.ivn(T('countries'), k, 'change_pts_lo90', 'change_pts_hi90', op=op)}, about "
+             f"{P.n(T('countries'), k, 'change_per_decade_med', op=op)} a decade on average.")
     elif little_change(c):
         s = (f"Acceptance changed little, if at all. {levels}. The change is between "
-             f"{P.n('countries', k, 'change_pts_lo90', signed=True)} and "
-             f"{P.n('countries', k, 'change_pts_hi90', signed=True)} points.")
+             f"{P.n(T('countries'), k, 'change_pts_lo90', signed=True)} and "
+             f"{P.n(T('countries'), k, 'change_pts_hi90', signed=True)} points.")
     else:
         s = (f"We can't tell whether acceptance changed. {levels}. The change is estimated at "
-             f"{P.n('countries', k, 'change_pts_med', signed=True)} points, but its 90% interval, "
-             f"{P.n('countries', k, 'change_pts_lo90', signed=True)} to "
-             f"{P.n('countries', k, 'change_pts_hi90', signed=True)}, includes no change.")
+             f"{P.n(T('countries'), k, 'change_pts_med', signed=True)} points, but its 90% interval, "
+             f"{P.n(T('countries'), k, 'change_pts_lo90', signed=True)} to "
+             f"{P.n(T('countries'), k, 'change_pts_hi90', signed=True)}, includes no change.")
     shown = lambda v: float(f"{v:.{auto_nd(v)}f}")
     if c.change_direction in ("rise", "fall") and (shown(last.accept_med) - shown(first.accept_med)
                                                    != (1 if c.change_direction == "rise" else -1)
@@ -577,13 +593,13 @@ def trend_section(P, c, tr, sv, flags, yr):
         s += (" These figures are midway between the two survey programs, so countries can be compared: EVS surveys "
               "here tend to read below the line and WVS surveys above it; see <a href='#certainty'>How sure</a>.")
     if c.program_level != "both":
-        a, b = P.n('trend', kf, 'accept_surveyed_med', suffix='%'), P.n('trend', kl, 'accept_surveyed_med', suffix='%')
+        a, b = P.n(T('trend'), kf, 'accept_surveyed_med', suffix='%'), P.n(T('trend'), kl, 'accept_surveyed_med', suffix='%')
         side = "higher" if round(last.accept_surveyed_med) > round(last.accept_med) else "lower"
         ends = (f"about {a} in {first.year} and {b} in {last.year}"
                 if a.split(">")[1].split("<")[0] == b.split(">")[1].split("<")[0] else f"from about {a} to {b}")
         s += (f" These figures are midway between the two survey programs, so countries can be compared. "
               f"{cap(PROGRAM[c.program_level])}'s own surveys read about "
-              f"{P.diff('trend', kl, 'accept_surveyed_med', 'trend', kl, 'accept_med', rounded=0)} points {side} in {last.year} (the dashed "
+              f"{P.diff(T('trend'), kl, 'accept_surveyed_med', T('trend'), kl, 'accept_med', rounded=0)} points {side} in {last.year} (the dashed "
               f"line: {ends}); see <a href='#certainty'>How sure</a>.")
     legend = ("<p class='small'>Line: the trend. Shaded: its 90% credible interval. Points: each survey, with its "
               "90% interval; circles are WVS surveys, diamonds EVS, hollow ones answered partly or mostly by web or "
@@ -600,35 +616,37 @@ def trend_section(P, c, tr, sv, flags, yr):
 
 
 def trend_table(P, c, tr, sv):
+    T = lambda name: tb(c, name)
     yrs = sorted(set(sv[sv.used == 1].year) | {tr.year.min(), tr.year.max()})
     own = c.program_level != "both"
     head = f"<th>At the {c.program_level} level, %</th>" if own else ""
     body = ""
     for y in yrs:
         k = (c.iso3, int(y))
-        turn = "yes" if P.val("trend", k, "near_turn") == 1 else ""
-        body += (f"<tr><td>{y}</td><td>{P.n('trend', k, 'accept_med')}</td><td>"
-                 f"{P.ivn('trend', k, 'accept_lo90', 'accept_hi90')}</td>"
-                 + (f"<td>{P.n('trend', k, 'accept_surveyed_med')}</td>" if own else "")
+        turn = "yes" if P.val(T("trend"), k, "near_turn") == 1 else ""
+        body += (f"<tr><td>{y}</td><td>{P.n(T('trend'), k, 'accept_med')}</td><td>"
+                 f"{P.ivn(T('trend'), k, 'accept_lo90', 'accept_hi90')}</td>"
+                 + (f"<td>{P.n(T('trend'), k, 'accept_surveyed_med')}</td>" if own else "")
                  + f"<td>{turn}</td></tr>")
     return ("<details><summary>Table: the trend in the survey years</summary><table><thead><tr><th>Year</th>"
             f"<th>Accepting, %</th><th>90% interval</th>{head}<th>Sharp turn</th></tr></thead><tbody>{body}"
             f"</tbody></table><p class='small'>Sharp turn: a year where the trend changes pace quickly, so its band "
             f"is too narrow there ({M('sharp-turns', 'sharp turns')}). Every year is in "
-            f"<a href='csv/{c.iso3}_trend.csv'>this country's "
+            f"<a href='csv/{c.iso3}_{T('trend')}.csv'>this country's "
             f"trend file</a>.</p></details>")
 
 
 def change_rows(P, c):
+    T = lambda name: tb(c, name)
     k = (c.iso3,)
-    rows = [("Change, first to last year", P.n("countries", k, "change_pts_med", signed=True) + " points",
-             P.ivn("countries", k, "change_pts_lo90", "change_pts_hi90", signed=True)),
-            ("Change per decade", P.n("countries", k, "change_per_decade_med", signed=True) + " points",
-             P.ivn("countries", k, "change_per_decade_lo90", "change_per_decade_hi90", signed=True))]
+    rows = [("Change, first to last year", P.n(T("countries"), k, "change_pts_med", signed=True) + " points",
+             P.ivn(T("countries"), k, "change_pts_lo90", "change_pts_hi90", signed=True)),
+            ("Change per decade", P.n(T("countries"), k, "change_per_decade_med", signed=True) + " points",
+             P.ivn(T("countries"), k, "change_per_decade_lo90", "change_per_decade_hi90", signed=True))]
     if c.program_level != "both":
         rows.append((f"Change per decade at the {c.program_level} level",
-                     P.n("countries", k, "change_per_decade_surveyed_med", signed=True) + " points",
-                     P.ivn("countries", k, "change_per_decade_surveyed_lo90", "change_per_decade_surveyed_hi90",
+                     P.n(T("countries"), k, "change_per_decade_surveyed_med", signed=True) + " points",
+                     P.ivn(T("countries"), k, "change_per_decade_surveyed_lo90", "change_per_decade_surveyed_hi90",
                            signed=True)))
     body = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{d}</td></tr>" for a, b, d in rows)
     return (f"<div id='change'><table><thead><tr><th>Change</th><th>Estimate</th><th>90% interval</th></tr></thead>"
@@ -637,6 +655,7 @@ def change_rows(P, c):
 
 
 def certainty_section(P, c, tr, sv, flags):
+    T = lambda name: tb(c, name)
     k = (c.iso3,)
     cty, Cty = name(c.country), name(c.country, start=True)
     items, main = [], None       # (sentence, id) in the order of site_revision.md 5.2, Section 2
@@ -676,11 +695,12 @@ def certainty_section(P, c, tr, sv, flags):
             s = f"The curve turns sharply in {where}. A smooth curve rounds off sharp turns, so the band is too narrow there"
         items.append((s + f": in a test on simulated data, it held the true curve in {cov} of years, not 90%. "
                       f"{M('sharp-turns', 'Sharp turns')}.", None))
-    if c.late_dip == 1:
+    late_dip = getattr(c, "late_dip", 0) == 1     # not a column of countries_more: no late dips among the 23
+    if late_dip:
         items.append(("The curve ends on a single survey that reads lower than the ones before it. Until the next "
                       "survey, the last few years are less certain than the band shows. "
                       f"{M('sharp-turns', 'Late dips')}.", None))
-    if c.late_dip == 1:
+    if late_dip:
         main = main or ("But the curve ends on a single survey that dips, so its last years are less certain than "
                         "the band shows.")
     if tr_runs:
@@ -706,14 +726,15 @@ def certainty_section(P, c, tr, sv, flags):
         main = main or (f"The latest survey was answered {how} by web or mail, which may read slightly more "
                         f"accepting.")
     gap = tr.loc[tr.nearest_survey_years.idxmax()]
-    if c.surveys <= 4 or gap.nearest_survey_years >= 5:
-        s = f"The trend rests on {P.d('countries', k, 'surveys')} surveys"
+    # The 23 get no sentence keyed to their number of surveys: their intervals carry it (Allen, 2026-12-23).
+    if not hasattr(c, "coverage") and (c.surveys <= 4 or gap.nearest_survey_years >= 5):
+        s = f"The trend rests on {P.d(T('countries'), k, 'surveys')} surveys"
         if gap.nearest_survey_years >= 5:
-            s += (f", and some years are {P.d('trend', (c.iso3, int(gap.year)), 'nearest_survey_years')} years from "
+            s += (f", and some years are {P.d(T('trend'), (c.iso3, int(gap.year)), 'nearest_survey_years')} years from "
                   f"the nearest one")
         items.append((s + "; between surveys, the line is the model's smooth path from one to the next. "
                       f"{M('trend', 'The trend')}.", None))
-        main = main or f"It rests on only {P.d('countries', k, 'surveys')} surveys."
+        main = main or f"It rests on only {P.d(T('countries'), k, 'surveys')} surveys."
     items.append(("All intervals here are somewhat too narrow, because they leave out the surveys' clustering, which "
                   f"the files don't record. {M('intervals', 'Intervals')}.", None))
     main = main or ("Beyond the band, the only known gap is the surveys' clustering, which makes every interval "
@@ -721,8 +742,8 @@ def certainty_section(P, c, tr, sv, flags):
     has_off = any(i == "offsets" for _, i in items)
     lis = "".join(f"<li{' id=' + chr(39) + i + chr(39) if i else ''}>{s}</li>" for s, i in items)
     if c.change_direction in ("rise", "fall"):
-        bound = (P.n("countries", k, "change_pts_lo90") if c.change_direction == "rise"
-                 else P.n("countries", k, "change_pts_hi90", op="abs"))
+        bound = (P.n(T("countries"), k, "change_pts_lo90") if c.change_direction == "rise"
+                 else P.n(T("countries"), k, "change_pts_hi90", op="abs"))
         opening = f"The {c.change_direction} is clear: the end of its interval nearest zero is {bound} points."
     elif little_change(c):
         opening = "Acceptance changed little, if at all, and the level is known to within its band."
@@ -734,8 +755,8 @@ def certainty_section(P, c, tr, sv, flags):
     if last.accept_hi90 - last.accept_lo90 > 20:
         kl = (c.iso3, int(last.year))
         which = "the least certain" if width.iloc[-1] >= width.max() else "uncertain"
-        interp += (f" The latest level is {which}: {P.n('trend', kl, 'accept_lo90', suffix='%')} to "
-                   f"{P.n('trend', kl, 'accept_hi90', suffix='%')}.")
+        interp += (f" The latest level is {which}: {P.n(T('trend'), kl, 'accept_lo90', suffix='%')} to "
+                   f"{P.n(T('trend'), kl, 'accept_hi90', suffix='%')}.")
     gid = "" if has_off else " id='offsets'"
     gloss = (f"<span{gid}>The 90% credible intervals include the uncertainty from the surveys' samples and from the "
              f"model's assumptions; the list below says what they rest on, and what they leave out.</span> "
@@ -752,8 +773,9 @@ def outside_band(sv, tr, flags):
 
 
 def surveys_section(P, c, sv, flags, tr):
+    T = lambda name: tb(c, name)
     rows = []
-    out = outside_band(sv, tr, flags)
+    out = outside_band(sv, tr, flags) if tr is not None else set()     # no band for the two-survey countries
     for s in sv.itertuples():
         k = (s.survey,)
         notes = [cap(flag_clause(r, sv)) + "." for r in flags[flags.survey == s.survey].itertuples()
@@ -763,20 +785,23 @@ def surveys_section(P, c, sv, flags, tr):
                          f"{M('flags', 'how flags are judged')}.</span>")
         if s.not_used_reason == "not_asked" and not notes:
             notes.append("The question wasn't asked, so the survey is left out.")
-        acc = (f"{P.d('surveys', k, 'accept_pct', 1)} {P.iv('surveys', k, 'accept_lo90', 'accept_hi90', 1)}"
+        acc = (f"{P.d(T('surveys'), k, 'accept_pct', 1)} {P.iv(T('surveys'), k, 'accept_lo90', 'accept_hi90', 1)}"
                if pd.notna(s.accept_pct) else "")
-        dk = P.d("surveys", k, "dk_pct", 1) if pd.notna(s.dk_pct) else ""
-        n = P.d("surveys", k, "respondents") if s.respondents > 0 else ""
+        dk = P.d(T("surveys"), k, "dk_pct", 1) if pd.notna(s.dk_pct) else ""
+        n = P.d(T("surveys"), k, "respondents") if s.respondents > 0 else ""
         rows.append(f"<tr><td>{s.year}</td><td>{s.program}</td><td>{mode_words(s.mode_code, s.selfadm)}</td>"
                     f"<td>{n}</td><td>{acc}</td><td>{dk}</td><td>{'yes' if s.used == 1 else 'no'}</td>"
                     f"<td>{'<br>'.join(notes)}</td></tr>")
     result = ("<table><thead><tr><th>Year</th><th>Program</th><th>How answered</th><th>Answered</th>"
               "<th>Accepting, % [90%]</th><th>Don't know or no answer, %</th><th>Used</th><th>Notes</th></tr>"
               f"</thead><tbody>{''.join(rows)}</tbody></table>"
-              f"<p class='small'>Each survey at its own program's level. The full wording and source of each note: "
-              f"<a href='csv/{c.iso3}_survey_flags.csv'>this country's survey notes</a>.</p>")
+              + ("<p class='small'>Each survey at its own program's level.</p>" if hasattr(c, "coverage") else
+                 f"<p class='small'>Each survey at its own program's level. The full wording and source of each note: "
+                 f"<a href='csv/{c.iso3}_survey_flags.csv'>this country's survey notes</a>.</p>"))
     used = sv[sv.used == 1]
-    if len(used) == len(sv):
+    if len(used) == len(sv) == 2:
+        s = "Both surveys are used."
+    elif len(used) == len(sv):
         s = f"All {len(sv)} surveys are used."
     else:
         why = {"not_asked": "the question wasn't asked",
@@ -975,10 +1000,11 @@ def who_changed_section(P, c):
 
 
 def limits_section(P, c, sv):
+    T = lambda name: tb(c, name)
     s = sv[(sv.used == 1) & sv.dk_pct.notna()]
     top = s.loc[s.dk_pct.idxmax()]
     k = (top.survey,)
-    dk = P.d("surveys", k, "dk_pct", 1, suffix="%")
+    dk = P.d(T("surveys"), k, "dk_pct", 1, suffix="%")
     result = (f"<p>The largest share who said “don't know” or didn't answer, in any survey used here: {dk}, in the "
               f"{top.program} {top.year} survey. Every survey's share is in the <a href='#surveys'>Surveys</a> "
               f"table.</p>")
@@ -1090,6 +1116,213 @@ def country_page(P, t, c, yr, version):
                      version, pre_footer=download_line(c))
 
 
+# ---- the 23 more countries (estimates 0.4) ------------------------------------------------------------------
+# Allen's decisions (2026-12-23): each gets its own page; the 17 with coverage "trend" get the trend chart with its
+# band and every survey as a point with its interval; the 6 with "two_survey" get every survey as a point with its
+# interval and the change between them, with no curve. All get the latest level and the age gap. No generation
+# sections, no group figures, and no sentence keyed to the number of surveys: the intervals carry the uncertainty.
+
+SAMPLE_MORE = ("The 23 more countries are those the WVS and EVS surveyed at least twice, 10 or more years apart; with "
+               "the 55, they aren't a sample of the world.")
+
+
+def points_svg(c, sv, yr):
+    """Every survey as a point with its interval, on the same axes as the trend charts, with no curve."""
+    Y0, Y1 = yr
+    xs = lambda year: ML + (year - Y0) / (Y1 - Y0) * (W - ML - MR)
+    ys = lambda v: MT + (100 - v) / 100 * (H - MT - MB)
+    out = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="trend-title trend-desc" class="chart">',
+           f'<title id="trend-title">{esc(c.country)}: percent accepting in each survey</title>',
+           f'<desc id="trend-desc">Each survey\'s share with its 90% interval, {c.first_year} and {c.last_year}. '
+           f'The table after the chart gives the values.</desc>']
+    axes(out, xs, ys, Y0, Y1)
+    plotted = sv[(sv.used == 1) & sv.accept_pct.notna()]
+    for s in plotted.itertuples():
+        x, y = xs(s.year), ys(s.accept_pct)
+        col = f"var(--{s.program.lower()})"
+        fill = "var(--surface-1)" if s.selfadm == 1 else col
+        lab = f"{s.program} {s.year}: {s.accept_pct:.0f}% [{s.accept_lo90:.0f}, {s.accept_hi90:.0f}], {s.respondents} people"
+        shape = (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5" fill="{fill}" stroke="{col}" stroke-width="2"/>'
+                 if s.program == "WVS" else
+                 f'<rect x="{x - 4:.1f}" y="{y - 4:.1f}" width="8" height="8" fill="{fill}" stroke="{col}" '
+                 f'stroke-width="2" transform="rotate(45 {x:.1f} {y:.1f})"/>')
+        out.append(f'<g><title>{esc(lab)}</title><line x1="{x:.1f}" x2="{x:.1f}" y1="{ys(s.accept_lo90):.1f}" '
+                   f'y2="{ys(s.accept_hi90):.1f}" stroke="{col}" class="sw"/>{shape}</g>')
+        out.append(f'<text x="{x + 8:.1f}" y="{y - 8:.1f}" class="label">{s.accept_pct:.0f}%</text>')
+    ly, lx = H - 14, ML
+    for prog in sorted(set(plotted.program), key=["WVS", "EVS"].index):
+        col = f"var(--{prog.lower()})"
+        out.append(f'<circle cx="{lx}" cy="{ly}" r="4.5" fill="{col}" stroke="{col}" stroke-width="2"/>' if prog ==
+                   "WVS" else f'<rect x="{lx - 4}" y="{ly - 4}" width="8" height="8" fill="{col}" stroke="{col}" '
+                   f'stroke-width="2" transform="rotate(45 {lx} {ly})"/>')
+        out.append(f'<text x="{lx + 10}" y="{ly + 4}" class="note">{prog} survey, with its 90% interval</text>')
+        lx += 250
+    out.append("</svg>")
+    return "\n".join(out)
+
+
+def direction_sentence(P, c, levels):
+    """The trend section's opening for the 23, worded as for the 55."""
+    k = (c.iso3,)
+    if c.change_direction in ("rise", "fall"):
+        op = "" if c.change_direction == "rise" else "neg"
+        verb = "rose" if c.change_direction == "rise" else "fell"
+        return (f"Acceptance {verb}. {levels}: a {c.change_direction} of "
+                f"{P.n('countries_more', k, 'change_pts_med', op=op)} points "
+                f"{P.ivn('countries_more', k, 'change_pts_lo90', 'change_pts_hi90', op=op)}, about "
+                f"{P.n('countries_more', k, 'change_per_decade_med', op=op)} a decade on average.")
+    if little_change(c):
+        return (f"Acceptance changed little, if at all. {levels}. The change is between "
+                f"{P.n('countries_more', k, 'change_pts_lo90', signed=True)} and "
+                f"{P.n('countries_more', k, 'change_pts_hi90', signed=True)} points.")
+    return (f"We can't tell whether acceptance changed. {levels}. The change is estimated at "
+            f"{P.n('countries_more', k, 'change_pts_med', signed=True)} points, but its 90% interval, "
+            f"{P.n('countries_more', k, 'change_pts_lo90', signed=True)} to "
+            f"{P.n('countries_more', k, 'change_pts_hi90', signed=True)}, includes no change.")
+
+
+def two_survey_section(P, c, sv, yr):
+    """The trend section of a two-survey country: the two surveys and the change between them."""
+    k = (c.iso3,)
+    used = sv[sv.used == 1].sort_values("year")
+    assert len(used) == 2 and c.program_level != "both", c.country
+    a, b = used.iloc[0], used.iloc[-1]
+    assert int(b.year) == c.latest_year and abs(b.accept_pct - c.latest_accept_med) < 0.051, c.country
+    ka, kb = (a.survey,), (b.survey,)
+    levels = (f"In the {a.program} {a.year} survey, {P.d('surveys_more', ka, 'accept_pct', 1, suffix='%')} "
+              f"{P.iv('surveys_more', ka, 'accept_lo90', 'accept_hi90', 1)} of people said homosexuality can be "
+              f"justified, and in the {b.program} {b.year} survey "
+              f"{P.d('surveys_more', kb, 'accept_pct', 1, suffix='%')} "
+              f"{P.iv('surveys_more', kb, 'accept_lo90', 'accept_hi90', 1)}")
+    s = direction_sentence(P, c, levels)
+    s += (" The change is measured midway between the two survey programs, as every country's trend is, so it can "
+          "differ from the difference between the two surveys' own shares; see <a href='#certainty'>How sure</a>.")
+    rows = [("Change, first to last survey", P.n("countries_more", k, "change_pts_med", signed=True) + " points",
+             P.ivn("countries_more", k, "change_pts_lo90", "change_pts_hi90", signed=True)),
+            ("Change per decade", P.n("countries_more", k, "change_per_decade_med", signed=True) + " points",
+             P.ivn("countries_more", k, "change_per_decade_lo90", "change_per_decade_hi90", signed=True))]
+    body = "".join(f"<tr><td>{x}</td><td>{y}</td><td>{z}</td></tr>" for x, y, z in rows)
+    change = (f"<div id='change'><table><thead><tr><th>Change</th><th>Estimate</th><th>90% interval</th></tr>"
+              f"</thead><tbody>{body}</tbody></table><p class='small'>Per decade is the change over the "
+              f"{c.first_year}–{c.last_year} span, divided by its length in decades.</p></div>")
+    legend = ("<p class='small'>Points: each survey, with its 90% interval; circles are WVS surveys, diamonds EVS. "
+              "Every country's page has the same axes. The survey values are in the "
+              "<a href='#surveys'>Surveys</a> table.</p>")
+    gloss = ("Each survey's share accepting, with its 90% interval, and the change between them, with its 90% "
+             f"interval. How: {M('more', 'the 23 more countries')}, {M('intervals', 'intervals')}.")
+    return section("trend", "How many people here say homosexuality can be justified, and has that changed?",
+                   gloss, points_svg(c, sv, yr) + legend + change, f"<p>{s}</p>")
+
+
+def two_survey_certainty(P, c, sv):
+    k = (c.iso3,)
+    cty = name(c.country)
+    items = [(f"The change's 90% interval allows for each survey's sampling error and for a whole survey reading "
+              f"higher or lower than its year's true level, by as much as surveys typically do in the 55 countries "
+              f"with long series. That is why it is wider than the two surveys' own intervals. "
+              f"{M('more', 'The 23 more countries')}.", None),
+             (f"Only {PROGRAM[c.program_level]} surveyed {esc(cty)}. The change is measured midway between the two "
+              f"survey programs, so it rests a little on an assumption about how they compare; each survey's share "
+              f"is at {PROGRAM[c.program_level]}'s own level. {M('programs', 'The two programs')}.", "offsets"),
+             ("All intervals here are somewhat too narrow, because they leave out the surveys' clustering, which "
+              f"the files don't record. {M('intervals', 'Intervals')}.", None)]
+    if c.change_direction in ("rise", "fall"):
+        bound = (P.n("countries_more", k, "change_pts_lo90") if c.change_direction == "rise"
+                 else P.n("countries_more", k, "change_pts_hi90", op="abs"))
+        interp = f"The {c.change_direction} is clear: the end of its interval nearest zero is {bound} points."
+    elif little_change(c):
+        interp = "Acceptance changed little, if at all."
+    else:
+        interp = "Each survey's level is known closely; whether acceptance changed between them isn't."
+    lis = "".join(f"<li{' id=' + chr(39) + i + chr(39) if i else ''}>{x}</li>" for x, i in items)
+    gloss = ("The 90% intervals include the uncertainty from the surveys' samples and from the method's "
+             f"assumptions; the list below says what they rest on, and what they leave out. {M('intervals', 'Intervals')}.")
+    return section("certainty", "How sure are those numbers?", gloss, f"<ul>{lis}</ul>", f"<p>{interp}</p>")
+
+
+def latest_sentence(P, c):
+    """The latest level, from countries_more (the curve's last year for the 17, the latest survey for the 6)."""
+    k = (c.iso3,)
+    return (f"The latest level, in {c.latest_year}, is {P.n('countries_more', k, 'latest_accept_med', suffix='%')} "
+            f"{P.ivn('countries_more', k, 'latest_accept_lo90', 'latest_accept_hi90')}.")
+
+
+def more_age_section(P, c, ag):
+    assert len(ag) and (ag.survey == c.gap_survey).all(), f"{c.country}: age_latest_more and gap_survey disagree"
+    assert (ag.respondents >= 30).all()
+    k = (c.iso3,)
+    yr, prog = ag.year.iloc[0], ag.program.iloc[0]
+    have = set(ag.age_band)
+    if pd.isna(c.gap_young_old_med):
+        who = {("70+",): "people 70 and over", ("18-29",): "people 18 to 29"}.get(
+            tuple(b for b in ["18-29", "70+"] if b not in have), "young or old people")
+        s = f"The {prog} {yr} survey, the latest, had too few {who} to say."
+    elif c.gap_young_old_lo90 > 0:
+        s = (f"Yes. In the {prog} {yr} survey, 18–29-year-olds were "
+             f"{P.n('countries_more', k, 'gap_young_old_med')} points "
+             f"{P.ivn('countries_more', k, 'gap_young_old_lo90', 'gap_young_old_hi90')} more accepting than people "
+             f"70 and over.")
+    else:
+        assert c.gap_young_old_hi90 >= 0, f"{c.country}: older people clearly more accepting; reword"
+        s = (f"Not clearly, in the {prog} {yr} survey: the gap is "
+             f"{P.n('countries_more', k, 'gap_young_old_med', signed=True)} points, with an interval from "
+             f"{P.n('countries_more', k, 'gap_young_old_lo90', signed=True)} to "
+             f"{P.n('countries_more', k, 'gap_young_old_hi90', signed=True)}.")
+    s += (" A gap by age can come from people growing older or from younger generations differing; one survey "
+          "can't tell which.")
+    body = ""
+    for r in ag.itertuples():
+        kb = (c.iso3, r.age_band)
+        body += (f"<tr><td>{r.age_band}</td><td>{P.d('age_latest_more', kb, 'accept_pct', 1)}</td><td>"
+                 f"{P.iv('age_latest_more', kb, 'accept_lo90', 'accept_hi90', 1)}</td>"
+                 f"<td>{P.d('age_latest_more', kb, 'respondents')}</td></tr>")
+    tbl = ("<details><summary>Table: by age band</summary><table><thead><tr><th>Age</th><th>Accepting, %</th>"
+           f"<th>90% interval</th><th>People</th></tr></thead><tbody>{body}</tbody></table><p class='small'>"
+           "Weighted. Bands with fewer than 30 people are left out.</p></details>")
+    gloss = ("From the latest survey alone: the share accepting in each age band, with 90% intervals, and the gap "
+             f"between 18–29-year-olds and people 70 and over. {M('age', 'Age')}.")
+    return section("age", "Are younger people more accepting than older people?", gloss, age_svg(ag) + tbl,
+                   f"<p>{s}</p>")
+
+
+# Per-country CSV files of the 23, with the link text the page's footer uses.
+PER_COUNTRY_MORE = {"countries_more": "the summary", "trend_more": "the trend", "surveys_more": "the surveys",
+                    "age_latest_more": "the age bands"}
+NAV_MORE = [("trend", "Trend"), ("certainty", "How sure"), ("surveys", "Surveys"), ("age", "Age"),
+            ("limits", "Limits"), ("download", "Data"), ("cite", "Cite")]
+
+
+def more_country_page(P, t, c, yr, version):
+    sv = t["surveys_more"][t["surveys_more"].iso3 == c.iso3].sort_values(["year", "program"])
+    ag = t["age_latest_more"][t["age_latest_more"].iso3 == c.iso3]
+    flags = t["survey_flags"][t["survey_flags"].iso3 == c.iso3]
+    assert flags.empty, f"{c.country}: survey flags for one of the 23 need their wording"
+    if c.coverage == "trend":
+        tr = t["trend_more"][t["trend_more"].iso3 == c.iso3].sort_values("year")
+        assert tr.year.min() == c.first_year and tr.year.max() == c.last_year == c.latest_year
+        first, cert = trend_section(P, c, tr, sv, flags, yr), certainty_section(P, c, tr, sv, flags)
+        surveys = surveys_section(P, c, sv, flags, tr)
+    else:
+        assert c.coverage == "two_survey"
+        first, cert = two_survey_section(P, c, sv, yr), two_survey_certainty(P, c, sv)
+        surveys = surveys_section(P, c, sv, flags, None)
+    sections = [first, cert, surveys, more_age_section(P, c, ag), limits_section(P, c, sv)]
+    nav = "".join(f"<a href='#{k}'>{v}</a>" for k, v in NAV_MORE)
+    body = (f"<h1>{esc(c.country)}</h1>\n<p class='sub'>Acceptance of homosexuality, {c.first_year}–{c.last_year}, "
+            f"from the World Values Survey and the European Values Study</p>\n{BOX}\n<nav class='toc'>{nav}</nav>\n"
+            f"<p>{esc(name(c.country, start=True))} is one of the 23 more countries, which are in none of the group "
+            f"figures; <a href='methods.html#more'>why</a>.</p>\n" + "\n".join(sections))
+    crumbs = ("<a href='countries.html'>All countries</a> · <a href='countries.html#more'>23 more countries</a> · "
+              "<a href='methods.html'>Methods</a>")
+    body = re.sub(r"(>[−+]?1</data>) points", r"\1 point", body)
+    links = ", ".join(f"<a href='csv/{c.iso3}_{x}.csv'>{w}</a>" for x, w in PER_COUNTRY_MORE.items()
+                      if x != "trend_more" or c.coverage == "trend")
+    dl = (f"<p id='download' class='small'>This country's data, as CSV: {links}. Every table whole, and what each "
+          f"column means: <a href='data.html#download'>data</a>.</p>")
+    return html_page(f"{c.country}: acceptance of homosexuality, {c.first_year}–{c.last_year}", crumbs, body,
+                     version, pre_footer=dl, sample=SAMPLE_MORE)
+
+
 # ---- index -----------------------------------------------------------------------------------------------
 
 REGIONS = ["Western Europe and Oceania", "Post-communist Europe and the Caucasus", "The Americas",
@@ -1102,10 +1335,12 @@ REF_LINKS = ("<a href='methods.html'>How the estimates are made</a> · <a href='
 def index_page(t, version):
     c = t["countries"].sort_values("country")
     assert set(c.region) == set(REGIONS)
+    more = t["countries_more"].sort_values("country")
+    every = pd.concat([c[["iso3", "country"]], more[["iso3", "country"]]]).sort_values("country")
     link = lambda x: f"<a href='{x.iso3}.html'>{esc(x.country)}</a>"
-    letters = " · ".join(f"<a href='#{L}'>{L}</a>" for L in sorted(set(c.country.str[0])))
+    letters = " · ".join(f"<a href='#{L}'>{L}</a>" for L in sorted(set(every.country.str[0])))
     alpha = "".join(f"<p id='{L}' class='byname'><strong>{L}</strong> {', '.join(link(x) for x in g.itertuples())}</p>"
-                    for L, g in c.groupby(c.country.str[0]))
+                    for L, g in every.groupby(every.country.str[0]))
     reg = ""
     for r in REGIONS:
         g = c[c.region == r]
@@ -1114,20 +1349,30 @@ def index_page(t, version):
         reg += (f"<h3 id='{slug(r)}'>{esc(r)} ({len(g)})</h3><p class='small'><a href='pooled.html#{gslug(r)}'>"
                 f"Figures for this group</a></p><table class='byregion'><thead><tr><th>Country</th>"
                 f"<th>Years</th><th>Surveys</th><th>Programs</th></tr></thead><tbody>{rows}</tbody></table>")
+    rows = "".join(f"<tr><td>{link(x)}</td><td>{x.first_year}–{x.last_year}</td><td>{x.surveys}</td>"
+                   f"<td>{x.program_level.replace('both', 'WVS and EVS')}</td></tr>" for x in more.itertuples())
+    reg += (f"<h3 id='more'>{len(more)} more countries</h3><p class='small'>Countries the WVS and EVS surveyed at "
+            f"least twice, 10 or more years apart, that don't meet the rule for the 55. They have their own pages "
+            f"and are in none of the group figures (<a href='methods.html#more'>how they were chosen and "
+            f"estimated</a>).</p><table class='bymore'><thead><tr><th>Country</th><th>Years</th><th>Surveys</th>"
+            f"<th>Programs</th></tr></thead><tbody>{rows}</tbody></table>")
     span = f"{int(t['trend'].year.min())}–{int(t['trend'].year.max())}"
-    body = f"""<h1>Acceptance of homosexuality in 55 countries, {span}</h1>
+    n_all = len(every)
+    body = f"""<h1>Acceptance of homosexuality in {n_all} countries, {span}</h1>
 <p class="sub">Country pages from estimates v{version}, built from the World Values Survey and the European Values
 Study</p>
 {BOX}
 <p>One page per country: how many people say homosexuality can be justified and how that changed, how sure the
-numbers are, the surveys behind them, the gap between young and old, and whether people born in the same decade
-changed their views. The countries are listed by name and by group, not in any order of their values. {SAMPLE}</p>
+numbers are, the surveys behind them, the gap between young and old, and, for the 55 countries with long series,
+whether people born in the same decade changed their views. The pages of the {len(more)} more countries have the
+trend, or the change between their two surveys, the surveys and the age gap. The countries are listed by name and
+by group, not in any order of their values. {SAMPLE} {SAMPLE_MORE}</p>
 <p>{REF_LINKS}</p>
 <h2>By name</h2><p>{letters}</p>{alpha}
-<h2>By group</h2><p class="small">The four groups used for the group figures on each page. Within each,
-alphabetical.</p>
+<h2>By group</h2><p class="small">The four groups of the 55, used for the group figures, and then the {len(more)}
+more countries. Within each, alphabetical.</p>
 {reg}"""
-    return html_page("Acceptance of homosexuality in 55 countries: country pages", REF_LINKS, body, version)
+    return html_page(f"Acceptance of homosexuality in {n_all} countries: country pages", REF_LINKS, body, version)
 
 
 # ---- methods ---------------------------------------------------------------------------------------------
@@ -1145,8 +1390,31 @@ def methods_page(P, t, version):
                                                    signed=signed))
     ko = ("program_evs_minus_wvs", "all_55", "production APC fit on interview dates")
     tm = t["two_models"]
+    mo = t["countries_more"].sort_values("country")
+    tr17, two6 = mo[mo.coverage == "trend"], mo[mo.coverage == "two_survey"]
+    seq_more = and_list(list(tr17[tr17.programs_overlap == "sequential"].country))
+    assert set(two6.program_level) == {"WVS"}, "the two-survey wording assumes one program"
+    more = f"""<section id="more"><h2>The {len(mo)} more countries</h2>
+<p>Since estimates version 0.4, {len(mo)} countries that don't meet the rule for the 55 have pages too: those the
+WVS and EVS surveyed at least twice, 10 or more years apart. They have the same kinds of numbers as the 55's pages, worked out from their own surveys:</p>
+<ul><li>The {len(tr17)} with three or more surveys ({and_list(list(tr17.country))}) are each fitted alone with the
+same model as the 55, at the same settings, and their trend, change and direction are worked out the same way
+(<a href="#trend">the trend</a>). {seq_more} were surveyed by both programs, one after the other, so they get the
+wider assumption about how the programs compare, as the {n_seq} such countries of the 55 do.</li>
+<li>The {len(two6)} with two surveys ({and_list(list(two6.country))}) get the change from the first survey to the
+second, with no curve. Its 90% interval allows for each survey's sampling error and for a whole survey reading higher
+or lower than its year's true level, by as much as surveys typically do in the 55 countries. Like the trends, the
+change is measured midway between the two programs. All {len(two6)} were surveyed only by the WVS.</li>
+<li>All {len(mo)} get the gap between 18–29-year-olds and people 70 and over in their latest survey, under the same
+rule as the 55 (<a href="#age">age</a>).</li></ul>
+<p>The {len(mo)} are in none of the group figures, the comparisons or the results on generations, which cover the 55
+only. Their numbers come only from their own surveys, plus two things taken from the 55: the typical size of a
+survey's own error and the assumption about how the two programs compare. Before they were added, the method was
+tested on short simulated series; the results are the rows of the calibration table whose names start with
+“short_series” (<a href="data.html#download">data</a>). The rules are in the estimates'
+<a href="{REPO_URL}/tree/main/estimates">README</a>.</p></section>"""
     body = f"""<h1>How the estimates are made</h1>
-<p class="sub">Acceptance of homosexuality in {len(cc)} countries, {span} · estimates v{version}</p>
+<p class="sub">Acceptance of homosexuality in {len(cc) + len(mo)} countries, {span} · estimates v{version}</p>
 {BOX}
 <p>Each method is explained once, here; the country pages link to these sections. Results that belong to no
 single country are on <a href="pooled.html">figures for groups and all 55</a>; downloads, identifiers and the
@@ -1155,7 +1423,7 @@ comparisons with other sources on <a href="data.html">data</a>.</p>
 <a href="#intervals">Intervals</a><a href="#programs">Two programs</a><a href="#sharp-turns">Sharp turns</a>
 <a href="#mode">Web and mail</a><a href="#surveys">Surveys</a><a href="#flags">Survey notes</a><a href="#age">Age</a>
 <a href="#who-changed">Who changed</a><a href="#generations">Following generations</a><a href="#limits">Limits</a>
-</nav>
+<a href="#more">The {len(mo)} more countries</a></nav>
 <section id="measure"><span id="what"></span><h2>The question</h2>
 <p>The question is item F118 of the World Values Survey (WVS) and the European Values Study (EVS): “Please tell me
 whether you think it can always be justified, never be justified, or something in between: homosexuality”, from 1
@@ -1168,7 +1436,8 @@ weighted with the surveys' weights.</p></section>
 syntax does. The 55 countries are those with enough surveys over a long enough span; they aren't a sample of the
 world, and averages over them are not world figures. Where a WVS and an EVS survey of the same country and year
 duplicate each other, one of them is used. The rules are in the estimates'
-<a href="{REPO_URL}/tree/main/estimates">README</a>.</p></section>
+<a href="{REPO_URL}/tree/main/estimates">README</a>. Since version 0.4, {len(mo)} more countries have
+pages of their own (<a href="#more">below</a>).</p></section>
 <section id="trend"><h2>The trend</h2>
 <p>Each country is fitted on its own with a Bayesian model: a smooth curve by calendar year of fieldwork through
 the country's surveys, with each survey allowed an error of its own, and a term for the difference between the two
@@ -1298,11 +1567,12 @@ averages over the 55 are not world figures.</li>
 smooth curve's band is too narrow.</li>
 <li>Who changed depends on an assumption the data can't check (f). It is always given over the whole range.</li>
 </ul></section>
+{more}
 <section id="drift"><h2>Replacement-only change</h2><p>Moved to <a href="pooled.html#drift">the pooled page</a>.</p>
 </section>
 <section id="download"><h2>Download</h2><p>Moved to <a href="data.html#download">data</a>.</p></section>"""
-    return html_page("How the estimates are made: acceptance of homosexuality in 55 countries",
-                     "<a href='countries.html'>All 55 countries</a> · " + REF_LINKS, body, version)
+    return html_page(f"How the estimates are made: acceptance of homosexuality in {len(cc) + len(mo)} countries",
+                     "<a href='countries.html'>All countries</a> · " + REF_LINKS, body, version)
 
 
 # ---- pooled ----------------------------------------------------------------------------------------------
@@ -1468,13 +1738,17 @@ def data_page(P, t, version):
         for x in cc[cc.region == r].sort_values("country").itertuples():
             keys += (f"<tr><td><a href='{x.iso3}.html'>{esc(x.country)}</a></td><td>{x.iso3}</td>"
                      f"<td>{esc(x.owid_entity)}</td><td>{esc(g.loc[x.iso3, 'gai_country'])}</td><td>{esc(r)}</td></tr>")
+    mo = t["countries_more"].sort_values("country")
+    keys_more = "".join(f"<tr><td><a href='{x.iso3}.html'>{esc(x.country)}</a></td><td>{x.iso3}</td>"
+                        f"<td>{esc(x.owid_entity)}</td></tr>" for x in mo.itertuples())
     per = ", ".join(f"<code>{x}</code>" for x in PER_COUNTRY)
+    per_more = ", ".join(f"<code>{x}</code>" for x in PER_COUNTRY_MORE)
     extra = ("<p class='small'>Our World in Data's values in the OWID comparison: Our World in Data, CC BY 4.0. "
              "Population data in the replacement-only change: United Nations, Department of Economic and Social "
              "Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. CC BY 3.0 IGO. "
              "Get the survey files themselves from the publishers, GESIS (EVS) and the WVS Association.</p>\n")
     body = f"""<h1>Data, comparisons and citation</h1>
-<p class="sub">Acceptance of homosexuality in {len(cc)} countries · estimates v{version}</p>
+<p class="sub">Acceptance of homosexuality in {len(cc) + len(mo)} countries · estimates v{version}</p>
 {BOX}
 <nav class="toc"><a href="#download">Download</a><a href="#keys">Country identifiers</a><a href="#owid">Our World in
 Data</a><a href="#gai">Global Acceptance Index</a><a href="#versions">Versions</a><a href="#cite">Cite</a></nav>
@@ -1484,14 +1758,18 @@ Data</a><a href="#gai">Global Acceptance Index</a><a href="#versions">Versions</
 <a href="NOTICE">NOTICE</a>. No values from the Global Acceptance Index are included.</p>
 <ul>{dl}</ul>
 <p>Each country's rows of the per-country tables are in <code>csv/ISO3_table.csv</code>, for example
-<a href="csv/USA_trend.csv"><code>csv/USA_trend.csv</code></a>, for the tables {per}. Each country page links its
-own.</p></section>
+<a href="csv/USA_trend.csv"><code>csv/USA_trend.csv</code></a>, for the tables {per}. For the {len(mo)} more countries, whose rows are in the tables ending in
+<code>_more</code>, the same holds for {per_more}. Each country page links its own.</p></section>
 <section id="keys"><h2>Country identifiers</h2>
 <p>The name used here, the ISO 3166 alpha-3 code that names the files, Our World in Data's entity name, the name in the
 Global Acceptance Index's Table A.2, and the group. No values. By group, in a fixed order, and alphabetically within
 each.</p>
 <table><thead><tr><th>Country</th><th>ISO3</th><th>OWID entity</th><th>Global Acceptance Index name</th>
-<th>Group</th></tr></thead><tbody>{keys}</tbody></table></section>
+<th>Group</th></tr></thead><tbody>{keys}</tbody></table>
+<p>The {len(mo)} more countries, alphabetically. They are in no group, and the Global Acceptance Index comparison
+covers the 55 only.</p>
+<table class='keys-more'><thead><tr><th>Country</th><th>ISO3</th><th>OWID entity</th></tr></thead>
+<tbody>{keys_more}</tbody></table></section>
 <section id="owid"><h2>Our figures and Our World in Data's</h2>
 <p>OWID publishes the share answering 1–4 out of everyone asked, so “don't know” and no answer are in the
 denominator, for each wave of surveys, at the wave's last year, pooling a WVS and an EVS survey in the same wave. The
@@ -1515,8 +1793,8 @@ the index is a score pooled across surveys and questions. How closely they agree
 <section id="versions"><h2>Versions</h2>
 <p>These pages are built from estimates version {version}. What changed in each version is in the
 <a href="{REPO_URL}/blob/main/estimates/CHANGELOG.md">changelog</a>.</p></section>"""
-    return html_page("Data, comparisons and citation: acceptance of homosexuality in 55 countries",
-                     "<a href='countries.html'>All 55 countries</a> · " + REF_LINKS, body, version, footer_extra=extra)
+    return html_page(f"Data, comparisons and citation: acceptance of homosexuality in {len(cc) + len(mo)} countries",
+                     "<a href='countries.html'>All countries</a> · " + REF_LINKS, body, version, footer_extra=extra)
 
 
 # ---- files -----------------------------------------------------------------------------------------------
@@ -1538,6 +1816,20 @@ def write_csvs(out, t):
             w.writerow(head)
             w.writerows(r for r in body if r[col] == iso)
             (d / f"{iso}_{nm}.csv").write_text(buf.getvalue())
+    for nm in PER_COUNTRY_MORE:
+        with open(TAB / f"{nm}.csv", newline="") as fh:
+            rows = list(csv.reader(fh))
+        head, body = rows[0], rows[1:]
+        col = head.index("iso3")
+        for iso in t["countries_more"].iso3:
+            mine = [r for r in body if r[col] == iso]
+            if not mine:
+                continue            # trend_more has rows for the 17 only
+            buf = io.StringIO()
+            w = csv.writer(buf, lineterminator="\n")
+            w.writerow(head)
+            w.writerows(mine)
+            (d / f"{iso}_{nm}.csv").write_text(buf.getvalue())
 
 
 def build(out):
@@ -1551,6 +1843,10 @@ def build(out):
     yr = (int(t["trend"].year.min()), int(t["trend"].year.max()) + 1)
     for c in t["countries"].sort_values("iso3").itertuples():
         (out / f"{c.iso3}.html").write_text(country_page(P, t, c, yr, version))
+    assert not set(t["countries_more"].iso3) & set(t["countries"].iso3)
+    assert t["trend_more"].year.min() >= yr[0] and t["trend_more"].year.max() < yr[1], "the 23 must fit the 55's axes"
+    for c in t["countries_more"].sort_values("iso3").itertuples():
+        (out / f"{c.iso3}.html").write_text(more_country_page(P, t, c, yr, version))
     (out / "countries.html").write_text(index_page(t, version))
     (out / "methods.html").write_text(methods_page(P, t, version))
     (out / "pooled.html").write_text(pooled_page(P, t, version))
