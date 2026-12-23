@@ -21,7 +21,8 @@ KEYCOLS = {"trend": ["iso3", "year"], "countries": ["iso3"], "age_latest": ["iso
            "owid_years": ["iso3", "year"], "owid_ready": ["entity", "year"], "gai_comparison": ["iso3"],
            "who_changed": ["scope", "fit", "f", "interval"], "surveys": ["survey"], "calibration": ["quantity"], "drift": ["scope", "variant", "f", "horizon"],
            "within_cohort": ["scope"], "cohorts": ["iso3", "birth_decade", "year"], "two_models": ["iso3", "year"],
-           "period_turn": ["quantity", "year_start"], "survey_details": ["survey"]}
+           "period_turn": ["quantity", "year_start"], "survey_details": ["survey"],
+           "countries_more": ["iso3"], "trend_more": ["iso3", "year"], "surveys_more": ["survey"], "age_latest_more": ["iso3", "age_band"]}
 results = []
 
 
@@ -130,9 +131,13 @@ def check_keys(tabs):
         probs.append(f"{len(c)} rows, {c.iso3.nunique()} iso3")
     if not c.iso3.isin(wpp).all():
         probs.append(f"iso3 not in WPP: {list(c.iso3[~c.iso3.isin(wpp)])}")
-    iso = set(c.iso3)
+    iso, iso_more = set(c.iso3), set(tabs["countries_more"].iso3)
+    if iso & iso_more:
+        probs.append(f"countries_more overlaps countries: {sorted(iso & iso_more)}")
+    if not tabs["countries_more"].iso3.isin(wpp).all():
+        probs.append("countries_more: iso3 not in WPP")
     for name, df in tabs.items():
-        if "iso3" in df and not set(df.iso3).issubset(iso):
+        if "iso3" in df and not set(df.iso3).issubset(iso_more if name.endswith("_more") else iso):
             probs.append(f"{name}: unknown iso3")
         for col in ("owid_entity", "entity"):
             if col in df and not set(df[col]).issubset(ents):
@@ -149,6 +154,13 @@ def check_keys(tabs):
     n = t.groupby("iso3").size()
     if not (n == span.last_year - span.first_year + 1).all():
         probs.append("trend: a span with missing years")
+    span = tabs["countries_more"].set_index("iso3")[["first_year", "last_year"]]
+    t = tabs["trend_more"].join(span, on="iso3")
+    if ((t.year < t.first_year) | (t.year > t.last_year)).any():
+        probs.append("trend_more: a year outside its span")
+    n = t.groupby("iso3").size()
+    if not (n == (span.last_year - span.first_year + 1).reindex(n.index)).all():
+        probs.append("trend_more: a span with missing years")
     report(3, "keys", "FAIL" if probs else "PASS", "; ".join(probs))
 
 
@@ -186,8 +198,16 @@ def check_values(tabs, cb):
 
 
 def check_small(tabs):
-    a, c = tabs["age_latest"], tabs["countries"]
+    for a, c, s, tag in ((tabs["age_latest"], tabs["countries"], None, ""),
+                         (tabs["age_latest_more"], tabs["countries_more"], tabs["surveys_more"], " (the 23, 0.4.0)")):
+        small_one(a, c, s, tag)
+
+
+def small_one(a, c, s, tag):
     probs = []
+    if s is not None:
+        if (s[s.accept_pct.notna()].respondents < 30).any() or (s[s.dk_pct.notna()].respondents < 30).any():
+            probs.append("surveys_more: a share published under 30 respondents")
     if (a.respondents < 30).any():
         probs.append("age_latest has a band under 30")
     have = set(zip(a.survey, a.age_band))
@@ -197,7 +217,7 @@ def check_small(tabs):
             probs.append(f"{r.iso3}: gap {'NA with both bands published' if complete else 'computed from a suppressed band'}")
         if not (a[(a.iso3 == r.iso3)].survey == r.gap_survey).all():
             probs.append(f"{r.iso3}: age_latest and the gap use different surveys")
-    report(5, "small cells", "FAIL" if probs else "PASS",
+    report(5, "small cells" + tag, "FAIL" if probs else "PASS",
            "; ".join(probs) or f"{len(a)} bands published; {int(c.gap_young_old_med.isna().sum())} gaps NA")
 
 
@@ -456,6 +476,116 @@ def check_unchanged(tabs):
            "; ".join(probs) or f"{n} tables")
 
 
+V030 = "8db61c8"     # estimates 0.3.0
+MORE17 = 17
+MORE6 = 6
+
+
+def check_same_55(tabs):
+    """0.4.0, check 13: every 0.3.0 table file is byte-identical, except calibration.csv, where every 0.3.0 line is
+    unchanged and the added lines are the short_series_* rows."""
+    probs, n = [], 0
+    names = subprocess.run(["git", "ls-tree", "--name-only", f"{V030}:estimates/tables"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    for f in names:
+        old = subprocess.run(["git", "show", f"{V030}:estimates/tables/{f}"], cwd=ROOT, capture_output=True).stdout
+        new = (T / f).read_bytes()
+        n += 1
+        if f == "calibration.csv":
+            ol, nl = old.decode().splitlines(), new.decode().splitlines()
+            added = [l for l in nl if l not in ol]
+            if [l for l in nl if l in ol] != ol or not all(l.startswith("short_series_") for l in added):
+                probs.append("calibration.csv: a 0.3.0 line changed or an added line isn't short_series_*")
+        elif old != new:
+            probs.append(f"{f} differs")
+    report(13, "the 55: every 0.3.0 table byte-identical (calibration: 0.3.0 lines unchanged, short_series_* rows added)",
+           "FAIL" if probs else "PASS", "; ".join(probs) or f"{n} tables from {V030}")
+
+
+def check_no_23_pooled(tabs):
+    """0.4.0, check 14: no country of the 23 in any table of the 55, the pooled and group tables included."""
+    cm = tabs["countries_more"]
+    iso, names, ents = set(cm.iso3), set(cm.country), set(cm.owid_entity)
+    s003 = {sv.split(":")[1][:-4] for sv in tabs["surveys_more"].survey}
+    probs = []
+    for name, df in tabs.items():
+        if name.endswith("_more"):
+            continue
+        for col in ("iso3", "scope", "country", "owid_entity", "entity", "gai_country"):
+            if col in df and set(df[col].dropna().astype(str)) & (iso | names | ents):
+                probs.append(f"{name}.{col}")
+        for col in ("survey", "gap_survey", "surveys"):
+            if col in df:
+                ids = {x.split(":")[1][:-4] for v in df[col].dropna().astype(str) for x in v.split() if ":" in x}
+                if ids & s003:
+                    probs.append(f"{name}.{col}")
+    report(14, "the 23 in no table of the 55 (who_changed, within_cohort, drift, offsets, period_turn, calibration, cohorts, ...)",
+           "FAIL" if probs else "PASS", "; ".join(probs) or f"{sum(not k.endswith('_more') for k in tabs)} tables")
+
+
+def check_more(tabs):
+    """0.4.0, check 15: the new rows."""
+    import xarray as xr
+    cm, tm, sm, al = tabs["countries_more"], tabs["trend_more"], tabs["surveys_more"], tabs["age_latest_more"]
+    probs = []
+    cov = cm.coverage.value_counts().to_dict()
+    if cov != {"trend": MORE17, "two_survey": MORE6}:
+        probs.append(f"coverage {cov}")
+    tr, two = cm[cm.coverage == "trend"], cm[cm.coverage == "two_survey"]
+    if set(tm.iso3) != set(tr.iso3):
+        probs.append("trend_more's countries are not the trend countries")
+    if (tr.last_year - tr.first_year < 10).any() or (tr.surveys < 3).any() or (two.surveys != 2).any() or (two.last_year - two.first_year < 10).any():
+        probs.append("a country outside its coverage rule")
+    last = tm.sort_values("year").groupby("iso3").last()
+    for r in tr.itertuples():
+        if (last.accept_med[r.iso3], last.accept_lo90[r.iso3], last.accept_hi90[r.iso3]) != (r.latest_accept_med, r.latest_accept_lo90, r.latest_accept_hi90):
+            probs.append(f"{r.iso3}: latest_accept isn't the curve's last year")
+    if (tr.latest_basis != "curve").any() or (two.latest_basis != "survey").any() or two.sharp_turn.notna().any() or two.trend_fit.notna().any():
+        probs.append("latest_basis, sharp_turn or trend_fit wrong for a coverage")
+    u = sm[sm.used == 1]
+    sv = u.set_index("survey")
+    for r in two.itertuples():
+        s = u[u.iso3 == r.iso3].sort_values("year")
+        if len(s) != 2:
+            probs.append(f"{r.iso3}: {len(s)} used surveys")
+            continue
+        l = s.iloc[-1]
+        if (l.accept_pct, l.accept_lo90, l.accept_hi90) != (r.latest_accept_med, r.latest_accept_lo90, r.latest_accept_hi90) and \
+                (round(l.accept_pct, 1), round(l.accept_lo90, 1), round(l.accept_hi90, 1)) != (r.latest_accept_med, r.latest_accept_lo90, r.latest_accept_hi90):
+            probs.append(f"{r.iso3}: latest_accept isn't the latest survey's share")
+    cnt = u.groupby(["iso3", "program"]).size().unstack(fill_value=0).reindex(cm.iso3, fill_value=0)
+    if not ((cnt.get("WVS", 0).values == cm.surveys_wvs.values).all() and (cnt.get("EVS", 0).values == cm.surveys_evs.values).all()):
+        probs.append("used surveys by program disagree with countries_more.surveys_wvs/evs")
+    if (u.groupby("iso3").year.min().reindex(cm.iso3).values != cm.first_year.values).any() or \
+            (u.groupby("iso3").year.max().reindex(cm.iso3).values != cm.last_year.values).any():
+        probs.append("first or last year disagrees with surveys_more")
+    if u.accept_pct.isna().any():
+        probs.append("a used survey of the 23 has no point")
+    by_year = u[u.iso3.isin(tr.iso3)].groupby(["iso3", "year"]).size()
+    ty = tm.set_index(["iso3", "year"]).surveys_in_year
+    if not by_year.reindex(ty.index, fill_value=0).eq(ty).all():
+        probs.append("surveys_more by year disagree with trend_more.surveys_in_year")
+    for r in cm.itertuples():
+        cs = u[u.iso3 == r.iso3]
+        wy, ey = cs[cs.program == "WVS"].year.values, cs[cs.program == "EVS"].year.values
+        exp = "one_program" if not len(wy) or not len(ey) else \
+            "close" if (np.abs(wy[:, None] - ey[None, :]) <= 1).any() else \
+            "sequential" if wy.max() < ey.min() or ey.max() < wy.min() else "interleaved"
+        if exp != r.programs_overlap:
+            probs.append(f"{r.iso3}: programs_overlap {r.programs_overlap}, expected {exp}")
+        if r.coverage == "trend" and (r.trend_fit == "time_wide") != (exp == "sequential"):
+            probs.append(f"{r.iso3}: trend_fit {r.trend_fit} with programs_overlap {exp}")
+    # the two-survey changes' direction agrees with their interval
+    d = np.where(cm.change_pts_lo90 > 0, "rise", np.where(cm.change_pts_hi90 < 0, "fall", "unclear"))
+    if (d != cm.change_direction.values).any():
+        probs.append("change_direction disagrees with change_pts's interval")
+    if not set(al.survey) <= set(cm.gap_survey):
+        probs.append("age_latest_more from a survey other than gap_survey")
+    dirs = {k: g.change_direction.value_counts().to_dict() for k, g in cm.groupby("coverage")}
+    report(15, "the 23 (0.4.0): coverage, curves, points, latest levels, programs_overlap", "FAIL" if probs else "PASS",
+           "; ".join(probs) or f"{len(tr)} trend, {len(two)} two-survey; {len(u)} used surveys of {len(sm)}; directions {dirs}; "
+           f"wide prior: {sorted(tr.country[tr.trend_fit == 'time_wide'])}")
+
+
 def check_version(prov):
     """Every hand-written file that names the version names the one in VERSION (NOTICE said 0.1 until 0.2.2)."""
     v = (E / "VERSION").read_text().strip()
@@ -494,6 +624,9 @@ def main():
     check_codebook(tabs, cb)
     check_cohorts(tabs)
     check_unchanged(tabs)
+    check_same_55(tabs)
+    check_no_23_pooled(tabs)
+    check_more(tabs)
     check_rebuild(a.skip_rebuild)
     check_version(prov)
     st = [r[2] for r in results]

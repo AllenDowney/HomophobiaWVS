@@ -11,7 +11,8 @@
 The --last fits measure how much the curve's end follows one survey (post 1, "The latest surveys").
 
 Writes data/models/time_<Country>.nc (posterior of accept, T, alpha, h, sigma_T, sigma_surv; thinned) and
-data/models/time_<Country>_diag.json. Reads data/cells_time.parquet (scripts/make_time_cells.py).
+data/models/time_<Country>_diag.json. Reads data/cells_time.parquet (scripts/make_time_cells.py), or with --cells
+the 23 more countries' cells (scripts/make_more_cells.py).
 """
 import os
 os.environ.setdefault("PYTENSOR_FLAGS", "cxx=")
@@ -55,13 +56,15 @@ def main():
     ap.add_argument("--mode-prior", default=None, help="MU,SD of the self-administered term m")
     ap.add_argument("--mode-tag", default="")
     ap.add_argument("--h-sd", type=float, default=None, help="SD of the prior on h (default 0.15); name suffix _wide")
+    ap.add_argument("--cells", default="data/cells_time.parquet", help="the survey cells; data/cells_time_more.parquet "
+                    "for the 23 countries outside the 55 (estimates 0.4.0, scripts/make_more_cells.py)")
     a, _ = ap.parse_known_args()       # the array script passes --tune/--draws/--sampler-seed too
     truth = None
     if a.synthetic:
         c, truth = synthetic(a.synthetic)
         name = f"time_Synthetic{a.synthetic}"
     else:
-        allc = pd.read_parquet("data/cells_time.parquet")
+        allc = pd.read_parquet(a.cells)
         c = allc[allc.country == a.country.replace("_", " ")].reset_index(drop=True)
         assert len(c), f"no surveys for {a.country}"
         name = f"time_{a.country.replace(' ', '_')}"

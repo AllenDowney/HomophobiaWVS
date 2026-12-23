@@ -214,8 +214,8 @@ def wilson(p, n, z=1.645):
     return mid - half, mid + half
 
 
-def latest_bands(keys):
-    cb = pd.read_parquet(D / "cells_binary.parquet")
+def latest_bands(keys, path=D / "cells_binary.parquet"):
+    cb = pd.read_parquet(path)
     out = []
     for _, kr in keys.iterrows():
         s = cb[cb.country == kr.country]
@@ -245,6 +245,10 @@ def gap(bands, report):
     report["small_cells"] = {"latest_survey_cells": len(bands), "under_30": suppressed,
                              "which": bands[bands.raw_n < SMALL].apply(lambda r: f"{r.survey} {BANDS[r.band]} ({r.raw_n})", axis=1).tolist()}
     for k, d in bands.groupby("country"):
+        if not ((d.band == 0).any() and (d.band == 5).any()):          # a band with no respondents at all (0.4.0)
+            rows[k] = {"gap_survey": d.survey.iloc[0], "gap_young_old_med": np.nan, "gap_young_old_lo90": np.nan,
+                       "gap_young_old_hi90": np.nan, "gap_note": f"a band has fewer than {SMALL} respondents"}
+            continue
         y, o = d[d.band == 0].iloc[0], d[d.band == 5].iloc[0]
         r = {"gap_survey": y.survey}
         if y.raw_n < SMALL or o.raw_n < SMALL:
@@ -400,14 +404,23 @@ def survey_flags(keys, cells_time, draws, report):
 
 
 # ---------------------------------------------------------------- surveys
-def surveys(keys, cells_time, report):
-    """One row per survey of the 55 countries in the IVS (corrected coding), used or not."""
+def surveys(keys, cells_time, report, more=None):
+    """One row per survey of the 55 countries in the IVS (corrected coding), used or not. more = (keys, cells, report
+    key) adds the same table for the 23 countries outside the 55 (0.4.0), from the same load."""
     from ivs.build import load_ivs
-    from ivs.explore import ODD_SCALE
     from ivs.variants import prepare
     d, _ = load_ivs(wvs_extra=["S020", "mode"], evs_extra=["S020", "mode", "S036"], corrected=True)
     d = prepare(d)
-    d = d[d.S003.isin(keys.S003) & (d.S036.ne(1) | d.S036.isna())]      # the duplicate-case rule, as analysis_frame
+    d = d[d.S036.ne(1) | d.S036.isna()]                                  # the duplicate-case rule, as analysis_frame
+    t = survey_rows(d[d.S003.isin(keys.S003)].copy(), keys, cells_time, report, "surveys")
+    if more is None:
+        return t
+    mk, mc, name = more
+    return t, survey_rows(d[d.S003.isin(mk.S003)].copy(), mk, mc, report, name)
+
+
+def survey_rows(d, keys, cells_time, report, name):
+    from ivs.explore import ODD_SCALE
     d["valid"] = d.F118.between(1, 10).fillna(False)
     d["answered"] = d.valid | d.F118.isin([-1, -2]).fillna(False)
     d["acc"] = d.F118.between(5, 10).fillna(False).astype(float)
@@ -440,7 +453,7 @@ def surveys(keys, cells_time, report):
     t = pd.DataFrame(rows)
     assert (t.not_used_reason != "other").all(), t[t.not_used_reason == "other"]
     assert set(t.survey[t.used == 1]) == set(cells_time.survey), "surveys.csv and the time cells disagree"
-    report["surveys"] = {"rows": len(t), "used": int(t.used.sum()),
+    report[name] = {"rows": len(t), "used": int(t.used.sum()),
                          "not_used": t[t.used == 0].groupby("not_used_reason").size().to_dict()}
     return t.sort_values(["iso3", "year", "survey"]).reset_index(drop=True)
 
@@ -543,7 +556,7 @@ def calibration(report):
     """The method's constants that the README quotes, one row each (estimates 0.1.1; the trajectory rows 0.3.0)."""
     syn = json.load(open(M / "time_Synthetic10_diag.json"))
     st = report["sharp_turn"]
-    return pd.DataFrame(trajectory_calibration() + [
+    return pd.DataFrame(trajectory_calibration() + short_series_calibration() + [
         {"quantity": "sharp_turn_band_coverage", "value": round(float(syn["truth_coverage_90"]), 3), "unit": "fraction of years",
          "source": "data/models/time_Synthetic10_diag.json (scripts/fit_time.py --synthetic 10)",
          "note": "share of years in which the 90% band of a per-country time fit covered the true curve, for a synthetic country with a sharp turn and 10 surveys"},
@@ -698,6 +711,136 @@ def survey_details(keys, cells_time, frame, report):
     return t.sort_values(["iso3", "year", "survey"]).reset_index(drop=True)
 
 
+# ---------------------------------------------------------------- 0.4.0: the 23 countries outside the 55
+# planning/coverage_options.md, "Decision after the check" and "Estimates 0.4.0 (build)". Separate tables; the 23 are
+# in no group or pooled statistic, and nothing above reads them.
+CELLS_MORE = D / "cells_time_more.parquet"
+BANDS_MORE = D / "cells_binary_more.parquet"
+SHORT = M / "short_series_checks.json"
+OPTB_DRAWS = 4000
+
+
+def more_keys():
+    cc = pd.read_csv(ROOT / "planning" / "coverage_countries.csv")
+    cm = pd.read_parquet(CELLS_MORE)
+    grp = cm.groupby("country").group.first()
+    cc = cc[cc.country.isin(grp.index)][["S003", "country"]]
+    ent = pd.read_csv(ROOT / "planning" / "owid_entities.csv", keep_default_na=False)[["S003", "owid_entity"]]
+    wpp = pd.read_csv(D / "wpp" / "WPP2024_PopulationByAge5GroupSex_Medium.csv.gz", usecols=["LocID", "ISO3_code"],
+                      low_memory=False).dropna().drop_duplicates()
+    k = cc.merge(ent, on="S003", how="left").merge(wpp, left_on="S003", right_on="LocID", how="left")
+    assert len(k) == 23 and k.ISO3_code.notna().all() and k.owid_entity.ne("").all(), k
+    assert not set(k.S003) & set(countries().S003), "a country of the 23 is among the 55"
+    k = k.rename(columns={"ISO3_code": "iso3"})[["S003", "iso3", "owid_entity", "country"]]
+    k["coverage"] = k.country.map(grp)
+    return k.sort_values("iso3").reset_index(drop=True), cm
+
+
+def option_b(c, seed):
+    """Program-neutral and as-surveyed accepting draws at each of the country's surveys (draws x surveys), as checked
+    in the short-series check (scripts/check_short_series.py option_b)."""
+    rng = np.random.default_rng(seed)
+    sig = xr.open_dataset(M / "time_hier.nc").sigma_surv.values.ravel()
+    n = c.n.values
+    p = np.clip(c.share.values, 0.5 / n, 1 - 0.5 / n)       # the 1-4 share; the clip binds only at 0 or 100%
+    se = np.sqrt(1 / (n * p * (1 - p)))
+    k = len(c)
+    surveyed = np.log(p / (1 - p))[None, :] - rng.normal(0, 1, (OPTB_DRAWS, k)) * se[None, :] \
+        - rng.choice(sig, (OPTB_DRAWS, 1)) * rng.standard_t(4, (OPTB_DRAWS, k))
+    h = rng.normal(H_MU, H_SD_WIDE, (OPTB_DRAWS, 1))
+    return accept(surveyed - h * (c.evs.values - 0.5)[None, :]), accept(surveyed)
+
+
+def more_tables(report):
+    mk, cm = more_keys()
+    rep = report.setdefault("more", {})
+    t17 = mk[mk.coverage == "trend"].reset_index(drop=True)
+    sub = {}
+    trend, ctry, draws, fits = trend_tables(t17, cm, sub)
+    rep["sharp_turn_countries_flagged_at_factor"] = sub["sharp_turn"]["countries_flagged_at_factor"]
+    rows = {r["country"]: r for r in ctry}
+    tr = trend.set_index(["country", "year"])
+    for k, r in rows.items():
+        r.pop("_h_used")
+        put(r, "latest_accept", draws[k]["neutral"][:, -1], 1)
+        r["latest_basis"] = "curve"
+        assert r["latest_accept_med"] == tr.loc[(k, r["last_year"]), "accept_med"]
+    for kr in mk[mk.coverage == "two_survey"].itertuples():
+        c = cm[cm.country == kr.country].sort_values("year").reset_index(drop=True)
+        An, As = option_b(c, int(kr.S003))
+        span = int(c.year.iloc[-1] - c.year.iloc[0])
+        r = {"iso3": kr.iso3, "owid_entity": kr.owid_entity, "country": kr.country, "first_year": int(c.year.iloc[0]),
+             "last_year": int(c.year.iloc[-1]), "surveys": len(c), "surveys_wvs": int((c.program == "WVS").sum()),
+             "surveys_evs": int((c.program == "EVS").sum()),
+             "program_level": {0.0: "WVS", 1.0: "EVS", 0.5: "both"}[program_level(c)], "trend_fit": ""}
+        ch, chs = An[:, -1] - An[:, 0], As[:, -1] - As[:, 0]
+        put(r, "change_pts", ch, 1)
+        put(r, "change_per_decade", 10 * ch / span, 2)
+        put(r, "change_per_decade_surveyed", 10 * chs / span, 2)
+        lo, hi = np.percentile(ch, [5, 95])
+        r["change_direction"] = "rise" if lo > 0 else "fall" if hi < 0 else "unclear"
+        last = c.iloc[-1]
+        r["latest_selfadm"] = int(last.selfadm)
+        r["sharp_turn"] = pd.NA
+        r["latest_basis"] = "survey"
+        r["_latest_survey"] = last.survey
+        rows[kr.country] = r
+    bands = latest_bands(mk, BANDS_MORE)
+    last_sv = cm.sort_values(["year", "n"]).groupby("country").survey.last()
+    b1 = bands.groupby("country").survey.first()
+    assert len(b1) == 23 and (b1 == last_sv.reindex(b1.index)).all(), "age bands not from the latest survey"
+    sm = {}
+    gaps = gap(bands, sm)
+    rep["small_cells"] = sm["small_cells"]
+    for k, r in rows.items():
+        r.update(gaps[k])
+        r["coverage"] = mk.set_index("country").coverage[k]
+        r["latest_year"] = r["last_year"]
+        r["programs_overlap"] = overlap(cm[cm.country == k])
+        r["notes"] = ""
+    rep["fits"] = [str(f.relative_to(ROOT)) for f in fits]
+    rep["latest_survey_two"] = {k: r["_latest_survey"] for k, r in rows.items() if "_latest_survey" in r}
+    return mk, cm, rows, trend.sort_values(["iso3", "year"]).reset_index(drop=True), bands, fits
+
+
+def finish_more(rows, surveys_more):
+    """latest_accept of the two-survey countries: the latest survey's share and Wilson interval, as surveys_more.csv."""
+    from codebook import COUNTRIES_MORE_ORDER
+    sv = surveys_more.set_index("survey")
+    for r in rows.values():
+        s = r.pop("_latest_survey", None)
+        if s is not None:
+            r["latest_accept_med"], r["latest_accept_lo90"], r["latest_accept_hi90"] = (
+                round(float(sv.accept_pct[s]), 1), round(float(sv.accept_lo90[s]), 1), round(float(sv.accept_hi90[s]), 1))
+    t = pd.DataFrame(list(rows.values()))
+    return t[COUNTRIES_MORE_ORDER].sort_values("iso3").reset_index(drop=True)
+
+
+SHORT_SRC = "data/models/short_series_checks.json (scripts/check_short_series.py); planning/coverage_options.md, 'Short-series check (results)'"
+
+
+def short_series_calibration():
+    """Estimates 0.4.0: the short-series check of the time model (S1-S5) and of the two-survey change (option b), as the
+    lowest and highest value over the four span cells (10, 15, 20 and 25 years)."""
+    j = json.load(open(SHORT))
+    cells = j["cells"]
+    spans = "over the four span cells of 10, 15, 20 and 25 years"
+    rows = []
+    def add(qty, vals, unit, note):
+        for m, f in (("min", min), ("max", max)):
+            rows.append({"quantity": f"short_series_{qty}_{m}", "value": round(float(f(vals)), 3), "unit": unit,
+                         "source": SHORT_SRC, "note": f"{note}: {'lowest' if m == 'min' else 'highest'} {spans}"})
+    v = lambda k: [cells[s][k]["value"] for s in cells]
+    add("change_coverage", v("S1"), "fraction of series", "S1: share of synthetic series whose 90% interval of change_pts covered the true change (bar 0.80)")
+    add("slope", v("S2"), "ratio", "S2: calibration slope, true change on estimated (bar 0.75 to 1.2; below 0.75 at 10, 15 and 20 years, meaning differences in change between countries are overstated)")
+    add("false_claims", v("S3"), "fraction of series", "S3: share of flat synthetic series stated to rise or fall (bar 0.20)")
+    add("wrong_sign", v("S4"), "fraction of series", "S4: share of changing synthetic series stated to move the wrong way (bar 0.05)")
+    add("curve_coverage", v("S5"), "fraction of years", "S5: share of years whose 90% band covered the true curve (bar 0.80)")
+    add("two_survey_coverage", [j["option_b"][s]["all"]["S1"] for s in j["option_b"]], "fraction of pairs",
+        "the two-survey change (option b): share of synthetic pairs whose 90% interval covered the true change (bar 0.80)")
+    return rows
+
+
 # ---------------------------------------------------------------- write
 def write(df, path):
     df.to_csv(path, index=False, float_format="%.6g", lineterminator="\n")
@@ -758,8 +901,12 @@ def main():
     tables = {"trend": trend.sort_values(["iso3", "year"]).reset_index(drop=True), "countries": countries_t,
               "age_latest": age_latest(bands), "offsets": offsets(keys, ctry_h, report), "survey_flags": flags,
               "gai_comparison": gai(keys, draws, report), "calibration": calibration(report)}
+    mk, cm, more_rows, trend_more, bands_more, fits_more = more_tables(report)
+    tables["trend_more"] = trend_more
+    tables["age_latest_more"] = age_latest(bands_more)
     if not a.no_owid:
-        tables["surveys"] = surveys(keys, cells_time, report)
+        tables["surveys"], tables["surveys_more"] = surveys(keys, cells_time, report, more=(mk, cm, "surveys_more"))
+        tables["countries_more"] = finish_more(more_rows, tables["surveys_more"])
     if not a.no_owid:
         tables["owid_years"], tables["owid_ready"] = owid_years(keys, draws, report)
     if dt:
@@ -782,9 +929,9 @@ def main():
     inputs = sorted((D / "wpp").glob("*.gz")) + [D / "cells_time.parquet", D / "cells_binary.parquet", D / "owid_never_just_agg_homosexuality.csv",
               ROOT / "planning" / "coverage_countries.csv",
               ROOT / "planning" / "owid_entities.csv", M / "late_dips.json", M / "real_report.json", M / "mode_within.json",
-              M / "trajectory_checks.json", M / "group_checks.json", TURNS]
+              M / "trajectory_checks.json", M / "group_checks.json", TURNS, CELLS_MORE, BANDS_MORE, SHORT]
     inputs += [p for p in (M / "support_checks.json",) if p.exists()]     # purple's section 5 results, read by support()
-    fitfiles = sorted(set(fits) | {M / f"{APC}.nc", M / f"{APC}_scalars.nc", M / "time_hier.nc", M / "time_Synthetic10.nc"}
+    fitfiles = sorted(set(fits) | set(fits_more) | {M / f"{APC}.nc", M / f"{APC}_scalars.nc", M / "time_hier.nc", M / "time_Synthetic10.nc"}
                       | ({Path(f) if Path(f).is_absolute() else ROOT / f for f in dt["fits"]} if dt else set()))
     diags = []
     for f in fitfiles:

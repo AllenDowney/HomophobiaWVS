@@ -252,3 +252,64 @@ CODEBOOK = {
         "linear_only_change_pts_med": col("number", "percentage points", "the same with every curvature term (A_curv, B_curv, C, K) set to zero; a diagnostic, not a result", DRIFT, [-100, 100]),
     },
 }
+
+
+# ---------------------------------------------------------------- estimates 0.4.0: the 23 countries outside the 55
+# Separate tables, so that no consumer of the 55's tables gets them without asking (planning/coverage_options.md,
+# "Estimates 0.4.0 (build)"). Shared columns keep their names and meanings.
+import copy
+
+MORE_CELLS = "survey cells of the 23, data/cells_time_more.parquet (scripts/make_more_cells.py)"
+MORE_TIME = ("per-country time fits of the 17, data/models/time_<Country>.nc, or time_<Country>_wide.nc for the four "
+             "whose programs are sequential (ivs/models/time.py, at the 55's settings)")
+OPTION_B = ("the two-survey change (planning/coverage_options.md, option b): each survey's log-odds level is logit p minus a "
+            "Normal sampling error on the Kish n, minus a Student-t (4) shock with scale drawn from the hierarchical time "
+            "fit's sigma_surv, minus h x (evs - 1/2) with h ~ N(0.35, 0.34); 4000 draws")
+
+
+def _more(name, source_map):
+    t = copy.deepcopy(CODEBOOK[name])
+    for e in t.values():
+        if e.get("source") in source_map:
+            e["source"] = source_map[e["source"]]
+    return t
+
+
+_SRC = {TIME: MORE_TIME, CELLS: MORE_CELLS, "data/cells_binary.parquet": "data/cells_binary_more.parquet (scripts/make_more_cells.py)"}
+_c = _more("countries", _SRC)
+_shared = [k for k in _c if k not in ("region", "age_gradient_med", "age_gradient_lo90", "age_gradient_hi90", "who_changed_level",
+                                      "drift_level", "within_cohort_level", "late_dip", "documented_flags", "model_flags")]
+COUNTRIES_MORE = {k: _c[k] for k in list(KEYS)}
+COUNTRIES_MORE["coverage"] = col("string", "", "trend: three or more surveys over ten or more years, with a curve from the per-country time model (trend_more.csv); two_survey: two surveys ten or more years apart, with a point-to-point change", MORE_CELLS, values=["trend", "two_survey"])
+for k in _shared:
+    if k not in KEYS:
+        COUNTRIES_MORE[k] = _c[k]
+COUNTRIES_MORE["trend_fit"] = col("string", "", "time: the per-country time fit (h ~ N(0.35, 0.15)); time_wide: the same with h ~ N(0.35, 0.34), for the countries whose programs_overlap is sequential; empty for the two_survey countries", MORE_TIME, values=["time", "time_wide"], nullable=True)
+for k in ("change_pts", "change_per_decade", "change_per_decade_surveyed"):
+    for s in ("med", "lo90", "hi90"):
+        COUNTRIES_MORE[f"{k}_{s}"]["source"] = MORE_TIME + "; for the two_survey countries, " + OPTION_B
+COUNTRIES_MORE["change_pts_med"]["definition"] = ("change in percent accepting from the first to the last survey year, program-neutral: posterior median for the trend countries; for the two_survey countries, the median of option b's draws between the two surveys")
+COUNTRIES_MORE["change_direction"]["source"] = MORE_TIME + "; or option b"
+COUNTRIES_MORE["sharp_turn"]["definition"] = "1 if any year of the country's trend has near_turn; NA for the two_survey countries, which have no curve"
+COUNTRIES_MORE["latest_year"] = col("integer", "calendar year", "the last survey year (equals last_year)", MORE_CELLS, [1981, 2023])
+COUNTRIES_MORE.update(triple("latest_accept", "percent", "percent accepting in the latest year: for the trend countries the program-neutral curve in last_year (as trend_more.csv; posterior quantiles); for the two_survey countries the latest survey's share as surveyed, with its Wilson 90% interval on the Kish n (as surveys_more.csv)", MORE_TIME + "; or the respondent data via ivs/build.py", [0, 100]))
+COUNTRIES_MORE["latest_basis"] = col("string", "", "curve: latest_accept is the program-neutral curve; survey: it is the latest survey's share as surveyed", "", values=["curve", "survey"])
+for g in ("gap_young_old_med", "gap_young_old_lo90", "gap_young_old_hi90", "gap_survey"):
+    COUNTRIES_MORE[g]["source"] = "data/cells_binary_more.parquet (scripts/make_more_cells.py)"
+_order = list(KEYS) + ["coverage", "first_year", "last_year", "surveys", "surveys_wvs", "surveys_evs", "program_level", "programs_overlap", "trend_fit",
+                       *[f"{n}_{s}" for n in ("change_pts", "change_per_decade", "change_per_decade_surveyed") for s in ("med", "lo90", "hi90")],
+                       "change_direction", "latest_year", "latest_accept_med", "latest_accept_lo90", "latest_accept_hi90", "latest_basis",
+                       "gap_young_old_med", "gap_young_old_lo90", "gap_young_old_hi90", "gap_survey", "gap_note", "latest_selfadm", "sharp_turn", "notes"]
+assert set(_order) == set(COUNTRIES_MORE), set(_order) ^ set(COUNTRIES_MORE)
+COUNTRIES_MORE = {k: COUNTRIES_MORE[k] for k in _order}
+COUNTRIES_MORE_ORDER = _order
+
+CODEBOOK["countries_more"] = COUNTRIES_MORE
+CODEBOOK["trend_more"] = _more("trend", _SRC)
+CODEBOOK["surveys_more"] = _more("surveys", _SRC)
+CODEBOOK["surveys_more"]["survey"]["definition"] = "program:S025, every survey of the 23 countries in the WVS and EVS trend files"
+CODEBOOK["surveys_more"]["used"]["definition"] = "1 if the survey is used: in the trend countries' fits, or one of the two surveys of a two_survey country"
+CODEBOOK["surveys_more"]["accept_pct"]["definition"] = "weighted percent accepting (5-10 among valid answers), S017 weights; NA under 30 respondents and for the odd-scale surveys, whose scale isn't comparable. A share of 0 is published as 0, with its Wilson interval"
+CODEBOOK["age_latest_more"] = _more("age_latest", _SRC)
+CODEBOOK["calibration"]["quantity"]["values"] += [f"short_series_{q}_{m}" for q in ("change_coverage", "slope", "false_claims", "wrong_sign", "curve_coverage", "two_survey_coverage") for m in ("min", "max")]
+CODEBOOK["calibration"]["quantity"]["definition"] += "; the short_series_* rows (0.4.0) are the short-series check of the time model and of the two-survey change (planning/coverage_options.md, 'Short-series check (results)'), as the range over the four span cells"
