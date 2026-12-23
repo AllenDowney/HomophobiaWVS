@@ -460,6 +460,8 @@ def summary():
     nj = len(jobs(inp))
     assert len(df) == nj and df.id.nunique() == nj, f"{len(df)} records of {nj} jobs"
     syn = df[df.set != "real"].copy()
+    for col in ("flat", "covered", "claim", "wrong", "sampling_ok"):
+        syn[col] = syn[col].astype(bool)
     syn["h_fixed"] = syn.get("h_fixed", False)
     syn["h_fixed"] = syn.h_fixed.fillna(False).astype(bool)
     res = {"frozen_at": "f801338", "jobs": nj, "cells": {}}
@@ -496,7 +498,9 @@ def summary():
                                        "n_big_shock": int(((syn.sigma > 0.3) & syn.set.isin(["A", "A-low", "B", "C"])).sum())}
     # real cut-down
     real = df[df.set == "real"]
-    rr = real[real.get("skipped").isna()] if "skipped" in real else real
+    rr = (real[real.get("skipped").isna()] if "skipped" in real else real).copy()
+    for col in ("covers_ref", "agree", "sign_disagree", "sampling_ok"):
+        rr[col] = rr[col].astype(bool)
     res["real"] = {"fits": len(rr), "skipped": int(real.get("skipped").notna().sum()) if "skipped" in real else 0, "by_span": {}}
     for S, g in rr.groupby("S"):
         res["real"]["by_span"][str(S)] = {"n": len(g), "covers_full_median": float(g.covers_ref.mean()), "direction_agrees": float(g.agree.mean()),

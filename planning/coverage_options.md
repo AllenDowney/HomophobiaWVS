@@ -240,3 +240,135 @@ All of it runs locally, under the 6 GB cap, with no Unity:
 The synthetic truths read only existing fits and survey cells. The 17's survey shares and the two-survey countries' shares are read through `pdt.load`, and only aggregates are printed.
 
 Proposed script: `scripts/check_short_series.py`, writing `data/models/short_series_checks.json`. It isn't written yet.
+
+## Short-series check (results)
+
+Run 2026-12-23 with `scripts/check_short_series.py` (committed in 994a84b before the run), on the plan frozen at f801338. The run used three local processes under the memory cap, with no Unity. It completed 956 jobs: 736 synthetic fits and 220 real cut-down jobs, of which 47 were skipped for lack of a survey pair at that span. Results are in `data/models/short_series_checks.json` and [short_series_results.csv](short_series_results.csv). No bar or set was changed after the run. Two changes were made to the script after it was committed, neither affecting a fit or a bar:
+- The processes were killed at the memory cap after about 115 fits each, because memory grows from fit to fit. They resumed where they stopped.
+- The summary needed a fix: boolean columns read back as objects.
+
+### Result: S2 fails in three of four span cells
+
+The calibration slope misses its bar at spans of 10, 15 and 20 years. Every other bar passes in every cell.
+
+| Check | 10 years | 15 years | 20 years | 25 years | Bar |
+|---|---|---|---|---|---|
+| S1 change coverage | 0.924 (145; SE 0.033) PASS | 0.910 (145) PASS | 0.938 (145) PASS | 0.895 (133; SE 0.035) PASS | ≥ 0.80 |
+| S2 calibration slope | 0.62 (75; SE 0.06) FAIL | 0.54 (75; SE 0.06) FAIL | 0.68 (75; SE 0.06) FAIL | 0.76 (63; SE 0.04) PASS | 0.75–1.2 |
+| S3 false claims | 0.000 (40; SE 0.063) PASS | 0.125 (40) PASS | 0.025 (40) PASS | 0.125 (40) PASS | ≤ 0.20 |
+| S4 wrong sign | 0.000 (105; SE 0.021) PASS | 0.019 (105) PASS | 0.010 (105) PASS | 0.000 (93; SE 0.023) PASS | ≤ 0.05 |
+| S5 curve coverage | 0.94 (75; SE 0.017) PASS | 0.87 (75; SE 0.032) PASS | 0.85 (75; SE 0.032) PASS | 0.94 (63; SE 0.021) PASS | ≥ 0.80 |
+| S6 sharp turn | 0.96 (30; SE 0.021) PASS | 0.88 (30; SE 0.052) PASS | 0.85 (30; SE 0.058) PASS | 0.93 (30; SE 0.033) PASS | ≥ 0.70 |
+| S7 sampling | 145 of 145 PASS | 145 of 145 PASS | 145 of 145 PASS | 133 of 133 PASS | every fit |
+
+Each cell gives the value, then the replicate count and Monte Carlo SE in brackets. The SE is binomial at the bar for S1, S3 and S4, the regression SE for S2, and clustered by replicate for S5 and S6.
+
+A slope below 1 means the estimated changes spread more than the true ones: differences between countries are overstated. With only three surveys, the intervals cover (S1) and the direction is rarely wrong (S4), but the point estimates of change are noisy. At 15 years they overstate differences by almost half.
+
+**Where the failure comes from.** This diagnostic is reported only; it doesn't change a bar.
+
+| Span | Set A slope (n) | Set A-low slope (n) | Slope with true shock scale ≤ 0.2 (n) |
+|---|---|---|---|
+| 10 | 0.60 (55) | 0.27 (20) | 0.75 (42) |
+| 15 | 0.50 (55) | 0.29 (20) | 0.79 (43) |
+| 20 | 0.59 (55) | 0.75 (20) | 0.89 (50) |
+| 25 | 0.71 (43) | 0.28 (20) | 0.95 (35) |
+
+The failure comes mostly from series whose true shocks exceed the prior's mean scale of 0.2. About a quarter of the 55 per-country fits have such shocks. Near the floor (A-low), the slope is also poor, because true changes there are small and the estimates' noise is not.
+
+### Sequential programs (set D) and the 4-survey series
+
+SD pooled over spans: coverage 0.859 (128; SE 0.035), false claims 0.063 (32; SE 0.071), wrong sign 0.010 (96; SE 0.022), and every fit passes. **PASS.**
+
+| Program order | Coverage | False claims | Wrong sign | Coverage at fixed h |
+|---|---|---|---|---|
+| E W W | 0.84 | 0.125 | 0.042 | 0.875 |
+| E E W | 0.81 | 0.125 | 0 | 0.75 |
+| W W E | 0.88 | 0 | 0 | 0.75 |
+| W E E | 0.91 | 0 | 0 | 0.75 |
+
+Each order has 32 replicates. At the fixed offsets, coverage is 0.81 at h = −0.25 and 0.75 at h = +0.85 (16 replicates each). By span, coverage runs from 0.81 to 0.94.
+
+The 4-survey series (reported only) have change coverage of 0.80 (Moldova's timing) to 1.00, curve coverage of 0.78–0.95, and no wrong signs. Each has 10 replicates.
+
+### The two-survey changes (option b)
+
+**PASS at every span.** Each cell has 10,000 pairs, so the SE is 0.004.
+
+| Span | Coverage | False claims | Wrong sign | Coverage, same program / different programs | Coverage with true shock scale > 0.3 |
+|---|---|---|---|---|---|
+| 10 | 0.907 | 0.088 | 0.014 | 0.909 / 0.906 | 0.74 |
+| 15 | 0.902 | 0.095 | 0.010 | 0.909 / 0.894 | 0.72 |
+| 20 | 0.903 | 0.095 | 0.007 | 0.916 / 0.891 | 0.74 |
+| 25 | 0.908 | 0.092 | 0.004 | 0.912 / 0.903 | 0.74 |
+
+As the plan warned, option b's pooled σ_surv undercovers series with large shocks, at 0.72–0.74. The pooled coverage still passes.
+
+### Priors against posteriors
+
+| | Prior mean | Posterior median, all synthetic fits | Posterior SD / prior SD (median) |
+|---|---|---|---|
+| σ_T | 0.02 | 0.013 | 0.81 |
+| σ_surv | 0.2 | 0.117 | 0.73 |
+
+The bands rest mostly on the priors: the data narrow them by only about a fifth to a quarter. The posterior σ_surv correlates only 0.37 with the true shock scale. The fits pull large true shocks toward the prior and read the difference as change, which is the source of S2's failure. Coverage of the change stays at 0.81 even where the true shock scale exceeds 0.3 (93 replicates).
+
+### The cut-down check on real data
+
+There were 173 cut-down fits (47 skipped: no real survey pair within 2 years of the span with a survey between them). The reference is the full fit's change between the same years.
+
+| Span | Fits | Cut-down interval covers the full fit's median | Same direction | Opposite signs, both stated | Width, cut / full |
+|---|---|---|---|---|---|
+| 10 | 40 | 0.95 | 0.70 | 0 | 1.49 |
+| 15 | 44 | 0.95 | 0.70 | 0 | 1.59 |
+| 20 | 52 | 1.00 | 0.71 | 0 | 1.63 |
+| 25 | 37 | 1.00 | 0.86 | 0 | 1.32 |
+
+With real shocks, timing and programs, three surveys never contradicted the full series. The direction disagreements are all "unclear" against a stated direction: the cut-down intervals are 1.3–1.6 times as wide. No sign disagreements, so nothing goes to Allen under the plan's 5% rule.
+
+### The 17's levels
+
+These are survey shares, percent accepting (5–10, weighted), as aggregates. The reviewer was right that many sit near the floor.
+
+| Country | Surveys |
+|---|---|
+| Azerbaijan | 5.8 (1997), 2.0 (2011), 2.9 (2018, EVS) |
+| Croatia | 42.4 (1996), 21.2 (1999, EVS), 20.4 (2008, EVS), 33.2 (2017, EVS) |
+| Cyprus | 37.5 (2006), 20.4 (2008, EVS), 44.8 (2011), 44.2 (2019) |
+| Greece | 56.9 (1999, EVS), 43.4 (2008, EVS), 51.7 (2017) |
+| Hong Kong | 38.1 (2005), 54.1 (2014), 63.6 (2018) |
+| Indonesia | 1.7 (2001), 4.2 (2006), 6.4 (2018) |
+| Iran | 3.3 (2000), 5.4 (2007), 7.7 (2020) |
+| Jordan | 0.6 (2001), 0.3 (2007), 2.5 (2014), 3.1 (2018) |
+| Kyrgyzstan | 11.6 (2003), 9.9 (2011), 6.8 (2020) |
+| Malaysia | 28.6 (2006), 20.8 (2012), 36.9 (2018) |
+| Moldova | 13.9 (1996), 16.3 (2002), 18.5 (2006), 9.7 (2008, EVS) |
+| Pakistan | 0.0 (2001), 4.3 (2012), 5.1 (2018) |
+| Puerto Rico | 29.4 (1995), 40.9 (2001), 63.3 (2018) |
+| Singapore | 23.4 (2002), 36.4 (2012), 37.3 (2020) |
+| Thailand | 24.0 (2007), 25.2 (2013), 43.2 (2018) |
+| Vietnam | 10.3 (2001), 13.2 (2006), 67.8 (2020) |
+| Zimbabwe | 0.8 (2001), 9.9 (2012), 9.2 (2020) |
+
+Surveys are WVS unless marked. The two-survey countries: Algeria 3.2 and 14.6, Andorra 89.3 and 89.2, Bangladesh 0.8 and 4.2, Ethiopia 4.1 and 6.9, Guatemala 29.3 and 39.4, Morocco 2.8 and 26.2.
+
+Notes:
+- Pakistan 2001 reads 0.0%. A share of 0 needs care in option b's logit; the check clipped it at 0.5/n.
+- Vietnam's 10% to 68% and Morocco's 3% to 26% are large changes with no survey between the last two.
+
+### What follows under the fixed rules
+
+| Country | Span (cell) | `programs_overlap` | Result |
+|---|---|---|---|
+| Puerto Rico | 23 (25) | one_program | Curve |
+| Thailand, Malaysia | 11, 12 (10) | one_program | Point-to-point change |
+| Moldova | 12 (10) | sequential | Point-to-point change, with the offset term |
+| Hong Kong, Indonesia, Jordan, Kyrgyzstan, Pakistan | 13–17 (15) | one_program | Point-to-point change |
+| Cyprus | 13 (15) | interleaved | Point-to-point change, with the offset term |
+| Singapore, Vietnam, Zimbabwe, Iran | 18–20 (20) | one_program | Point-to-point change |
+| Greece, Azerbaijan, Croatia | 18–21 (20) | sequential | Point-to-point change, with the offset term |
+| Algeria, Andorra, Bangladesh, Ethiopia, Guatemala, Morocco | 10–16 | one_program | Point-to-point change, as decided |
+
+So, by the rules fixed before the run, 1 of the 17 gets a curve and 16 get point-to-point changes between their first and last surveys. For those 16, option b uses only the first and last surveys, so their middle surveys go unused.
+
+This differs a lot from the decision's expectation of 17 curves, and it rests on one bar, S2, that fails because differences in change are overstated. The intervals and directions pass. Whether to accept that, and how to show the middle surveys, is for Allen.
