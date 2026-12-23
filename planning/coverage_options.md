@@ -67,7 +67,7 @@ Two surveys a few years apart say little. The survey shock is a Student-t with Î
 
 Under C the levels would be:
 1. **Full (55):** as now.
-2. **Trend (18):** 3 or more surveys over 10 or more years. The trend curve with its band from the same per-country time model, the latest level and the age gap, but no generation results.
+2. **Trend (17):** 3 or more surveys over 10 or more years (18 before Venezuela's odd-scale survey is left out). The trend curve with its band from the same per-country time model, the latest level and the age gap, but no generation results.
 3. **Two surveys:** the change between them with its interval, in a table rather than a curve. Either the 6 that are 10 or more years apart (Algeria, Andorra, Bangladesh, Ethiopia, Guatemala, Morocco) or all 15.
 4. **One survey (24) and the 4 that fail on age bands or span:** left out, or the latest level only.
 
@@ -95,7 +95,7 @@ All are taken into the text above.
 ## Decision
 
 Allen, 2026-12-23:
-- The recommendation: the 55 keep every result; 18 more countries (3+ surveys over 10+ years) get trend curves from the per-country time model, the latest level and the age gap, on their own pages, outside the group statistics, after the short-series check passes.
+- The recommendation: the 55 keep every result; 18 more countries (3+ surveys over 10+ years; 17 once Venezuela's odd-scale survey is left out, found 2026-12-23 while planning the check) get trend curves from the per-country time model, the latest level and the age gap, on their own pages, outside the group statistics, after the short-series check passes.
 - Two-survey countries: the 6 that are 10 or more years apart (Algeria, Andorra, Bangladesh, Ethiopia, Guatemala, Morocco), as point-to-point changes on one page.
 - The post stays on the 55. Its selection sentence now gives the whole rule (done 2026-12-23).
 - These go out as estimates 0.4.0.
