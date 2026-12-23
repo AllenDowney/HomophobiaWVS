@@ -380,3 +380,58 @@ Allen, 2026-12-23, after the short-series check:
 - No special note on the 17 pages (Allen, 2026-12-23): a note about uncertainty should come from the results, not from the inputs such as the number of surveys, and the results already report it in each country's intervals and bands, which passed their coverage checks. The 17 stay out of group statistics and comparisons, as already decided.
 - Wherever a point-to-point change is shown (the 6 two-survey countries), every survey still appears as a point with its interval.
 - Open for the build: a convention for a survey at 0% (Pakistan 2001).
+
+## Estimates 0.4.0 (build)
+
+Written before the build, 2026-12-23. It applies Allen's decisions above: curves for the 17, point-to-point changes for the 6, the latest level and the age gap for all 23, no note keyed to the number of surveys, and the 23 outside every group or pooled statistic.
+
+### Table design: new tables, the 0.3.0 tables untouched
+
+The 23 go into four new tables. No 0.3.0 table gains a row or a column, except `calibration.csv`, which gains the short-series rows below.
+
+| Table | Rows | Columns |
+|---|---|---|
+| `countries_more.csv` | 23, one per country | Mostly `countries.csv`'s columns, plus `coverage` (`trend` for the 17, `two_survey` for the 6), `latest_year`, `latest_accept_med/lo90/hi90` and `latest_basis`. It leaves out the columns that come from pooled fits or group statistics: `age_gradient_*`, `who_changed_level`, `drift_level`, `within_cohort_level`, `late_dip` and the flag counts |
+| `trend_more.csv` | The 17's yearly curves | Exactly `trend.csv`'s columns |
+| `surveys_more.csv` | Every IVS survey of the 23, used or not | Exactly `surveys.csv`'s columns |
+| `age_latest_more.csv` | The latest survey's age bands, for the 23 | Exactly `age_latest.csv`'s columns |
+
+Why new tables rather than new rows with a column for the level of results:
+- The site builder, the post's scripts, the checks and the README's counts read `countries.csv` and `trend.csv` whole and treat every row as one of the 55. New rows would enter them silently.
+- A new column would change every line of the 55's rows, so they couldn't be byte-identical to 0.3.0.
+- With separate tables, a consumer gets the 23 only by asking for them. The columns they share have the same names and meanings, so the site can reuse its code.
+
+The rows of `countries_more.csv`:
+- **The 17:** the per-country time fit at the 55's settings: 2000 draws, 4000 tuning steps, target acceptance 0.95 and seed 7. Azerbaijan, Croatia, Greece and Moldova, sequential by `overlap()`, are fitted only with h ~ N(0.35, 0.34) and target acceptance 0.99, as the five sequential countries among the 55 were (`trend_fit` = `time_wide`). A fit that misses the sampling bar is rerun at target acceptance 0.99, then with 4000 draws. The curve, change and direction are scored exactly as for the 55: `neutral_eta`, `change_pts` from the first year to the last, and the direction from the 90% interval. `latest_accept` is the program-neutral curve in the last year (`latest_basis` = `curve`), as in the 55's `trend.csv`.
+- **The 6:** option b, as checked. Each survey's level in log-odds draws is logit p̂ minus a Normal sampling error on Kish n, minus a t4 shock with scale from `time_hier.nc`'s σ_surv draws, minus h·(evs − ½) with h ~ N(0.35, 0.34). The change is the accepting share at the last survey minus the first, in points. All 6 were surveyed only by the WVS, so the offset term cancels, but the code keeps it. There are 4000 draws, seeded by the country code. `latest_accept` is the latest survey's share with its raw-point interval (`latest_basis` = `survey`). `trend_fit` is empty and `sharp_turn` is NA.
+- **The age gap for all 23:** the existing under-30 rule: NA, with `gap_note`, where the latest survey's 18–29 or 70+ band has fewer than 30 respondents. Bands under 30 aren't published in `age_latest_more.csv`.
+
+New `calibration.csv` rows, named `short_series_*`, from `data/models/short_series_checks.json`. For each of S1 to S5 and option b, the lowest and highest over the four span cells. Their notes say what each measures and that S2 missed its bar at 10, 15 and 20 years. These are results of the method's check, not notes on any country. Nothing on a country row refers to its number of surveys.
+
+### Inputs
+
+`scripts/make_more_cells.py` writes `data/cells_time_more.parquet` (survey level) and `data/cells_binary_more.parquet` (survey by age band) for the 23. It reads them through `pdt.load` (`analysis_frame(selected_only=False)`) with the same rules as `make_time_cells.py` and `make_cells.py`: valid answers, no odd-scale surveys, Kish n. It leaves the 55's cell files alone. `scripts/fit_time.py` gains `--cells`, defaulting to `data/cells_time.parquet`, so the 55's fits are reproduced unchanged. The build reads the 23's fits as `data/models/time_<Country>[_wide].nc`.
+
+### A survey at 0%
+
+Pakistan 2001 reads 0.0% accepting. That needs no new convention:
+- **Raw point** (`surveys_more.csv`): the existing raw-point interval, Wilson 90% on Kish n, as in `surveys.csv`. It handles p = 0: the point is 0.0 and the upper limit is z²/(n + z²), about 0.1% at Pakistan's n.
+- **Curve:** the time model's likelihood is binomial on the Kish counts (y = 0 is allowed), so nothing is clipped.
+- **Option b:** it takes logit p̂, so p̂ is clipped to [0.5/n, 1 − 0.5/n], as in the check. None of the 6 is at 0 or 100%, so the clip doesn't bind.
+
+The build reports Pakistan 2001's answer distribution as aggregates (the share at each code), so a coding problem would show. If one does, it goes to `planning/issues.md`.
+
+### How the checks prove the 55 unchanged
+
+`check_estimates.py` gains:
+- **Check 13, the 55 byte-identical:** every 0.3.0 table file, read from git at 8db61c8, is byte-identical to the 0.4.0 file. The one exception is `calibration.csv`, where every 0.3.0 line must appear unchanged and every added line must be a `short_series_*` row. The 55's fits and cells keep their SHA-256 in `provenance.json`.
+- **Check 14, the 23 outside pooled tables:** no iso3 or country of the 23 appears in any 0.3.0 table, including `who_changed`, `within_cohort`, `drift`, `offsets`, `period_turn`, `calibration`, `cohorts` and `two_models`.
+- **Check 15, the new rows:**
+  - `countries_more` has the 17 with `coverage` = `trend` and the 6 with `two_survey`, disjoint from the 55;
+  - `trend_more` covers each of the 17's spans with no missing year, and its last year equals `latest_accept`;
+  - every used survey of the 23 is in `surveys_more`, and its counts per program match `surveys_wvs` and `surveys_evs`;
+  - `programs_overlap` is recomputed from the surveys;
+  - the 17's fits pass the sampling bar (check 1, from `provenance.json`'s diagnostics).
+- **Check 5, extended to the `_more` tables:** no published share or band has fewer than 30 respondents, and a gap is NA exactly where a band is suppressed.
+
+Checks 3, 4 and 8 (keys, values, codebook) cover the new tables, with the 23's iso3 as their key set. Check 9 rebuilds into a temporary directory and requires byte-identical files.
