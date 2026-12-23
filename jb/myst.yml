@@ -11,7 +11,7 @@ version: 1
 
 project:
   id: homophobia-wvs-blog
-  title: Acceptance of Homosexuality in 55 Countries
+  title: Acceptance of Homosexuality Across Countries
   github: https://github.com/AllenDowney/HomophobiaWVS
   toc:
     - file: index.md
@@ -276,6 +276,6 @@ project:
 
 site:
   template: book-theme
-  title: Acceptance of Homosexuality in 55 Countries
+  title: Acceptance of Homosexuality Across Countries
   options:
     logo_text: HomophobiaWVS

@@ -1109,7 +1109,7 @@ def country_page(P, t, c, yr, version):
     body = (f"<h1>{esc(c.country)}</h1>\n<p class='sub'>Acceptance of homosexuality, {c.first_year}–{c.last_year}, "
             f"from the World Values Survey and the European Values Study</p>\n{BOX}\n<nav class='toc'>{nav}</nav>\n"
             + "\n".join(sections))
-    crumbs = (f"<a href='countries.html'>All 55 countries</a> · <a href='pooled.html#{gslug(c.region)}'>"
+    crumbs = (f"<a href='countries.html'>All countries</a> · <a href='pooled.html#{gslug(c.region)}'>"
               f"{esc(c.region)}</a> · <a href='methods.html'>Methods</a>")
     body = re.sub(r"(>[−+]?1</data>) points", r"\1 point", body)
     return html_page(f"{c.country}: acceptance of homosexuality, {c.first_year}–{c.last_year}", crumbs, body,
@@ -1358,7 +1358,7 @@ def index_page(t, version):
             f"<th>Programs</th></tr></thead><tbody>{rows}</tbody></table>")
     span = f"{int(t['trend'].year.min())}–{int(t['trend'].year.max())}"
     n_all = len(every)
-    body = f"""<h1>Acceptance of homosexuality in {n_all} countries, {span}</h1>
+    body = f"""<h1>Acceptance of homosexuality across countries, {span}</h1>
 <p class="sub">Country pages from estimates v{version}, built from the World Values Survey and the European Values
 Study</p>
 {BOX}
@@ -1372,7 +1372,7 @@ by group, not in any order of their values. {SAMPLE} {SAMPLE_MORE}</p>
 <h2>By group</h2><p class="small">The four groups of the 55, used for the group figures, and then the {len(more)}
 more countries. Within each, alphabetical.</p>
 {reg}"""
-    return html_page(f"Acceptance of homosexuality in {n_all} countries: country pages", REF_LINKS, body, version)
+    return html_page("Acceptance of homosexuality across countries: country pages", REF_LINKS, body, version)
 
 
 # ---- methods ---------------------------------------------------------------------------------------------
@@ -1414,7 +1414,7 @@ tested on short simulated series; the results are the rows of the calibration ta
 “short_series” (<a href="data.html#download">data</a>). The rules are in the estimates'
 <a href="{REPO_URL}/tree/main/estimates">README</a>.</p></section>"""
     body = f"""<h1>How the estimates are made</h1>
-<p class="sub">Acceptance of homosexuality in {len(cc) + len(mo)} countries, {span} · estimates v{version}</p>
+<p class="sub">Acceptance of homosexuality across countries, {span} · estimates v{version}</p>
 {BOX}
 <p>Each method is explained once, here; the country pages link to these sections. Results that belong to no
 single country are on <a href="pooled.html">figures for groups and all 55</a>; downloads, identifiers and the
@@ -1571,7 +1571,7 @@ smooth curve's band is too narrow.</li>
 <section id="drift"><h2>Replacement-only change</h2><p>Moved to <a href="pooled.html#drift">the pooled page</a>.</p>
 </section>
 <section id="download"><h2>Download</h2><p>Moved to <a href="data.html#download">data</a>.</p></section>"""
-    return html_page(f"How the estimates are made: acceptance of homosexuality in {len(cc) + len(mo)} countries",
+    return html_page("How the estimates are made: acceptance of homosexuality across countries",
                      "<a href='countries.html'>All countries</a> · " + REF_LINKS, body, version)
 
 
@@ -1722,7 +1722,7 @@ Population Division (2024). World Population Prospects 2024, Online Edition. CC 
 <a href="methods.html#programs">the two survey programs</a> and <a href="methods.html#mode">web and mail</a>.</p>
 <table><thead><tr><th>Difference</th><th>Method</th><th>Estimate [90%]</th><th>Note</th></tr></thead>
 <tbody>{off_rows}</tbody></table></section>"""
-    return html_page("Figures for groups and all 55: acceptance of homosexuality", "<a href='countries.html'>All 55 "
+    return html_page("Figures for groups and all 55: acceptance of homosexuality", "<a href='countries.html'>All "
                      "countries</a> · " + REF_LINKS, body, version)
 
 
@@ -1748,7 +1748,7 @@ def data_page(P, t, version):
              "Affairs, Population Division (2024). World Population Prospects 2024, Online Edition. CC BY 3.0 IGO. "
              "Get the survey files themselves from the publishers, GESIS (EVS) and the WVS Association.</p>\n")
     body = f"""<h1>Data, comparisons and citation</h1>
-<p class="sub">Acceptance of homosexuality in {len(cc) + len(mo)} countries · estimates v{version}</p>
+<p class="sub">Acceptance of homosexuality across countries · estimates v{version}</p>
 {BOX}
 <nav class="toc"><a href="#download">Download</a><a href="#keys">Country identifiers</a><a href="#owid">Our World in
 Data</a><a href="#gai">Global Acceptance Index</a><a href="#versions">Versions</a><a href="#cite">Cite</a></nav>
@@ -1793,7 +1793,7 @@ the index is a score pooled across surveys and questions. How closely they agree
 <section id="versions"><h2>Versions</h2>
 <p>These pages are built from estimates version {version}. What changed in each version is in the
 <a href="{REPO_URL}/blob/main/estimates/CHANGELOG.md">changelog</a>.</p></section>"""
-    return html_page(f"Data, comparisons and citation: acceptance of homosexuality in {len(cc) + len(mo)} countries",
+    return html_page("Data, comparisons and citation: acceptance of homosexuality across countries",
                      "<a href='countries.html'>All countries</a> · " + REF_LINKS, body, version, footer_extra=extra)
 
 

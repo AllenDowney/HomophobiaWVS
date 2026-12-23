@@ -26,8 +26,8 @@ Checks, each printed with its result; exits 1 if any fails:
     change on the two-survey pages; the age gap or its too-few sentence; no generation or group content; no sentence
     keyed to the number of surveys, with a mutation test.
 
-With --base-site DIR (a build from the previous estimates), the 55's pages must equal it apart from the Home and
-Summary header links, the version and the estimates' title, and its data files must be unchanged apart from
+With --base-site DIR (a build from the previous estimates), the 55's pages must equal it apart from the header line
+(the Home and Summary links, and "All countries"), the version and the estimates' title, and its data files must be unchanged apart from
 calibration.csv, NOTICE and the codebook.
 
 With --old-site, a one-off comparison: every source cell on the old site is on the new site or in the list of
@@ -607,8 +607,9 @@ OLD_CREDIT = "Allen Downey, Acceptance of homosexuality in 55 countries: estimat
 
 
 def check_base_site(base, site):
-    """The 55's pages against a build from estimates 0.3.0: identical apart from the version, the Home and Summary
-    header links (5ef9429), and the dataset's title in the credit and citation, which comes from its metadata."""
+    """The 55's pages against a build from estimates 0.3.0: identical apart from the version, the header line (the Home
+    and Summary links of 5ef9429, and "All countries" for "All 55 countries"), and the dataset's title in the credit
+    and citation, which comes from its metadata."""
     import build_country_pages as b
     old_v = re.search(r"Estimates version (\S+?)\.</p>", (base / "USA.html").read_text()).group(1)
     new_v = (ROOT / "estimates" / "VERSION").read_text().strip()
@@ -620,6 +621,9 @@ def check_base_site(base, site):
         o_pre, _, o_foot = old.partition("<footer>")
         n_pre, _, n_foot = new.partition("<footer>")
         n_pre2 = n_pre.replace(f'<p class="small">{b.MYST_LINKS} · ', '<p class="small">', 1)
+        # the header's link to the country list: "All 55 countries" became "All countries" (Allen, 2026-12-23)
+        n_pre2 = n_pre2.replace("<a href='countries.html'>All countries</a> · ",
+                                "<a href='countries.html'>All 55 countries</a> · ", 1)
         kinds["header"] += n_pre2 != n_pre
         if o_pre.replace(old_v, "VERSION") != n_pre2.replace(new_v, "VERSION"):
             bad.append(f"{f}: body")
@@ -632,7 +636,7 @@ def check_base_site(base, site):
         kinds["title"] += (o2 != o) and (n2 != n)
         if o2 != n2:
             bad.append(f"{f}: footer")
-    check(f"base: the 55 pages equal the {old_v} build apart from the header links ({kinds['header']}), the "
+    check(f"base: the 55 pages equal the {old_v} build apart from the header line ({kinds['header']}), the "
           f"version ({kinds['version']}) and the dataset title ({kinds['title']})", not bad and
           kinds["header"] == len(files) == 55, "; ".join(bad[:5]))
     old_f = {p.relative_to(base) for p in base.rglob("*") if p.is_file() and p.suffix != ".html"}
