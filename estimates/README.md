@@ -1,6 +1,6 @@
-# Acceptance of homosexuality in 78 countries, 1981–2023: estimates, version 0.4
+# Acceptance of homosexuality across countries, 1981–2023: estimates, version 0.4
 
-Estimates of how acceptance of homosexuality changed in 78 countries, from the World Values Survey (WVS) and the European Values Study (EVS). The main set is 55 countries with long series. Since version 0.4, 17 more countries with three or more surveys get trends, and 6 with two surveys get changes between them; these 23 have tables of their own and are in no group or pooled result (below, "The 23 more countries"). For the 55: each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, a replacement-only counterfactual, and lines that follow people born in the same decade from survey to survey. Tables on Our World in Data's grid are included.
+Estimates of how acceptance of homosexuality changed in 78 countries, from the World Values Survey (WVS) and the European Values Study (EVS). The main set is 55 countries with long series, and every group or pooled result covers those 55 only. Since version 0.4, 17 more countries with three or more surveys get trends, and 6 with two surveys get changes between them; these 23 have tables of their own and are in no group or pooled result (below, "The 23 more countries"). For the 55: each country's trend by calendar year, with its uncertainty, the generation gap in its latest survey, the program and mode offsets, flags on individual surveys, a split of the change into generational replacement and change within generations, a replacement-only counterfactual, and lines that follow people born in the same decade from survey to survey. Tables on Our World in Data's grid are included.
 
 It is measurement for others to use, not a report. It has no ranks, no tiers and no lists of the fastest or slowest countries.
 
@@ -10,7 +10,7 @@ The plan and its review are in [../planning/estimates_v01.md](../planning/estima
 
 ## Terms of use
 
-Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality in 78 countries: estimates v0.4.0, from the WVS and EVS trend files", with the two citations below.
+Our estimates are under CC BY 4.0 ([LICENSE](LICENSE)). Credit "Allen Downey, Acceptance of homosexuality across countries: estimates v0.4.0, from the WVS and EVS trend files", with the two citations below.
 
 The survey data behind them are not here, and may not be redistributed. They are under the IVS Conditions of Use: non-profit use, no redistribution of the data files, a citation wherever results are published, and a citation of each publication sent to the EVS and WVS. Get them from the publishers. [NOTICE](NOTICE) gives the notices for the survey data and for the UN population data used in the drift table.
 
@@ -156,7 +156,7 @@ This is a derived dataset, so PublicDataToolkit's STANDARD.md applies only in pa
 
 Cite this dataset, and both survey files:
 
-- Downey, Allen. 2026. Acceptance of homosexuality in 78 countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.4.0.
+- Downey, Allen. 2026. Acceptance of homosexuality across countries, 1981–2023: estimates from the WVS and EVS trend files. Version 0.4.0.
 - EVS (2022): EVS Trend File 1981-2017. GESIS Data Archive, Cologne. ZA7503 Data file Version 3.0.0, doi:10.4232/1.14021.
 - Haerpfer, C., Inglehart, R., Moreno, A., Welzel, C., Kizilova, K., Diez-Medrano J., M. Lagos, P. Norris, E. Ponarin & B. Puranen et al. (eds.). World Values Survey Trend File (1981-2022) Cross-National Data-Set. Madrid, Spain & Vienna, Austria: JD Systems Institute & WVSA Secretariat. Version 4.0.0, doi:10.14281/18241.27. (This dataset uses the file released as v4.1.)
 

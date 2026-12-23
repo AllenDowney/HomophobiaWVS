@@ -10,7 +10,7 @@ Versions follow the policy in the README: patch for fixes that change no publish
 - Of the 17, 8 rise, 1 falls (Kyrgyzstan) and 8 are unclear. Of the 6, 3 rise and 3 are unclear.
 - The 23 are in no group or pooled table: who_changed, within_cohort, drift, offsets, period_turn, cohorts and two_models cover the 55, as before.
 - New `calibration.csv` rows `short_series_*`: the short-series check of the time model and of the two-survey change.
-- README: the sentence on within-cohort directions now counts the 50 countries with a stated change (35 rise, 15 unclear). It used to say 37 and 18, counting the five sequential countries, whose change isn't stated. The title now says 78 countries, and text that meant the 55 says so.
+- README: the sentence on within-cohort directions now counts the 50 countries with a stated change (35 rise, 15 unclear). It used to say 37 and 18, counting the five sequential countries, whose change isn't stated. The title no longer names a count of countries ("Acceptance of homosexuality across countries"), and text that meant the 55 says so.
 - `scripts/fit_time.py` takes `--cells`; the 55's fits are unchanged.
 
 ## 0.3.0 (2026-12-17)

@@ -4,7 +4,7 @@ standard_version: "0.2"
 id: ivs-acceptance-estimates
 kind: derived
 domain: social
-title: "Acceptance of homosexuality in 78 countries, 1981-2023: estimates from the WVS and EVS trend files"
+title: "Acceptance of homosexuality across countries, 1981-2023: estimates from the WVS and EVS trend files"
 short_title: "IVS acceptance estimates"
 publisher:
   name: "Allen Downey"
@@ -18,7 +18,7 @@ description: >-
   surveys and changes for 6 with two surveys, outside every group or pooled result.
 scope: "the 55 countries with enough WVS and EVS surveys (planning/country_rule.md), and 23 more with two or more surveys over 10 or more years (planning/coverage_options.md); one item, F118"
 citation: >-
-  Downey, Allen. 2026. Acceptance of homosexuality in 78 countries, 1981-2023: estimates from the WVS and
+  Downey, Allen. 2026. Acceptance of homosexuality across countries, 1981-2023: estimates from the WVS and
   EVS trend files. Version 0.4.0. Cite also the EVS and WVS trend files (README.md, NOTICE).
 built_from: [ivs-wvs-trend, ivs-evs-trend, wpp-2024, owid-ivs]
 terms:
